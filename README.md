@@ -171,7 +171,10 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
   - **J5, the 16-port RJ45 block, is a simplified envelope** (`tools/rj45_model.py`): no vendor 3D model exists. Its size comes from the [LCSC datasheet drawing](https://www.lcsc.com/datasheet/C46261623.pdf): 114.98 × 28.20 × **25.25 mm** (±0.25), port pitch 13.97 mm. The port openings are approximate.
   - L2 (SRP7028A) and J1 (HRO TYPE-C-31-M-12 USB-C) use the EasyEDA models for their LCSC parts.
   - `tools/fix_3d_models.py` points L2, J1, U8 and U9 at these files (KiCad 10 renamed or lacks the stock ones).
-- The Raspberry Pi is not in the model. It sits face-down on J2.
+- `3d/usb-console-server-with-pi5.zip`: the same board **with a Raspberry Pi 5** fitted, face down on J2 on the 11 mm standoffs (unzip it to get `usb-console-server-with-pi5.step`, ~116 MB). Made by `tools/add_pi5_model.py` from Raspberry Pi Ltd's official Pi 5 model (MIT licence, `3d/RaspberryPi5-LICENSE.txt`):
+  - Its mounting holes land on H5–H8 and GPIO pins 1/40 on J2 pads 1/40 (the script checks this). No Pi part touches a board part; the lowest Pi part over the board is 6.7 mm above our top surface.
+  - Simplified for enclosure work: Pi parts under 1.5 mm in every direction (0201/0402 passives) are left out. The PCB, SoC, RAM, connectors, header and jacks are all there.
+  - The USB/Ethernet jacks hang past our top edge and reach about 3.6 mm below our board's top surface there.
 
 ## Ordering from JLCPCB
 

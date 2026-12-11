@@ -15,3 +15,5 @@ backups/*
 !backups/usb-console-server_saved-edits_20261011-0957.kicad_pcb
 !backups/usb-console-server_saved-edits_20261011-0957.kicad_pro
 *.try
+# board + Pi 5 STEP is over GitHub's 100 MB limit: the .zip next to it is committed
+3d/usb-console-server-with-pi5.step
