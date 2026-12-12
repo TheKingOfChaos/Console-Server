@@ -1,15 +1,32 @@
 # USB Console Server — KiCad 10 project
 
 48 RS-232 console ports on one Raspberry Pi: three identical boards, 16 ports each.
-Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev B** (git tag `rev-A` is the first board).
+Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git tag `rev-A` is the first board; Rev B is the board brought up in December 2026).
 
 | | State |
 |---|---|
 | Schematic | Complete, 7 sheets (FT4232H cluster reused 4×). ERC: **0 violations** at all severities. |
-| Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 255 nets, 0 mismatches. |
-| PCB | **150 × 155 mm**, 4 layers, all 361 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
+| Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 263 nets, 0 mismatches. |
+| PCB | **150 × 155 mm**, 4 layers, all 365 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
 | PCB DRC | **0 errors, 0 unconnected**, 0 schematic-parity issues. Warnings: silkscreen overlaps only. |
 | BOM | `bom/usb-console-server_bom.csv`. Every line has an LCSC number. |
+
+## What changed in Rev C
+
+From bringing up Rev B board 1 (see `REV-C-NOTES.md`). The Rev B board was updated in place, not regenerated: every Rev B part keeps its place and routing (`tools/revc_board.py`, `tools/revc_route.py`).
+
+- **Program the ATtiny from the Pi.** J2 pin 32 (GPIO12, TX) goes through **R69 4.7k** to UPDI, and J2 pin 33 (GPIO13, RX) goes to UPDI directly. On a Pi 4 that is `uart5` (`dtoverlay=uart5`, `/dev/ttyAMA5`); on a Pi 5 `uart4` (`dtoverlay=uart4-pi5`). Then `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ...`. J7 stays, for boards without a Pi. R69 sits between J2 and J7.
+- **24 V input current.** **R68**, a 10 mΩ 1206 shunt, sits in the +24V path after the reverse block and TVS. Q2's source, D3 and D4 are now on net `24V_REV`, and everything downstream is still `+24V`.
+  - **U35** reads it: an **INA237AIDGSR** (85 V, 16-bit, LCSC C2864837). It sits at **0x42** on the INA bus (A1 = GND, A0 = SDA), with VBUS on the load side of the shunt.
+  - The INA228AIDGSR from the notes (20-bit) was out of stock at JLCPCB, Mouser and DigiKey on 2026-12-12 (182-day lead). It has the same pinout and footprint, so it is a drop-in if you want it.
+  - Set ADCRANGE = 1 (±40.96 mV, 4 A full scale, 1.25 µV per shunt LSB = 0.125 mA). The 47k/4.3k divider on PA4 stays as a backup reading.
+  - R68 and U35 sit right of D3, between the two diagonal USB pairs. 24V_REV reaches R68 on In2 (0.6 mm), and R68's output joins the existing +24V In2 trace at y = 83.
+- **Kelvin sense for the INA219s.** On Rev B, the INA219 IN+/IN- pins were simply on the rail nets. U24's IN- reached R11 only through the 0.3 mm trace and via that feed the +3.3V rail, so rail current dropped voltage in the sense path, and both channels read 20–25 % high.
+  - R10, R11 and R68 now use four-terminal footprints (`console_server:R_2512_Kelvin` / `R_1206_Kelvin`, from `tools/kelvin_fp.py`). Pads 1/4 are the stock power pads. Pads 2/3 are small copper-only sense pads on the inner edge of each power pad, net-tied to it.
+  - IN+/IN- are now their own nets (`ISNS5_P/N`, `ISNS33_P/N`, `ISNS24_P/N`), routed from the sense pads only. DRC keeps them off the rail copper.
+  - Still worth measuring the mV across R10/R11 on board 1, to confirm the old error was all sense routing.
+- **Not changed:** the Pi 5 that does not boot from the board's 5 V (open item in `REV-C-NOTES.md`). Nothing in the files explains it; it needs bench work first.
+- **Firmware** (not done yet): read U35 at 0x42 and add I24 (and P24) registers. Registers on the INA237: CONFIG 0x00 (bit 4 ADCRANGE), VSHUNT 0x04, VBUS 0x05 (3.125 mV/LSB).
 
 ## What changed in Rev B
 
@@ -88,7 +105,7 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
 - **Bottom edge.** The RJ45 block, front flush with the edge. Silkscreen `P02 / P01`, etc. above each column.
 - **Middle band.** FT1–FT4 clusters, each over its own two jack columns (FT1 at the P01 end): MAX3232E row next to the jacks, then the FT4232H with its crystal and decoupling, then the EEPROM. Above each cluster: its bring-up header (`FT1 3V3` ...) and power LED.
 - **Edge strips beside the clusters.** Board-to-board connectors: J8 (link) and J3 (24 V) headers on the right, J9/J4 sockets on the left, same heights. J10, the 24 V screw terminal, sits above J9 with its wire openings at the left edge.
-- **Top left: power.** J11/J12 bring-up headers and the rail LEDs on the left edge; the 5 V buck (U8, L1, D1, output caps, shunt R10, INA219 U23) and below it the 3.3 V buck (U9, L2, D2, caps, R11, U24); the 24 V protection (F2, Q2, C46) next to the terminal.
+- **Top left: power.** J11/J12 bring-up headers and the rail LEDs on the left edge; the 5 V buck (U8, L1, D1, output caps, shunt R10, INA219 U23) and below it the 3.3 V buck (U9, L2, D2, caps, R11, U24); the 24 V protection (F2, Q2, C46) next to the terminal, and right of D3 the 24 V input shunt R68 with U35 (Rev C).
 - **Top middle: USB.** USB-C J1 on the top edge near the Pi's USB-A ports, the PRTR5V0U2F, the hub U5 with its crystal and EEPROM, J13 (hub bring-up header). A clear corridor below the hub carries the four USB pairs to the clusters.
 - **Top right.** The Raspberry Pi, face down above the board (X 84–140, Y 0–65), with its jacks over the top edge; J2 runs down its right side. Under the Pi: the MCU, Pi console transceiver, HAT EEPROM, ideal diode and LM317 (all low parts). In the 10 mm strip right of it: UPDI J7, Pi console J6, MCU UART J19, the PI_5V electrolytics and the MCU / PI5V LEDs.
 
@@ -180,8 +197,8 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
 | File | Upload as |
 |---|---|
 | `usb-console-server_gerbers.zip` | the PCB: 4 layers, 150 × 155 mm, 1.6 mm, impedance control with stackup **JLC04161H-3313** |
-| `usb-console-server_bom_jlc.csv` | assembly BOM: 65 lines, every one with an LCSC number (SMD only) |
-| `usb-console-server_cpl_jlc.csv` | pick-and-place: 293 parts, all on the top side |
+| `usb-console-server_bom_jlc.csv` | assembly BOM: 66 lines, every one with an LCSC number (SMD only) |
+| `usb-console-server_cpl_jlc.csv` | pick-and-place: 297 parts, all on the top side |
 | `usb-console-server_hand_solder.csv` | not uploaded: the through-hole connectors you solder yourself, with LCSC numbers to buy them |
 | `usb-console-server_lcsc_order_3boards.csv` | LCSC BOM Tool upload: **every** part for a full set of 3 boards (to build them all yourself) |
 | `usb-console-server_lcsc_order_3boards_through_hole_only.csv` | LCSC BOM Tool upload: only the hand-soldered connectors and jumper caps, when JLCPCB assembles the SMD parts |
@@ -198,17 +215,24 @@ Everything is generated from `tools/design.py` (schematic) and `tools/build_pcb.
 
 **Rebuilding overwrites the board placement.** Once you start editing the PCB by hand, treat the KiCad files as the source and stop regenerating.
 
+The schematic can still be regenerated safely:
+1. Run `python3 tools/verify_netlist.py`, which writes it.
+2. Run `kicad-cli sch upgrade` on each sheet.
+3. Run `python3 tools/revc_board.py relink`. Symbol UUIDs on the 4× FT4232H sheet change between runs of design.py, so this step re-links the board's footprints by reference. It also reports any pad whose net no longer matches.
+
+New parts go at the end of their sheet in design.py, after the `test_points` calls, with explicit references, so no existing part is renumbered.
+
 ## Bring-up checklist
 
 Start with **every bring-up jumper off** (J11–J17) and no Pi.
 
 1. **24 V input.** 24 V on J10 with a current-limited supply: the 24V and MCU LEDs light, nothing else. Then reverse polarity: nothing downstream may see voltage.
-2. **MCU alone** (it runs from its own LM317): UPDI on J7, heartbeat LED, ID straps read with a meter, J19 UART.
+2. **MCU alone** (it runs from its own LM317): UPDI on J7, heartbeat LED, ID straps read with a meter, J19 UART. U35 (INA237) answers at 0x42 on the INA bus, and its reading matches the bench supply's current.
 3. **5 V buck:** jumper J11. 5V LED on, 5.09 V at TP +5V, stable with no load (it is unloaded on boards 2 and 3 for life). INA219 U23 at 0x40 on the MCU's INA bus.
 4. **3.3 V buck:** jumper J12. 3V3 LED on, 3.33 V, INA219 U24 at 0x41.
 5. **Hub:** jumper J13 (meter across 1–2 first: expect ~50–100 mA). Program the hub EEPROM (**including PRTSP = 0x1E**), then `lsusb` from a PC shows the hub.
 6. **One cluster at a time:** jumper J14 (FT1), check its current on 1–2 (~70–150 mA), `lsusb` shows the FT4232H, program its EEPROM serial (`HUB<b>-P<n>`), then J15–J17.
-7. **Pi:** fit it on one board, PI5V LED, `i2cdetect -y 1` shows 0x30.
+7. **Pi:** fit it on one board, PI5V LED, `i2cdetect -y 1` shows 0x30. Rev C: `dtoverlay=uart5` (Pi 4), then `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ping` reaches the MCU through J2 pins 32/33.
 8. **Loopback** (pin 3 ↔ pin 6) on every port, including one upper and one lower jack early.
 9. udev rules.
 10. Chain boards 2 and 3.

@@ -313,6 +313,13 @@ class Writer:
                                  'Value': (cx + gap + half(ps.value), cy + 1.27, None)}
                 else:
                     field_pos = {'Reference': (cx, cy - 3.302, None), 'Value': (cx, cy + 3.302, None)}
+            elif ps.lib_id == 'Device:R_Shunt' and not ps.rot % 360:
+                # sense pins and their labels are on the right: reference and value go on the left
+                half = lambda t: 0.55 * len(t)
+                rtxt = next(iter(ps.refs.values()))
+                x0, y0 = ps.at
+                field_pos = {'Reference': (x0 - 2.794 - half(rtxt), y0 - 1.27, None),
+                             'Value': (x0 - 2.794 - half(ps.value), y0 + 1.27, None)}
             elif ps.rot % 360 and not ps.lib_id.startswith('power:'):
                 xs = [v[0] for v in pts.values()]
                 ys = [v[1] for v in pts.values()]

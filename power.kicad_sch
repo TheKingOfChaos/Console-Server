@@ -2080,6 +2080,204 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:R_Shunt"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at -2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R_Shunt"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Shunt resistor with Kelvin connections"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res shunt resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*Shunt*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_Shunt_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.54) (xy 1.27 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 2.54) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_Shunt_1_1"
+				(pin passive line
+					(at 0 5.08 270)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 2.54 180)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -2.54 180)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 90)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diode:SMAJ26A"
 			(pin_numbers
 				(hide yes)
@@ -3153,6 +3351,284 @@
 						)
 					)
 					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Sensor_Energy:INA228"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -6.35 11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "INA228"
+				(at 3.81 11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_SO:TSSOP-10_3x3mm_P0.5mm"
+				(at 20.32 -11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ina228.pdf"
+				(at 8.89 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-85V) with I2C, SMBus-, and PMBus-Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "ADC I2C 20-Bit Oversampling Current Shunt"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*TSSOP*3x3mm?P0.5mm*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "INA228_0_1"
+				(rectangle
+					(start 7.62 10.16)
+					(end -7.62 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "INA228_1_1"
+				(pin input line
+					(at 10.16 7.62 180)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 10.16 5.08 180)
+					(length 2.54)
+					(name "A0"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin open_collector line
+					(at 10.16 -7.62 180)
+					(length 2.54)
+					(name "~{Alert}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name "SDA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "SCL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 12.7 270)
+					(length 2.54)
+					(name "VS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 7.62 0)
+					(length 2.54)
+					(name "Vbus"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -5.08 0)
+					(length 2.54)
+					(name "Vin-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "Vin+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4412,6 +4888,17 @@
 		)
 		(uuid "40c6b32d-5105-59f5-affe-aa57ec5d7361")
 	)
+	(text "RAIL CURRENT SENSE (Rev B)\nINA219 on INA_SDA/INA_SCL (MCU bus, powered from +3V3_MCU).\nU23 0x40: 5 mOhm on +5V (25 mV at 5 A). U24 0x41: 10 mOhm on +3.3V.\nBuck feedback is taken BEFORE the shunt.\nREV C: four-terminal shunt footprints; IN+/IN- are their own nets from the sense pads (Kelvin)."
+		(exclude_from_sim no)
+		(at 318 128 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "43bc3132-a241-5bef-aefb-d33883038bec")
+	)
 	(text "24 V INPUT PROTECTION\nOrder: fuse -> high-side P-FET (reverse block) -> TVS -> bulk.\nFET drain faces the supply; nothing in the ground path (I2C between boards references GND).\nPass-through to the next board taps +24V_RAW upstream of F2: each board fuses only its own load.\nSMAJ26A clamps at 42.1 V worst case: below the LM317 40 V in-out limit with 3.3 V out,\nand inside the 60 V rating of both bucks."
 		(exclude_from_sim no)
 		(at 20 22 0)
@@ -4444,17 +4931,6 @@
 			(justify left top)
 		)
 		(uuid "51b50153-e96b-5596-bbe6-2bc72b0e453b")
-	)
-	(text "RAIL CURRENT SENSE (Rev B)\nINA219 on INA_SDA/INA_SCL (MCU bus, powered from +3V3_MCU).\nU23 0x40: 5 mOhm on +5V (25 mV at 5 A). U24 0x41: 10 mOhm on +3.3V.\nBuck feedback is taken BEFORE the shunt; Kelvin IN+/IN- from the shunt pads."
-		(exclude_from_sim no)
-		(at 318 134 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "5c5c3211-a1ff-5e00-a943-52759114a87f")
 	)
 	(text "J3 (header, right edge) / J4 (socket, left edge):\ndaisy chain, mate board-to-board. Symmetric pinout:\nreversal maps 24 V to 24 V, GND to GND."
 		(exclude_from_sim no)
@@ -4511,9 +4987,24 @@
 		)
 		(uuid "d7627de1-e51d-5a4e-9204-c466cba7877c")
 	)
+	(text "24 V INPUT CURRENT (Rev C)\nR68 10 mOhm Kelvin shunt after the reverse block and TVS; U35 INA237 (85 V, 16-bit; INA228 is a\npin-compatible 20-bit drop-in) at 0x42 (A1 = GND, A0 = SDA) on the INA bus. VBUS from the load side.\nADCRANGE = 1 (+-40.96 mV): 4 A full scale. The 47k/4.3k ADC divider stays as a backup reading."
+		(exclude_from_sim no)
+		(at 145 20 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "e655fc51-64f6-5e93-b11b-7ceb16d0be66")
+	)
 	(no_connect
 		(at 57.15 175.26)
 		(uuid "106adaa3-a1eb-5390-8eee-f6b64e8fe603")
+	)
+	(no_connect
+		(at 224.79 62.23)
+		(uuid "75cff3f1-b398-59ca-ba26-3d737abf6d95")
 	)
 	(no_connect
 		(at 260.35 182.88)
@@ -4571,7 +5062,7 @@
 	)
 	(wire
 		(pts
-			(xy 335.28 163.83) (xy 335.28 166.37)
+			(xy 354.33 163.83) (xy 354.33 166.37)
 		)
 		(stroke
 			(width 0)
@@ -4731,6 +5222,16 @@
 	)
 	(wire
 		(pts
+			(xy 167.64 50.8) (xy 170.18 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13f565e4-d4e2-565a-98dd-b3c2bed07df5")
+	)
+	(wire
+		(pts
 			(xy 120.65 254) (xy 120.65 256.54)
 		)
 		(stroke
@@ -4748,6 +5249,16 @@
 			(type default)
 		)
 		(uuid "164f21b1-1ff6-5827-a187-abbc21ac36c9")
+	)
+	(wire
+		(pts
+			(xy 224.79 49.53) (xy 229.87 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1748e631-b2f5-5f75-84d0-14f392bdebc7")
 	)
 	(wire
 		(pts
@@ -4788,6 +5299,16 @@
 			(type default)
 		)
 		(uuid "1e8669b7-1ead-5bb8-941d-acabec353df0")
+	)
+	(wire
+		(pts
+			(xy 323.85 165.1) (xy 323.85 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1eb92566-0d64-5a02-b903-21d391679e60")
 	)
 	(wire
 		(pts
@@ -4871,6 +5392,16 @@
 	)
 	(wire
 		(pts
+			(xy 326.39 162.56) (xy 328.93 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "287a292d-e2d0-5e51-ba28-7f8cc8c0cddb")
+	)
+	(wire
+		(pts
 			(xy 351.79 218.44) (xy 351.79 220.98)
 		)
 		(stroke
@@ -4898,6 +5429,16 @@
 			(type default)
 		)
 		(uuid "2e465a7c-9845-5b2a-a06f-5fa9142e6de1")
+	)
+	(wire
+		(pts
+			(xy 299.72 154.94) (xy 299.72 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "30cd2bcf-5609-57d8-8a87-1696e8de3327")
 	)
 	(wire
 		(pts
@@ -4931,6 +5472,16 @@
 	)
 	(wire
 		(pts
+			(xy 250.19 38.1) (xy 250.19 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "34c2642e-2b2b-5daa-9548-7118ed82f864")
+	)
+	(wire
+		(pts
 			(xy 38.1 270.51) (xy 38.1 273.05)
 		)
 		(stroke
@@ -4938,6 +5489,16 @@
 			(type default)
 		)
 		(uuid "34ed2dce-c5be-535d-bb3c-fb35b20d54fd")
+	)
+	(wire
+		(pts
+			(xy 302.26 157.48) (xy 304.8 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "357ebc5d-3073-5ece-8115-bf058ba75d03")
 	)
 	(wire
 		(pts
@@ -4978,6 +5539,16 @@
 			(type default)
 		)
 		(uuid "3a8e052e-6c5d-564b-91d5-35654e59018d")
+	)
+	(wire
+		(pts
+			(xy 224.79 54.61) (xy 229.87 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3b4257c4-ca26-5d66-80f0-9554a3b66e95")
 	)
 	(wire
 		(pts
@@ -5051,6 +5622,26 @@
 	)
 	(wire
 		(pts
+			(xy 204.47 46.99) (xy 199.39 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "430314fa-cc5d-5205-bda6-9f3bfaa4e698")
+	)
+	(wire
+		(pts
+			(xy 204.47 59.69) (xy 199.39 59.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "43706a94-298e-5376-927e-4af02a8e7716")
+	)
+	(wire
+		(pts
 			(xy 280.67 218.44) (xy 280.67 220.98)
 		)
 		(stroke
@@ -5111,16 +5702,6 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 163.83) (xy 314.96 166.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4df19df9-549b-5afa-9ef3-452e2dcf5915")
-	)
-	(wire
-		(pts
 			(xy 373.38 186.69) (xy 378.46 186.69)
 		)
 		(stroke
@@ -5158,6 +5739,26 @@
 			(type default)
 		)
 		(uuid "5a106eca-4ad5-5dc9-9fca-c7424a5544d5")
+	)
+	(wire
+		(pts
+			(xy 214.63 41.91) (xy 214.63 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a6a2fab-1c00-54f9-b39f-d47296456015")
+	)
+	(wire
+		(pts
+			(xy 214.63 67.31) (xy 214.63 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5aa88133-0d83-5189-b87f-31ef335b3c4b")
 	)
 	(wire
 		(pts
@@ -5211,6 +5812,16 @@
 	)
 	(wire
 		(pts
+			(xy 165.1 43.18) (xy 165.1 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6056bd6c-245e-59a0-b4dc-6b1cf274927c")
+	)
+	(wire
+		(pts
 			(xy 219.71 99.06) (xy 219.71 101.6)
 		)
 		(stroke
@@ -5248,6 +5859,16 @@
 			(type default)
 		)
 		(uuid "686034a2-2524-5f99-b1a1-453b377100c1")
+	)
+	(wire
+		(pts
+			(xy 165.1 53.34) (xy 165.1 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a97e6a6-23a2-5a0b-b120-986d79b013e5")
 	)
 	(wire
 		(pts
@@ -5301,7 +5922,7 @@
 	)
 	(wire
 		(pts
-			(xy 335.28 156.21) (xy 335.28 153.67)
+			(xy 354.33 156.21) (xy 354.33 153.67)
 		)
 		(stroke
 			(width 0)
@@ -5388,6 +6009,16 @@
 			(type default)
 		)
 		(uuid "77411a6d-0cf7-5fae-b5c0-118932ab831a")
+	)
+	(wire
+		(pts
+			(xy 204.47 57.15) (xy 199.39 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7747f81e-4193-590c-a3d4-d53e0ca1f006")
 	)
 	(wire
 		(pts
@@ -5581,6 +6212,16 @@
 	)
 	(wire
 		(pts
+			(xy 302.26 162.56) (xy 304.8 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8e505958-3a8c-5ea6-8407-ef0fe1481059")
+	)
+	(wire
+		(pts
 			(xy 142.24 210.82) (xy 142.24 208.28)
 		)
 		(stroke
@@ -5681,6 +6322,16 @@
 	)
 	(wire
 		(pts
+			(xy 323.85 154.94) (xy 323.85 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a280fd43-ad40-584e-9e0e-70a21bd20b59")
+	)
+	(wire
+		(pts
 			(xy 373.38 181.61) (xy 378.46 181.61)
 		)
 		(stroke
@@ -5741,16 +6392,6 @@
 	)
 	(wire
 		(pts
-			(xy 304.8 163.83) (xy 304.8 166.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ae619d84-20bf-576c-abbd-07418d04b0de")
-	)
-	(wire
-		(pts
 			(xy 280.67 170.18) (xy 285.75 170.18)
 		)
 		(stroke
@@ -5781,7 +6422,7 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 156.21) (xy 325.12 153.67)
+			(xy 344.17 156.21) (xy 344.17 153.67)
 		)
 		(stroke
 			(width 0)
@@ -5881,13 +6522,13 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 156.21) (xy 314.96 153.67)
+			(xy 224.79 46.99) (xy 229.87 46.99)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "be1fc5da-e579-5de9-ba65-dae41c125501")
+		(uuid "c0907987-5370-54bb-9ff3-016071946d77")
 	)
 	(wire
 		(pts
@@ -6081,13 +6722,23 @@
 	)
 	(wire
 		(pts
-			(xy 304.8 156.21) (xy 304.8 153.67)
+			(xy 167.64 45.72) (xy 170.18 45.72)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d7541fa1-450b-52ee-9976-641fef66d6f4")
+		(uuid "d7fe385c-921c-58a9-8e15-3e5168f13a31")
+	)
+	(wire
+		(pts
+			(xy 224.79 57.15) (xy 229.87 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dd88ea84-1001-57c7-bcd9-a1c31372c1ed")
 	)
 	(wire
 		(pts
@@ -6101,13 +6752,23 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 163.83) (xy 325.12 166.37)
+			(xy 344.17 163.83) (xy 344.17 166.37)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "e17f7c1e-f5f0-5b8f-91a2-4e4ced0b97be")
+	)
+	(wire
+		(pts
+			(xy 250.19 45.72) (xy 250.19 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e4185bb1-2470-54f6-82fd-073bd4a0f3dc")
 	)
 	(wire
 		(pts
@@ -6221,6 +6882,16 @@
 	)
 	(wire
 		(pts
+			(xy 326.39 157.48) (xy 328.93 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7b1e20a-675c-56eb-837b-b2482e5a65ac")
+	)
+	(wire
+		(pts
 			(xy 142.24 264.16) (xy 142.24 261.62)
 		)
 		(stroke
@@ -6258,6 +6929,16 @@
 			(type default)
 		)
 		(uuid "fa924dd3-985c-5c89-8533-4a2139814637")
+	)
+	(wire
+		(pts
+			(xy 299.72 165.1) (xy 299.72 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "faaf7874-cd5c-59de-ba98-6bfef4f51e17")
 	)
 	(wire
 		(pts
@@ -6309,6 +6990,26 @@
 		)
 		(uuid "011dc717-3382-5deb-81a3-d3a4bfb96d70")
 	)
+	(label "ISNS5_N"
+		(at 302.26 186.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0164bed4-e3d5-58b1-ba3e-e1c92e6f564e")
+	)
+	(label "ISNS5_P"
+		(at 304.8 157.48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "064fe752-3fc8-5873-bc92-a48e2375e52a")
+	)
 	(label "+5V_BUCK"
 		(at 111.76 220.98 270)
 		(effects
@@ -6318,6 +7019,16 @@
 			(justify right bottom)
 		)
 		(uuid "0694dfd6-1cbb-5907-9ae2-8247ad9f5582")
+	)
+	(label "ISNS24_N"
+		(at 170.18 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0a3ddd8b-31fd-5028-aaf5-bd6cfe8ad095")
 	)
 	(label "24V_BUCK3"
 		(at 219.71 208.28 90)
@@ -6349,6 +7060,16 @@
 		)
 		(uuid "1cdad534-feab-59b4-8b44-abd5f82e0739")
 	)
+	(label "ISNS24_P"
+		(at 199.39 57.15 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1ce5ca33-8dc7-566f-9564-2238fedf15e6")
+	)
 	(label "Q2_GATE"
 		(at 149.86 93.98 90)
 		(effects
@@ -6358,6 +7079,16 @@
 			(justify left bottom)
 		)
 		(uuid "1ea3c5aa-69f5-5948-8433-316f0ed9bc45")
+	)
+	(label "ISNS33_N"
+		(at 328.93 162.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1f0d638a-ac32-5177-a2cb-7cc3971132bb")
 	)
 	(label "COMP3"
 		(at 285.75 177.8 0)
@@ -6398,6 +7129,16 @@
 			(justify left bottom)
 		)
 		(uuid "2e60f4b6-ec66-5869-939d-a42170835deb")
+	)
+	(label "24V_REV"
+		(at 167.64 67.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2ff392cc-a620-587f-9b05-6b71282eb6f8")
 	)
 	(label "COMP3_RC"
 		(at 260.35 208.28 90)
@@ -6459,6 +7200,16 @@
 		)
 		(uuid "42b63d84-06bf-5f1c-98b9-41cebf1fdbb0")
 	)
+	(label "ISNS24_P"
+		(at 170.18 45.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "42c34c20-7fbc-5602-aec7-f3922727c847")
+	)
 	(label "+5V_BUCK"
 		(at 193.04 208.28 90)
 		(effects
@@ -6519,6 +7270,16 @@
 		)
 		(uuid "57fd0e48-edc7-5f7b-ab95-e7da81e61ebd")
 	)
+	(label "ISNS24_N"
+		(at 199.39 59.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5ad65c9a-121d-5363-9865-424a3b4481b0")
+	)
 	(label "+3V3_BUCK"
 		(at 361.95 208.28 90)
 		(effects
@@ -6549,6 +7310,16 @@
 		)
 		(uuid "621d1bcc-5d5f-5053-895d-9fa5ff5d9ceb")
 	)
+	(label "24V_REV"
+		(at 195.58 101.6 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "68bd21c2-1c00-5d2a-8db4-ec99ab1596dd")
+	)
 	(label "24V_BUCK5"
 		(at 40.64 208.28 90)
 		(effects
@@ -6559,7 +7330,7 @@
 		)
 		(uuid "6b12afca-9576-5aa6-a9e1-a3cfb3120543")
 	)
-	(label "+3V3_BUCK"
+	(label "ISNS33_P"
 		(at 347.98 181.61 180)
 		(effects
 			(font
@@ -6749,7 +7520,7 @@
 		)
 		(uuid "91005fd8-ef17-575e-91e2-e7f225bdde46")
 	)
-	(label "+5V_BUCK"
+	(label "ISNS5_P"
 		(at 302.26 181.61 180)
 		(effects
 			(font
@@ -6779,6 +7550,36 @@
 		)
 		(uuid "9670d257-eafc-5760-bb83-cadd7029fcc9")
 	)
+	(label "24V_REV"
+		(at 175.26 101.6 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "99fcb6b5-28f6-5811-9cc9-2c4b5c2e7ad2")
+	)
+	(label "+5V_BUCK"
+		(at 299.72 152.4 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9d3be15d-d73d-56ed-a1e8-745d16e277a9")
+	)
+	(label "+3V3_BUCK"
+		(at 323.85 152.4 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a13ef566-118d-5965-bfe5-ebfda8fc2147")
+	)
 	(label "COMP5"
 		(at 81.28 208.28 90)
 		(effects
@@ -6799,6 +7600,16 @@
 		)
 		(uuid "a869f369-06df-5e35-8465-7a6e3d3987d6")
 	)
+	(label "ISNS24_N"
+		(at 199.39 46.99 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a870f439-c9c6-5af9-b7d4-bc049d0343c8")
+	)
 	(label "COMP5_RC"
 		(at 71.12 208.28 90)
 		(effects
@@ -6808,6 +7619,26 @@
 			(justify left bottom)
 		)
 		(uuid "a908c251-42f0-5758-8784-908b107cde38")
+	)
+	(label "ISNS5_N"
+		(at 304.8 162.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ae09a26d-540c-5b6d-b457-f1b15234f375")
+	)
+	(label "ISNS33_P"
+		(at 328.93 157.48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b1fb8064-46fd-5f76-9625-1c57dd04f4b0")
 	)
 	(label "SW3"
 		(at 285.75 175.26 0)
@@ -6828,16 +7659,6 @@
 			(justify right bottom)
 		)
 		(uuid "c264e123-848d-5314-b3cc-c32afc3d729d")
-	)
-	(label "+5V_BUCK"
-		(at 304.8 153.67 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c2a33835-ac0a-56c4-91e8-5530a02f2209")
 	)
 	(label "FB3"
 		(at 341.63 208.28 90)
@@ -6878,6 +7699,16 @@
 			(justify left bottom)
 		)
 		(uuid "cfb6f430-949d-5910-8692-dc5422f2034b")
+	)
+	(label "ISNS33_N"
+		(at 347.98 186.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d139d6e0-974a-504c-8d72-12ab6b6102eb")
 	)
 	(label "LM317_ADJ"
 		(at 320.04 93.98 90)
@@ -6989,6 +7820,16 @@
 		)
 		(uuid "e6c40fe5-8fea-589d-8009-c7b0cd7a01ab")
 	)
+	(label "24V_REV"
+		(at 165.1 40.64 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e8fbc2bc-c1e2-59de-9c05-4ae3d5427283")
+	)
 	(label "LEDA_24V"
 		(at 111.76 261.62 90)
 		(effects
@@ -7029,16 +7870,6 @@
 		)
 		(uuid "f2b810e3-1139-5631-bc54-eb1627c1dff1")
 	)
-	(label "+3V3_BUCK"
-		(at 314.96 153.67 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f45afa3d-1a94-5395-ab62-d820cd7b653c")
-	)
 	(label "BOOT3"
 		(at 285.75 170.18 0)
 		(effects
@@ -7072,6 +7903,75 @@
 		(uuid "13faae53-0d14-5aa0-9339-3c596a8b18c0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 332.74 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "INA_SCL"
+		(shape bidirectional)
+		(at 229.87 57.15 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "21441f99-0ebf-553f-8dba-38ebd3eb534d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 229.87 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "INA_SDA"
+		(shape bidirectional)
+		(at 229.87 49.53 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4ba1ea76-789c-5ddb-b8d2-5c4d33e2dc65")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 229.87 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "INA_SDA"
+		(shape bidirectional)
+		(at 229.87 54.61 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "769205ed-0252-5b0e-b0cb-169150bfa87a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 229.87 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7468,7 +8368,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "05c441bd-d201-5c47-a765-ca4c7b5a134e")
-		(property "Reference" "#PWR0040"
+		(property "Reference" "#PWR0037"
 			(at 260.35 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -7528,7 +8428,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0040")
+					(reference "#PWR0037")
 					(unit 1)
 				)
 			)
@@ -7545,7 +8445,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "06037f6f-0c5f-5989-9f7f-9cb8051839aa")
-		(property "Reference" "#PWR0024"
+		(property "Reference" "#PWR0021"
 			(at 30.48 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -7605,7 +8505,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0024")
+					(reference "#PWR0021")
 					(unit 1)
 				)
 			)
@@ -7682,83 +8582,6 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
 					(reference "TP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 304.8 166.37 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "08eb38b5-e40d-5d3e-a964-1326f8364d5d")
-		(property "Reference" "#PWR0052"
-			(at 304.8 162.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 304.8 169.926 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 304.8 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 304.8 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 304.8 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "669ae0dc-5ffe-5e15-acd9-d24e02992864")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0052")
 					(unit 1)
 				)
 			)
@@ -7876,7 +8699,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0a087641-f24f-5636-b9d7-a38a850fad71")
-		(property "Reference" "#PWR0025"
+		(property "Reference" "#PWR0022"
 			(at 40.64 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -7936,7 +8759,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0025")
+					(reference "#PWR0022")
 					(unit 1)
 				)
 			)
@@ -7953,7 +8776,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0afb4e92-9151-549c-a67e-3a7adcf59481")
-		(property "Reference" "#PWR0029"
+		(property "Reference" "#PWR0026"
 			(at 125.73 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -8013,7 +8836,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0029")
+					(reference "#PWR0026")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 229.87 46.99 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0c35e40d-cf74-5447-97bb-c16449771d5b")
+		(property "Reference" "#PWR0087"
+			(at 236.22 46.99 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 235.12 46.99 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 229.87 46.99 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 229.87 46.99 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 229.87 46.99 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c1a63d17-1e17-5f29-a854-c63dc2bd1df6")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0087")
 					(unit 1)
 				)
 			)
@@ -8339,7 +9239,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "159e3bbb-2173-50fa-8bcf-e2fb466ee259")
-		(property "Reference" "#PWR0016"
+		(property "Reference" "#PWR0013"
 			(at 195.58 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -8399,7 +9299,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0016")
+					(reference "#PWR0013")
 					(unit 1)
 				)
 			)
@@ -8416,7 +9316,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "15f4adf5-25f2-5d83-b019-92ed7a20f32c")
-		(property "Reference" "#PWR0038"
+		(property "Reference" "#PWR0035"
 			(at 229.87 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -8476,7 +9376,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0038")
+					(reference "#PWR0035")
 					(unit 1)
 				)
 			)
@@ -8698,7 +9598,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1783989d-ee9a-5656-a19f-6a5a02d52301")
-		(property "Reference" "#PWR0034"
+		(property "Reference" "#PWR0031"
 			(at 193.04 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -8758,7 +9658,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0034")
+					(reference "#PWR0031")
 					(unit 1)
 				)
 			)
@@ -8766,7 +9666,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 325.12 160.02 0)
+		(at 344.17 160.02 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8776,7 +9676,7 @@
 		(dnp no)
 		(uuid "1af568a9-03b4-5ab7-a715-bd74f0656958")
 		(property "Reference" "C20"
-			(at 329.564 158.75 0)
+			(at 348.614 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8786,7 +9686,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 330.664 161.29 0)
+			(at 349.714 161.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8796,7 +9696,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 326.0852 163.83 0)
+			(at 345.1352 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8807,7 +9707,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 160.02 0)
+			(at 344.17 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8818,7 +9718,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 325.12 160.02 0)
+			(at 344.17 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8829,7 +9729,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 325.12 160.02 0)
+			(at 344.17 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8840,7 +9740,7 @@
 			)
 		)
 		(property "Spec" "50V X7R"
-			(at 325.12 160.02 0)
+			(at 344.17 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8876,7 +9776,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1bd21df1-bb96-5f9d-ba90-9c286a1a52f4")
-		(property "Reference" "#PWR0082"
+		(property "Reference" "#PWR0077"
 			(at 330.2 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -8936,7 +9836,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0082")
+					(reference "#PWR0077")
 					(unit 1)
 				)
 			)
@@ -9121,83 +10021,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+24V")
-		(at 195.58 101.6 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1d924e0b-3041-5b42-b9aa-4e93ebe52a26")
-		(property "Reference" "#PWR0015"
-			(at 195.58 97.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+24V"
-			(at 195.58 105.156 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 195.58 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 195.58 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+24V\""
-			(at 195.58 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d925a7c8-59df-5f5d-b3a1-20409912dac1")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0015")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 137.16 182.88 90)
 		(unit 1)
@@ -9208,7 +10031,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1eaf8a58-437a-5d97-9912-7df247992991")
-		(property "Reference" "#PWR0049"
+		(property "Reference" "#PWR0046"
 			(at 143.51 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -9268,7 +10091,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0049")
+					(reference "#PWR0046")
 					(unit 1)
 				)
 			)
@@ -9462,7 +10285,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "24c2fee9-1ea2-562a-ba97-570e66ba75a7")
-		(property "Reference" "#PWR0018"
+		(property "Reference" "#PWR0015"
 			(at 209.55 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -9522,7 +10345,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0018")
+					(reference "#PWR0015")
 					(unit 1)
 				)
 			)
@@ -9539,7 +10362,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "27d3f308-b2d7-5344-bdb8-a3fb6a666537")
-		(property "Reference" "#PWR0065"
+		(property "Reference" "#PWR0060"
 			(at 374.65 189.23 90)
 			(hide yes)
 			(show_name no)
@@ -9599,7 +10422,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0065")
+					(reference "#PWR0060")
 					(unit 1)
 				)
 			)
@@ -9717,7 +10540,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2c999f75-68d4-5912-9758-e35c750c0993")
-		(property "Reference" "#PWR0044"
+		(property "Reference" "#PWR0041"
 			(at 351.79 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -9777,7 +10600,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0044")
+					(reference "#PWR0041")
 					(unit 1)
 				)
 			)
@@ -9794,7 +10617,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2cc07de8-3024-52fc-bbf1-b386a57b28dd")
-		(property "Reference" "#PWR0037"
+		(property "Reference" "#PWR0034"
 			(at 219.71 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -9854,7 +10677,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0037")
+					(reference "#PWR0034")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+24V")
+		(at 165.1 55.88 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2e59fb2d-9e18-5e24-98a7-33f05e86e96a")
+		(property "Reference" "#PWR0086"
+			(at 165.1 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+24V"
+			(at 165.1 59.436 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+24V\""
+			(at 165.1 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6e5c072d-a51c-5b13-96e5-0edbdfedbb25")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0086")
 					(unit 1)
 				)
 			)
@@ -9871,7 +10771,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "33229bf3-684e-57c2-8ff8-e38cf73f86a0")
-		(property "Reference" "#PWR0060"
+		(property "Reference" "#PWR0056"
 			(at 317.5 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -9931,7 +10831,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0060")
+					(reference "#PWR0056")
 					(unit 1)
 				)
 			)
@@ -9948,7 +10848,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3417228b-9a66-519a-8e0e-e966f44a22b0")
-		(property "Reference" "#PWR0072"
+		(property "Reference" "#PWR0067"
 			(at 142.24 280.67 0)
 			(hide yes)
 			(show_name no)
@@ -10008,7 +10908,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0072")
+					(reference "#PWR0067")
 					(unit 1)
 				)
 			)
@@ -10025,7 +10925,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "34c9148c-408e-5096-958b-0cfa182ccffd")
-		(property "Reference" "#PWR0066"
+		(property "Reference" "#PWR0061"
 			(at 384.81 186.69 90)
 			(hide yes)
 			(show_name no)
@@ -10085,7 +10985,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0066")
+					(reference "#PWR0061")
 					(unit 1)
 				)
 			)
@@ -10280,7 +11180,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "38a03ce9-452f-514d-b2f4-f94e58cfc445")
-		(property "Reference" "#PWR0087"
+		(property "Reference" "#PWR0082"
 			(at 50.8 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -10340,7 +11240,125 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0087")
+					(reference "#PWR0082")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Shunt")
+		(at 323.85 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3a8784ea-ea19-56a0-b804-48cca22c817a")
+		(property "Reference" "R11"
+			(at 319.406 158.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10m"
+			(at 319.406 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:R_1206_Kelvin"
+			(at 322.072 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 323.85 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Shunt resistor with Kelvin connections"
+			(at 323.85 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C188070"
+			(at 323.85 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "10 mOhm 1% 1W 1206 shunt"
+			(at 323.85 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "+3.3V shunt, Kelvin"
+			(at 323.85 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "15c259d9-d3f3-5c4b-b8ea-06dbcec95363")
+		)
+		(pin "2"
+			(uuid "c849f05d-a77f-539e-9ff7-e42f6133ebd7")
+		)
+		(pin "3"
+			(uuid "cd6a5a49-5961-57fd-b81f-f54447f7f982")
+		)
+		(pin "4"
+			(uuid "040ea294-2b48-550c-91f6-e6a6ca256766")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "R11")
 					(unit 1)
 				)
 			)
@@ -10464,7 +11482,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3b99a2af-3c17-5978-ae3a-e30ad025ffe5")
-		(property "Reference" "#PWR0021"
+		(property "Reference" "#PWR0018"
 			(at 234.95 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -10524,7 +11542,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0021")
+					(reference "#PWR0018")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "console_server:+3V3_MCU")
+		(at 250.19 35.56 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3bd929c4-d524-5454-8919-7000638f9dc3")
+		(property "Reference" "#PWR0090"
+			(at 250.19 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3_MCU"
+			(at 250.19 32.004 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 250.19 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 250.19 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3_MCU\""
+			(at 250.19 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f8028d36-01c3-52d3-9347-feb29568dd0c")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0090")
 					(unit 1)
 				)
 			)
@@ -10632,6 +11727,120 @@
 		)
 	)
 	(symbol
+		(lib_id "Sensor_Energy:INA228")
+		(at 214.63 54.61 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3e29f17f-7653-5344-82e0-554ba8466b7d")
+		(property "Reference" "U35"
+			(at 208.28 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "INA237AIDGSR"
+			(at 218.44 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+			(at 234.95 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ina228.pdf"
+			(at 223.52 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-85V) with I2C, SMBus-, and PMBus-Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)"
+			(at 214.63 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2864837"
+			(at 214.63 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f44e02f7-b033-511d-95db-06dcaeea367a")
+		)
+		(pin "2"
+			(uuid "d153fb31-dcda-5102-8cf2-38f923fa837f")
+		)
+		(pin "3"
+			(uuid "0fee9a43-c342-51af-8bea-121578211b3c")
+		)
+		(pin "4"
+			(uuid "c3166f73-6abd-5ed8-815c-62f18d2c9f09")
+		)
+		(pin "5"
+			(uuid "9a4ed975-41f7-5c1c-88e7-4e3a3a8e3ca8")
+		)
+		(pin "6"
+			(uuid "e71f3f80-260e-5c4a-a2e5-3774bba32a7b")
+		)
+		(pin "7"
+			(uuid "7752fcea-fd4c-5a0c-8974-8dddffad58e8")
+		)
+		(pin "8"
+			(uuid "59bdfa62-c954-5323-8092-7d198e5ffb40")
+		)
+		(pin "9"
+			(uuid "33df0409-7a06-5f41-9aa9-979ba8b1a639")
+		)
+		(pin "10"
+			(uuid "eab87366-7ec3-55c0-99c0-61756c0839ff")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "U35")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+24V")
 		(at 299.72 93.98 0)
 		(unit 1)
@@ -10642,7 +11851,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3f3debe8-e78c-53e3-ac3e-8dd97b4b6ee7")
-		(property "Reference" "#PWR0077"
+		(property "Reference" "#PWR0072"
 			(at 299.72 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -10702,7 +11911,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0077")
+					(reference "#PWR0072")
 					(unit 1)
 				)
 			)
@@ -10719,7 +11928,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3f6d72ab-c246-5f45-aa8f-b6f1b3a0dda6")
-		(property "Reference" "#PWR0047"
+		(property "Reference" "#PWR0044"
 			(at 387.35 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -10779,7 +11988,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0047")
+					(reference "#PWR0044")
 					(unit 1)
 				)
 			)
@@ -10796,7 +12005,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "40ed5db4-3b4d-5181-b16a-b7fdefe15f64")
-		(property "Reference" "#PWR0050"
+		(property "Reference" "#PWR0047"
 			(at 168.91 187.96 90)
 			(hide yes)
 			(show_name no)
@@ -10856,7 +12065,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0050")
+					(reference "#PWR0047")
 					(unit 1)
 				)
 			)
@@ -11044,7 +12253,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "44ded396-4360-5e53-91d5-f56b13b7446f")
-		(property "Reference" "#PWR0019"
+		(property "Reference" "#PWR0016"
 			(at 219.71 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -11104,7 +12313,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0019")
+					(reference "#PWR0016")
 					(unit 1)
 				)
 			)
@@ -11198,7 +12407,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4a69f032-4de4-58d0-a335-55a01b5a210d")
-		(property "Reference" "#PWR0036"
+		(property "Reference" "#PWR0033"
 			(at 270.51 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -11258,7 +12467,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0036")
+					(reference "#PWR0033")
 					(unit 1)
 				)
 			)
@@ -11275,7 +12484,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4b425ec7-dfc9-5517-a892-f90b980f1389")
-		(property "Reference" "#PWR0078"
+		(property "Reference" "#PWR0073"
 			(at 299.72 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -11335,7 +12544,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0078")
+					(reference "#PWR0073")
 					(unit 1)
 				)
 			)
@@ -11352,7 +12561,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4c3a6049-08be-5c7f-8719-d669ac42416a")
-		(property "Reference" "#PWR0046"
+		(property "Reference" "#PWR0043"
 			(at 372.11 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -11412,7 +12621,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0046")
+					(reference "#PWR0043")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 323.85 167.64 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4cee0f9f-9308-550a-8bcd-20c33ad1c65c")
+		(property "Reference" "#PWR0050"
+			(at 323.85 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 323.85 171.196 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 323.85 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 323.85 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 323.85 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7f1015b3-4f19-58c5-81e8-663bb000e346")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0050")
 					(unit 1)
 				)
 			)
@@ -11620,7 +12906,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "52183493-3e60-5cb8-a2ab-b11eff02d4d8")
-		(property "Reference" "#PWR0059"
+		(property "Reference" "#PWR0055"
 			(at 317.5 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -11680,7 +12966,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0059")
+					(reference "#PWR0055")
 					(unit 1)
 				)
 			)
@@ -11952,7 +13238,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "545c96d7-bfca-54f6-af1c-b3686199363c")
-		(property "Reference" "#PWR0090"
+		(property "Reference" "#PWR0085"
 			(at 88.9 279.4 0)
 			(hide yes)
 			(show_name no)
@@ -12012,7 +13298,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0090")
+					(reference "#PWR0085")
 					(unit 1)
 				)
 			)
@@ -12106,7 +13392,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "55038521-a7e5-53e5-8d2f-bcb61659ef30")
-		(property "Reference" "#PWR0074"
+		(property "Reference" "#PWR0069"
 			(at 157.48 280.67 0)
 			(hide yes)
 			(show_name no)
@@ -12166,7 +13452,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0074")
+					(reference "#PWR0069")
 					(unit 1)
 				)
 			)
@@ -12388,7 +13674,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "584eecbb-fd98-54d4-a51c-f19e772eac8b")
-		(property "Reference" "#PWR0033"
+		(property "Reference" "#PWR0030"
 			(at 182.88 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -12448,7 +13734,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0033")
+					(reference "#PWR0030")
 					(unit 1)
 				)
 			)
@@ -12465,7 +13751,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5865c236-0772-5d11-bc17-93ed9760609c")
-		(property "Reference" "#PWR0085"
+		(property "Reference" "#PWR0080"
 			(at 25.4 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -12525,7 +13811,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0085")
+					(reference "#PWR0080")
 					(unit 1)
 				)
 			)
@@ -12727,7 +14013,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5a63389c-4150-54a5-a06d-aba372f04cef")
-		(property "Reference" "#PWR0042"
+		(property "Reference" "#PWR0039"
 			(at 314.96 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -12787,84 +14073,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0042")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+24V")
-		(at 167.64 67.31 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5b6ed500-570a-539f-9907-52b301f0a5de")
-		(property "Reference" "#PWR0012"
-			(at 163.83 67.31 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+24V"
-			(at 173.84 67.31 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 167.64 67.31 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 167.64 67.31 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+24V\""
-			(at 167.64 67.31 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f03a3a75-01b5-524b-ad1f-2945bb069ae7")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0012")
+					(reference "#PWR0039")
 					(unit 1)
 				)
 			)
@@ -13059,7 +14268,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5f8f9be2-f801-59f7-812c-a2d40ec3ee9f")
-		(property "Reference" "#PWR0063"
+		(property "Reference" "#PWR0058"
 			(at 363.22 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -13119,7 +14328,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0063")
+					(reference "#PWR0058")
 					(unit 1)
 				)
 			)
@@ -13349,7 +14558,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "613a48f8-850d-55db-aac0-f323d2881690")
-		(property "Reference" "#PWR0028"
+		(property "Reference" "#PWR0025"
 			(at 81.28 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -13409,7 +14618,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0028")
+					(reference "#PWR0025")
 					(unit 1)
 				)
 			)
@@ -13639,7 +14848,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "65d9f426-cd28-5765-8b3e-7d24a383b39a")
-		(property "Reference" "#PWR0026"
+		(property "Reference" "#PWR0023"
 			(at 50.8 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -13699,7 +14908,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0026")
+					(reference "#PWR0023")
 					(unit 1)
 				)
 			)
@@ -13969,7 +15178,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "68f605d3-01ce-5537-ae00-6be213d85482")
-		(property "Reference" "#PWR0083"
+		(property "Reference" "#PWR0078"
 			(at 340.36 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -14029,84 +15238,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0083")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+24V")
-		(at 175.26 101.6 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "6962c6c4-434c-5694-bd56-621bd48eeb2b")
-		(property "Reference" "#PWR0014"
-			(at 175.26 97.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+24V"
-			(at 175.26 105.156 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 175.26 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 175.26 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+24V\""
-			(at 175.26 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ea9c6ae8-f98c-51d6-8ffc-b5dd01c6dd63")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0014")
+					(reference "#PWR0078")
 					(unit 1)
 				)
 			)
@@ -14266,6 +15398,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 214.63 72.39 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "70d41d48-b751-5b32-a042-2b6b463c5525")
+		(property "Reference" "#PWR0089"
+			(at 214.63 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 214.63 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 214.63 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 214.63 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 214.63 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "829545bd-976b-5f48-b003-72506df80e60")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0089")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 151.13 250.19 0)
 		(unit 1)
@@ -14377,7 +15586,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "75a20fa6-5847-5aca-86f5-b277d0b4cf7b")
-		(property "Reference" "#PWR0079"
+		(property "Reference" "#PWR0074"
 			(at 309.88 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -14437,7 +15646,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0079")
+					(reference "#PWR0074")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 299.72 167.64 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7a779fdc-74f8-54c6-ab61-8e8f2c4e600f")
+		(property "Reference" "#PWR0049"
+			(at 299.72 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 299.72 171.196 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 299.72 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 299.72 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6a09727f-62b0-5042-b2a8-e5352b574d5d")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0049")
 					(unit 1)
 				)
 			)
@@ -14833,7 +16119,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7d548c3c-5fa5-5cfe-9fd6-fea3c14cf5fb")
-		(property "Reference" "#PWR0032"
+		(property "Reference" "#PWR0029"
 			(at 172.72 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -14893,7 +16179,108 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0032")
+					(reference "#PWR0029")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 250.19 41.91 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7dd875fd-89a2-58c5-9874-5b7277ce87e7")
+		(property "Reference" "C175"
+			(at 255.184 40.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 255.734 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 251.1552 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 250.19 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 250.19 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 250.19 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "50V X7R"
+			(at 250.19 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d713d3f0-c9f0-5b41-8292-8b90d67bfb4f")
+		)
+		(pin "2"
+			(uuid "1f9c158b-8d13-52cf-ab12-590010a97832")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "C175")
 					(unit 1)
 				)
 			)
@@ -14910,7 +16297,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7faf2964-80dc-545a-a4b1-81da03860186")
-		(property "Reference" "#PWR0067"
+		(property "Reference" "#PWR0062"
 			(at 105.41 247.65 0)
 			(hide yes)
 			(show_name no)
@@ -14970,7 +16357,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0067")
+					(reference "#PWR0062")
 					(unit 1)
 				)
 			)
@@ -14987,7 +16374,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "86b707b9-a896-54b2-98aa-3bab4b4d93f8")
-		(property "Reference" "#PWR0030"
+		(property "Reference" "#PWR0027"
 			(at 152.4 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -15047,119 +16434,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0030")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 314.96 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "86ccc57e-9160-55d9-893a-df2e38d27349")
-		(property "Reference" "R11"
-			(at 319.404 158.75 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10m"
-			(at 319.404 161.29 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
-			(at 313.182 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 314.96 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 314.96 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C188070"
-			(at 314.96 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Spec" "10 mOhm 1% 1W 1206 shunt"
-			(at 314.96 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Note" "+3.3V shunt"
-			(at 314.96 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d341f706-9db4-583b-8a32-f82bdddc6894")
-		)
-		(pin "2"
-			(uuid "49f36165-2d41-5b64-b144-59fd834c3591")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "R11")
+					(reference "#PWR0027")
 					(unit 1)
 				)
 			)
@@ -15176,7 +16451,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "891448ff-1fbe-5a8a-9996-d0d818427c55")
-		(property "Reference" "#PWR0089"
+		(property "Reference" "#PWR0084"
 			(at 76.2 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -15236,7 +16511,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0089")
+					(reference "#PWR0084")
 					(unit 1)
 				)
 			)
@@ -15253,7 +16528,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8a926923-b07e-57ea-b152-841ace7cd1c9")
-		(property "Reference" "#PWR0023"
+		(property "Reference" "#PWR0020"
 			(at 20.32 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -15313,7 +16588,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0023")
+					(reference "#PWR0020")
 					(unit 1)
 				)
 			)
@@ -15431,7 +16706,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8b907f12-e7a1-5263-988c-bd9a9ad7d087")
-		(property "Reference" "#PWR0076"
+		(property "Reference" "#PWR0071"
 			(at 323.85 69.85 90)
 			(hide yes)
 			(show_name no)
@@ -15491,7 +16766,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0076")
+					(reference "#PWR0071")
 					(unit 1)
 				)
 			)
@@ -15508,7 +16783,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8c9ce565-1fca-5906-a38e-b24699d77cb3")
-		(property "Reference" "#PWR0075"
+		(property "Reference" "#PWR0070"
 			(at 336.55 69.85 90)
 			(hide yes)
 			(show_name no)
@@ -15568,7 +16843,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0075")
+					(reference "#PWR0070")
 					(unit 1)
 				)
 			)
@@ -15662,7 +16937,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8d172bc5-8459-53b7-aec1-37c61e640bcc")
-		(property "Reference" "#PWR0013"
+		(property "Reference" "#PWR0012"
 			(at 149.86 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -15722,7 +16997,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0013")
+					(reference "#PWR0012")
 					(unit 1)
 				)
 			)
@@ -15739,7 +17014,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "901db740-4eea-5bba-afee-de89cf58ba50")
-		(property "Reference" "#PWR0088"
+		(property "Reference" "#PWR0083"
 			(at 63.5 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -15799,7 +17074,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0088")
+					(reference "#PWR0083")
 					(unit 1)
 				)
 			)
@@ -15816,7 +17091,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "915f2a76-8db0-51b5-81ee-80469481f0e6")
-		(property "Reference" "#PWR0039"
+		(property "Reference" "#PWR0036"
 			(at 240.03 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -15876,7 +17151,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0039")
+					(reference "#PWR0036")
 					(unit 1)
 				)
 			)
@@ -15893,7 +17168,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "92568ff3-b1a6-50fa-b631-a20c2c1468b0")
-		(property "Reference" "#PWR0080"
+		(property "Reference" "#PWR0075"
 			(at 320.04 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -15953,7 +17228,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0080")
+					(reference "#PWR0075")
 					(unit 1)
 				)
 			)
@@ -15970,7 +17245,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "92b56fc6-dea1-5f42-baed-c31593da9bf9")
-		(property "Reference" "#PWR0022"
+		(property "Reference" "#PWR0019"
 			(at 69.85 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -16030,7 +17305,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0022")
+					(reference "#PWR0019")
 					(unit 1)
 				)
 			)
@@ -16139,7 +17414,7 @@
 	)
 	(symbol
 		(lib_id "console_server:+3V3_MCU")
-		(at 335.28 153.67 0)
+		(at 354.33 153.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16148,8 +17423,8 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "947c8b0d-36be-5b73-8ab4-56324a91dfb2")
-		(property "Reference" "#PWR0056"
-			(at 335.28 157.48 0)
+		(property "Reference" "#PWR0053"
+			(at 354.33 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16160,7 +17435,7 @@
 			)
 		)
 		(property "Value" "+3V3_MCU"
-			(at 335.28 150.114 0)
+			(at 354.33 150.114 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16170,7 +17445,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 335.28 153.67 0)
+			(at 354.33 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16181,7 +17456,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 335.28 153.67 0)
+			(at 354.33 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16192,7 +17467,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3_MCU\""
-			(at 335.28 153.67 0)
+			(at 354.33 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16208,7 +17483,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0056")
+					(reference "#PWR0053")
 					(unit 1)
 				)
 			)
@@ -16326,7 +17601,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a0c9bcbc-1eee-5f12-a367-fc4331437cd4")
-		(property "Reference" "#PWR0031"
+		(property "Reference" "#PWR0028"
 			(at 162.56 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -16386,7 +17661,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0031")
+					(reference "#PWR0028")
 					(unit 1)
 				)
 			)
@@ -16874,6 +18149,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 250.19 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a8300186-6023-55f6-9222-26972eef0e7d")
+		(property "Reference" "#PWR0091"
+			(at 250.19 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 250.19 52.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 250.19 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 250.19 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 250.19 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f0617d3f-c269-5de1-a2a0-5cb26bca0c9f")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0091")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:D_Schottky")
 		(at 125.73 214.63 90)
 		(unit 1)
@@ -17075,7 +18427,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ab3c59f6-8eef-57d0-b145-03bf6c27b09a")
-		(property "Reference" "#PWR0020"
+		(property "Reference" "#PWR0017"
 			(at 219.71 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -17135,7 +18487,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0020")
+					(reference "#PWR0017")
 					(unit 1)
 				)
 			)
@@ -17422,83 +18774,6 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 347.98 186.69 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ad8254ed-421f-5f63-872e-ee51a4fae199")
-		(property "Reference" "#PWR0062"
-			(at 351.79 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3.3V"
-			(at 341.23 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 347.98 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 347.98 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 347.98 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4d1eb178-ede9-5338-95c3-d2f0d3febe29")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0062")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3.3V")
 		(at 135.89 243.84 0)
 		(unit 1)
 		(body_style 1)
@@ -17508,7 +18783,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "af6554b8-bf8c-5d33-ba73-c7036c330281")
-		(property "Reference" "#PWR0071"
+		(property "Reference" "#PWR0066"
 			(at 135.89 247.65 0)
 			(hide yes)
 			(show_name no)
@@ -17568,7 +18843,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0071")
+					(reference "#PWR0066")
 					(unit 1)
 				)
 			)
@@ -17576,7 +18851,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 325.12 166.37 0)
+		(at 344.17 166.37 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17585,8 +18860,8 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b047bd8f-7a72-59a3-857d-086a2e06ab5a")
-		(property "Reference" "#PWR0055"
-			(at 325.12 172.72 0)
+		(property "Reference" "#PWR0052"
+			(at 344.17 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17597,7 +18872,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 325.12 170.18 0)
+			(at 344.17 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17607,7 +18882,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 325.12 166.37 0)
+			(at 344.17 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17618,7 +18893,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 166.37 0)
+			(at 344.17 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17629,7 +18904,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 325.12 166.37 0)
+			(at 344.17 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17645,7 +18920,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0055")
+					(reference "#PWR0052")
 					(unit 1)
 				)
 			)
@@ -17754,7 +19029,7 @@
 	)
 	(symbol
 		(lib_id "console_server:+3V3_MCU")
-		(at 325.12 153.67 0)
+		(at 344.17 153.67 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17763,8 +19038,8 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b8569b43-d0c5-5ebc-91b2-f91e4bcb563b")
-		(property "Reference" "#PWR0054"
-			(at 325.12 157.48 0)
+		(property "Reference" "#PWR0051"
+			(at 344.17 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17775,7 +19050,7 @@
 			)
 		)
 		(property "Value" "+3V3_MCU"
-			(at 325.12 150.114 0)
+			(at 344.17 150.114 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17785,7 +19060,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 325.12 153.67 0)
+			(at 344.17 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17796,7 +19071,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 153.67 0)
+			(at 344.17 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17807,7 +19082,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3V3_MCU\""
-			(at 325.12 153.67 0)
+			(at 344.17 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17823,7 +19098,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0054")
+					(reference "#PWR0051")
 					(unit 1)
 				)
 			)
@@ -17907,6 +19182,201 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Shunt")
+		(at 299.72 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "baba2f72-93a5-5a91-b7ee-fe279f252195")
+		(property "Reference" "R10"
+			(at 295.276 158.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "5m"
+			(at 295.826 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:R_2512_Kelvin"
+			(at 297.942 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Shunt resistor with Kelvin connections"
+			(at 299.72 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C393074"
+			(at 299.72 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "5 mOhm 1% 3W 2512 shunt"
+			(at 299.72 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "+5V shunt, Kelvin"
+			(at 299.72 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2978b26e-8640-5260-a0a2-7d627a4e8abe")
+		)
+		(pin "2"
+			(uuid "134ddc70-3e28-5219-835d-8613401807b5")
+		)
+		(pin "3"
+			(uuid "e9bd5d0f-728b-5b8b-8d0b-ba4241498150")
+		)
+		(pin "4"
+			(uuid "62cd31e2-3abd-52a4-bd8b-3ccf87143702")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "R10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "console_server:+3V3_MCU")
+		(at 214.63 36.83 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bc91505d-662c-5a52-911d-d009554a5d06")
+		(property "Reference" "#PWR0088"
+			(at 214.63 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3_MCU"
+			(at 214.63 33.274 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 214.63 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 214.63 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3_MCU\""
+			(at 214.63 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9cc21891-1277-54cb-b822-fa61559787d8")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "#PWR0088")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 71.12 220.98 0)
 		(unit 1)
@@ -17917,7 +19387,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bcd89bd2-0321-55d3-83e4-869b315a0b17")
-		(property "Reference" "#PWR0027"
+		(property "Reference" "#PWR0024"
 			(at 71.12 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -17977,7 +19447,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0027")
+					(reference "#PWR0024")
 					(unit 1)
 				)
 			)
@@ -18095,7 +19565,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c0b42abc-75a3-5637-85b0-b68d4631fb74")
-		(property "Reference" "#PWR0070"
+		(property "Reference" "#PWR0065"
 			(at 127 280.67 0)
 			(hide yes)
 			(show_name no)
@@ -18155,84 +19625,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0070")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 302.26 186.69 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c1a1a62d-9171-530e-8291-457ea231dcc7")
-		(property "Reference" "#PWR0058"
-			(at 306.07 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 296.61 186.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 302.26 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 302.26 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 302.26 186.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "01c0209e-b553-53b5-8c20-ad0206020e89")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0058")
+					(reference "#PWR0065")
 					(unit 1)
 				)
 			)
@@ -18249,7 +19642,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c2bc7be2-4498-56a5-8c19-161267ccd064")
-		(property "Reference" "#PWR0069"
+		(property "Reference" "#PWR0064"
 			(at 120.65 247.65 0)
 			(hide yes)
 			(show_name no)
@@ -18309,7 +19702,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0069")
+					(reference "#PWR0064")
 					(unit 1)
 				)
 			)
@@ -18706,7 +20099,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cd62f2f0-0e24-5a37-ab3e-4d67aa0c96cb")
-		(property "Reference" "#PWR0064"
+		(property "Reference" "#PWR0059"
 			(at 363.22 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -18766,7 +20159,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0064")
+					(reference "#PWR0059")
 					(unit 1)
 				)
 			)
@@ -18860,7 +20253,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ce2abc6c-d069-5ef6-a437-ccb0f820926a")
-		(property "Reference" "#PWR0084"
+		(property "Reference" "#PWR0079"
 			(at 340.36 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -18920,7 +20313,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0084")
+					(reference "#PWR0079")
 					(unit 1)
 				)
 			)
@@ -18937,7 +20330,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cf8d0eca-e413-5e85-b1b0-b74414ec0316")
-		(property "Reference" "#PWR0068"
+		(property "Reference" "#PWR0063"
 			(at 111.76 280.67 0)
 			(hide yes)
 			(show_name no)
@@ -18997,7 +20390,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0068")
+					(reference "#PWR0063")
 					(unit 1)
 				)
 			)
@@ -19099,118 +20492,6 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
 					(reference "C6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 304.8 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d08a9426-2820-56fd-a0cb-b4b5b39b7473")
-		(property "Reference" "R10"
-			(at 309.244 158.75 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "5m"
-			(at 308.694 161.29 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
-			(at 303.022 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 304.8 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 304.8 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C393074"
-			(at 304.8 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Spec" "5 mOhm 1% 3W 2512 shunt"
-			(at 304.8 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Note" "+5V shunt"
-			(at 304.8 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "241f0abc-872d-50df-a649-68a84ef5ee19")
-		)
-		(pin "2"
-			(uuid "e4d23b66-6c98-5a16-a0a4-5fa8a0fafdbb")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "R10")
 					(unit 1)
 				)
 			)
@@ -19340,7 +20621,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d1afc974-9b83-5886-9f35-c330f5509b2b")
-		(property "Reference" "#PWR0048"
+		(property "Reference" "#PWR0045"
 			(at 133.35 187.96 90)
 			(hide yes)
 			(show_name no)
@@ -19400,7 +20681,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0048")
+					(reference "#PWR0045")
 					(unit 1)
 				)
 			)
@@ -19711,7 +20992,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 335.28 166.37 0)
+		(at 354.33 166.37 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19720,8 +21001,8 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d7d3c4f8-a53c-501b-899a-6ae726760bfe")
-		(property "Reference" "#PWR0057"
-			(at 335.28 172.72 0)
+		(property "Reference" "#PWR0054"
+			(at 354.33 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19732,7 +21013,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 335.28 170.18 0)
+			(at 354.33 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19742,7 +21023,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 335.28 166.37 0)
+			(at 354.33 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19753,7 +21034,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 335.28 166.37 0)
+			(at 354.33 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19764,7 +21045,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 335.28 166.37 0)
+			(at 354.33 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19780,7 +21061,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0057")
+					(reference "#PWR0054")
 					(unit 1)
 				)
 			)
@@ -19797,7 +21078,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d9320030-6b1a-5fa4-aa04-7103d933ccee")
-		(property "Reference" "#PWR0017"
+		(property "Reference" "#PWR0014"
 			(at 209.55 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -19857,7 +21138,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0017")
+					(reference "#PWR0014")
 					(unit 1)
 				)
 			)
@@ -19874,7 +21155,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "da9cb0cb-c2c8-56b9-8bdd-49986e8efa1a")
-		(property "Reference" "#PWR0041"
+		(property "Reference" "#PWR0038"
 			(at 270.51 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -19934,7 +21215,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0041")
+					(reference "#PWR0038")
 					(unit 1)
 				)
 			)
@@ -19942,7 +21223,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 335.28 160.02 0)
+		(at 354.33 160.02 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19952,7 +21233,7 @@
 		(dnp no)
 		(uuid "ddf1905e-6f61-5efe-a7b3-60cc862f7fc8")
 		(property "Reference" "C21"
-			(at 339.724 158.75 0)
+			(at 358.774 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19962,7 +21243,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 340.824 161.29 0)
+			(at 359.874 161.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19972,7 +21253,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 336.2452 163.83 0)
+			(at 355.2952 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19983,7 +21264,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 335.28 160.02 0)
+			(at 354.33 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19994,7 +21275,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 335.28 160.02 0)
+			(at 354.33 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20005,7 +21286,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 335.28 160.02 0)
+			(at 354.33 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20016,7 +21297,7 @@
 			)
 		)
 		(property "Spec" "50V X7R"
-			(at 335.28 160.02 0)
+			(at 354.33 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20052,7 +21333,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dfbae475-c1a4-561d-986e-248ffbfc0252")
-		(property "Reference" "#PWR0035"
+		(property "Reference" "#PWR0032"
 			(at 208.28 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -20112,7 +21393,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0035")
+					(reference "#PWR0032")
 					(unit 1)
 				)
 			)
@@ -20129,7 +21410,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e0462098-82f1-5832-833e-4366ec1c6146")
-		(property "Reference" "#PWR0045"
+		(property "Reference" "#PWR0042"
 			(at 361.95 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -20189,84 +21470,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0045")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3.3V")
-		(at 314.96 166.37 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e0b56ea5-e9d8-5554-b714-3b9e4fc689a7")
-		(property "Reference" "#PWR0053"
-			(at 314.96 162.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3.3V"
-			(at 314.96 169.926 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 314.96 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 314.96 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 314.96 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9a281822-57f7-501d-80aa-1cd47afacac0")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0053")
+					(reference "#PWR0042")
 					(unit 1)
 				)
 			)
@@ -20283,7 +21487,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e1335743-ca38-5ec4-b671-771fae383628")
-		(property "Reference" "#PWR0061"
+		(property "Reference" "#PWR0057"
 			(at 339.09 189.23 90)
 			(hide yes)
 			(show_name no)
@@ -20343,7 +21547,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0061")
+					(reference "#PWR0057")
 					(unit 1)
 				)
 			)
@@ -20360,7 +21564,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e27428da-e540-5e63-8d2a-6c720442c8a7")
-		(property "Reference" "#PWR0051"
+		(property "Reference" "#PWR0048"
 			(at 179.07 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -20420,7 +21624,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0051")
+					(reference "#PWR0048")
 					(unit 1)
 				)
 			)
@@ -20437,7 +21641,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e275a6a6-ddaa-5786-8edc-96bc7a267d0d")
-		(property "Reference" "#PWR0081"
+		(property "Reference" "#PWR0076"
 			(at 330.2 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -20497,7 +21701,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0081")
+					(reference "#PWR0076")
 					(unit 1)
 				)
 			)
@@ -20891,6 +22095,124 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
 					(reference "U9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Shunt")
+		(at 165.1 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e6a92848-e5fd-598e-8e56-eb16d52f362f")
+		(property "Reference" "R68"
+			(at 160.656 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10m"
+			(at 160.656 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:R_1206_Kelvin"
+			(at 163.322 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Shunt resistor with Kelvin connections"
+			(at 165.1 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C188070"
+			(at 165.1 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "10 mOhm 1% 1W 1206 shunt"
+			(at 165.1 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Note" "+24V input shunt, Kelvin"
+			(at 165.1 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c1ff00d6-f7c6-5156-968e-1d04ece77846")
+		)
+		(pin "2"
+			(uuid "fa01a493-31ee-54bb-89b1-c8b46c0d3bbe")
+		)
+		(pin "3"
+			(uuid "4f4aff81-0a19-53ff-b9dd-3989d54e0f82")
+		)
+		(pin "4"
+			(uuid "a06c4204-37da-5f06-8104-8e1eca1c899a")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
+					(reference "R68")
 					(unit 1)
 				)
 			)
@@ -21406,7 +22728,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f241e3ba-5cd7-5588-b294-56fb21768634")
-		(property "Reference" "#PWR0073"
+		(property "Reference" "#PWR0068"
 			(at 151.13 247.65 0)
 			(hide yes)
 			(show_name no)
@@ -21466,7 +22788,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0073")
+					(reference "#PWR0068")
 					(unit 1)
 				)
 			)
@@ -21560,7 +22882,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fa0e7657-25b3-59ef-a4a8-1e9538646be1")
-		(property "Reference" "#PWR0043"
+		(property "Reference" "#PWR0040"
 			(at 341.63 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -21620,7 +22942,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0043")
+					(reference "#PWR0040")
 					(unit 1)
 				)
 			)
@@ -21637,7 +22959,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "faf3752b-64d6-55fd-80db-673f15ed7616")
-		(property "Reference" "#PWR0086"
+		(property "Reference" "#PWR0081"
 			(at 38.1 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -21697,7 +23019,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/de399430-edef-5614-8a45-b0f690a76711"
-					(reference "#PWR0086")
+					(reference "#PWR0081")
 					(unit 1)
 				)
 			)

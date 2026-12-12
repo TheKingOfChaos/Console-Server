@@ -411,6 +411,10 @@
       },
       {
         "netclass": "HV_24V",
+        "pattern": "*/24V_REV"
+      },
+      {
+        "netclass": "HV_24V",
         "pattern": "*/SW3"
       },
       {

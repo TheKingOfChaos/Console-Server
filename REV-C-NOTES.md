@@ -2,6 +2,10 @@
 
 Changes for the next board revision, found while bringing up Rev B board 1 (December 2026).
 
+**Status (2026-12-12): items 1-3 are in the Rev C design files on branch `rev-c`.** See "What changed in Rev C"
+in the README. Item 2 uses an INA237AIDGSR (pin-compatible with the INA228, which had no stock anywhere) at 0x42.
+Still open: the firmware for the 24 V current reading, the R10/R11 mV measurement on board 1, and the Pi 5 power issue.
+
 ## Hardware changes
 
 ### 1. Program the ATtiny from the Pi (UPDI on a spare Pi UART)

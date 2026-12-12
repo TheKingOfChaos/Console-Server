@@ -103,14 +103,14 @@ flag(pw, 'GND', 110, 60)
 # fuse, FET, gate clamp
 pw.add('Device:Fuse', (130, 70), 'F2', '0468002.NRHF', {'1': '+24V_RAW', '2': '24V_FUSED'},
        fp='Fuse:Fuse_1206_3216Metric', fields=flds('F:0468002', Note='2 A time-lag 63 V DC, I2t 0.506 A2s'))
-pw.add('console_server:IRFR5305', (160, 70), 'Q2', 'IRFR5305TRPBF', {'1': 'Q2_GATE', '2': '24V_FUSED', '3': '+24V'},
+pw.add('console_server:IRFR5305', (160, 70), 'Q2', 'IRFR5305TRPBF', {'1': 'Q2_GATE', '2': '24V_FUSED', '3': '24V_REV'},
        rot=90, fp='console_server:TO-252-3_L6.5-W6.1-P4.58-LS9.9-BR',
        fields=flds('Q:IRFR5305', Note='P-ch 55 V 65 mOhm; drain to input'))
 r = Row(pw, 150, 100)
 r.R('10k', 'Q2_GATE', 'GND', ref='R34')
-pw.add('Device:D_Zener', (175, 95), 'D4', 'BZT52C15', {'1': '+24V', '2': 'Q2_GATE'}, rot=90, fp=FP['SOD123'],
+pw.add('Device:D_Zener', (175, 95), 'D4', 'BZT52C15', {'1': '24V_REV', '2': 'Q2_GATE'}, rot=90, fp=FP['SOD123'],
        fields=flds('D:BZT52C15', Note='15 V gate clamp, cathode to source'))
-pw.add('Diode:SMAJ26A', (195, 95), 'D3', 'SMAJ26A', {'1': '+24V', '2': 'GND'}, rot=90,
+pw.add('Diode:SMAJ26A', (195, 95), 'D3', 'SMAJ26A', {'1': '24V_REV', '2': 'GND'}, rot=90,
        fields=flds('D:SMAJ26A', Note='26 V standoff, 42.1 V max clamp'))
 r = Row(pw, 210, 95)
 r.CP('100uF', '+24V', 'GND', 'C:100uF63', 'Capacitor_SMD:CP_Elec_10x10.5', ref='C46')
@@ -186,13 +186,18 @@ flag(pw, '+3V3_BUCK', 175, 205)
 # current sense: shunt between buck output and rail, INA219 on the MCU's private I2C bus
 pw.text('RAIL CURRENT SENSE (Rev B)\nINA219 on INA_SDA/INA_SCL (MCU bus, powered from +3V3_MCU).\n'
         'U23 0x40: 5 mOhm on +5V (25 mV at 5 A). U24 0x41: 10 mOhm on +3.3V.\n'
-        'Buck feedback is taken BEFORE the shunt; Kelvin IN+/IN- from the shunt pads.', (318, 134), 1.27)
-r = Row(pw, 305, 160)
-r.R('5m', '+5V_BUCK', '+5V', key='R:5m2512', fp='Resistor_SMD:R_2512_6332Metric', extra={'Note': '+5V shunt'})
-r.R('10m', '+3V3_BUCK', '+3.3V', key='R:10m1206', fp='Resistor_SMD:R_1206_3216Metric', extra={'Note': '+3.3V shunt'})
+        'Buck feedback is taken BEFORE the shunt.\n'
+        'REV C: four-terminal shunt footprints; IN+/IN- are their own nets from the sense pads (Kelvin).', (318, 128), 1.27)
+r = Row(pw, 300, 160)
+for step, (ref, val, hi, sp, sn, lo, key, fp, note) in zip((24, 20), (
+        ('R10', '5m', '+5V_BUCK', 'ISNS5_P', 'ISNS5_N', '+5V', 'R:5m2512', 'R_2512_Kelvin', '+5V shunt, Kelvin'),
+        ('R11', '10m', '+3V3_BUCK', 'ISNS33_P', 'ISNS33_N', '+3.3V', 'R:10m1206', 'R_1206_Kelvin', '+3.3V shunt, Kelvin'))):
+    pw.add('Device:R_Shunt', (r.x, r.y), ref, val, {'1': hi, '2': sp, '3': sn, '4': lo},
+           fp='console_server:' + fp, fields=flds(key, Note=note))
+    r.x += step                       # the 4-pin shunt symbol and its sense labels need the room
 r.C('100nF', '+3V3_MCU', 'GND')
 r.C('100nF', '+3V3_MCU', 'GND')
-for i, (ref, hi, lo, a0) in enumerate((('U23', '+5V_BUCK', '+5V', 'GND'), ('U24', '+3V3_BUCK', '+3.3V', '+3V3_MCU'))):
+for i, (ref, hi, lo, a0) in enumerate((('U23', 'ISNS5_P', 'ISNS5_N', 'GND'), ('U24', 'ISNS33_P', 'ISNS33_N', '+3V3_MCU'))):
     pw.add('Sensor_Energy:INA219AxDCN', (318 + 45 * i, 184), ref, 'INA219AIDCNR',
            {'1': hi, '2': lo, '3': 'GND', '4': '+3V3_MCU', '5': 'INA_SCL', '6': 'INA_SDA', '7': a0, '8': 'GND'},
            fp='Package_TO_SOT_SMD:SOT-23-8', fields=flds('U:INA219'), label_len=5.08)
@@ -230,7 +235,8 @@ pi.text('RASPBERRY PI 40-PIN HEADER  (fit the Pi on ONE board only - nothing in 
         'drop the effective pull-up too low. RESET_REQ is active-high: GPIO17 defaults to pull-down at boot.', (20, 22))
 pi_nets = {str(n): None for n in range(1, 41)}
 pi_nets.update({'1': 'PI3.3', '17': 'PI3.3', '2': 'PI_5V', '4': 'PI_5V', '3': 'PI_SDA', '5': 'PI_SCL', '7': 'ALERT',
-                '8': 'PITXD', '10': 'PIRXD', '11': 'RESET_REQ', '27': 'ID_SD', '28': 'ID_SC'})
+                '8': 'PITXD', '10': 'PIRXD', '11': 'RESET_REQ', '27': 'ID_SD', '28': 'ID_SC',
+                '32': 'UPDI_PITX', '33': 'UPDI'})   # Rev C: second Pi UART programs the ATtiny
 for g in (6, 9, 14, 20, 25, 30, 34, 39):
     pi_nets[str(g)] = 'GND'
 pi.add('Connector_Generic:Conn_02x20_Odd_Even', (80, 110), 'J2', 'RPi GPIO 2x20', pi_nets,
@@ -587,6 +593,29 @@ test_points(ft, 135, 247, [('VCORE', True), ('VCC3', True), ('GND', True)], 'TP:
 test_points(mc, 25, 268, [('ALERT', False), ('RESET_REQ', False), ('FTDI_RST_N', False), ('INA_SDA', False),
                           ('INA_SCL', False)], 'TEST POINTS - link, resets, INA bus')
 test_points(pt, 160, 268, [('GND', True)], 'TP: scope ground near the jacks')
+
+# =====================================================================
+# Rev C additions. Kept AFTER every other symbol on their sheets: symbol UUIDs follow the order
+# of symbols on a sheet, and appending keeps every Rev B part linked to its footprint.
+# =====================================================================
+pw.text('24 V INPUT CURRENT (Rev C)\n'
+        'R68 10 mOhm Kelvin shunt after the reverse block and TVS; U35 INA237 (85 V, 16-bit; INA228 is a\n'
+        'pin-compatible 20-bit drop-in) at 0x42 (A1 = GND, A0 = SDA) on the INA bus. VBUS from the load side.\n'
+        'ADCRANGE = 1 (+-40.96 mV): 4 A full scale. The 47k/4.3k ADC divider stays as a backup reading.', (145, 20), 1.27)
+pw.add('Device:R_Shunt', (165, 48), 'R68', '10m', {'1': '24V_REV', '2': 'ISNS24_P', '3': 'ISNS24_N', '4': '+24V'},
+       fp='console_server:R_1206_Kelvin', fields=flds('R:10m1206', Note='+24V input shunt, Kelvin'))
+pw.add('Sensor_Energy:INA228', (215, 54), 'U35', 'INA237AIDGSR',
+       {'1': 'GND', '2': 'INA_SDA', '3': None, '4': 'INA_SDA', '5': 'INA_SCL', '6': '+3V3_MCU', '7': 'GND',
+        '8': 'ISNS24_N', '9': 'ISNS24_N', '10': 'ISNS24_P'},
+       fp='Package_SO:MSOP-10_3x3mm_P0.5mm', fields=flds('U:INA237'), label_len=5.08)
+r = Row(pw, 250, 42)
+r.C('100nF', '+3V3_MCU', 'GND', ref='C175')
+
+pi.text('UPDI FROM THE PI (Rev C): GPIO12/13 = uart5 on a Pi 4 (dtoverlay=uart5, /dev/ttyAMA5),\n'
+        'uart4 on a Pi 5 (dtoverlay=uart4-pi5). TX through R69 4.7k, RX direct: pymcuprog -t uart.\n'
+        'J7 stays for an external programmer on boards without a Pi.', (20, 200), 1.27)
+r = Row(pi, 40, 228)
+r.R('4.7k', 'UPDI_PITX', 'UPDI', ref='R69', extra={'Note': 'Pi GPIO12 TX to UPDI'})
 
 # =====================================================================
 # Root sheet
