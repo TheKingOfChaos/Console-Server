@@ -1,0 +1,351 @@
+/*
+ * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B.
+ *
+ * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30 + board index from the ID straps
+ *   (board 1 = 0x30, board 2 = 0x31, board 3 = 0x32). 100 kHz. Every read is served from a
+ *   pre-computed register snapshot, so the Pi's BSC (which mishandles clock stretching) never
+ *   waits on a calculation.
+ * - Rail monitoring: +24V on PA4 (ADC, 2.5 V reference, 47k/4.3k divider); +5V and +3.3V voltage
+ *   and current from the two INA219s (U23 at 0x40 on +5V with 5 mOhm, U24 at 0x41 on +3.3V with
+ *   10 mOhm) on a bit-banged I2C bus PA5 (SDA) / PA6 (SCL) with its own 4.7k pull-ups.
+ * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
+ * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the four FT4232H.
+ *   HUB_MR_N (PC0) and FTDI_RST_N (PC1) are open-drain (pulled up on the rails they reset).
+ * - PC2/PC3 (the hub's EEPROM bus) are never driven: the MCU outlives +3.3V by design.
+ * - Heartbeat on the status LED (PA1); debug UART on J19 (TX PB2, RX PB3, 115200 8N1, open-drain
+ *   because the SPARE lines are shared over the board link): a banner at boot, 's' prints status.
+ *
+ * Clock: internal 20 MHz / 2 = 10 MHz (20 MHz needs 4.5 V; we run at 3.3 V). Factory fuses are fine:
+ * do NOT set RSTPINCFG to RESET (PA0 is UPDI; recovering it needs a 12 V pulse).
+ */
+#define F_CPU 10000000UL
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <util/delay.h>
+#include <stdint.h>
+#include <string.h>
+
+#define FW_VERSION      0x01
+#define WHO_AM_I        0xC5
+
+/* ---- register map (16-bit values little-endian) ---- */
+enum {
+    REG_WHO_AM_I    = 0x00,  /* 0xC5 */
+    REG_FW_VERSION  = 0x01,
+    REG_BOARD       = 0x02,  /* bits 1:0 board index from straps (0 = board 1) */
+    REG_STATUS      = 0x03,  /* live status bits, see ST_* */
+    REG_ALERT_LATCH = 0x04,  /* status bits (masked) latched since the last clear */
+    REG_ALERT_MASK  = 0x05,  /* R/W: which status bits drive ALERT; default ST_V24_LOW */
+    REG_V24_MV      = 0x06,  /* u16 */
+    REG_V5_MV       = 0x08,  /* u16, INA219 U23 bus voltage */
+    REG_I5_MA       = 0x0A,  /* s16, U23 shunt current */
+    REG_V33_MV      = 0x0C,  /* u16, INA219 U24 bus voltage */
+    REG_I33_MA      = 0x0E,  /* s16, U24 shunt current */
+    REG_UPTIME_S    = 0x10,  /* u32 */
+    REG_RESETS      = 0x14,  /* number of hub/FTDI resets done (wraps) */
+    REG_RESET_CAUSE = 0x15,  /* RSTCTRL.RSTFR at power-up */
+    REG_CMD         = 0x18,  /* W: command, see CMD_*; reads back the last command done */
+    REG_COUNT       = 0x20
+};
+enum {
+    ST_V24_LOW   = 0x01,  /* +24V < 20.0 V */
+    ST_V24_HIGH  = 0x02,  /* +24V > 28.0 V */
+    ST_V5_BAD    = 0x04,  /* +5V outside 4.75..5.35 V */
+    ST_V33_BAD   = 0x08,  /* +3.3V outside 3.14..3.47 V */
+    ST_INA5_FAIL = 0x10,  /* U23 does not answer */
+    ST_INA33_FAIL= 0x20,  /* U24 does not answer */
+    ST_RESET_REQ = 0x40,  /* RESET_REQ line is high */
+    ST_ALERT     = 0x80   /* ALERT is being pulled low */
+};
+enum {
+    CMD_RESET_ALL  = 0x01,  /* hub + FT4232H */
+    CMD_RESET_HUB  = 0x02,
+    CMD_RESET_FTDI = 0x03,
+    CMD_CLEAR_ALERT= 0x10
+};
+
+/* ---- double-buffered register snapshot served by the TWI interrupt ---- */
+static volatile uint8_t snap[2][REG_COUNT];
+static volatile uint8_t snap_active;          /* buffer new transactions read from */
+static volatile uint8_t twi_buf;              /* buffer the current transaction latched */
+static volatile uint8_t twi_busy;             /* between address match and stop */
+static volatile uint8_t twi_ptr, twi_first, twi_sent;
+static volatile uint8_t pending_cmd, alert_mask = ST_V24_LOW;
+
+/* ---- 1 ms tick ---- */
+static volatile uint32_t ms;
+ISR(TCB0_INT_vect) { TCB0.INTFLAGS = TCB_CAPT_bm; ms++; }
+static uint32_t millis(void) { uint32_t t; cli(); t = ms; sei(); return t; }
+
+/* ---------------------------------------------------------------- TWI target (Pi) */
+ISR(TWI0_TWIS_vect)
+{
+    uint8_t s = TWI0.SSTATUS;
+    if (s & (TWI_COLL_bm | TWI_BUSERR_bm)) {             /* bus trouble: drop the transaction */
+        TWI0.SSTATUS = TWI_COLL_bm | TWI_BUSERR_bm;
+        TWI0.SCTRLB = TWI_SCMD_COMPTRANS_gc;
+        twi_busy = 0;
+        return;
+    }
+    if (s & TWI_APIF_bm) {
+        if (s & TWI_AP_bm) {                                 /* our address (start or repeated start) */
+            twi_buf = snap_active;
+            twi_busy = 1;
+            twi_first = 1;
+            twi_sent = 0;
+            TWI0.SCTRLB = TWI_SCMD_RESPONSE_gc;             /* ACK */
+        } else {                                             /* stop */
+            twi_busy = 0;
+            TWI0.SCTRLB = TWI_SCMD_COMPTRANS_gc;
+        }
+        return;
+    }
+    if (s & TWI_DIF_bm) {
+        if (s & TWI_DIR_bm) {                                /* the Pi reads */
+            if (twi_sent && (s & TWI_RXACK_bm)) {            /* it NACKed the last byte: done */
+                TWI0.SCTRLB = TWI_SCMD_COMPTRANS_gc;
+            } else {
+                uint8_t p = twi_ptr;
+                TWI0.SDATA = (p < REG_COUNT) ? snap[twi_buf][p] : 0xFF;
+                twi_ptr = p + 1;
+                twi_sent = 1;
+                TWI0.SCTRLB = TWI_SCMD_RESPONSE_gc;
+            }
+        } else {                                             /* the Pi writes */
+            uint8_t b = TWI0.SDATA;
+            if (twi_first) {
+                twi_ptr = b;                                 /* first byte sets the register pointer */
+                twi_first = 0;
+            } else {
+                uint8_t p = twi_ptr;
+                if (p == REG_ALERT_MASK) alert_mask = b;
+                else if (p == REG_CMD) pending_cmd = b;
+                twi_ptr = p + 1;
+            }
+            TWI0.SCTRLB = TWI_SCMD_RESPONSE_gc;             /* ACK (ACKACT = 0) */
+        }
+    }
+}
+
+static void twi_target_init(uint8_t addr)
+{
+    TWI0.SADDR = (uint8_t)(addr << 1);
+    TWI0.SCTRLA = TWI_DIEN_bm | TWI_APIEN_bm | TWI_PIEN_bm | TWI_ENABLE_bm;
+}
+
+/* ------------------------------------------------- bit-banged I2C master (INA219 bus PA5/PA6) */
+#define ISDA PIN5_bm
+#define ISCL PIN6_bm
+static inline void sda_lo(void) { PORTA.DIRSET = ISDA; }
+static inline void sda_hi(void) { PORTA.DIRCLR = ISDA; }
+static inline void scl_lo(void) { PORTA.DIRSET = ISCL; }
+static inline void scl_hi(void) { PORTA.DIRCLR = ISCL; _delay_us(1); }
+static inline uint8_t sda_in(void) { return (PORTA.IN & ISDA) != 0; }
+#define HALF() _delay_us(5)                                  /* ~80 kHz */
+
+static void i2c_start(void) { sda_hi(); scl_hi(); HALF(); sda_lo(); HALF(); scl_lo(); }
+static void i2c_stop(void)  { sda_lo(); HALF(); scl_hi(); HALF(); sda_hi(); HALF(); }
+static uint8_t i2c_write(uint8_t b)                          /* returns 1 on ACK */
+{
+    for (uint8_t i = 0; i < 8; i++) {
+        if (b & 0x80) sda_hi(); else sda_lo();
+        b <<= 1;
+        HALF(); scl_hi(); HALF(); scl_lo();
+    }
+    sda_hi(); HALF(); scl_hi(); HALF();
+    uint8_t ack = !sda_in();
+    scl_lo();
+    return ack;
+}
+static uint8_t i2c_read(uint8_t ack)
+{
+    uint8_t b = 0;
+    sda_hi();
+    for (uint8_t i = 0; i < 8; i++) {
+        HALF(); scl_hi(); HALF();
+        b = (uint8_t)((b << 1) | sda_in());
+        scl_lo();
+    }
+    if (ack) sda_lo(); else sda_hi();
+    HALF(); scl_hi(); HALF(); scl_lo(); sda_hi();
+    return b;
+}
+/* read a 16-bit INA219 register; returns 0 if the chip does not answer */
+static uint8_t ina_read(uint8_t addr, uint8_t reg, int16_t *val)
+{
+    i2c_start();
+    if (!i2c_write((uint8_t)(addr << 1)) || !i2c_write(reg)) { i2c_stop(); return 0; }
+    i2c_stop();
+    i2c_start();
+    if (!i2c_write((uint8_t)((addr << 1) | 1))) { i2c_stop(); return 0; }
+    uint8_t hi = i2c_read(1), lo = i2c_read(0);
+    i2c_stop();
+    *val = (int16_t)((hi << 8) | lo);
+    return 1;
+}
+
+/* ----------------------------------------------------------------- +24V on the ADC (PA4/AIN4) */
+static void adc_init(void)
+{
+    VREF.CTRLA = VREF_ADC0REFSEL_2V5_gc;
+    ADC0.CTRLB = ADC_SAMPNUM_ACC16_gc;
+    ADC0.CTRLC = ADC_SAMPCAP_bm | ADC_REFSEL_INTREF_gc | ADC_PRESC_DIV16_gc;   /* 625 kHz */
+    ADC0.MUXPOS = ADC_MUXPOS_AIN4_gc;
+    ADC0.CTRLA = ADC_ENABLE_bm | ADC_RESSEL_10BIT_gc;
+}
+static uint16_t v24_mv(void)
+{
+    ADC0.COMMAND = ADC_STCONV_bm;
+    while (!(ADC0.INTFLAGS & ADC_RESRDY_bm)) {}
+    uint32_t sum = ADC0.RES;                                  /* 16 samples accumulated */
+    /* V24 = adc/1023 * 2.5 V * (47k + 4.3k) / 4.3k = sum * 1282500 / 703824, reduced by 12
+     * so sum (max 16368) * 106875 stays below 2^32 */
+    return (uint16_t)((sum * 106875UL) / 58652UL);
+}
+
+/* -------------------------------------------------------------------------- debug UART (J19) */
+static void uart_init(void)
+{
+    PORTB.PIN2CTRL = PORT_PULLUPEN_bm;                       /* open-drain TX needs a pull-up */
+    PORTB.DIRSET = PIN2_bm;
+    USART0.BAUD = (uint16_t)((64UL * F_CPU) / (16UL * 115200UL));
+    USART0.CTRLB = USART_TXEN_bm | USART_RXEN_bm | USART_ODME_bm;
+}
+static void uputc(char c) { while (!(USART0.STATUS & USART_DREIF_bm)) {} USART0.TXDATAL = (uint8_t)c; }
+static void uputs(const char *s) { while (*s) uputc(*s++); }
+static void uputu(uint32_t v) { char b[11]; uint8_t i = 0; do { b[i++] = (char)('0' + v % 10); v /= 10; } while (v); while (i) uputc(b[--i]); }
+static void uputi(int32_t v) { if (v < 0) { uputc('-'); v = -v; } uputu((uint32_t)v); }
+static void uputx(uint8_t v) { const char *h = "0123456789ABCDEF"; uputs("0x"); uputc(h[v >> 4]); uputc(h[v & 15]); }
+
+/* ----------------------------------------------------------------------------- hub/FTDI reset */
+static uint8_t resets;
+static void do_reset(uint8_t hub, uint8_t ftdi)
+{
+    /* PC2/PC3 are always released, so the hub sees its CFG_SEL straps when it leaves reset */
+    if (hub)  PORTC.DIRSET = PIN0_bm;                        /* HUB_MR_N low */
+    if (ftdi) PORTC.DIRSET = PIN1_bm;                        /* FTDI_RST_N low */
+    for (uint8_t i = 0; i < 20; i++) { _delay_ms(1); __asm__ __volatile__("wdr"); }
+    PORTC.DIRCLR = PIN0_bm;                                   /* hub first, then the FTDIs */
+    _delay_ms(2);
+    PORTC.DIRCLR = PIN1_bm;
+    resets++;
+}
+
+/* ------------------------------------------------------------------------------------- main */
+int main(void)
+{
+    _PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, CLKCTRL_PDIV_2X_gc | CLKCTRL_PEN_bm);   /* 20 -> 10 MHz */
+    uint8_t cause = RSTCTRL.RSTFR;
+    RSTCTRL.RSTFR = cause;
+    _PROTECTED_WRITE(WDT.CTRLA, WDT_PERIOD_1KCLK_gc);                          /* ~1 s watchdog */
+
+    /* pins: everything starts as input with OUT = 0, so "output" means "pull low" (open-drain) */
+    PORTA.OUTCLR = PIN1_bm | PIN2_bm | ISDA | ISCL;
+    PORTA.DIRSET = PIN1_bm;                                   /* status LED */
+    PORTA.PIN4CTRL = PORT_ISC_INPUT_DISABLE_gc;               /* ADC input */
+    PORTA.PIN7CTRL = PORT_PULLUPEN_bm;                        /* spare test point PA7 */
+    PORTC.OUTCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;     /* resets released, hub bus untouched */
+    PORTC.DIRCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;
+
+    uint8_t board = (uint8_t)(((PORTB.IN & PIN5_bm) ? 2 : 0) | ((PORTB.IN & PIN4_bm) ? 1 : 0));
+    uint8_t addr = (uint8_t)(0x30 + board);
+
+    TCB0.CCMP = (uint16_t)(F_CPU / 1000 - 1);
+    TCB0.CTRLB = TCB_CNTMODE_INT_gc;
+    TCB0.INTCTRL = TCB_CAPT_bm;
+    TCB0.CTRLA = TCB_CLKSEL_CLKDIV1_gc | TCB_ENABLE_bm;
+
+    adc_init();
+    uart_init();
+    twi_target_init(addr);
+    sei();
+
+    uputs("\r\nconsole-server housekeeping fw "); uputx(FW_VERSION);
+    uputs(" board "); uputu(board + 1u); uputs(" i2c "); uputx(addr);
+    uputs(" reset cause "); uputx(cause); uputs("\r\n");
+
+    uint8_t latch = 0, last_cmd = 0, req_prev = 0;
+    uint16_t v24 = 0, v5 = 0, v33 = 0;
+    int16_t i5 = 0, i33 = 0;
+    uint32_t next_sample = 0;
+
+    for (;;) {
+        __asm__ __volatile__("wdr");
+        uint32_t now = millis();
+
+        /* RESET_REQ: rising edge from the Pi resets hub + FTDIs */
+        uint8_t req = (PORTA.IN & PIN3_bm) != 0;
+        if (req && !req_prev) do_reset(1, 1);
+        req_prev = req;
+
+        uint8_t cmd = pending_cmd;
+        if (cmd) {
+            pending_cmd = 0;
+            if (cmd == CMD_RESET_ALL) do_reset(1, 1);
+            else if (cmd == CMD_RESET_HUB) do_reset(1, 0);
+            else if (cmd == CMD_RESET_FTDI) do_reset(0, 1);
+            else if (cmd == CMD_CLEAR_ALERT) latch = 0;
+            last_cmd = cmd;
+        }
+
+        uint8_t st = 0;
+        if (now >= next_sample) {                             /* sample the rails every 100 ms */
+            next_sample = now + 100;
+            v24 = v24_mv();
+            int16_t r;
+            if (ina_read(0x40, 0x02, &r)) v5 = (uint16_t)(((uint16_t)r >> 3) * 4u); else v5 = 0, st |= ST_INA5_FAIL;
+            if (ina_read(0x40, 0x01, &r)) i5 = (int16_t)(r * 2);   /* 10 uV / 5 mOhm = 2 mA */
+            if (ina_read(0x41, 0x02, &r)) v33 = (uint16_t)(((uint16_t)r >> 3) * 4u); else v33 = 0, st |= ST_INA33_FAIL;
+            if (ina_read(0x41, 0x01, &r)) i33 = r;                 /* 10 uV / 10 mOhm = 1 mA */
+        } else {
+            st |= snap[snap_active][REG_STATUS] & (ST_INA5_FAIL | ST_INA33_FAIL);
+        }
+        if (v24 < 20000) st |= ST_V24_LOW;
+        if (v24 > 28000) st |= ST_V24_HIGH;
+        if (v5 < 4750 || v5 > 5350) st |= ST_V5_BAD;
+        if (v33 < 3135 || v33 > 3465) st |= ST_V33_BAD;
+        if (req) st |= ST_RESET_REQ;
+
+        latch |= st & alert_mask;
+        if (latch) { PORTA.DIRSET = PIN2_bm; st |= ST_ALERT; }   /* ALERT low */
+        else PORTA.DIRCLR = PIN2_bm;
+
+        /* heartbeat: 100 ms flash each second, fast blink while ALERT is active */
+        uint16_t ph = (uint16_t)(now % 1000);
+        uint8_t led = latch ? ((now / 125) & 1) : (ph < 100);
+        if (led) PORTA.OUTSET = PIN1_bm; else PORTA.OUTCLR = PIN1_bm;
+
+        /* fill the inactive snapshot, then make it the one new transactions read */
+        uint8_t nb = snap_active ^ 1;
+        if (!(twi_busy && twi_buf == nb)) {
+            volatile uint8_t *s = snap[nb];
+            uint32_t up = now / 1000;
+            s[REG_WHO_AM_I] = WHO_AM_I;
+            s[REG_FW_VERSION] = FW_VERSION;
+            s[REG_BOARD] = board;
+            s[REG_STATUS] = st;
+            s[REG_ALERT_LATCH] = latch;
+            s[REG_ALERT_MASK] = alert_mask;
+            s[REG_V24_MV] = (uint8_t)v24;  s[REG_V24_MV + 1] = (uint8_t)(v24 >> 8);
+            s[REG_V5_MV] = (uint8_t)v5;    s[REG_V5_MV + 1] = (uint8_t)(v5 >> 8);
+            s[REG_I5_MA] = (uint8_t)i5;    s[REG_I5_MA + 1] = (uint8_t)((uint16_t)i5 >> 8);
+            s[REG_V33_MV] = (uint8_t)v33;  s[REG_V33_MV + 1] = (uint8_t)(v33 >> 8);
+            s[REG_I33_MA] = (uint8_t)i33;  s[REG_I33_MA + 1] = (uint8_t)((uint16_t)i33 >> 8);
+            for (uint8_t k = 0; k < 4; k++) s[REG_UPTIME_S + k] = (uint8_t)(up >> (8 * k));
+            s[REG_RESETS] = resets;
+            s[REG_RESET_CAUSE] = cause;
+            s[REG_CMD] = last_cmd;
+            snap_active = nb;
+        }
+
+        /* debug UART: 's' prints the status line */
+        if (USART0.STATUS & USART_RXCIF_bm) {
+            char c = (char)USART0.RXDATAL;
+            if (c == 's') {
+                uputs("24V "); uputu(v24); uputs(" mV  5V "); uputu(v5); uputs(" mV "); uputi(i5);
+                uputs(" mA  3V3 "); uputu(v33); uputs(" mV "); uputi(i33); uputs(" mA  status ");
+                uputx(st); uputs(" latch "); uputx(latch); uputs("\r\n");
+            }
+        }
+    }
+}
