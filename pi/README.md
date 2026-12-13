@@ -31,7 +31,7 @@ On the first run it prints the web interface's first admin password on a line
 | `console-web-helper` | `/usr/local/sbin`, the web interface's only root path (sudoers `/etc/sudoers.d/console-web`) |
 | `console-web-admin` | `/usr/local/sbin`, reset a web password or create an admin from the shell |
 | avahi, snmpd | `<hostname>.local` on the LAN; snmpd stays on Debian's localhost-only default until SNMP is set up in the web interface |
-| lldpd | LLDP on eth0 only (`/etc/default/lldpd`: `-x -I eth0`), with the AgentX subagent for LLDP-MIB; see [LLDP](#lldp-and-device-identity) |
+| lldpd | LLDP on eth0 only (`/etc/default/lldpd`: `-I eth0`, plus the AgentX subagent `-x` for LLDP-MIB while SNMP is enabled); see [LLDP](#lldp-and-device-identity) |
 | `console-web-identity.service` | at boot: model from the boards present, SNMP `sysDescr` and LLDP description |
 
 ## Using it
@@ -130,8 +130,9 @@ as the rest of the agent:
 snmpwalk -v2c -c <community> <pi> 1.0.8802.1.1.2.1.4
 ```
 
-With SNMP disabled in the web interface, snmpd is stopped: lldpd keeps announcing to the switch, but
-LibreNMS sees no LLDP-MIB until SNMP is enabled again.
+With SNMP disabled in the web interface, snmpd is stopped and lldpd runs without `-x` (so it does
+not log a failed AgentX connect every 15 s): it keeps announcing to the switch, but LibreNMS sees no
+LLDP-MIB until SNMP is enabled again. lldpd advertises only the Station capability.
 
 **Locked out?** SSH in and run
 

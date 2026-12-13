@@ -89,7 +89,15 @@ def lldpd_conf(cfg):
     if model:
         lines.append(f'configure inventory model "{model}"')
     lines.append('configure inventory software-revision "Linux"')
+    lines.append("configure system capabilities enabled station")  # not the Pi's wlan0
     return "\n".join(lines) + "\n"
+
+
+def lldpd_default(agentx):
+    """/etc/default/lldpd: eth0 only; the AgentX subagent (-x) only while SNMP is enabled, since
+    with snmpd stopped lldpd would log a failed AgentX connect every 15 s."""
+    args = "-x -I eth0" if agentx else "-I eth0"
+    return f'# Managed by console-web. Changes are overwritten.\nDAEMON_ARGS="{args}"\n'
 
 
 def hosts_file(old, hostname):

@@ -66,6 +66,10 @@ class Settings:
         return self.etc_dir / "lldp.json"
 
     @property
+    def lldp_default(self) -> Path:
+        return self.root / "etc/default/lldpd"
+
+    @property
     def lldp_conf(self) -> Path:
         return self.root / "etc/lldpd.d/console-web.conf"
 

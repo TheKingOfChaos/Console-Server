@@ -440,6 +440,7 @@ def verb_snmp_apply(p):
             run(["systemctl", "disable", "--now", "snmpd"])
         # lldpd announces the same description; after snmpd, so its AgentX link comes back at once.
         write_atomic(settings.lldp_conf, _lldpd_text(model, desc), 0o644)
+        _sync_lldpd_default(settings, enabled)
         if _load_json(settings.lldp_json).get("enabled") is True:
             run(["systemctl", "restart", "lldpd"])
     finally:
@@ -469,6 +470,15 @@ def _lldpd_text(model, desc):
     return render.lldpd_conf({"description": desc, "model": model})
 
 
+def _sync_lldpd_default(settings, snmp_enabled):
+    """/etc/default/lldpd with -x only while SNMP is enabled. True if the file changed."""
+    return _write_if_changed(settings.lldp_default, render.lldpd_default(snmp_enabled), 0o644)
+
+
+def _snmp_enabled(settings):
+    return _load_json(settings.snmp_json).get("enabled") is True
+
+
 def _write_if_changed(path, text, mode):
     if _read_nofollow(path) == text:
         return False
@@ -483,6 +493,7 @@ def verb_lldp_apply(p):
     enabled = _bool(p["enabled"], "enabled")
     settings = _settings()
     write_atomic(settings.lldp_conf, _lldpd_text(*_identity(settings, _stored_override(settings))), 0o644)
+    _sync_lldpd_default(settings, _snmp_enabled(settings))
     write_atomic(settings.lldp_json, json.dumps({"enabled": enabled}, indent=2) + "\n", 0o640, GROUP)
     if enabled:
         run(["systemctl", "enable", "lldpd"])
@@ -512,6 +523,7 @@ def verb_identity_refresh(p):
             v3_auth_pass=sec.get("v3_auth_pass", ""), v3_priv_pass=sec.get("v3_priv_pass", ""))
         snmpd = _write_if_changed(settings.snmp_conf, render.snmpd_conf(cfg), 0o600)
     lldpd = _write_if_changed(settings.lldp_conf, _lldpd_text(model, desc), 0o644)
+    lldpd = _sync_lldpd_default(settings, _snmp_enabled(settings)) or lldpd
     if snmpd:
         run(["systemctl", "try-restart", "snmpd"])
     if lldpd:

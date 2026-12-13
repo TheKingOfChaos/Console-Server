@@ -767,6 +767,62 @@ def test_identity_refresh_leaves_unmanaged_snmpd_conf(helper, settings):
     assert [c.args[0] for c in run.call_args_list] == [["systemctl", "try-restart", "lldpd"]]
 
 
+def _default(settings):
+    return settings.lldp_default.read_text(encoding="utf-8")
+
+
+def test_lldp_apply_renders_daemon_args_from_snmp_state(helper, settings):
+    assert settings.lldp_default == settings.root / "etc/default/lldpd"
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+    assert 'DAEMON_ARGS="-I eth0"\n' in _default(settings)  # no SNMP yet: no AgentX
+    settings.snmp_json.write_text('{"enabled": true}', encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+    assert 'DAEMON_ARGS="-x -I eth0"\n' in _default(settings)
+    if POSIX:
+        assert oct(settings.lldp_default.stat().st_mode & 0o777) == "0o644"
+
+
+def test_snmp_apply_switches_agentx_and_restarts_lldpd(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base())
+    assert 'DAEMON_ARGS="-x -I eth0"\n' in _default(settings)
+    assert [c.args[0] for c in run.call_args_list][-1] == ["systemctl", "restart", "lldpd"]
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base(enabled=False))
+    assert 'DAEMON_ARGS="-I eth0"\n' in _default(settings)
+    cmds = [c.args[0] for c in run.call_args_list]
+    assert cmds.index(["systemctl", "disable", "--now", "snmpd"]) < \
+        cmds.index(["systemctl", "restart", "lldpd"])
+
+
+def test_snmp_apply_lldp_off_writes_args_without_starting_lldpd(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": False})
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base())
+    assert 'DAEMON_ARGS="-x -I eth0"\n' in _default(settings)
+    assert not any("lldpd" in c.args[0] for c in run.call_args_list)
+
+
+def test_identity_refresh_keeps_daemon_args_in_step(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+        helper.verb_snmp_apply(snmp_base(enabled=False))
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_identity_refresh({}) == {"snmpd": False, "lldpd": False}
+    run.assert_not_called()
+    # an old setup.sh left -x in place while SNMP is off
+    settings.lldp_default.write_text('DAEMON_ARGS="-x -I eth0"\n', encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_identity_refresh({}) == {"snmpd": False, "lldpd": True}
+    assert [c.args[0] for c in run.call_args_list] == [["systemctl", "try-restart", "lldpd"]]
+    assert 'DAEMON_ARGS="-I eth0"\n' in _default(settings)
+
+
 def test_lldp_neighbors_ignores_payload(helper, monkeypatch, capsys):
     raw = json.loads((Path(__file__).resolve().parent / "data/lldpcli-neighbors.json")
                      .read_text(encoding="utf-8"))

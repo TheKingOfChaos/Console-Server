@@ -110,7 +110,8 @@ def test_lldpd_conf():
         'configure system description "TKOC Computer And Design CON0148 console server"\n'
         'configure inventory manufacturer "TKOC Computer And Design"\n'
         'configure inventory model "CON0148"\n'
-        'configure inventory software-revision "Linux"\n')
+        'configure inventory software-revision "Linux"\n'
+        "configure system capabilities enabled station\n")
     no_model = render.lldpd_conf({"description": "x", "model": ""})
     assert "inventory model" not in no_model and 'manufacturer "TKOC Computer And Design"' in no_model
 
@@ -134,3 +135,10 @@ def test_snmpd_conf_sys_descr_always():
 def test_snmpd_conf_rejects_bad_sys_descr(bad):
     with pytest.raises(ValueError):
         render.snmpd_conf(cfg(sys_descr=bad))
+
+
+def test_lldpd_default_agentx_only_with_snmp():
+    assert render.lldpd_default(True) == ("# Managed by console-web. Changes are overwritten.\n"
+                                          'DAEMON_ARGS="-x -I eth0"\n')
+    assert render.lldpd_default(False) == ("# Managed by console-web. Changes are overwritten.\n"
+                                           'DAEMON_ARGS="-I eth0"\n')

@@ -95,9 +95,9 @@ install -d -o consoleweb -g consoleweb -m 700 $VAR
     install -o root -g consoleweb -m 640 $ETC/ports.json.new $ETC/ports.json; rm -f $ETC/ports.json.new; }
 [ -e $ETC/snmp.json ] || { printf '{"enabled": false, "v2c_enabled": false, "v3_enabled": false}\n' > $ETC/snmp.json.new
     install -o root -g consoleweb -m 640 $ETC/snmp.json.new $ETC/snmp.json; rm -f $ETC/snmp.json.new; }
-# LLDP on eth0 with the AgentX subagent (LLDP-MIB through snmpd). The helper writes lldp.json and
-# /etc/lldpd.d/console-web.conf and enables+restarts lldpd, or keeps it stopped if LLDP is off.
-printf 'DAEMON_ARGS="-x -I eth0"\n' > /etc/default/lldpd
+# LLDP on eth0. The helper writes lldp.json, /etc/lldpd.d/console-web.conf and /etc/default/lldpd
+# (-I eth0, plus the AgentX subagent -x only while SNMP is enabled) and enables+restarts lldpd,
+# or keeps it stopped if LLDP is off.
 LLDP_ON=true
 grep -qs '"enabled": *false' $ETC/lldp.json && LLDP_ON=false
 printf '{"enabled": %s}\n' $LLDP_ON | /usr/local/sbin/console-web-helper lldp-apply >/dev/null
