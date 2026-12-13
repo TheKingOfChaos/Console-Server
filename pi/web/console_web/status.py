@@ -7,8 +7,11 @@ import socket
 import subprocess
 from pathlib import Path
 
+from . import identity
+
 SERVICES = ["conserver-server", "snmpd", "console-web", "console-hk.timer"]
 BYID = "/dev/serial/by-id"
+RS232 = "/dev/rs232"
 BOARDS = (1, 2, 3)
 _NOW = {0: "under-voltage", 1: "arm freq capped", 2: "throttled", 3: "soft temp limit"}
 
@@ -21,13 +24,14 @@ def decode_throttled(value: int) -> dict:
 
 
 def usb_boards(names) -> dict:
-    """Distinct HUB<b>-P<n> clusters per board (4 on a fully working board)."""
+    """Distinct HUB<b>-P<n> clusters per board (4 on a fully working board). Boards with none are
+    left out, except board 1, so a missing first board still shows as 0 of 4."""
     found = {b: set() for b in BOARDS}
     for name in names:
         m = re.search(r"HUB(\d+)-P(\d+)", name)
         if m and int(m.group(1)) in found:
             found[int(m.group(1))].add(int(m.group(2)))
-    return {b: len(s) for b, s in found.items()}
+    return {b: len(s) for b, s in found.items() if s or b == 1}
 
 
 def _safe(fn):
@@ -46,7 +50,8 @@ def collect(run=subprocess.run, read=Path.read_text, listdir=os.listdir) -> dict
         return r.stdout or ""
 
     def model():
-        return rd("/proc/device-tree/model").strip("\0\n ")
+        """The product model from the boards present (as SNMP and LLDP report it), not the Pi's."""
+        return identity.model(len(identity.boards_in(listdir(RS232)))) or None
 
     def os_name():
         m = re.search(r'^PRETTY_NAME="?([^"\n]*)"?', rd("/etc/os-release"), re.M)
@@ -93,6 +98,7 @@ def collect(run=subprocess.run, read=Path.read_text, listdir=os.listdir) -> dict
         return {u: (lines[i] if i < len(lines) else None) for i, u in enumerate(SERVICES)}
 
     return {
+        "manufacturer": identity.MANUFACTURER,
         "model": _safe(model),
         "hostname": _safe(socket.gethostname),
         "os": _safe(os_name),

@@ -58,9 +58,19 @@ def test_decode_throttled_0x50005():
     assert status.decode_throttled(0x80008)["now"] == ["soft temp limit"]
 
 
+RS232 = [f"b1p{j:02d}" for j in range(1, 17)]
+
+
+def fake_listdir(p):
+    return {status.BYID: BYID, status.RS232: RS232}[str(p)]
+
+
 def test_collect_full():
-    d = status.collect(run=fake_run, read=fake_read, listdir=lambda p: BYID)
-    assert d["model"] == "Raspberry Pi 4 Model B Rev 1.5"
+    d = status.collect(run=fake_run, read=fake_read, listdir=fake_listdir)
+    # the product, not the Raspberry Pi inside it
+    assert d["manufacturer"] == "TKOC Computer And Design"
+    assert d["model"] == "CON0116"
+    assert "Raspberry" not in str(d)
     assert d["os"] == "Debian GNU/Linux 13 (trixie)"
     assert d["uptime_s"] == 12345
     assert d["load"] == [0.1, 0.2, 0.3]
@@ -75,7 +85,7 @@ def test_collect_full():
     assert d["ntp_synced"] is True
     assert d["services"] == {"conserver-server": "active", "snmpd": "active",
                              "console-web": "active", "console-hk.timer": "inactive"}
-    assert d["usb"] == {"boards": {1: 4, 2: 0, 3: 0}}
+    assert d["usb"] == {"boards": {1: 4}}
 
 
 def test_collect_survives_missing_vcgencmd():
@@ -83,7 +93,7 @@ def test_collect_survives_missing_vcgencmd():
         if cmd[0] == "vcgencmd":
             raise FileNotFoundError("vcgencmd")
         return fake_run(cmd, **kw)
-    d = status.collect(run=run, read=fake_read, listdir=lambda p: BYID)
+    d = status.collect(run=run, read=fake_read, listdir=fake_listdir)
     assert d["throttled"] is None and d["cpu_mhz"] is None
     assert d["model"] and d["net"] and d["services"]
 
@@ -93,14 +103,24 @@ def test_collect_survives_everything_missing():
         raise OSError("nope")
     d = status.collect(run=boom, read=boom, listdir=boom)
     assert d["model"] is None and d["net"] is None and d["usb"] is None
+    assert d["manufacturer"] == "TKOC Computer And Design"
     assert "hostname" in d
 
 
 def test_usb_board_counts():
-    assert status.usb_boards(BYID) == {1: 4, 2: 0, 3: 0}
-    assert status.usb_boards(BYID + [n.replace("HUB1", "HUB2") for n in BYID[:8]]) \
-        == {1: 4, 2: 2, 3: 0}
-    assert status.usb_boards([]) == {1: 0, 2: 0, 3: 0}
+    """Boards with no USB port at all are not listed, except board 1 (shown as 0 of 4)."""
+    assert status.usb_boards(BYID) == {1: 4}
+    assert status.usb_boards(BYID + [n.replace("HUB1", "HUB2") for n in BYID[:8]]) == {1: 4, 2: 2}
+    assert status.usb_boards([n.replace("HUB1", "HUB3") for n in BYID]) == {1: 0, 3: 4}
+    assert status.usb_boards([]) == {1: 0}
+
+
+@pytest.mark.parametrize("boards, model", [(1, "CON0116"), (2, "CON0132"), (3, "CON0148")])
+def test_collect_model_follows_boards(boards, model):
+    names = [f"b{b}p01" for b in range(1, boards + 1)]
+    d = status.collect(run=fake_run, read=fake_read,
+                       listdir=lambda p: names if str(p) == status.RS232 else BYID)
+    assert d["model"] == model
 
 
 @pytest.fixture

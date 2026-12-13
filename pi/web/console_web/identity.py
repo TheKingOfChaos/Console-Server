@@ -7,13 +7,17 @@ _MODELS = {1: "CON0116", 2: "CON0132", 3: "CON0148"}
 _PORT = re.compile(r"b(\d+)p\d+")
 
 
+def boards_in(names) -> set[int]:
+    """Board numbers among b<N>p<J> names (the udev names of the jacks)."""
+    return {int(m.group(1)) for m in map(_PORT.fullmatch, names) if m}
+
+
 def boards_present(rs232_dir) -> set[int]:
-    """Board numbers with at least one b<N>p<J> name under /dev/rs232 (the udev names of the jacks)."""
+    """Board numbers with at least one name under /dev/rs232."""
     try:
-        names = os.listdir(rs232_dir)
+        return boards_in(os.listdir(rs232_dir))
     except OSError:
         return set()
-    return {int(m.group(1)) for m in map(_PORT.fullmatch, names) if m}
 
 
 def board_count(rs232_dir) -> int:
