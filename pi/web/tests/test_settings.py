@@ -140,6 +140,30 @@ def test_confirm_helper_failure_502_then_retry_works(app, client, monkeypatch, h
     assert r.status_code == 200 and "Network settings kept." in r.text
 
 
+def test_confirm_failure_text_only_promises_rollback_while_pending(app, client, monkeypatch, helper_calls):
+    def boom(verb, payload, settings):
+        raise helper_client.HelperError("nm failed")
+    monkeypatch.setattr(helper_client, "run", boom)
+    t = app.state.pending.start(CP, 120)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 502 and "may go back to the old settings" in r.text
+    assert "Open this link again" in r.text
+    assert app.state.pending.confirm(t) == CP  # clear the re-armed entry
+    t = app.state.pending.start(CP, 120)
+    monkeypatch.setattr(app.state.pending, "restore", lambda cp: False)  # the window is over
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 502 and "go back to the old settings" not in r.text
+    assert "Check the network settings" in r.text
+
+
+def test_confirm_cert_error_is_shown_but_settings_kept(app, client, monkeypatch, helper_calls):
+    monkeypatch.setattr(helper_client, "run", lambda v, p, s: {"restart_needed": False, "cert_error": "x"})
+    t = app.state.pending.start(CP, 120)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 200 and "Network settings kept." in r.text
+    assert "certificate could not be renewed" in r.text
+
+
 def test_security_headers(app, client):
     t = app.state.pending.start(CP, 120)
     r = client.get(f"/net/confirm/{t}")

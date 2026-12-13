@@ -5,11 +5,16 @@
 {% if ok %}
 <h1>Network settings kept.</h1>
 <p class="ok" role="status">The new network settings are now permanent.</p>
+{% if cert_error %}<p role="status">The certificate could not be renewed for the new address, so the old one stays in use. The network settings are saved.</p>{% endif %}
 {% if restarting %}<p class="ok" role="status">The web service restarts now to use a certificate with the new address. This page reloads in a few seconds.</p>{% endif %}
 <p><a href="/login">Log in</a></p>
 {% elif failed %}
 <h1>Could not confirm</h1>
-<p class="error" role="alert">The confirmation failed. The Pi will go back to the old settings when the timer runs out.</p>
+{% if can_retry %}
+<p class="error" role="alert">The confirmation failed. Open this link again to retry. If the timer runs out first, the Pi may go back to the old settings.</p>
+{% else %}
+<p class="error" role="alert">The confirmation failed and the time is over. Check the network settings of the Pi.</p>
+{% endif %}
 {% else %}
 <h1>This confirm link is not valid any more.</h1>
 <p>It was already used, has expired, or is wrong.</p>

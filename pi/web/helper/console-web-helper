@@ -533,13 +533,15 @@ def verb_net_confirm(p):
     run(["nmcli", "con", "mod", CON_NAME, *props])
     pf.unlink(missing_ok=True)
     restart = False
+    out = {}
     if not os.path.lexists(settings.etc_dir / "cert.uploaded"):
         try:
             generate_cert(settings, new_ips)
             restart = True
-        except HelperError:
-            pass  # the network change is kept; the old certificate stays in use
-    return {"restart_needed": restart}
+        except (HelperError, OSError) as e:
+            # the change is already permanent; the old certificate stays in use
+            out["cert_error"] = str(e)
+    return {"restart_needed": restart, **out}
 
 
 def verb_web_restart(p):

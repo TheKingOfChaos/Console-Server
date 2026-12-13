@@ -426,7 +426,18 @@ def test_net_confirm_cert_failure_still_confirms(helper, settings):
     with mock.patch("subprocess.run", side_effect=fake), \
             mock.patch.object(helper, "generate_cert", side_effect=helper.HelperError("openssl")):
         out = helper.verb_net_confirm({"checkpoint": CP7})
-    assert out == {"restart_needed": False} and len(nm_mods(calls)) == 1
+    assert out == {"restart_needed": False, "cert_error": "openssl"} and len(nm_mods(calls)) == 1
+
+
+def test_net_confirm_cert_oserror_after_save_reports_saved(helper, settings):
+    apply_manual(helper)
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), \
+            mock.patch.object(helper, "generate_cert", side_effect=OSError("disk full")):
+        out = helper.verb_net_confirm({"checkpoint": CP7})
+    assert out == {"restart_needed": False, "cert_error": "disk full"}
+    assert len(nm_mods(calls)) == 1 and not any("CheckpointRollback" in c for c in calls)
+    assert not helper._net_pending(settings).exists()
 
 
 def test_net_confirm_expired_leaves_disk_untouched(helper, settings):

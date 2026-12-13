@@ -157,8 +157,9 @@ Roles are enforced on the server for every HTTP route and WebSocket, not only hi
   via NetworkManager.
   - **Safe apply:** the helper takes an NM checkpoint with a rollback timeout (D-Bus `CheckpointCreate`,
     the mechanism Cockpit uses), then applies the change in memory only (`nmcli con mod --temporary`). No
-    confirm in time: NM rolls back on its own, even if the web app has died. A reboot or NM restart before the
-    confirm comes back on the profile on disk, which still holds the last confirmed settings. Timeout 120 s by
+    confirm in time: NM rolls back on its own, even if the web app has died. A reboot before the
+    confirm comes back on the profile on disk, which still holds the last confirmed settings. An NM restart
+    inside the window keeps the unconfirmed settings until a reboot. Timeout 120 s by
     default, adjustable on the form from 60 s to 10 min.
   - **Confirm (builder-check call):** the page shows a countdown and a
     **confirm link** to the new address carrying a random single-use token, valid only for this change and only
