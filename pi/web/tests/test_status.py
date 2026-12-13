@@ -209,3 +209,26 @@ def test_status_page_has_lldp_card(app, client):
     login(app, client, Role.VIEWER)
     page = client.get("/status").text
     assert 'id="lldp-card"' in page and "Network neighbour" in page
+
+
+def test_api_status_has_board_firmware_cached(app, client, monkeypatch):
+    """The Status page shows each board's firmware; hk-status runs at most once a minute."""
+    from console_web import housekeeping
+    calls = []
+
+    def read_boards(**kw):
+        calls.append(kw)
+        return [{"addr": "0x30", "board": 1, "fw": 3, "hw_rev": "B"}]
+    monkeypatch.setattr(housekeeping, "read_boards", read_boards)
+    monkeypatch.setattr(status, "collect", lambda: {"model": "CON0116"})
+    monkeypatch.setattr(helper_client_mod(), "run", lambda *a, **k: {"running": False, "raw": {}})
+    login(app, client, Role.VIEWER)
+    first = client.get("/api/status").json()
+    assert first["firmware"] == {"boards": [{"board": 1, "fw": "0x03", "hw_rev": "B", "error": None}]}
+    client.get("/api/status")
+    assert len(calls) == 1 and calls[0]["hk"] == app.state.settings.hk_status
+
+
+def helper_client_mod():
+    from console_web import helper_client
+    return helper_client

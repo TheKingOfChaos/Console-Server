@@ -176,3 +176,18 @@ def test_polling_does_not_extend_idle(app, client, monkeypatch):
     now[0] += 100
     login2.get("/status")
     assert s2.last_seen == now[0]
+
+
+def test_firmware_summary():
+    boards = [{"addr": "0x30", "board": 1, "fw": 3, "hw_rev": "B", "u35": "not fitted"},
+              {"addr": "0x31", "board": 2, "fw": 2},
+              {"addr": "0x32", "error": "not answering (timeout)", "board": 3}]
+    assert housekeeping.firmware(boards) == [
+        {"board": 1, "fw": "0x03", "hw_rev": "B", "error": None},
+        {"board": 2, "fw": "0x02", "hw_rev": None, "error": None},
+        {"board": 3, "fw": None, "hw_rev": None, "error": "not answering (timeout)"}]
+
+
+def test_firmware_summary_survives_odd_data():
+    assert housekeeping.firmware([{"addr": "0x30", "board": 1, "fw": "x"}]) == [
+        {"board": 1, "fw": None, "hw_rev": None, "error": None}]

@@ -52,6 +52,19 @@ def read_boards(run=subprocess.run, hk=HK) -> list[dict]:
     return boards
 
 
+def firmware(boards: list[dict]) -> list[dict]:
+    """Per board for the Status page: firmware as "0x03", the USERROW revision, or the error."""
+    out = []
+    for b in boards:
+        fw = b.get("fw")
+        rev = b.get("hw_rev")
+        out.append({"board": b.get("board"),
+                    "fw": f"0x{fw:02x}" if isinstance(fw, int) and not isinstance(fw, bool) else None,
+                    "hw_rev": rev if isinstance(rev, str) and rev else None,
+                    "error": b.get("error")})
+    return out
+
+
 def send_command(addr: str, cmd: str, run=subprocess.run, hk=HK) -> None:
     try:
         r = run([str(hk), addr, cmd], capture_output=True, text=True, timeout=5)

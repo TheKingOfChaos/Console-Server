@@ -138,6 +138,11 @@ function escHtml(s) {
     function take() { var r = rows; rows = []; return r; }
     var cards = [];
     row("Manufacturer", val(d.manufacturer)); row("Model", val(d.model));
+    ((d.firmware && d.firmware.boards) || []).forEach(function (b) {
+      row("Board " + (b.board || "?") + " firmware",
+          b.error ? "not answering" : (b.fw || "n/a") + (b.hw_rev ? " (Rev " + b.hw_rev + ")" : ""),
+          b.error ? "bad" : "");
+    });
     row("Hostname", val(d.hostname));
     row("OS", val(d.os)); row("Kernel", val(d.kernel));
     row("Uptime", val(d.uptime_s, dur));
