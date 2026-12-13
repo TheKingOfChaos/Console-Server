@@ -45,13 +45,15 @@ console -s b1p05           # watch only (spy)
 Inside a session: `Ctrl-E c .` disconnects, `Ctrl-E c l 1` sends a break, `Ctrl-E c ?` lists the rest.
 Several people can be on one port; one has write access at a time (`Ctrl-E c f` takes it).
 
-Other baud rates: edit the line in `/etc/conserver/conserver.cf`, e.g.
+Other baud rates and port labels: set them on the web interface's Ports page (Admin). It rewrites
+`/etc/conserver/conserver.cf` from `/etc/console-web/ports.json` and reloads conserver, e.g.
 
 ```
 console b1p03 { include rs232; device /dev/rs232/b1p03; baud 115200; }
 ```
 
-then `sudo systemctl reload conserver-server`. Put the change in `pi/conserver.cf` too, or the next setup run puts back 9600.
+Once the web interface is installed, setup.sh no longer copies `pi/conserver.cf` over it, and hand edits
+to `/etc/conserver/conserver.cf` are lost at the next save on the Ports page.
 
 Housekeeping: `hk-status` (board 1), `hk-status 0x31` (board 2), `journalctl -t console-hk` for the history.
 Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ping` (Pi 4).
