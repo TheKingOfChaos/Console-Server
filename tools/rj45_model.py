@@ -1,7 +1,7 @@
 """Simplified 3D model of the HCTL HC-RJ45-059D-2x8 (16-port stacked RJ45 block, LCSC C46261623).
-No vendor model exists (EasyEDA has none, no datasheet drawing found), so this is an envelope:
-exact footprint outline (115.06 x 28.2 mm), ASSUMED 25.4 mm height (typical 2xN stacked RJ45),
-16 plug openings on the front face at the footprint's port positions.
+No vendor model exists (EasyEDA has none), so this is an envelope built from the LCSC datasheet
+drawing (https://www.lcsc.com/datasheet/C46261623.pdf): body 114.98 x 28.20 x 25.25 mm (+/-0.25),
+port pitch 13.97 mm, 16 plug openings on the front face at the footprint's port positions.
 
 Model coordinates = footprint coordinates with y flipped (KiCad 3D: +y up), z up from the board.
 Run with a Python that has cadquery:  python tools/rj45_model.py
@@ -11,7 +11,7 @@ import cadquery as cq
 
 W_L, W_R = -57.53, 57.53          # footprint courtyard x
 Y_BACK, Y_FRONT = 11.71, -16.49   # footprint y -11.71 (back) .. 16.49 (front, board edge), flipped
-H = 25.4                          # ASSUMED body height
+H = 25.25                         # body height, datasheet 25.25 +/-0.25
 PITCH = 13.97
 COLS = [PITCH * (i - 3.5) for i in range(8)]
 ROWS = (6.9, 18.5)                # opening centres (z): lower and upper port
