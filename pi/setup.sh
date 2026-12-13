@@ -104,11 +104,14 @@ install -d -o consoleweb -g consoleweb -m 700 $VAR
 LLDP_ON=true
 grep -qs '"enabled": *false' $ETC/lldp.json && LLDP_ON=false
 printf '{"enabled": %s}\n' $LLDP_ON | /usr/local/sbin/console-web-helper lldp-apply >/dev/null
-# Device identity (model from the boards present, sysDescr, LLDP description): at every boot, and now.
-# This also brings an snmpd.conf written by an older version up to date (AgentX lines, sysDescr).
-install -m 644 "$WEB/console-web-identity.service" /etc/systemd/system/
+# Device identity (model from the boards present, sysDescr, LLDP description): at every boot, now,
+# and again whenever a board's ports appear or disappear under /dev/rs232 (late USB enumeration,
+# a board added or removed). This also brings an older snmpd.conf up to date (AgentX lines, sysDescr).
+install -m 644 "$WEB/console-web-identity.service" "$WEB/console-web-identity-update.service" \
+    "$WEB/console-web-identity.path" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable console-web-identity.service
+systemctl enable --now console-web-identity.path
 /usr/local/sbin/console-web-helper identity-refresh < /dev/null >/dev/null
 [ -s $ETC/cert.pem ] && [ -s $ETC/key.pem ] || echo '{}' | /usr/local/sbin/console-web-helper cert-selfsigned >/dev/null
 install -m 644 "$WEB/console-web.service" /etc/systemd/system/

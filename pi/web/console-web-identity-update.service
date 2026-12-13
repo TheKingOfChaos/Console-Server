@@ -1,0 +1,12 @@
+[Unit]
+Description=Console server device identity after a board change (triggered by console-web-identity.path)
+
+[Service]
+Type=oneshot
+StandardInput=null
+# One refresh per board change, not one per port: let the 16 names of a board (or a hub reset from
+# the Housekeeping page) come and go first, then let udev finish.
+ExecStartPre=/bin/sleep 5
+ExecStartPre=/usr/bin/udevadm settle --timeout=30
+ExecStart=/usr/local/sbin/console-web-helper identity-refresh
+SyslogIdentifier=console-web-identity

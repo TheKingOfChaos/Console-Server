@@ -32,7 +32,7 @@ On the first run it prints the web interface's first admin password on a line
 | `console-web-admin` | `/usr/local/sbin`, reset a web password or create an admin from the shell |
 | avahi, snmpd | `<hostname>.local` on the LAN; snmpd stays on Debian's localhost-only default until SNMP is set up in the web interface |
 | lldpd | LLDP on eth0 only (`/etc/default/lldpd`: `-I eth0`, plus the AgentX subagent `-x` for LLDP-MIB while SNMP is enabled); see [LLDP](#lldp-and-device-identity) |
-| `console-web-identity.service` | at boot: model from the boards present, SNMP `sysDescr` and LLDP description |
+| `console-web-identity.service`, `.path` | at boot and on every board change: model from the boards present, SNMP `sysDescr` and LLDP description |
 
 ## Using it
 
@@ -123,7 +123,9 @@ the Settings → SNMP field *Device description*; left empty it is automatic, e.
 LLDP system description; the LLDP-MED inventory says manufacturer `TKOC Computer And Design` and
 the model, so nothing announces a Raspberry Pi (`sysObjectID` stays Net-SNMP's Linux OID, so
 LibreNMS keeps its Linux graphs). `console-web-identity.service` recomputes it at boot, after udev,
-and restarts snmpd/lldpd only if the text changed: a board added shows up after a reboot.
+and restarts snmpd/lldpd only if the text changed. `console-web-identity.path` watches `/dev/rs232`
+and refreshes it about 5 s after a board's ports appear or disappear, so a board that enumerates late
+or is added later is counted without a reboot.
 
 The Status page's **Network neighbour** card (every role) shows the switch seen on eth0: name, port
 ID and description, management address, VLAN and age. It is read with `lldpcli` and cached for 30 s.

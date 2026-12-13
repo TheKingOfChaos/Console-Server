@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the device identity when RS-232 boards appear or disappear
+# USB boards further down the chain can enumerate after udev has settled at boot, and a board can
+# be added or removed later: every name created or removed under /dev/rs232 triggers a refresh.
+
+[Path]
+PathChanged=/dev/rs232
+Unit=console-web-identity-update.service
+
+[Install]
+WantedBy=paths.target

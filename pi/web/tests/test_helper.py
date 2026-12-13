@@ -929,3 +929,20 @@ def test_snmp_apply_restarts_lldpd_only_when_its_files_change(helper, settings):
     with mock.patch("subprocess.run", return_value=ok()) as run:
         helper.verb_snmp_apply(snmp_base(sys_descr="Rack 7 console"))
     assert [c.args[0] for c in run.call_args_list][-1] == ["systemctl", "restart", "lldpd"]
+
+
+def test_identity_path_unit_refreshes_on_board_changes():
+    """The boot oneshot can count too few boards when USB enumerates late: a path unit on
+    /dev/rs232 re-runs identity-refresh (debounced) whenever port names come or go."""
+    web = Path(__file__).resolve().parents[1]
+    path_unit = (web / "console-web-identity.path").read_text(encoding="utf-8")
+    assert "PathChanged=/dev/rs232" in path_unit
+    assert "Unit=console-web-identity-update.service" in path_unit
+    assert "WantedBy=paths.target" in path_unit
+    update = (web / "console-web-identity-update.service").read_text(encoding="utf-8")
+    assert "Type=oneshot" in update and "ExecStartPre=/bin/sleep 5" in update
+    assert "ExecStartPre=/usr/bin/udevadm settle" in update
+    assert "ExecStart=/usr/local/sbin/console-web-helper identity-refresh" in update
+    setup = (web.parent / "setup.sh").read_text(encoding="utf-8")
+    assert "systemctl enable --now console-web-identity.path" in setup
+    assert "console-web-identity-update.service" in setup
