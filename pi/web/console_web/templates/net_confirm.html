@@ -10,10 +10,12 @@
 <p><a href="/login">Log in</a></p>
 {% elif failed %}
 <h1>Could not confirm</h1>
-{% if can_retry %}
-<p class="error" role="alert">The confirmation failed. Open this link again to retry. If the timer runs out first, the Pi may go back to the old settings.</p>
+{% if state == "gone" %}
+<p class="error" role="alert">The confirmation failed because the change was already rolled back. The old settings are active. Make the change again if you still want it.</p>
+{% elif state == "live" %}
+<p class="error" role="alert">The new settings are active but could not be saved. They stay active until the Pi restarts, and a restart goes back to the old saved settings.{% if can_retry %} Open this link again to save them.{% endif %}</p>
 {% else %}
-<p class="error" role="alert">The confirmation failed and the time is over. Check the network settings of the Pi.</p>
+<p class="error" role="alert">The confirmation failed.{% if can_retry %} Open this link again to retry. If the timer runs out first, the Pi goes back to the old settings.{% else %} The time is over, so the Pi goes back to the old settings. Check its network settings.{% endif %}</p>
 {% endif %}
 {% else %}
 <h1>This confirm link is not valid any more.</h1>

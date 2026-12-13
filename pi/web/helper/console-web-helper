@@ -513,7 +513,9 @@ def verb_net_apply(p):
 
 
 def verb_net_confirm(p):
-    """Keep the change: destroy the checkpoint, then write the applied settings to disk and
+    """Errors start with "state=gone:" (checkpoint gone, old settings active) or "state=live:"
+    (checkpoint destroyed, new settings live but not saved), so the web side can say which.
+    Keep the change: destroy the checkpoint, then write the applied settings to disk and
     renew the self-signed certificate. If the checkpoint is gone (expired, rolled back) the
     disk is not touched. A retry after a failed disk write skips the destroy."""
     _payload_keys(p, {"checkpoint"})
@@ -524,13 +526,19 @@ def verb_net_confirm(p):
     pf = _net_pending(settings)
     stored = _load_json(pf)
     if stored.get("checkpoint") != cp or not isinstance(stored.get("change"), dict):
-        raise HelperError("no pending network change for this checkpoint")
+        raise HelperError("state=gone: no pending network change for this checkpoint")
     _, props, new_ips = _net_change(stored["change"])
     if stored.get("destroyed") is not True:
-        _busctl("CheckpointDestroy", "o", cp)
+        try:
+            _busctl("CheckpointDestroy", "o", cp)
+        except HelperError:
+            raise HelperError("state=gone: the checkpoint is gone, the old settings are active") from None
         stored["destroyed"] = True
         write_atomic(pf, json.dumps(stored) + "\n", 0o600)
-    run(["nmcli", "con", "mod", CON_NAME, *props])
+    try:
+        run(["nmcli", "con", "mod", CON_NAME, *props])
+    except HelperError:
+        raise HelperError("state=live: the new settings are live but could not be saved") from None
     pf.unlink(missing_ok=True)
     restart = False
     out = {}

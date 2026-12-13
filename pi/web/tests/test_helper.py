@@ -440,12 +440,21 @@ def test_net_confirm_cert_oserror_after_save_reports_saved(helper, settings):
     assert not helper._net_pending(settings).exists()
 
 
+def test_net_confirm_save_failure_reports_state_live(helper, settings):
+    apply_manual(helper)
+    fake, calls = nm_run(fail_on="mod")
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert"):
+        with pytest.raises(helper.HelperError, match="^state=live:"):
+            helper.verb_net_confirm({"checkpoint": CP7})
+    assert any("CheckpointDestroy" in c for c in calls)
+
+
 def test_net_confirm_expired_leaves_disk_untouched(helper, settings):
     """CheckpointDestroy fails once NM has rolled back: nothing is written to the profile."""
     apply_manual(helper)
     fake, calls = nm_run(fail_on="CheckpointDestroy")
     with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert") as gen:
-        with pytest.raises(helper.HelperError):
+        with pytest.raises(helper.HelperError, match="^state=gone:"):
             helper.verb_net_confirm({"checkpoint": CP7})
     assert not nm_mods(calls)
     gen.assert_not_called()

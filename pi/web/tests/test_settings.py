@@ -140,28 +140,42 @@ def test_confirm_helper_failure_502_then_retry_works(app, client, monkeypatch, h
     assert r.status_code == 200 and "Network settings kept." in r.text
 
 
-def test_confirm_failure_text_only_promises_rollback_while_pending(app, client, monkeypatch, helper_calls):
+def _fail_confirm(app, client, monkeypatch, msg):
     def boom(verb, payload, settings):
-        raise helper_client.HelperError("nm failed")
+        raise helper_client.HelperError(msg)
     monkeypatch.setattr(helper_client, "run", boom)
     t = app.state.pending.start(CP, 120)
-    r = client.get(f"/net/confirm/{t}")
-    assert r.status_code == 502 and "may go back to the old settings" in r.text
-    assert "Open this link again" in r.text
-    assert app.state.pending.confirm(t) == CP  # clear the re-armed entry
-    t = app.state.pending.start(CP, 120)
-    monkeypatch.setattr(app.state.pending, "restore", lambda cp: False)  # the window is over
-    r = client.get(f"/net/confirm/{t}")
-    assert r.status_code == 502 and "go back to the old settings" not in r.text
-    assert "Check the network settings" in r.text
+    return client.get(f"/net/confirm/{t}")
 
 
-def test_confirm_cert_error_is_shown_but_settings_kept(app, client, monkeypatch, helper_calls):
+def test_confirm_failure_still_pending_promises_rollback_and_retry(app, client, monkeypatch, helper_calls):
+    r = _fail_confirm(app, client, monkeypatch, "helper could not run: OSError")
+    assert r.status_code == 502 and "Open this link again to retry" in r.text
+    assert "goes back to the old settings" in r.text
+
+
+def test_confirm_failure_destroyed_not_saved_says_live_until_reboot(app, client, monkeypatch, helper_calls):
+    r = _fail_confirm(app, client, monkeypatch, "state=live: the new settings are live but could not be saved")
+    assert r.status_code == 502
+    assert "stay active until the Pi restarts" in r.text and "Open this link again to save them" in r.text
+    assert "go back to the old settings when the timer" not in r.text
+
+
+def test_confirm_failure_checkpoint_gone_offers_no_retry(app, client, monkeypatch, helper_calls):
+    r = _fail_confirm(app, client, monkeypatch, "state=gone: the checkpoint is gone, the old settings are active")
+    assert r.status_code == 502 and "already rolled back" in r.text
+    assert "Open this link again" not in r.text and app.state.pending.pending() is None
+
+
+def test_confirm_cert_error_is_shown_but_settings_kept(app, client, monkeypatch, helper_calls, caplog):
+    caplog.set_level(logging.INFO)
     monkeypatch.setattr(helper_client, "run", lambda v, p, s: {"restart_needed": False, "cert_error": "x"})
     t = app.state.pending.start(CP, 120)
     r = client.get(f"/net/confirm/{t}")
     assert r.status_code == 200 and "Network settings kept." in r.text
     assert "certificate could not be renewed" in r.text
+    audit_lines = [x.getMessage() for x in caplog.records if "action=net_confirm" in x.getMessage()]
+    assert any("cert_error=True" in x for x in audit_lines)
 
 
 def test_security_headers(app, client):

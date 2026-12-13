@@ -160,10 +160,13 @@ def register(app, page) -> None:
         try:
             res = helper_client.run("net-confirm", {"checkpoint": cp}, app.state.settings)
         except helper_client.HelperError as e:
-            can_retry = app.state.pending.restore(cp)  # let the admin retry until the same expiry
+            msg = str(e)
+            state = "gone" if msg.startswith("state=gone:") else "live" if msg.startswith("state=live:") else "pending"
+            can_retry = state != "gone" and app.state.pending.restore(cp)  # retry until the same expiry
             audit.event("net_confirm", None, result="failed", error=str(e), ip=auth.client_ip(request))
-            return reply(502, ok=False, failed=True, can_retry=can_retry)
-        audit.event("net_confirm", None, result="ok", ip=auth.client_ip(request))
+            return reply(502, ok=False, failed=True, can_retry=can_retry, state=state)
+        extra = {"cert_error": True} if res.get("cert_error") else {}
+        audit.event("net_confirm", None, result="ok", ip=auth.client_ip(request), **extra)
         resp = reply(200, ok=True, restarting=bool(res.get("restart_needed")),
                      cert_error=bool(res.get("cert_error")))
         if res.get("restart_needed"):
