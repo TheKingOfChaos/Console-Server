@@ -1,0 +1,46 @@
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Settings:
+    root: Path = Path("/")
+    helper: Path = Path("/usr/local/sbin/console-web-helper")
+    hk_status: Path = Path("/usr/local/bin/hk-status")
+
+    @property
+    def data_dir(self) -> Path:
+        return self.root / "var/lib/console-web"
+
+    @property
+    def etc_dir(self) -> Path:
+        return self.root / "etc/console-web"
+
+    @property
+    def users_db(self) -> Path:
+        return self.data_dir / "users.db"
+
+    @property
+    def ldap_json(self) -> Path:
+        return self.etc_dir / "ldap.json"
+
+    @property
+    def ldap_secret(self) -> Path:
+        return self.etc_dir / "ldap.secret"
+
+    @property
+    def ports_json(self) -> Path:
+        return self.etc_dir / "ports.json"
+
+    @property
+    def cert_file(self) -> Path:
+        return self.etc_dir / "cert.pem"
+
+    @property
+    def key_file(self) -> Path:
+        return self.etc_dir / "key.pem"
+
+
+def get_settings() -> Settings:
+    return Settings(root=Path(os.environ.get("CONSOLE_WEB_ROOT", "/")))

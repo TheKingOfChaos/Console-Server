@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; --bg: #f6f7f9; --fg: #1c1f24; --panel: #fff; --line: #d5d9e0; --accent: #1d6fd1; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171b; --fg: #e4e7eb; --panel: #1d2127; --line: #333a43; --accent: #5aa2f0; }
+}
+body { margin: 0; display: flex; min-height: 100vh; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, sans-serif; }
+nav.side { width: 11rem; padding: 1rem; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: .4rem; }
+nav.side .brand { font-weight: 600; margin-bottom: .6rem; }
+nav.side a { color: var(--fg); text-decoration: none; padding: .3rem .5rem; border-radius: 4px; }
+nav.side a:hover { background: var(--line); }
+main { flex: 1; padding: 1.5rem; }
+a { color: var(--accent); }

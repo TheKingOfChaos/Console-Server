@@ -1,0 +1,10 @@
+fastapi==0.115.11
+starlette==0.46.1
+uvicorn==0.32.0
+websockets==15.0.1
+jinja2==3.1.6
+ldap3==2.9.1
+argon2-cffi==21.1.0
+python-multipart==0.0.20
+httpx==0.28.1
+pytest==8.3.5
