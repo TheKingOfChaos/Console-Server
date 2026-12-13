@@ -535,3 +535,21 @@ def test_bridge_child_has_ctty_and_sees_resize(app, client, monkeypatch):
         ws.send_text('{"type":"resize","cols":101,"rows":33}')
         read_until(ws, b"size=33x101")  # SIGWINCH delivered, TIOCGWINSZ on stdin
         hang_up(app, ws)
+
+
+@linux_only
+def test_bridge_pty_starts_raw():
+    """Input that arrives before `console` sets raw mode must not be echoed back
+    (seen on the Pi: an early toolbar command showed up as "\\xfe\\xfd.") nor turned
+    into signals by the line discipline."""
+    tm = terminal.termios
+
+    async def go():
+        b = terminal.PtyBridge([sys.executable, FAKE, "down", "b2p05"])
+        await b.start()
+        try:
+            return tm.tcgetattr(b.master)
+        finally:
+            await b.close()
+    lflag = asyncio.run(go())[3]
+    assert not lflag & (tm.ECHO | tm.ICANON | tm.ISIG)
