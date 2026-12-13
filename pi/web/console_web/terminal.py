@@ -95,13 +95,16 @@ class PtyBridge:
 
     async def start(self):
         import pty
-        import tty
         self._loop = asyncio.get_running_loop()
         master, slave = pty.openpty()
         try:
-            # Raw from the start: bytes that arrive before `console` sets its own mode
-            # are neither echoed back nor turned into signals by the line discipline.
-            tty.setraw(slave)
+            # Raw input from the start: bytes that arrive before `console` sets its own
+            # mode are neither echoed back nor turned into signals by the line discipline.
+            # Output stays cooked (OPOST/ONLCR), as on a real terminal.
+            attrs = termios.tcgetattr(slave)
+            attrs[0] &= ~(termios.IXON | termios.ICRNL)
+            attrs[3] &= ~(termios.ECHO | termios.ICANON | termios.ISIG | termios.IEXTEN)
+            termios.tcsetattr(slave, termios.TCSANOW, attrs)
             os.set_blocking(master, False)
             env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                    "LANG": os.environ.get("LANG", "C.UTF-8"),

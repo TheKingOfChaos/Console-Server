@@ -539,7 +539,7 @@ def test_bridge_child_has_ctty_and_sees_resize(app, client, monkeypatch):
 
 @linux_only
 def test_bridge_pty_starts_raw():
-    """Input that arrives before `console` sets raw mode must not be echoed back
+    """Input that arrives before `console` sets its mode must not be echoed back
     (seen on the Pi: an early toolbar command showed up as "\\xfe\\xfd.") nor turned
     into signals by the line discipline."""
     tm = terminal.termios
@@ -551,5 +551,8 @@ def test_bridge_pty_starts_raw():
             return tm.tcgetattr(b.master)
         finally:
             await b.close()
-    lflag = asyncio.run(go())[3]
-    assert not lflag & (tm.ECHO | tm.ICANON | tm.ISIG)
+    iflag, oflag, _, lflag = asyncio.run(go())[:4]
+    assert not lflag & (tm.ECHO | tm.ICANON | tm.ISIG | tm.IEXTEN)
+    assert not iflag & (tm.IXON | tm.ICRNL)
+    # Output stays cooked like a real terminal: console's own "\n" lines need CR added.
+    assert oflag & tm.OPOST and oflag & tm.ONLCR
