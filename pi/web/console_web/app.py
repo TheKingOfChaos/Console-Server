@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import audit, auth
 from .config import Settings, get_settings
+from .ldap_auth import ldap_login, load_config, read_secret
 from .users import Role, User, UserError, UserStore
 
 PKG = Path(__file__).resolve().parent
@@ -26,7 +27,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.users = UserStore(settings.users_db)
     app.state.sessions = auth.SessionManager()
     app.state.throttle = auth.LoginThrottle()
-    app.state.ldap_login = None  # set by the LDAP task; None = LDAP off
+
+    def ldap_login_cb(username: str, password: str) -> User | None:
+        cfg = load_config(settings)  # fresh each call: admin edits apply at once
+        if not cfg.enabled:
+            # LDAP off: same timing as the no-LDAP path (dummy argon2 verify).
+            return app.state.users.verify(username, password)
+        res = ldap_login(cfg, read_secret(settings), username, password)
+        if not res.ok:
+            audit.event("ldap_login_failed", username, error=res.error)
+            return None
+        try:
+            user = app.state.users.record_ldap_login(username, res.role)
+        except UserError as e:
+            audit.event("ldap_login_failed", username, error=str(e))
+            return None
+        return user if user.enabled else None
+
+    app.state.ldap_login = ldap_login_cb
 
     def page(request: Request, name: str, status: int = 200, **ctx):
         return app.state.templates.TemplateResponse(
