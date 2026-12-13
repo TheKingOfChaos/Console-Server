@@ -1,7 +1,7 @@
 # USB Console Server — KiCad 10 project
 
 48 RS-232 console ports on one Raspberry Pi: three identical boards, 16 ports each.
-Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev B** (git tag `rev-A` is the first board). This folder is a frozen copy of Rev B; the current design (Rev C) is in the repository root.
+Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev B** (git tag `rev-A` is the first design, never built). This folder is a frozen copy of Rev B; the current design (Rev C) is in the repository root.
 
 | | State |
 |---|---|
