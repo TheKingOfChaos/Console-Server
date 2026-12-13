@@ -946,3 +946,27 @@ def test_identity_path_unit_refreshes_on_board_changes():
     setup = (web.parent / "setup.sh").read_text(encoding="utf-8")
     assert "systemctl enable --now console-web-identity.path" in setup
     assert "console-web-identity-update.service" in setup
+
+
+def test_lldp_neighbors_survives_non_utf8_from_a_switch(helper, monkeypatch, capsys):
+    """LLDP strings are free-form octets: one switch sending Latin-1 must not hide every neighbour.
+    The fake decodes like subprocess text mode: strict unless the caller asks otherwise."""
+    lldp_out = b'{"lldp": {"interface": {"eth0": {"chassis": {"Kn\xf8rr-sw1": {}},' \
+               b' "port": {"id": {"type": "ifname", "value": "Gi1/0/7"}, "descr": "R\xe6k 4"}}}}}'
+
+    def fake(argv, **kw):
+        assert kw.get("text") or kw.get("encoding")
+        out = b"active\n" if argv[:2] == ["systemctl", "is-active"] else lldp_out
+        return ok(out.decode(kw.get("encoding") or "utf-8", kw.get("errors") or "strict"))
+    with mock.patch("subprocess.run", side_effect=fake):
+        assert run_main(helper, "lldp-neighbors", {}, monkeypatch) == 0
+    eth0 = json.loads(capsys.readouterr().out)["raw"]["lldp"]["interface"]["eth0"]
+    assert list(eth0["chassis"]) == ["Kn\ufffdrr-sw1"]
+    assert eth0["port"]["descr"] == "R\ufffdk 4"
+
+
+def test_run_decodes_utf8_whatever_the_locale(helper):
+    with mock.patch("subprocess.run", return_value=ok("")) as run:
+        helper.run(["true"], read_only=True)
+    assert run.call_args.kwargs["encoding"] == "utf-8"
+    assert run.call_args.kwargs["errors"] == "strict"

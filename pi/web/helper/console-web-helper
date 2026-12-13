@@ -49,12 +49,14 @@ class HelperError(Exception):
 
 # ---------------------------------------------------------------- plumbing
 
-def run(argv, input=None, read_only=False):
+def run(argv, input=None, read_only=False, errors="strict"):
+    """Output is decoded as UTF-8 whatever the locale; errors="replace" for text from outside
+    (lldpcli passes on whatever bytes a switch sends)."""
     if not read_only:
         _state["changed"] = True
     try:
-        return subprocess.run(argv, input=input, capture_output=True, text=True,
-                              check=True, timeout=CMD_TIMEOUT)
+        return subprocess.run(argv, input=input, capture_output=True, text=True, encoding="utf-8",
+                              errors=errors, check=True, timeout=CMD_TIMEOUT)
     except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
         raise HelperError("command failed: " + " ".join(argv[:2])) from None
 
@@ -552,7 +554,10 @@ def verb_lldp_neighbors(p):
         run(["systemctl", "is-active", "--quiet", "lldpd"], read_only=True)
     except HelperError:
         return {"running": False, "raw": {}}
-    out = run(["lldpcli", "-f", "json", "show", "neighbors", "details"], read_only=True).stdout
+    # Switch names and port descriptions are free-form octets: a non-UTF-8 byte becomes U+FFFD
+    # instead of failing the whole neighbour list.
+    out = run(["lldpcli", "-f", "json", "show", "neighbors", "details"], read_only=True,
+              errors="replace").stdout
     try:
         raw = json.loads(out)
     except ValueError:
