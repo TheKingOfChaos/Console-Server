@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Network - Console server{% endblock %}
+{% block head %}{% if restarting %}<meta http-equiv="refresh" content="8;url=/login">{% endif %}{% endblock %}
 {% block content %}
 {% if ok %}
 <h1>Network settings kept.</h1>
 <p class="ok" role="status">The new network settings are now permanent.</p>
+{% if restarting %}<p class="ok" role="status">The web service restarts now to use a certificate with the new address. This page reloads in a few seconds.</p>{% endif %}
 <p><a href="/login">Log in</a></p>
 {% elif failed %}
 <h1>Could not confirm</h1>

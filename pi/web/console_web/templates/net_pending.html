@@ -7,8 +7,8 @@
 Without a confirm the Pi goes back to the old settings.</p>
 <p><a id="net-link" href="{{ link }}">{{ link }}</a></p>
 {% if method == "dhcp" %}
-<p>The new address comes from DHCP and is not known yet. If {{ hostname }}.local does not open, find the address in your DHCP server. Without a confirm the Pi goes back to the old settings. The browser will warn about the certificate at the new address.</p>
+<p>The new address comes from DHCP and is not known yet. If {{ hostname }}.local does not open, find the address in your DHCP server. Without a confirm the Pi goes back to the old settings. The browser will warn about the certificate at the new address. When you confirm, the self-signed certificate is renewed with the new address and the web service restarts.</p>
 {% else %}
-<p>A new self-signed certificate with the new address ({{ new_ip }}) has been written; the browser warns about the certificate until the web service is restarted. A certificate you uploaded yourself is not changed.</p>
+<p>The browser warns about the certificate at the new address. When you confirm, a new self-signed certificate with the new address ({{ new_ip }}) is made and the web service restarts to use it. A certificate you uploaded yourself is not changed.</p>
 {% endif %}
 {% endblock %}

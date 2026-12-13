@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Console server{% endblock %}</title>
   <link rel="stylesheet" href="/static/app.css">
+  {% block head %}{% endblock %}
 </head>
 <body>
 {# `user` may be None (not logged in); later tasks hide items by user.role. #}

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Settings - Console server{% endblock %}
+{% block head %}{% if restarting %}<meta http-equiv="refresh" content="8;url=/settings">{% endif %}{% endblock %}
 {% block content %}
 <h1>Settings</h1>
 {% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if restart_needed %}<p class="error" role="status">Restart the web service to use the new certificate: {{ restart_hint }}</p>{% endif %}
+{% if restarting %}<p class="ok" role="status">The web service restarts now to use the new certificate. This page reloads in a few seconds; you may have to log in again.</p>{% endif %}
 <p><a href="/settings/ldap">LDAP login settings</a></p>
 
 <h2>Hostname</h2>

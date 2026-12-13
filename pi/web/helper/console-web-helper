@@ -450,31 +450,42 @@ def _rollback(checkpoint):
         pass
 
 
-def verb_net_apply(p):
-    _payload_keys(p, {"method", "address", "gateway", "dns", "rollback"})
+def _net_pending(settings):
+    """Root-only record of the change waiting for confirm (what net-confirm writes to disk)."""
+    return settings.etc_dir / "net-pending.json"
+
+
+def _net_change(p):
+    """Validated change -> (clean change, nmcli property arguments, new addresses)."""
     method = p.get("method")
     if method not in ("dhcp", "manual"):
         raise ValueError("method must be dhcp or manual")
+    if method == "dhcp":
+        return ({"method": "dhcp"},
+                ["ipv4.method", "auto", "ipv4.addresses", "", "ipv4.gateway", "", "ipv4.dns", ""], [])
+    iface = validate.ipv4_cidr(p.get("address"))
+    gw = p.get("gateway")
+    if gw:
+        gw = validate.ipv4(gw)
+        if gw not in iface.network:
+            raise ValueError("Gateway is not inside the address network")
+    dns = [str(d) for d in validate.dns_list(p.get("dns") or [])]
+    gw = str(gw) if gw else ""
+    change = {"method": "manual", "address": str(iface), "gateway": gw, "dns": dns}
+    props = ["ipv4.method", "manual", "ipv4.addresses", str(iface), "ipv4.gateway", gw,
+             "ipv4.dns", ",".join(dns)]
+    return change, props, [iface.ip]
+
+
+def verb_net_apply(p):
+    """Apply in memory only (`con mod --temporary`), under an NM checkpoint. The profile on
+    disk is written by net-confirm, so a reboot or NM restart before the confirm comes back
+    on the last confirmed settings."""
+    _payload_keys(p, {"method", "address", "gateway", "dns", "rollback"})
+    change, props, _ = _net_change({k: v for k, v in p.items() if k != "rollback"})
     rollback = validate.rollback_seconds(p.get("rollback", 120))
-    mod = ["nmcli", "con", "mod", CON_NAME]
-    new_ips = []
-    if method == "manual":
-        iface = validate.ipv4_cidr(p.get("address"))
-        gw = p.get("gateway")
-        if gw:
-            gw = validate.ipv4(gw)
-            if gw not in iface.network:
-                raise ValueError("Gateway is not inside the address network")
-        dns = validate.dns_list(p.get("dns") or [])
-        new_ips = [iface.ip]
-        mod += ["ipv4.method", "manual", "ipv4.addresses", str(iface),
-                "ipv4.gateway", str(gw) if gw else "",
-                "ipv4.dns", ",".join(map(str, dns))]
-    else:
-        mod += ["ipv4.method", "auto", "ipv4.addresses", "", "ipv4.gateway", "", "ipv4.dns", ""]
     settings = _settings()
-    if not os.path.lexists(settings.etc_dir / "cert.uploaded"):
-        generate_cert(settings, new_ips)
+    pending = _net_pending(settings)
     m = _DEVICE_RE.fullmatch(_busctl("GetDeviceByIpIface", "s", IFACE, read_only=True))
     if not m:
         raise HelperError("unexpected NetworkManager reply")
@@ -485,23 +496,60 @@ def verb_net_apply(p):
     checkpoint = m.group(1)
     expires = int(time.time()) + rollback
     try:
-        run(mod)
+        write_atomic(pending, json.dumps({"checkpoint": checkpoint, "change": change,
+                                          "destroyed": False}) + "\n", 0o600)
+        run(["nmcli", "con", "mod", "--temporary", CON_NAME, *props])
         subprocess.Popen(["nmcli", "con", "up", CON_NAME], start_new_session=True,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)
     except (HelperError, OSError):
         _rollback(checkpoint)
+        try:
+            pending.unlink(missing_ok=True)
+        except OSError:
+            pass
         raise HelperError("network change failed and was rolled back") from None
     return {"checkpoint": checkpoint, "expires": expires}
 
 
 def verb_net_confirm(p):
+    """Keep the change: destroy the checkpoint, then write the applied settings to disk and
+    renew the self-signed certificate. If the checkpoint is gone (expired, rolled back) the
+    disk is not touched. A retry after a failed disk write skips the destroy."""
     _payload_keys(p, {"checkpoint"})
     cp = p.get("checkpoint")
     if not isinstance(cp, str) or not _CHECKPOINT_PATH.fullmatch(cp):
         raise ValueError("invalid checkpoint")
-    _busctl("CheckpointDestroy", "o", cp)
-    return {}
+    settings = _settings()
+    pf = _net_pending(settings)
+    stored = _load_json(pf)
+    if stored.get("checkpoint") != cp or not isinstance(stored.get("change"), dict):
+        raise HelperError("no pending network change for this checkpoint")
+    _, props, new_ips = _net_change(stored["change"])
+    if stored.get("destroyed") is not True:
+        _busctl("CheckpointDestroy", "o", cp)
+        stored["destroyed"] = True
+        write_atomic(pf, json.dumps(stored) + "\n", 0o600)
+    run(["nmcli", "con", "mod", CON_NAME, *props])
+    pf.unlink(missing_ok=True)
+    restart = False
+    if not os.path.lexists(settings.etc_dir / "cert.uploaded"):
+        try:
+            generate_cert(settings, new_ips)
+            restart = True
+        except HelperError:
+            pass  # the network change is kept; the old certificate stays in use
+    return {"restart_needed": restart}
+
+
+def verb_web_restart(p):
+    """Restart console-web in a few seconds, from a transient timer outside its cgroup,
+    so the reply that asked for it (and its page assets) reach the browser first."""
+    _payload_keys(p, set())
+    run(["systemd-run", "--quiet", "--collect", "--on-active=3",
+         "--timer-property=AccuracySec=100ms",
+         "/usr/bin/systemctl", "restart", "console-web.service"])
+    return {"scheduled": True}
 
 
 def verb_net_status(p):
@@ -540,6 +588,7 @@ VERBS = {
     "cert-selfsigned": verb_cert_selfsigned,
     "cert-install": verb_cert_install,
     "ldap-config": verb_ldap_config,
+    "web-restart": verb_web_restart,
 }
 
 

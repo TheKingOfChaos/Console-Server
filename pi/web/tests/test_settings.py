@@ -48,6 +48,8 @@ def helper_calls(monkeypatch):
             return {"checkpoint": CP, "expires": int(time.time()) + 120}
         if verb in ("cert-selfsigned", "cert-install"):
             return {"restart_needed": True}
+        if verb == "net-confirm":
+            return {"restart_needed": False}
         return {}
 
     monkeypatch.setattr(helper_client, "run", fake)
@@ -174,9 +176,11 @@ def test_helper_reply_without_checkpoint_is_502(client, admin, monkeypatch, help
     assert r.status_code == 502 and "unexpected reply from the helper" in r.text
 
 
-def test_manual_note_says_restart_needed(client, admin, helper_calls):
+def test_manual_note_says_cert_renewed_on_confirm(client, admin, helper_calls):
     r = post(client, "/settings/network", admin, method="manual", address="10.1.2.3/24", rollback="120")
-    assert "until the web service is restarted" in r.text
+    assert "When you confirm" in r.text and "restarts" in r.text
+    assert "until the web service is restarted" not in r.text
+    assert ("web-restart", {}) not in helper_calls
 
 
 def test_network_manual_link_uses_new_address(app, client, admin, helper_calls):
@@ -243,18 +247,69 @@ def test_hostname_change(client, admin, helper_calls):
     assert r.status_code == 400
 
 
-def test_cert_selfsigned_shows_restart_hint(client, admin, helper_calls):
+RESTARTING = "The web service restarts now"
+
+
+def test_cert_selfsigned_restarts_service(client, admin, helper_calls):
     r = post(client, "/settings/cert/selfsigned", admin)
     assert r.status_code == 200
-    assert "sudo systemctl restart console-web" in r.text
+    assert RESTARTING in r.text and 'http-equiv="refresh"' in r.text
+    assert "sudo systemctl restart" not in r.text
+    # scheduled after the response, and after the certificate was written
+    verbs = [v for v, _ in helper_calls]
+    assert ("web-restart", {}) in helper_calls and verbs.index("web-restart") > verbs.index("cert-selfsigned")
 
 
-def test_cert_upload_limits_and_restart_hint(client, admin, helper_calls):
+def test_cert_upload_limits_and_restart(client, admin, helper_calls):
     r = post(client, "/settings/cert/upload", admin, cert_pem="x" * (64 * 1024 + 1), key_pem="k")
     assert r.status_code == 400
+    assert ("web-restart", {}) not in helper_calls
     r = post(client, "/settings/cert/upload", admin, cert_pem="CERT", key_pem="KEY")
-    assert r.status_code == 200 and "sudo systemctl restart console-web" in r.text
+    assert r.status_code == 200 and RESTARTING in r.text and "sudo systemctl restart" not in r.text
     assert ("cert-install", {"cert_pem": "CERT", "key_pem": "KEY"}) in helper_calls
+    assert ("web-restart", {}) in helper_calls
+
+
+def test_cert_failure_does_not_restart(client, admin, monkeypatch, helper_calls):
+    def fake(verb, payload, settings):
+        helper_calls.append((verb, payload))
+        if verb == "net-status":
+            return dict(STATUS)
+        raise helper_client.HelperError("bad cert")
+    monkeypatch.setattr(helper_client, "run", fake)
+    r = post(client, "/settings/cert/upload", admin, cert_pem="CERT", key_pem="KEY")
+    assert r.status_code == 400 and RESTARTING not in r.text
+    assert "web-restart" not in [v for v, _ in helper_calls]
+
+
+def test_restart_failure_does_not_break_page(client, admin, monkeypatch, helper_calls):
+    real = helper_client.run
+
+    def fake(verb, payload, settings):
+        if verb == "web-restart":
+            raise helper_client.HelperError("systemd-run failed")
+        return real(verb, payload, settings)
+    monkeypatch.setattr(helper_client, "run", fake)
+    r = post(client, "/settings/cert/selfsigned", admin)
+    assert r.status_code == 200
+
+
+def test_confirm_with_new_cert_restarts_service(app, client, monkeypatch, helper_calls):
+    real = helper_client.run
+    monkeypatch.setattr(helper_client, "run", lambda v, p, s: {"restart_needed": True}
+                        if v == "net-confirm" else real(v, p, s))
+    t = app.state.pending.start(CP, 120)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 200 and "Network settings kept." in r.text
+    assert RESTARTING in r.text and 'http-equiv="refresh"' in r.text
+    assert ("web-restart", {}) in helper_calls
+
+
+def test_confirm_without_new_cert_does_not_restart(app, client, helper_calls):
+    t = app.state.pending.start(CP, 120)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 200 and RESTARTING not in r.text
+    assert ("web-restart", {}) not in helper_calls
 
 
 def test_operator_403_on_settings(app, client, helper_calls):

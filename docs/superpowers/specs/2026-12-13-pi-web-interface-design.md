@@ -156,13 +156,17 @@ Roles are enforced on the server for every HTTP route and WebSocket, not only hi
 - **IP address:** DHCP or static (address/prefix, gateway, up to 3 DNS servers) on `Wired connection 1`
   via NetworkManager.
   - **Safe apply:** the helper takes an NM checkpoint with a rollback timeout (D-Bus `CheckpointCreate`,
-    the mechanism Cockpit uses), then applies. No confirm in time: NM rolls back on its own, even if the web
-    app has died. Timeout 120 s by default, adjustable on the form from 60 s to 10 min.
-  - **Confirm (builder-check call):** before applying, the self-signed certificate is regenerated to include
-    the new address (skipped when an uploaded certificate is in use). The page then shows a countdown and a
+    the mechanism Cockpit uses), then applies the change in memory only (`nmcli con mod --temporary`). No
+    confirm in time: NM rolls back on its own, even if the web app has died. A reboot or NM restart before the
+    confirm comes back on the profile on disk, which still holds the last confirmed settings. Timeout 120 s by
+    default, adjustable on the form from 60 s to 10 min.
+  - **Confirm (builder-check call):** the page shows a countdown and a
     **confirm link** to the new address carrying a random single-use token, valid only for this change and only
     until the timeout. Opening it at the new address confirms the change (keeps it, destroys the checkpoint)
-    without logging in again; it then offers the login page. The token is not logged.
+    without logging in again; it then offers the login page. The token is not logged. Only the confirm writes
+    the settings to the profile on disk. It then regenerates the self-signed certificate with the new address
+    (skipped when an uploaded certificate is in use) and restarts the web service so the new certificate is
+    served.
   - **Static to DHCP:** the new address is not known in advance, so the link uses `https://<hostname>.local/`
     (avahi-daemon, present on Raspberry Pi OS; setup.sh ensures it runs). The page says so and tells the admin
     to find the address from the DHCP server if `.local` does not resolve on their network; without a confirm
@@ -174,6 +178,7 @@ Roles are enforced on the server for every HTTP route and WebSocket, not only hi
   UDP 161 on all addresses; read-only. Community and v3 passwords are never sent back to the browser.
 - **HTTPS certificate:** self-signed certificate made at install (CN and SAN = hostname and IP); an Admin can
   upload a certificate + key (PEM). Regenerating the self-signed certificate after a hostname change is a button.
+  After an upload or a regenerate the web service restarts itself (helper `web-restart`) and the page reloads.
 
 ### Status page
 

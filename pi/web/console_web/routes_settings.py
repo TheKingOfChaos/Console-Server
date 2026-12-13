@@ -5,12 +5,12 @@ import time
 
 from fastapi import Depends, Form, Request
 from fastapi.responses import RedirectResponse
+from starlette.background import BackgroundTask
 
 from . import audit, auth, helper_client, netconfirm, validate
 from .users import Role, User
 
 MAX_PEM = 64 * 1024
-RESTART_HINT = "sudo systemctl restart console-web"
 
 
 def _lines(text: str) -> list[str]:
@@ -41,6 +41,18 @@ def register(app, page) -> None:
         except (OSError, ValueError):
             return {}
 
+    def restart_later(username: str | None) -> BackgroundTask:
+        """Runs after the response is sent: the helper restarts console-web a few seconds
+        later, so the new certificate is served."""
+        def go():
+            try:
+                helper_client.run("web-restart", {}, app.state.settings)
+            except helper_client.HelperError as e:
+                audit.event("web_restart_failed", username, error=str(e))
+                return
+            audit.event("web_restart", username)
+        return BackgroundTask(go)
+
     def net_status():
         try:
             return helper_client.run("net-status", {}, app.state.settings), None
@@ -53,7 +65,7 @@ def register(app, page) -> None:
         ctx.setdefault("form", {})
         return page(request, "settings.html", status, user=s.user, csrf=s.csrf,
                     hostname=hostname_now(), net=net, net_error=net_error,
-                    pending=app.state.pending.pending(), restart_hint=RESTART_HINT, **ctx)
+                    pending=app.state.pending.pending(), **ctx)
 
     @app.get("/settings", include_in_schema=False)
     def settings_get(request: Request, user: User = Depends(admin_only),
@@ -146,13 +158,16 @@ def register(app, page) -> None:
             audit.event("net_confirm", None, result="failed", ip=auth.client_ip(request))
             return reply(404, ok=False)
         try:
-            helper_client.run("net-confirm", {"checkpoint": cp}, app.state.settings)
+            res = helper_client.run("net-confirm", {"checkpoint": cp}, app.state.settings)
         except helper_client.HelperError as e:
             app.state.pending.restore(cp)  # let the admin retry until the same expiry
             audit.event("net_confirm", None, result="failed", error=str(e), ip=auth.client_ip(request))
             return reply(502, ok=False, failed=True)
         audit.event("net_confirm", None, result="ok", ip=auth.client_ip(request))
-        return reply(200, ok=True)
+        resp = reply(200, ok=True, restarting=bool(res.get("restart_needed")))
+        if res.get("restart_needed"):
+            resp.background = restart_later(None)
+        return resp
 
     # ---- SNMP ----
 
@@ -190,8 +205,11 @@ def register(app, page) -> None:
 
     def cert_done(request: Request, s: auth.Session, result: dict, what: str):
         audit.event(what, s.user.username)
-        return settings_page(request, s, message="Certificate saved.",
-                             restart_needed=bool(result.get("restart_needed")))
+        restarting = bool(result.get("restart_needed"))
+        resp = settings_page(request, s, message="Certificate saved.", restarting=restarting)
+        if restarting:
+            resp.background = restart_later(s.user.username)
+        return resp
 
     @app.post("/settings/cert/selfsigned", include_in_schema=False)
     def cert_selfsigned(request: Request, s: auth.Session = Depends(admin_csrf)):

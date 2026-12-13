@@ -318,15 +318,26 @@ def nm_run(fail_on=None):
     return fake, calls
 
 
-def test_net_apply_manual(helper, settings):
+MANUAL = {"method": "manual", "address": "10.0.0.5/24", "gateway": "10.0.0.1", "dns": ["1.1.1.1"]}
+CP7 = "/org/freedesktop/NetworkManager/Checkpoint/7"
+
+
+def nm_mods(calls):
+    return [c for c in calls if c[:3] == ["nmcli", "con", "mod"]]
+
+
+def apply_manual(helper, rollback=90):
     fake, calls = nm_run()
     with mock.patch("subprocess.run", side_effect=fake), \
             mock.patch("subprocess.Popen") as popen, mock.patch.object(helper, "generate_cert") as gen:
-        out = helper.verb_net_apply({"method": "manual", "address": "10.0.0.5/24",
-                                     "gateway": "10.0.0.1", "dns": ["1.1.1.1"], "rollback": 90})
-    assert out["checkpoint"] == "/org/freedesktop/NetworkManager/Checkpoint/7"
+        out = helper.verb_net_apply({**MANUAL, "rollback": rollback})
+    return out, calls, popen, gen
+
+
+def test_net_apply_manual(helper, settings):
+    out, calls, popen, gen = apply_manual(helper)
+    assert out["checkpoint"] == CP7
     assert isinstance(out["expires"], int)
-    gen.assert_called_once()
     cp = next(c for c in calls if "CheckpointCreate" in c)
     assert cp[-5:] == ["aouu", "1", "/org/freedesktop/NetworkManager/Devices/2", "90", "0"] or \
         cp[-6:] == ["CheckpointCreate", "aouu", "1", "/org/freedesktop/NetworkManager/Devices/2", "90", "0"]
@@ -334,23 +345,30 @@ def test_net_apply_manual(helper, settings):
     assert "10.0.0.5/24" in mod and "manual" in mod and "Wired connection 1" in mod
     assert popen.call_args.args[0][:4] == ["nmcli", "con", "up", "Wired connection 1"]
     assert popen.call_args.kwargs["start_new_session"] is True
+    # the checkpoint is taken before the change
+    assert calls.index(cp) < calls.index(mod)
+
+
+def test_net_apply_changes_memory_only(helper, settings):
+    """I1: the profile on disk stays as it was until confirm; a reboot comes back on it."""
+    out, calls, popen, gen = apply_manual(helper)
+    mods = nm_mods(calls)
+    assert len(mods) == 1 and mods[0][:5] == ["nmcli", "con", "mod", "--temporary", "Wired connection 1"]
+    gen.assert_not_called()  # the certificate changes only on confirm
+    pending = json.loads(helper._net_pending(settings).read_text(encoding="utf-8"))
+    assert pending["checkpoint"] == CP7 and pending["change"]["address"] == "10.0.0.5/24"
+    if POSIX:
+        assert oct(helper._net_pending(settings).stat().st_mode & 0o777) == "0o600"
 
 
 def test_net_apply_rolls_back_on_failure(helper, settings):
     fake, calls = nm_run(fail_on="mod")
     with mock.patch("subprocess.run", side_effect=fake), \
-            mock.patch("subprocess.Popen"), mock.patch.object(helper, "generate_cert"):
+            mock.patch("subprocess.Popen"), mock.patch.object(helper, "generate_cert") as gen:
         with pytest.raises(helper.HelperError):
             helper.verb_net_apply({"method": "dhcp", "rollback": 120})
     assert any("CheckpointRollback" in c for c in calls)
-
-
-def test_net_apply_skips_cert_when_uploaded(helper, settings):
-    (settings.etc_dir / "cert.uploaded").write_text("", encoding="utf-8")
-    fake, calls = nm_run()
-    with mock.patch("subprocess.run", side_effect=fake), \
-            mock.patch("subprocess.Popen"), mock.patch.object(helper, "generate_cert") as gen:
-        helper.verb_net_apply({"method": "dhcp", "rollback": 120})
+    assert not helper._net_pending(settings).exists()
     gen.assert_not_called()
 
 
@@ -364,12 +382,106 @@ def test_net_apply_rejects_bad_busctl_output(helper, settings):
     popen.assert_not_called()
 
 
-def test_net_confirm(helper):
+def test_net_confirm_persists_exactly_what_was_applied(helper, settings):
+    _, apply_calls, _, _ = apply_manual(helper)
+    applied = nm_mods(apply_calls)[0]
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert") as gen:
+        out = helper.verb_net_confirm({"checkpoint": CP7})
+    destroy = next(c for c in calls if "CheckpointDestroy" in c)
+    mods = nm_mods(calls)
+    assert len(mods) == 1 and "--temporary" not in mods[0]
+    assert mods[0] == [x for x in applied if x != "--temporary"]
+    assert calls.index(destroy) < calls.index(mods[0])  # disk only after the checkpoint is gone
+    assert not helper._net_pending(settings).exists()
+    gen.assert_called_once()
+    assert [str(i) for i in gen.call_args.args[1]] == ["10.0.0.5"]
+    assert out == {"restart_needed": True}
+
+
+def test_net_confirm_dhcp_persists_auto(helper, settings):
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch("subprocess.Popen"), \
+            mock.patch.object(helper, "generate_cert"):
+        helper.verb_net_apply({"method": "dhcp", "rollback": 120})
+        helper.verb_net_confirm({"checkpoint": CP7})
+    mods = nm_mods(calls)
+    assert mods[0][3] == "--temporary" and mods[1][3] == "Wired connection 1"
+    assert mods[1][4:] == ["ipv4.method", "auto", "ipv4.addresses", "", "ipv4.gateway", "", "ipv4.dns", ""]
+
+
+def test_net_confirm_keeps_uploaded_cert(helper, settings):
+    apply_manual(helper)
+    (settings.etc_dir / "cert.uploaded").write_text("", encoding="utf-8")
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert") as gen:
+        out = helper.verb_net_confirm({"checkpoint": CP7})
+    gen.assert_not_called()
+    assert out == {"restart_needed": False}
+
+
+def test_net_confirm_cert_failure_still_confirms(helper, settings):
+    apply_manual(helper)
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), \
+            mock.patch.object(helper, "generate_cert", side_effect=helper.HelperError("openssl")):
+        out = helper.verb_net_confirm({"checkpoint": CP7})
+    assert out == {"restart_needed": False} and len(nm_mods(calls)) == 1
+
+
+def test_net_confirm_expired_leaves_disk_untouched(helper, settings):
+    """CheckpointDestroy fails once NM has rolled back: nothing is written to the profile."""
+    apply_manual(helper)
+    fake, calls = nm_run(fail_on="CheckpointDestroy")
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert") as gen:
+        with pytest.raises(helper.HelperError):
+            helper.verb_net_confirm({"checkpoint": CP7})
+    assert not nm_mods(calls)
+    gen.assert_not_called()
+    assert not settings.cert_file.exists()
+
+
+def test_net_confirm_unknown_checkpoint_changes_nothing(helper, settings):
+    apply_manual(helper)
     with mock.patch("subprocess.run", return_value=ok()) as run:
-        helper.verb_net_confirm({"checkpoint": "/org/freedesktop/NetworkManager/Checkpoint/7"})
-    assert "CheckpointDestroy" in run.call_args.args[0]
+        with pytest.raises(helper.HelperError):
+            helper.verb_net_confirm({"checkpoint": "/org/freedesktop/NetworkManager/Checkpoint/8"})
+    run.assert_not_called()
+    helper._net_pending(settings).unlink()
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        with pytest.raises(helper.HelperError):
+            helper.verb_net_confirm({"checkpoint": CP7})
+    run.assert_not_called()
+
+
+def test_net_confirm_retry_after_save_failure(helper, settings):
+    """Checkpoint destroyed but the disk write failed: a retry saves without a second destroy."""
+    apply_manual(helper)
+    fake, calls = nm_run(fail_on="mod")
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert"):
+        with pytest.raises(helper.HelperError):
+            helper.verb_net_confirm({"checkpoint": CP7})
+    assert any("CheckpointDestroy" in c for c in calls)
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert"):
+        assert helper.verb_net_confirm({"checkpoint": CP7}) == {"restart_needed": True}
+    assert not any("CheckpointDestroy" in c for c in calls) and len(nm_mods(calls)) == 1
+
+
+def test_net_confirm(helper, settings):
     with pytest.raises(ValueError):
         helper.verb_net_confirm({"checkpoint": "/org/freedesktop/NetworkManager/Checkpoint/7x"})
+
+
+def test_web_restart_is_delayed_and_detached(helper, monkeypatch):
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert run_main(helper, "web-restart", {}, monkeypatch) == 0
+    argv = run.call_args.args[0]
+    assert argv[0] == "systemd-run" and any(a.startswith("--on-active=") for a in argv)
+    assert argv[-3:] == ["/usr/bin/systemctl", "restart", "console-web.service"]
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "web-restart", {"unit": "ssh"}, monkeypatch) == 2
+    run.assert_not_called()
 
 
 def test_net_status(helper):
