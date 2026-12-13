@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Runtime dependencies only from Debian trixie apt: `python3-fastapi python3-uvicorn python3-websockets python3-jinja2 python3-ldap3 python3-argon2 python3-multipart snmpd libjs-xterm avahi-daemon openssl`. No pip on the Pi. Dev/test on the PC may use a venv with the same versions (`pi/web/requirements-dev.txt`).
+- Runtime dependencies only from Debian trixie apt: `python3-fastapi python3-uvicorn python3-websockets python3-jinja2 python3-ldap3 python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl`. No pip on the Pi. Dev/test on the PC may use a venv with the same versions (`pi/web/requirements-dev.txt`).
 - Pages and scripts load nothing from the internet. xterm.js is served from `/usr/share/javascript/xterm/` (Debian `libjs-xterm`), not vendored (change from spec: same effect, apt-managed).
 - Paths: code `/opt/console-web`, data `/var/lib/console-web` (0700 consoleweb), config `/etc/console-web/`. Every path comes from `Settings` (Task 1) and honours `CONSOLE_WEB_ROOT` (a prefix, for tests).
 - Roles: `Viewer < Operator < Admin`, enforced server-side on every route and WebSocket.
