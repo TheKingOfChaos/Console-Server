@@ -5,7 +5,9 @@ import pytest
 
 from console_web import render
 
-REPO_CF = Path(__file__).resolve().parents[2] / "conserver.cf"
+# pi/conserver.cf in the repo; /opt/console-web/conserver.cf on the Pi.
+REPO_CF = next((p for p in (Path(__file__).resolve().parents[n] / "conserver.cf" for n in (2, 1))
+                if p.is_file()), Path(__file__).resolve().parents[2] / "conserver.cf")
 
 
 def console_lines(text):

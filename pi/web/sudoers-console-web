@@ -1,0 +1,3 @@
+# console-web: the web service may run its root helper and nothing else.
+# The helper validates every request itself (shebang: /usr/bin/python3 -I).
+consoleweb ALL=(root) NOPASSWD: /usr/local/sbin/console-web-helper

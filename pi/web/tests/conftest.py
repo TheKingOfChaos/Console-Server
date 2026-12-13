@@ -5,6 +5,8 @@ import pytest
 
 WEB = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WEB))
+# hk_status.py: tools/ in the repo; /opt/console-web/tools on the Pi.
+sys.path.insert(0, str(WEB / "tools"))
 sys.path.insert(0, str(WEB.parents[1] / "tools"))
 
 

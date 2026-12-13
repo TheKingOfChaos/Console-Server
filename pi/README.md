@@ -8,11 +8,14 @@ housekeeping logger. Tested on a Pi 4 with Raspberry Pi OS (Debian 13 trixie), b
 From the repo root on your PC:
 
 ```
-scp -r pi tools/hk_status.py admin@<pi>:console-setup/
+git archive HEAD pi tools/hk_status.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 ```
 
+`git archive` sends the committed files with LF line ends (a Windows checkout may have CRLF).
 The script is safe to run again. Reboot only if it changed `/boot/firmware/config.txt`.
+On the first run it prints the web interface's first admin password on a line
+`FIRST-ADMIN-PASSWORD: ...` (see [Web interface](#web-interface)).
 
 ## What it sets up
 
@@ -24,6 +27,10 @@ The script is safe to run again. Reboot only if it changed `/boot/firmware/confi
 | `conserver.cf` | 48 consoles `b1p01`…`b3p16`, 9600 8N1, every port logged to `/var/log/conserver/<name>.log`. Ports on boards that are not chained show as `down`. |
 | `console-hk.timer` | every 5 min logs the MCU readings of boards 1–3 (0x30–0x32) to the journal |
 | `hk-status`, `pymcuprog` | on the PATH, in `/usr/local/bin` |
+| `console-web.service` | the web interface on https (443) and a redirect on http (80), user `consoleweb`; code in `/opt/console-web`, config `/etc/console-web`, users `/var/lib/console-web` |
+| `console-web-helper` | `/usr/local/sbin`, the web interface's only root path (sudoers `/etc/sudoers.d/console-web`) |
+| `console-web-admin` | `/usr/local/sbin`, reset a web password or create an admin from the shell |
+| avahi, snmpd | `<hostname>.local` on the LAN; snmpd stays on Debian's localhost-only default until SNMP is set up in the web interface |
 
 ## Using it
 
@@ -49,4 +56,53 @@ then `sudo systemctl reload conserver-server`. Put the change in `pi/conserver.c
 Housekeeping: `hk-status` (board 1), `hk-status 0x31` (board 2), `journalctl -t console-hk` for the history.
 Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ping` (Pi 4).
 
-Access is local only: conserver listens for clients from 127.0.0.1 and trusts them, so SSH is the only gate.
+Conserver listens for clients from 127.0.0.1 and trusts them, so the gates are SSH and the web
+interface (its own users and roles, below).
+
+## Web interface
+
+Open `https://<hostname>.local/` or `https://<address>/` (http redirects to https). The certificate
+is self-signed at install, so the browser warns once; upload your own under Settings → Certificate.
+
+**First login:** user `admin` with the password setup.sh printed (`FIRST-ADMIN-PASSWORD: ...`).
+To choose it yourself, run setup with `sudo CONSOLE_WEB_ADMIN_PASSWORD='...' sh console-setup/pi/setup.sh`
+(at least 10 characters). Change it under Account. Later setup runs leave the users alone.
+
+**Roles** (checked on the server for every page and terminal):
+
+| Role | Can |
+|---|---|
+| Viewer | Status, Housekeeping, Ports, watch a terminal (read only, `console -s`) |
+| Operator | as Viewer, plus type into terminals (break, disconnect) and read port logs |
+| Admin | everything: port labels and baud rates, Settings (hostname, network, SNMP, certificate, LDAP) and Users |
+
+**LDAP** (Settings → LDAP login settings). Local users are always checked first and keep working
+when the directory is down. Use `ldaps://` (or StartTLS) and upload the directory's CA certificate.
+The bind account only needs read access. Members of the Admin/Operator/Viewer group DN get that
+role (highest wins); everyone else is refused. Use **Test** with a username before enabling.
+
+| | Active Directory | OpenLDAP |
+|---|---|---|
+| Server URI | `ldaps://dc1.corp.example.com` | `ldaps://ldap.example.com` |
+| Profile | AD (`sAMAccountName`) | OpenLDAP (`uid`) |
+| Bind DN | `CN=svc-console,OU=Service Accounts,DC=corp,DC=example,DC=com` | `cn=console,ou=services,dc=example,dc=com` |
+| Base DN | `DC=corp,DC=example,DC=com` | `ou=people,dc=example,dc=com` |
+| Group lookup | memberOf | groupOfNames (or posixGroup / memberOf overlay) |
+| Admin group | `CN=Console Admins,OU=Groups,DC=corp,DC=example,DC=com` | `cn=console-admins,ou=groups,dc=example,dc=com` |
+| Operator group | `CN=Console Operators,OU=Groups,DC=corp,DC=example,DC=com` | `cn=console-operators,ou=groups,dc=example,dc=com` |
+| Viewer group | `CN=Console Viewers,OU=Groups,DC=corp,DC=example,DC=com` | `cn=console-viewers,ou=groups,dc=example,dc=com` |
+
+**Changing the IP address** (Settings → Network) is applied with an automatic rollback: the page
+shows a confirm link to the new address (`https://<hostname>.local/` for DHCP). Open it within the
+rollback time (default 120 s, 60–600) and the change is kept; if you cannot reach the Pi on the new
+settings, do nothing and it returns to the old ones by itself.
+
+**Locked out?** SSH in and run
+
+```
+sudo console-web-admin reset-password admin      # prints a new random password
+sudo console-web-admin create-admin <name>       # if the admin account is gone
+```
+
+A reset does not end sessions that are already logged in; `sudo systemctl restart console-web` does.
+Logs: `journalctl -t console-web` (logins and admin changes; no passwords, tokens or communities).

@@ -1,7 +1,8 @@
 from pathlib import Path
 
-import esprima
 import pytest
+
+esprima = pytest.importorskip("esprima")  # dev venv only; not packaged in Debian
 
 JS = sorted((Path(__file__).resolve().parents[1] / "console_web/static").glob("*.js"))
 

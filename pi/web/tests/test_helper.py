@@ -9,7 +9,10 @@ from unittest import mock
 
 import pytest
 
+# In the repo next to the package; on the Pi the installed copy.
 HELPER = Path(__file__).resolve().parents[1] / "helper" / "console-web-helper"
+if not HELPER.is_file():
+    HELPER = Path("/usr/local/sbin/console-web-helper")
 POSIX = os.name == "posix"
 
 

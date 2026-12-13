@@ -1,0 +1,9 @@
+#!/bin/sh
+# console-web-admin: manage web users from the shell (run with sudo).
+#   sudo console-web-admin reset-password admin
+#   sudo console-web-admin create-admin <name>
+# Runs as consoleweb so users.db keeps its owner.
+set -eu
+[ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
+cd /opt/console-web
+exec runuser -u consoleweb -- /usr/bin/python3 -m console_web.cli "$@"
