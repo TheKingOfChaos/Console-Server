@@ -9,3 +9,10 @@ nav.side a { color: var(--fg); text-decoration: none; padding: .3rem .5rem; bord
 nav.side a:hover { background: var(--line); }
 main { flex: 1; padding: 1.5rem; }
 a { color: var(--accent); }
+table.kv { border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+table.kv th, table.kv td { text-align: left; padding: .3rem .8rem; border-bottom: 1px solid var(--line); }
+table.kv th { font-weight: 500; color: var(--fg); opacity: .75; }
+.bad { color: #fff; background: #c62828; font-weight: 600; }
+td.bad { padding: .3rem .8rem; }
+#power-alert { padding: .6rem 1rem; margin-bottom: 1rem; border-radius: 4px; }
+.muted { opacity: .65; }

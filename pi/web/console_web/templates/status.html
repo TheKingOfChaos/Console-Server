@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Status - Console server{% endblock %}
+{% block content %}
+<h1>Status</h1>
+<div id="power-alert" class="bad" role="alert" hidden></div>
+<table class="kv" id="status-table" data-poll="/api/status">
+  <tbody><tr><td>Loading...</td></tr></tbody>
+</table>
+<p class="muted" id="status-updated"></p>
+{% endblock %}

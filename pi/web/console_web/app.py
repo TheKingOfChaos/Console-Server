@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import audit, auth, routes_users
+from . import audit, auth, routes_status, routes_users
 from .config import Settings, get_settings
 from .ldap_auth import ldap_login, load_config, read_secret
 from .users import Role, User, UserError, UserStore
@@ -71,9 +71,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def index(request: Request):
-        # /status arrives in a later task; until then land on the account page.
         if auth.live_session(app, request.cookies.get(auth.COOKIE)):
-            return RedirectResponse("/account", status_code=303)
+            return RedirectResponse("/status", status_code=303)
         return RedirectResponse("/login", status_code=303)
 
     @app.get("/login", include_in_schema=False)
@@ -153,4 +152,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return resp
 
     routes_users.register(app, page)
+    routes_status.register(app, page)
     return app

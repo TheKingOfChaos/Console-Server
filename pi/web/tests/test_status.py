@@ -1,0 +1,138 @@
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from console_web import status
+from console_web.app import create_app
+from console_web.users import Role
+from fastapi.testclient import TestClient
+
+PW = "correct-horse-battery"
+
+FILES = {
+    "/proc/device-tree/model": "Raspberry Pi 4 Model B Rev 1.5\0",
+    "/etc/os-release": 'NAME="Debian GNU/Linux"\nPRETTY_NAME="Debian GNU/Linux 13 (trixie)"\n',
+    "/sys/class/thermal/thermal_zone0/temp": "52582\n",
+    "/sys/class/net/eth0/speed": "1000\n",
+    "/proc/uptime": "12345.67 9999.0\n",
+    "/proc/loadavg": "0.10 0.20 0.30 1/200 999\n",
+    "/proc/meminfo": "MemTotal:        1000000 kB\nMemFree: 1 kB\nMemAvailable:     400000 kB\n",
+}
+NMCLI = ("GENERAL.HWADDR:2C\\:CF\\:67\\:47\\:2D\\:94\nIP4.ADDRESS[1]:10.132.0.132/22\n"
+         "IP4.GATEWAY:10.132.0.1\nIP4.DNS[1]:10.4.0.7\nIP4.DNS[2]:10.4.1.7\n")
+BYID = [f"usb-FTDI_Quad_RS232-HS_HUB1-P{p}-if0{i}-port0"
+        for p in range(1, 5) for i in range(4)]
+
+
+def fake_read(path):
+    key = str(path).replace("\\", "/")
+    if key not in FILES:
+        raise FileNotFoundError(key)
+    return FILES[key]
+
+
+def fake_run(cmd, **kw):
+    assert kw.get("timeout") == 3
+    out = {
+        "vcgencmd": {"get_throttled": "throttled=0x50005\n",
+                     "measure_clock": "frequency(48)=600169920\n"},
+    }
+    if cmd[0] == "vcgencmd":
+        return SimpleNamespace(returncode=0, stdout=out["vcgencmd"][cmd[1]])
+    if cmd[0] == "nmcli":
+        return SimpleNamespace(returncode=0, stdout=NMCLI)
+    if cmd[0] == "timedatectl":
+        return SimpleNamespace(returncode=0, stdout="NTPSynchronized=yes\n")
+    if cmd[0] == "systemctl":
+        return SimpleNamespace(returncode=0, stdout="active\nactive\nactive\ninactive\n")
+    raise FileNotFoundError(cmd[0])
+
+
+def test_decode_throttled_0x50005():
+    d = status.decode_throttled(0x50005)
+    assert d == {"now": ["under-voltage", "throttled"],
+                 "since_boot": ["under-voltage", "throttled"]}
+    assert status.decode_throttled(0) == {"now": [], "since_boot": []}
+    assert status.decode_throttled(0x80008)["now"] == ["soft temp limit"]
+
+
+def test_collect_full():
+    d = status.collect(run=fake_run, read=fake_read, listdir=lambda p: BYID)
+    assert d["model"] == "Raspberry Pi 4 Model B Rev 1.5"
+    assert d["os"] == "Debian GNU/Linux 13 (trixie)"
+    assert d["uptime_s"] == 12345
+    assert d["load"] == [0.1, 0.2, 0.3]
+    assert d["cpu_temp_c"] == 52.6
+    assert d["cpu_mhz"] == 600
+    assert d["mem"]["total_kb"] == 1000000 and d["mem"]["available_kb"] == 400000
+    assert d["throttled"]["raw"] == "0x50005"
+    assert d["throttled"]["now"] == ["under-voltage", "throttled"]
+    assert d["net"] == {"address": "10.132.0.132/22", "gateway": "10.132.0.1",
+                        "dns": ["10.4.0.7", "10.4.1.7"],
+                        "mac": "2C:CF:67:47:2D:94", "speed": 1000}
+    assert d["ntp_synced"] is True
+    assert d["services"] == {"conserver-server": "active", "snmpd": "active",
+                             "console-web": "active", "console-hk.timer": "inactive"}
+    assert d["usb"] == {"boards": {1: 4, 2: 0, 3: 0}}
+
+
+def test_collect_survives_missing_vcgencmd():
+    def run(cmd, **kw):
+        if cmd[0] == "vcgencmd":
+            raise FileNotFoundError("vcgencmd")
+        return fake_run(cmd, **kw)
+    d = status.collect(run=run, read=fake_read, listdir=lambda p: BYID)
+    assert d["throttled"] is None and d["cpu_mhz"] is None
+    assert d["model"] and d["net"] and d["services"]
+
+
+def test_collect_survives_everything_missing():
+    def boom(*a, **k):
+        raise OSError("nope")
+    d = status.collect(run=boom, read=boom, listdir=boom)
+    assert d["model"] is None and d["net"] is None and d["usb"] is None
+    assert "hostname" in d
+
+
+def test_usb_board_counts():
+    assert status.usb_boards(BYID) == {1: 4, 2: 0, 3: 0}
+    assert status.usb_boards(BYID + [n.replace("HUB1", "HUB2") for n in BYID[:8]]) \
+        == {1: 4, 2: 2, 3: 0}
+    assert status.usb_boards([]) == {1: 0, 2: 0, 3: 0}
+
+
+@pytest.fixture
+def app(settings):
+    return create_app(settings)
+
+
+@pytest.fixture
+def client(app):
+    return TestClient(app, base_url="https://testserver")
+
+
+def login(app, client, role):
+    app.state.users.create("u", PW, role)
+    r = client.post("/login", data={"username": "u", "password": PW},
+                    follow_redirects=False)
+    assert r.status_code == 303
+
+
+def test_viewer_can_read_status(app, client, monkeypatch):
+    real = status.collect
+    monkeypatch.setattr(status, "collect",
+                        lambda: real(run=fake_run, read=fake_read,
+                                     listdir=lambda p: BYID))
+    login(app, client, Role.VIEWER)
+    r = client.get("/api/status")
+    assert r.status_code == 200
+    assert r.json()["throttled"]["raw"] == "0x50005"
+    page = client.get("/status")
+    assert page.status_code == 200 and "/api/status" in page.text
+    assert client.get("/", follow_redirects=False).headers["location"] == "/status"
+
+
+def test_status_requires_login(client):
+    assert client.get("/api/status").status_code == 401
