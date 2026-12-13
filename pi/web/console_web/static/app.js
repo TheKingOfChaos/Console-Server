@@ -24,6 +24,88 @@ document.addEventListener("submit", function (ev) {
 // Shared 5 s poller: skips a tick while the previous request is still pending.
 function startPoller(url, render, updated) {
   var busy = false;
+  function poll() {
+    if (busy) { return; }
+    busy = true;
+    fetch(url, {credentials: "same-origin"}).then(function (r) {
+      if (r.status === 401) { window.location = "/login"; return null; }
+      return r.json();
+    }).then(function (d) {
+      if (d) {
+        render(d);
+        updated.textContent = "Updated " + new Date().toLocaleTimeString();
+      }
+    }).catch(function () {
+      updated.textContent = "Update failed; retrying...";
+    }).then(function () { busy = false; });
+  }
+  poll();
+  setInterval(poll, 5000);
+}
+
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+  });
+}
+
+// Status page: redraw from /api/status (no full reload).
+(function () {
+  var table = document.getElementById("status-table");
+  if (!table) { return; }
+  var esc = escHtml;
+  function val(v, fmt) { return v === null || v === undefined ? "n/a" : (fmt ? fmt(v) : v); }
+  function dur(s) {
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return (d ? d + "d " : "") + h + "h " + m + "m";
+  }
+  function mb(kb) { return Math.round(kb / 1024) + " MB"; }
+  function gb(b) { return (b / 1e9).toFixed(1) + " GB"; }
+  function render(d) {
+    var rows = [], t = d.throttled, uv = false, power = "";
+    if (t) {
+      uv = t.now.indexOf("under-voltage") >= 0 || t.since_boot.indexOf("under-voltage") >= 0;
+      power = "now: " + (t.now.join(", ") || "ok") + "; since boot: " +
+              (t.since_boot.join(", ") || "ok") + " (" + t.raw + ")";
+    }
+    var alert = document.getElementById("power-alert");
+    alert.hidden = !uv;
+    alert.textContent = uv ? "UNDER-VOLTAGE detected - check the power supply. " + power : "";
+    function row(k, v, cls) {
+      rows.push("<tr><th>" + esc(k) + "</th><td" + (cls ? ' class="' + cls + '"' : "") +
+                ">" + esc(v) + "</td></tr>");
+    }
+    row("Model", val(d.model)); row("Hostname", val(d.hostname));
+    row("OS", val(d.os)); row("Kernel", val(d.kernel));
+    row("Uptime", val(d.uptime_s, dur));
+    row("Load (1/5/15)", val(d.load, function (l) { return l.join(" "); }));
+    row("CPU temperature", val(d.cpu_temp_c, function (v) { return v + " \u00b0C"; }));
+    row("CPU clock", val(d.cpu_mhz, function (v) { return v + " MHz"; }));
+    row("Memory", val(d.mem, function (m) {
+      return mb(m.total_kb - m.available_kb) + " used of " + mb(m.total_kb); }));
+    row("Disk /", val(d.disk, function (k) { return gb(k.used) + " used of " + gb(k.total); }));
+    row("Power", t ? power : "n/a", uv ? "bad" : "");
+    if (d.net) {
+      row("Address", val(d.net.address)); row("Gateway", val(d.net.gateway));
+      row("DNS", d.net.dns && d.net.dns.length ? d.net.dns.join(", ") : "n/a");
+      row("MAC", val(d.net.mac));
+      row("Link speed", val(d.net.speed, function (v) { return v + " Mb/s"; }));
+    } else { row("Network", "n/a"); }
+    row("NTP synced", d.ntp_synced === null ? "n/a" : (d.ntp_synced ? "yes" : "no"),
+        d.ntp_synced === false ? "bad" : "");
+    if (d.services) {
+      Object.keys(d.services).forEach(function (u) {
+        row(u, val(d.services[u]), d.services[u] === "active" ? "" : "bad");
+      });
+    } else { row("Services", "n/a"); }
+    if (d.usb) {
+      Object.keys(d.usb.boards).sort().forEach(function (b) {
+        var n = d.usb.boards[b];
+        row("USB board " + b, n + " of 4 ports", n === 4 ? "" : "muted");
+      });
+    } else { row("USB boards", "n/a"); }
+    table.innerHTML = "<tbody>" + rows.join("") + "</tbody>";
+  }
   startPoller(table.dataset.poll, render, document.getElementById("status-updated"));
 })();
 
@@ -32,12 +114,16 @@ function startPoller(url, render, updated) {
   var box = document.getElementById("hk-cards");
   if (!box) { return; }
   var admin = box.dataset.admin === "1", csrf = box.dataset.csrf;
-  var esc = escHtml;
+  var esc = escHtml, inflight = 0;
+  function na(v, fmt) { return v === null || v === undefined ? "n/a" : (fmt ? fmt(v) : v); }
   function dur(s) {
     var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
     return (d ? d + "d " : "") + h + "h " + m + "m";
   }
+  function hex2(v) { return "0x" + ("0" + Number(v).toString(16)).slice(-2); }
+  function num(v, n) { return Number(v).toFixed(n); }
   function words(l) { return l && l.length ? l.join(", ") : "OK"; }
+  function bad(l) { return l && l.length ? "bad" : ""; }
   function row(k, v, cls) {
     return "<tr><th>" + esc(k) + "</th><td" + (cls ? ' class="' + cls + '"' : "") + ">" +
            esc(v) + "</td></tr>";
@@ -53,38 +139,45 @@ function startPoller(url, render, updated) {
     return '<p class="hk-actions">' + out + "</p>";
   }
   function card(b) {
-    var h = '<section class="card"><h2>Board ' + esc(b.board) + " (" + esc(b.addr) + ")</h2>";
+    var h = '<section class="card"><h2>Board ' + esc(na(b.board)) + " (" + esc(na(b.addr)) + ")</h2>";
     if (b.error) {
       return h + '<p class="bad">Not answering: ' + esc(b.error) + "</p></section>";
     }
-    var r = [];
-    r.push(row("Firmware", "0x" + ("0" + b.fw.toString(16)).slice(-2)));
-    r.push(row("Uptime", dur(b.uptime_s)));
-    r.push(row("Reset cause", "0x" + ("0" + b.reset_cause.toString(16)).slice(-2) +
-               " (" + b.resets + " hub/FTDI resets)"));
-    r.push(row("+24V", b.v24.toFixed(2) + " V"));
-    r.push(row("+5V", b.v5.toFixed(3) + " V, " + b.i5_ma + " mA"));
-    r.push(row("+3.3V", b.v33.toFixed(3) + " V, " + b.i33_ma + " mA"));
-    if (b.in24) {
-      r.push(row("24 V input", b.in24.v.toFixed(2) + " V, " + b.in24.ma + " mA, " +
-                 b.in24.w.toFixed(2) + " W"));
+    var r = [], in24 = b.in24;
+    r.push(row("Firmware", na(b.fw, hex2)));
+    r.push(row("Uptime", na(b.uptime_s, dur)));
+    r.push(row("Reset cause", na(b.reset_cause, hex2) + " (" + na(b.resets) + " hub/FTDI resets)"));
+    r.push(row("+24V", na(b.v24, function (v) { return num(v, 2) + " V"; })));
+    r.push(row("+5V", na(b.v5, function (v) { return num(v, 3) + " V"; }) + ", " +
+               na(b.i5_ma, function (v) { return v + " mA"; })));
+    r.push(row("+3.3V", na(b.v33, function (v) { return num(v, 3) + " V"; }) + ", " +
+               na(b.i33_ma, function (v) { return v + " mA"; })));
+    if (in24) {
+      r.push(row("24 V input", num(in24.v, 2) + " V, " + in24.ma + " mA, " + num(in24.w, 2) + " W"));
     }
-    r.push(row("Status", words(b.status), b.status.length ? "bad" : ""));
-    r.push(row("Alert latch", words(b.alert_latch), b.alert_latch.length ? "bad" : ""));
-    r.push(row("Status 2", words(b.status2), b.status2.length ? "bad" : ""));
+    r.push(row("Status", words(b.status), bad(b.status)));
+    r.push(row("Alert latch", words(b.alert_latch), bad(b.alert_latch)));
+    r.push(row("Status 2", words(b.status2), bad(b.status2)));
     return h + '<table class="kv"><tbody>' + r.join("") + "</tbody></table>" +
            '<p class="muted"><small>Alert mask: ' + esc(words(b.alert_mask)) + "</small></p>" +
            buttons(b) + "</section>";
   }
+  function safeCard(b) {
+    try { return card(b || {}); } catch (e) {
+      return '<section class="card"><h2>Board ' + esc(b && b.board || "?") +
+             '</h2><p class="bad">Unreadable data from this board.</p></section>';
+    }
+  }
   var msg = document.getElementById("hk-updated");
   box.addEventListener("click", function (ev) {
     var t = ev.target;
-    if (!t.dataset || !t.dataset.cmd) { return; }
+    if (!t.dataset || !t.dataset.cmd || inflight) { return; }
     if (t.dataset.cmd !== "clear-alert" && !window.confirm(
         "This drops every console port on board " + t.dataset.board + " for a few seconds.")) {
       return;
     }
-    t.disabled = true;
+    inflight++;
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.disabled = true; });
     fetch("/api/housekeeping/" + t.dataset.addr + "/" + t.dataset.cmd, {
       method: "POST", credentials: "same-origin", headers: {"X-CSRF": csrf}
     }).then(function (r) {
@@ -93,9 +186,13 @@ function startPoller(url, render, updated) {
                                : "Command failed: " + txt;
       });
     }).catch(function () { msg.textContent = "Command failed."; })
-      .then(function () { t.disabled = false; });
+      .then(function () {
+        inflight--;
+        Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.disabled = false; });
+      });
   });
   startPoller(box.dataset.poll, function (d) {
-    box.innerHTML = d.map(card).join("") || "<p>No boards answered.</p>";
+    if (inflight) { return; }  // keep the buttons (and their disabled state) while a command runs
+    box.innerHTML = d.map(safeCard).join("") || "<p>No boards answered.</p>";
   }, msg);
 })();

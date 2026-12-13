@@ -43,7 +43,7 @@ def test_board_error_isolated():
                                             ["--json", "0x32"]]
     run = runner({"0x30": T, "0x31": ok("0x31", 2), "0x32": T})
     got = housekeeping.read_boards(run=run)
-    assert [b["board"] for b in got] == [1, 2] or len(got) == 2
+    assert [b["board"] for b in got] == [1, 2]
     assert got[0]["error"] and got[0]["board"] == 1 and got[0]["addr"] == "0x30"
     assert "Traceback" not in got[0]["error"]
 
