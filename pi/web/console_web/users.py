@@ -1,0 +1,235 @@
+"""Local/LDAP user store backed by sqlite3, passwords hashed with argon2."""
+import os
+import re
+import sqlite3
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass
+from enum import IntEnum
+from pathlib import Path
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHash, VerificationError
+
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
+MIN_PASSWORD = 10
+
+
+class UserError(ValueError):
+    pass
+
+
+class LastAdminError(UserError):
+    pass
+
+
+class Role(IntEnum):
+    VIEWER = 1
+    OPERATOR = 2
+    ADMIN = 3
+
+    @classmethod
+    def parse(cls, text: str) -> "Role":
+        try:
+            return cls[str(text).strip().upper()]
+        except KeyError:
+            raise UserError(f"unknown role: {text!r}") from None
+
+
+@dataclass
+class User:
+    username: str
+    role: Role
+    source: str  # "local" | "ldap"
+    enabled: bool
+    last_login: float | None = None
+
+
+_SCHEMA = """CREATE TABLE IF NOT EXISTS users (
+    username TEXT PRIMARY KEY,
+    hash TEXT,
+    role INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    last_login REAL
+)"""
+_COLS = "username, role, source, enabled, last_login"
+
+
+def _norm(username: str) -> str:
+    name = (username or "").strip().lower()
+    if not USERNAME_RE.match(name):
+        raise UserError("invalid username")
+    return name
+
+
+def _check_password(password: str) -> None:
+    if len(password or "") < MIN_PASSWORD:
+        raise UserError(f"password must be at least {MIN_PASSWORD} characters")
+
+
+def _row(r) -> User:
+    return User(r[0], Role(r[1]), r[2], bool(r[3]), r[4])
+
+
+class UserStore:
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self._ph = PasswordHasher()
+        self._dummy = self._ph.hash("dummy-password-for-timing")
+        if not self.path.exists():
+            fd = os.open(self.path, os.O_CREAT | os.O_WRONLY, 0o600)
+            os.close(fd)
+        try:
+            os.chmod(self.path, 0o600)
+        except OSError:
+            pass
+        with self._tx() as db:
+            db.execute(_SCHEMA)
+
+    @contextmanager
+    def _tx(self):
+        # New connection per operation: safe across threads.
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                yield db
+            except BaseException:
+                db.execute("ROLLBACK")
+                raise
+            db.execute("COMMIT")
+        finally:
+            db.close()
+
+    @staticmethod
+    def _fetch(db, name):
+        return db.execute(
+            f"SELECT {_COLS} FROM users WHERE username=?", (name,)).fetchone()
+
+    @staticmethod
+    def _other_local_admins(db, name) -> int:
+        return db.execute(
+            "SELECT COUNT(*) FROM users WHERE source='local' AND enabled=1 "
+            "AND role=? AND username<>?", (int(Role.ADMIN), name)).fetchone()[0]
+
+    def _guard_last_admin(self, db, name):
+        r = self._fetch(db, name)
+        if r is None:
+            raise UserError("no such user")
+        if r[2] == "local" and r[3] and r[1] == Role.ADMIN \
+                and self._other_local_admins(db, name) == 0:
+            raise LastAdminError("cannot remove the last enabled local admin")
+
+    def create(self, username, password, role) -> User:
+        name = _norm(username)
+        _check_password(password)
+        h = self._ph.hash(password)
+        with self._tx() as db:
+            if self._fetch(db, name):
+                raise UserError("user already exists")
+            db.execute(
+                "INSERT INTO users(username, hash, role, source, enabled) "
+                "VALUES (?,?,?,'local',1)", (name, h, int(Role(role))))
+            return _row(self._fetch(db, name))
+
+    def verify(self, username, password) -> User | None:
+        try:
+            name = _norm(username)
+        except UserError:
+            return None
+        with self._tx() as db:
+            r = db.execute(
+                "SELECT hash, source, enabled FROM users WHERE username=?",
+                (name,)).fetchone()
+            if r is None or r[1] != "local" or not r[0]:
+                try:
+                    self._ph.verify(self._dummy, password or "")
+                except VerificationError:
+                    pass
+                return None
+            try:
+                self._ph.verify(r[0], password or "")
+            except (VerificationError, InvalidHash):
+                return None
+            if not r[2]:
+                return None
+            if self._ph.check_needs_rehash(r[0]):
+                db.execute("UPDATE users SET hash=? WHERE username=?",
+                           (self._ph.hash(password), name))
+            db.execute("UPDATE users SET last_login=? WHERE username=?",
+                       (time.time(), name))
+            return _row(self._fetch(db, name))
+
+    def get(self, username) -> User | None:
+        try:
+            name = _norm(username)
+        except UserError:
+            return None
+        with self._tx() as db:
+            r = self._fetch(db, name)
+        return _row(r) if r else None
+
+    def list(self) -> list[User]:
+        with self._tx() as db:
+            rows = db.execute(
+                f"SELECT {_COLS} FROM users ORDER BY username").fetchall()
+        return [_row(r) for r in rows]
+
+    def set_role(self, username, role) -> None:
+        name = _norm(username)
+        role = Role(role)
+        with self._tx() as db:
+            if role != Role.ADMIN:
+                self._guard_last_admin(db, name)
+            elif self._fetch(db, name) is None:
+                raise UserError("no such user")
+            db.execute("UPDATE users SET role=? WHERE username=?",
+                       (int(role), name))
+
+    def set_enabled(self, username, enabled) -> None:
+        name = _norm(username)
+        with self._tx() as db:
+            if not enabled:
+                self._guard_last_admin(db, name)
+            elif self._fetch(db, name) is None:
+                raise UserError("no such user")
+            db.execute("UPDATE users SET enabled=? WHERE username=?",
+                       (1 if enabled else 0, name))
+
+    def set_password(self, username, password) -> None:
+        name = _norm(username)
+        _check_password(password)
+        h = self._ph.hash(password)
+        with self._tx() as db:
+            r = self._fetch(db, name)
+            if r is None:
+                raise UserError("no such user")
+            if r[2] != "local":
+                raise UserError("only local users have passwords")
+            db.execute("UPDATE users SET hash=? WHERE username=?", (h, name))
+
+    def record_ldap_login(self, username, role) -> User:
+        name = _norm(username)
+        role = Role(role)
+        now = time.time()
+        with self._tx() as db:
+            r = self._fetch(db, name)
+            if r is not None and r[2] == "local":
+                raise UserError("username belongs to a local account")
+            if r is None:
+                db.execute(
+                    "INSERT INTO users(username, hash, role, source, enabled, "
+                    "last_login) VALUES (?,NULL,?,'ldap',1,?)",
+                    (name, int(role), now))
+            else:
+                db.execute(
+                    "UPDATE users SET role=?, last_login=? WHERE username=?",
+                    (int(role), now, name))
+            return _row(self._fetch(db, name))
+
+    def delete(self, username) -> None:
+        name = _norm(username)
+        with self._tx() as db:
+            self._guard_last_admin(db, name)
+            db.execute("DELETE FROM users WHERE username=?", (name,))
