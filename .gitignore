@@ -1,5 +1,6 @@
 # routing scratch space (intermediate boards, Freerouting runs)
 route/
+Secrets/
 # KiCad local/temporary files
 *.bak
 *.kicad_prl
