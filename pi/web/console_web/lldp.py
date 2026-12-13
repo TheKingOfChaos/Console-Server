@@ -4,22 +4,14 @@ import json
 import threading
 import time
 
-DEFAULT_DESCRIPTION = "Console server (48 x RS-232)"
-
-
 def load_config(settings) -> dict:
-    """lldp.json as written by the helper; LLDP is on with the default description until saved."""
-    cfg = {"enabled": True, "description": DEFAULT_DESCRIPTION}
+    """lldp.json as written by the helper; LLDP is on until it is saved off. The description is
+    not here: it is the SNMP device description (sysDescr)."""
     try:
         data = json.loads(settings.lldp_json.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return cfg
-    if isinstance(data, dict):
-        if isinstance(data.get("enabled"), bool):
-            cfg["enabled"] = data["enabled"]
-        if isinstance(data.get("description"), str):
-            cfg["description"] = data["description"]
-    return cfg
+        data = {}
+    return {"enabled": not (isinstance(data, dict) and data.get("enabled") is False)}
 
 
 def _items(v):

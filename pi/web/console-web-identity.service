@@ -1,0 +1,15 @@
+[Unit]
+Description=Console server device identity (SNMP sysDescr, LLDP) from the boards present
+# The model follows the RS-232 boards under /dev/rs232, so wait for udev to create the names.
+Wants=systemd-udev-settle.service
+After=systemd-udev-settle.service
+Before=snmpd.service lldpd.service
+
+[Service]
+Type=oneshot
+StandardInput=null
+ExecStart=/usr/local/sbin/console-web-helper identity-refresh
+SyslogIdentifier=console-web-identity
+
+[Install]
+WantedBy=multi-user.target

@@ -58,6 +58,10 @@ class Settings:
         return self.root / "var/lib/snmp/snmpd.conf"
 
     @property
+    def rs232_dir(self) -> Path:
+        return self.root / "dev/rs232"
+
+    @property
     def lldp_json(self) -> Path:
         return self.etc_dir / "lldp.json"
 

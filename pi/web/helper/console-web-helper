@@ -25,7 +25,7 @@ try:
 except ImportError:
     sys.path.insert(0, "/opt/console-web")
 
-from console_web import render, validate  # noqa: E402
+from console_web import identity, render, validate  # noqa: E402
 from console_web.config import Settings, get_settings  # noqa: E402
 
 CON_NAME = "Wired connection 1"
@@ -364,7 +364,7 @@ def strip_usm_users(text, names):
 
 
 def verb_snmp_apply(p):
-    fields = {"enabled", "v2c_enabled", "v3_enabled", "sys_name", "location", "contact", "community",
+    fields = {"enabled", "v2c_enabled", "v3_enabled", "sys_name", "location", "contact", "sys_descr", "community",
               "sources", "v3_user", "v3_auth_pass", "v3_priv_pass"}
     _payload_keys(p, fields)
     settings = _settings()
@@ -394,12 +394,14 @@ def verb_snmp_apply(p):
         priv = validate.snmp_v3_pass(pick("v3_priv_pass"))
     if enabled and not (v2c or v3):
         raise ValueError("Enable SNMPv2c or SNMPv3")
+    override = validate.snmp_text(p.get("sys_descr", ""))
+    model, desc = _identity(settings, override)
     cfg = render.SnmpConfig(
         enabled=enabled, v2c_enabled=v2c, v3_enabled=v3,
         sys_name=validate.snmp_text(p.get("sys_name", "")),
         location=validate.snmp_text(p.get("location", "")),
         contact=validate.snmp_text(p.get("contact", "")),
-        community=community, sources=sources, v3_user=user, v3_auth_pass=auth, v3_priv_pass=priv)
+        sys_descr=desc, community=community, sources=sources, v3_user=user, v3_auth_pass=auth, v3_priv_pass=priv)
     conf = render.snmpd_conf(cfg)
     old = (stored.get("v3_user", ""), stored.get("v3_auth_pass", ""), stored.get("v3_priv_pass", ""))
     v3_changed = old != (user, auth, priv) and (old[0] or user)
@@ -423,7 +425,8 @@ def verb_snmp_apply(p):
         settings.snmp_dropin.unlink(missing_ok=True)
         write_atomic(settings.snmp_json, json.dumps(
             {"enabled": enabled, "v2c_enabled": v2c, "v3_enabled": v3, "sys_name": cfg.sys_name,
-             "location": cfg.location, "contact": cfg.contact, "sources": sources, "v3_user": user,
+             "location": cfg.location, "contact": cfg.contact, "sys_descr": override,
+             "sources": sources, "v3_user": user,
              "community_set": bool(community), "v3_auth_set": bool(auth), "v3_priv_set": bool(priv)},
             indent=2) + "\n", 0o640, GROUP)
         # The secrets file goes last: a failure above leaves the stored secrets untouched.
@@ -435,6 +438,10 @@ def verb_snmp_apply(p):
             stopped = False
         else:
             run(["systemctl", "disable", "--now", "snmpd"])
+        # lldpd announces the same description; after snmpd, so its AgentX link comes back at once.
+        write_atomic(settings.lldp_conf, _lldpd_text(model, desc), 0o644)
+        if _load_json(settings.lldp_json).get("enabled") is True:
+            run(["systemctl", "restart", "lldpd"])
     finally:
         if stopped and enabled:
             try:
@@ -444,22 +451,72 @@ def verb_snmp_apply(p):
     return {"enabled": enabled}
 
 
+def _identity(settings, override):
+    """(model, device description): the model from the boards under /dev/rs232; the description
+    is the SNMP field if set, else automatic. The same text is sysDescr and LLDP's description."""
+    model = identity.model(identity.board_count(settings.rs232_dir))
+    return model, identity.description(override, model)
+
+
+def _stored_override(settings):
+    try:
+        return validate.snmp_text(_load_json(settings.snmp_json).get("sys_descr", ""))
+    except ValueError:
+        return ""
+
+
+def _lldpd_text(model, desc):
+    return render.lldpd_conf({"description": desc, "model": model})
+
+
+def _write_if_changed(path, text, mode):
+    if _read_nofollow(path) == text:
+        return False
+    write_atomic(path, text, mode)
+    return True
+
+
 def verb_lldp_apply(p):
-    _payload_keys(p, {"enabled", "description"})
-    if "enabled" not in p or "description" not in p:
-        raise ValueError("enabled and description are required")
+    _payload_keys(p, {"enabled"})
+    if "enabled" not in p:
+        raise ValueError("enabled is required")
     enabled = _bool(p["enabled"], "enabled")
-    cfg = {"enabled": enabled, "description": validate.snmp_text(p["description"])}
-    conf = render.lldpd_conf(cfg)
     settings = _settings()
-    write_atomic(settings.lldp_json, json.dumps(cfg, indent=2) + "\n", 0o640, GROUP)
-    write_atomic(settings.lldp_conf, conf, 0o644)
+    write_atomic(settings.lldp_conf, _lldpd_text(*_identity(settings, _stored_override(settings))), 0o644)
+    write_atomic(settings.lldp_json, json.dumps({"enabled": enabled}, indent=2) + "\n", 0o640, GROUP)
     if enabled:
         run(["systemctl", "enable", "lldpd"])
         run(["systemctl", "restart", "lldpd"])
     else:
         run(["systemctl", "disable", "--now", "lldpd"])
     return {"ok": True}
+
+
+def verb_identity_refresh(p):
+    """At boot (console-web-identity.service): re-render snmpd.conf and the lldpd conf from the
+    stored settings and the boards present now; try-restart a daemon only if its file changed.
+    A snmpd.conf that console-web does not manage is left alone."""
+    _payload_keys(p, set())
+    settings = _settings()
+    model, desc = _identity(settings, _stored_override(settings))
+    snmpd = False
+    current = _read_nofollow(settings.snmp_conf)
+    if current is not None and current.startswith("# Managed by console-web"):
+        pub, sec = _load_json(settings.snmp_json), _load_json(settings.snmp_secret)
+        cfg = render.SnmpConfig(
+            enabled=pub.get("enabled") is True, v2c_enabled=pub.get("v2c_enabled") is True,
+            v3_enabled=pub.get("v3_enabled") is True,
+            sys_name=pub.get("sys_name", ""), location=pub.get("location", ""),
+            contact=pub.get("contact", ""), sys_descr=desc, community=sec.get("community", ""),
+            sources=pub.get("sources", []), v3_user=sec.get("v3_user", ""),
+            v3_auth_pass=sec.get("v3_auth_pass", ""), v3_priv_pass=sec.get("v3_priv_pass", ""))
+        snmpd = _write_if_changed(settings.snmp_conf, render.snmpd_conf(cfg), 0o600)
+    lldpd = _write_if_changed(settings.lldp_conf, _lldpd_text(model, desc), 0o644)
+    if snmpd:
+        run(["systemctl", "try-restart", "snmpd"])
+    if lldpd:
+        run(["systemctl", "try-restart", "lldpd"])
+    return {"snmpd": snmpd, "lldpd": lldpd}
 
 
 def verb_lldp_neighbors(p):
@@ -640,6 +697,7 @@ VERBS = {
     "web-restart": verb_web_restart,
     "lldp-apply": verb_lldp_apply,
     "lldp-neighbors": verb_lldp_neighbors,
+    "identity-refresh": verb_identity_refresh,
 }
 
 

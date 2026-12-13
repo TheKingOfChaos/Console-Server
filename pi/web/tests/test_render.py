@@ -96,19 +96,41 @@ def test_snmpd_conf_exact_disabled():
     assert render.snmpd_conf(cfg(enabled=False, sys_name="", location="", contact="")) == (
         "# Managed by console-web. Changes are overwritten.\n"
         "agentaddress 127.0.0.1,[::1]\n"
+        "sysDescr TKOC Computer And Design console server\n"
         "master agentx\n"
         "agentXSocket unix:/var/agentx/master\n"
         "agentXPerms 0660 0550 root _lldpd\n")
 
 
 def test_lldpd_conf():
-    assert render.lldpd_conf({"enabled": True, "description": "Console server (48 x RS-232)"}) == (
+    assert render.lldpd_conf({"description": "TKOC Computer And Design CON0148 console server",
+                              "model": "CON0148"}) == (
         "# Managed by console-web. Changes are overwritten.\n"
         "configure system interface pattern eth0\n"
-        'configure system description "Console server (48 x RS-232)"\n')
+        'configure system description "TKOC Computer And Design CON0148 console server"\n'
+        'configure inventory manufacturer "TKOC Computer And Design"\n'
+        'configure inventory model "CON0148"\n'
+        'configure inventory software-revision "Linux"\n')
+    no_model = render.lldpd_conf({"description": "x", "model": ""})
+    assert "inventory model" not in no_model and 'manufacturer "TKOC Computer And Design"' in no_model
 
 
 @pytest.mark.parametrize("bad", ['say "hi"', "two\nlines", "back\\slash", "x" * 65, 5, None])
 def test_lldpd_conf_rejects_quote_newline(bad):
     with pytest.raises(ValueError):
-        render.lldpd_conf({"enabled": True, "description": bad})
+        render.lldpd_conf({"description": bad, "model": ""})
+    with pytest.raises(ValueError):
+        render.lldpd_conf({"description": "ok", "model": bad})
+
+
+def test_snmpd_conf_sys_descr_always():
+    for enabled in (True, False):
+        out = render.snmpd_conf(cfg(enabled=enabled, sys_descr="Rack 7 console"))
+        assert out.splitlines().count("sysDescr Rack 7 console") == 1
+    assert "sysDescr TKOC Computer And Design console server\n" in render.snmpd_conf(render.SnmpConfig())
+
+
+@pytest.mark.parametrize("bad", ['a "b"', "two\nlines", "x;y", "x" * 65, None])
+def test_snmpd_conf_rejects_bad_sys_descr(bad):
+    with pytest.raises(ValueError):
+        render.snmpd_conf(cfg(sys_descr=bad))

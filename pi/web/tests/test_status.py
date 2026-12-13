@@ -163,7 +163,7 @@ def test_api_status_has_lldp(app, client, monkeypatch):
 def test_api_status_lldp_disabled_skips_helper(app, client, monkeypatch, settings):
     from console_web import helper_client
     monkeypatch.setattr(status, "collect", lambda: {"hostname": "x"})
-    settings.lldp_json.write_text('{"enabled": false, "description": "x"}', encoding="utf-8")
+    settings.lldp_json.write_text('{"enabled": false}', encoding="utf-8")
     monkeypatch.setattr(helper_client, "run", lambda *a: pytest.fail("helper called"))
     login(app, client, Role.VIEWER)
     assert client.get("/api/status").json()["lldp"] == \

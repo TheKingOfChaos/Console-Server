@@ -98,15 +98,15 @@ install -d -o consoleweb -g consoleweb -m 700 $VAR
 # LLDP on eth0 with the AgentX subagent (LLDP-MIB through snmpd). The helper writes lldp.json and
 # /etc/lldpd.d/console-web.conf and enables+restarts lldpd, or keeps it stopped if LLDP is off.
 printf 'DAEMON_ARGS="-x -I eth0"\n' > /etc/default/lldpd
-[ -e $ETC/lldp.json ] || printf '{"enabled": true, "description": "Console server (48 x RS-232)"}\n' > $ETC/lldp.json
-/usr/local/sbin/console-web-helper lldp-apply < $ETC/lldp.json >/dev/null
-# An snmpd.conf written by an older version lacks the AgentX lines: write it again from the stored
-# settings (the helper keeps the stored community and v3 passwords).
-if grep -qs 'Managed by console-web' /etc/snmp/snmpd.conf && ! grep -qs '^master agentx' /etc/snmp/snmpd.conf; then
-    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); print(json.dumps({k: d[k] for k in ("enabled", "v2c_enabled", "v3_enabled", "sys_name", "location", "contact", "sources", "v3_user") if k in d}))' \
-        $ETC/snmp.json | /usr/local/sbin/console-web-helper snmp-apply >/dev/null \
-        || echo "   snmpd.conf not rewritten; save the SNMP settings once in the web interface"
-fi
+LLDP_ON=true
+grep -qs '"enabled": *false' $ETC/lldp.json && LLDP_ON=false
+printf '{"enabled": %s}\n' $LLDP_ON | /usr/local/sbin/console-web-helper lldp-apply >/dev/null
+# Device identity (model from the boards present, sysDescr, LLDP description): at every boot, and now.
+# This also brings an snmpd.conf written by an older version up to date (AgentX lines, sysDescr).
+install -m 644 "$WEB/console-web-identity.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable console-web-identity.service
+/usr/local/sbin/console-web-helper identity-refresh < /dev/null >/dev/null
 [ -s $ETC/cert.pem ] && [ -s $ETC/key.pem ] || echo '{}' | /usr/local/sbin/console-web-helper cert-selfsigned >/dev/null
 install -m 644 "$WEB/console-web.service" /etc/systemd/system/
 systemctl daemon-reload

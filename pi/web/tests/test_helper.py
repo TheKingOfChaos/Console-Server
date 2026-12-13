@@ -616,18 +616,26 @@ def test_snmp_failed_conf_write_leaves_snmp_json_untouched(helper, settings):
 
 # ---- LLDP ----
 
-LLDP_DESC = "Console server (48 x RS-232)"
+LLDP_DESC = "TKOC Computer And Design CON0132 console server"
 
 
-def test_lldp_apply_writes_files_and_enables(helper, settings, monkeypatch):
+@pytest.fixture
+def two_boards(settings):
+    d = settings.root / "dev/rs232"
+    d.mkdir(parents=True)
+    for name in ("b1p01", "b1p16", "b2p01"):
+        (d / name).write_text("", encoding="utf-8")
+
+
+def test_lldp_apply_writes_files_and_enables(helper, settings, two_boards, monkeypatch):
     with mock.patch("subprocess.run", return_value=ok()) as run:
-        assert run_main(helper, "lldp-apply", {"enabled": True, "description": LLDP_DESC}, monkeypatch) == 0
-    assert json.loads(settings.lldp_json.read_text(encoding="utf-8")) == \
-        {"enabled": True, "description": LLDP_DESC}
+        assert run_main(helper, "lldp-apply", {"enabled": True}, monkeypatch) == 0
+    assert json.loads(settings.lldp_json.read_text(encoding="utf-8")) == {"enabled": True}
     assert settings.lldp_conf == settings.root / "etc/lldpd.d/console-web.conf"
     conf = settings.lldp_conf.read_text(encoding="utf-8")
     assert "configure system interface pattern eth0\n" in conf
-    assert f'configure system description "{LLDP_DESC}"\n' in conf
+    assert f'configure system description "{LLDP_DESC}"\n' in conf  # no override: automatic
+    assert 'configure inventory model "CON0132"\n' in conf
     assert [c.args[0] for c in run.call_args_list] == [["systemctl", "enable", "lldpd"],
                                                        ["systemctl", "restart", "lldpd"]]
     if POSIX:
@@ -637,30 +645,126 @@ def test_lldp_apply_writes_files_and_enables(helper, settings, monkeypatch):
 
 def test_lldp_apply_returns_ok(helper, settings):
     with mock.patch("subprocess.run", return_value=ok()):
-        assert helper.verb_lldp_apply({"enabled": True, "description": LLDP_DESC}) == {"ok": True}
+        assert helper.verb_lldp_apply({"enabled": True}) == {"ok": True}
 
 
 def test_lldp_apply_disable_stops(helper, settings):
     with mock.patch("subprocess.run", return_value=ok()) as run:
-        helper.verb_lldp_apply({"enabled": False, "description": LLDP_DESC})
+        helper.verb_lldp_apply({"enabled": False})
     assert [c.args[0] for c in run.call_args_list] == [["systemctl", "disable", "--now", "lldpd"]]
-    assert json.loads(settings.lldp_json.read_text(encoding="utf-8"))["enabled"] is False
+    assert json.loads(settings.lldp_json.read_text(encoding="utf-8")) == {"enabled": False}
 
 
 @pytest.mark.parametrize("payload", [
     {"enabled": True, "description": 'evil"\nconfigure system hostname x'},
-    {"enabled": True, "description": "a;b"},
-    {"enabled": True, "description": "x" * 65},
-    {"enabled": "yes", "description": "ok"},
-    {"enabled": True, "description": "ok", "iface": "wlan0"},
-    {"enabled": True},
-    {"description": "ok"},
+    {"enabled": "yes"},
+    {"enabled": 1},
+    {"enabled": True, "iface": "wlan0"},
+    {},
 ])
 def test_lldp_apply_rejects_bad_description(helper, settings, monkeypatch, payload):
     with mock.patch("subprocess.run") as run:
         assert run_main(helper, "lldp-apply", payload, monkeypatch) == 2
     run.assert_not_called()
     assert not settings.lldp_json.exists() and not settings.lldp_conf.exists()
+
+
+def test_snmp_and_lldp_share_the_device_description(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base(sys_descr="Rack 7 console"))
+    assert "sysDescr Rack 7 console\n" in settings.snmp_conf.read_text(encoding="utf-8")
+    assert json.loads(settings.snmp_json.read_text(encoding="utf-8"))["sys_descr"] == "Rack 7 console"
+    assert 'configure system description "Rack 7 console"\n' in \
+        settings.lldp_conf.read_text(encoding="utf-8")
+    cmds = [c.args[0] for c in run.call_args_list]
+    assert cmds[-1] == ["systemctl", "restart", "lldpd"]
+    assert cmds.index(["systemctl", "restart", "snmpd"]) < cmds.index(["systemctl", "restart", "lldpd"])
+    # lldp-apply later keeps the description saved under SNMP
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+    assert 'configure system description "Rack 7 console"\n' in \
+        settings.lldp_conf.read_text(encoding="utf-8")
+
+
+def test_snmp_apply_leaves_disabled_lldpd_stopped(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": False})
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base(enabled=False, sys_descr="Rack 7 console"))
+    assert not any("lldpd" in c.args[0] for c in run.call_args_list)
+    assert 'description "Rack 7 console"' in settings.lldp_conf.read_text(encoding="utf-8")
+
+
+def test_snmp_apply_default_and_bad_sys_descr(helper, settings, two_boards, monkeypatch):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_snmp_apply(snmp_base())
+    assert f"sysDescr {LLDP_DESC}\n" in settings.snmp_conf.read_text(encoding="utf-8")
+    assert json.loads(settings.snmp_json.read_text(encoding="utf-8"))["sys_descr"] == ""
+    before = settings.snmp_conf.read_text(encoding="utf-8")
+    for bad in ('x"\nrocommunity public', "a;b", "x" * 65, 7):
+        with mock.patch("subprocess.run") as run:
+            assert run_main(helper, "snmp-apply", snmp_base(sys_descr=bad), monkeypatch) == 2
+        run.assert_not_called()
+    assert settings.snmp_conf.read_text(encoding="utf-8") == before
+
+
+def _snmp_files(settings):
+    return settings.snmp_conf.read_text(encoding="utf-8"), settings.lldp_conf.read_text(encoding="utf-8")
+
+
+def test_identity_refresh_restarts_only_on_change(helper, settings, monkeypatch):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+        helper.verb_snmp_apply(snmp_base())  # managed snmpd.conf, community stored
+    snmp0, lldp0 = _snmp_files(settings)
+    assert "sysDescr TKOC Computer And Design console server\n" in snmp0  # 0 boards
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert run_main(helper, "identity-refresh", {}, monkeypatch) == 0
+    run.assert_not_called()
+    assert _snmp_files(settings) == (snmp0, lldp0)
+    d = settings.root / "dev/rs232"
+    d.mkdir(parents=True)
+    for b in (1, 2, 3):
+        (d / f"b{b}p01").write_text("", encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_identity_refresh({}) == {"snmpd": True, "lldpd": True}
+    assert [c.args[0] for c in run.call_args_list] == [["systemctl", "try-restart", "snmpd"],
+                                                       ["systemctl", "try-restart", "lldpd"]]
+    snmp1, lldp1 = _snmp_files(settings)
+    assert "sysDescr TKOC Computer And Design CON0148 console server\n" in snmp1
+    assert 'description "TKOC Computer And Design CON0148 console server"' in lldp1
+    assert 'inventory model "CON0148"' in lldp1
+    # everything else in snmpd.conf is rebuilt from the stored settings, secrets included
+    assert snmp1.replace("CON0148 ", "") == snmp0
+    assert "rocommunity first-comm1 10.0.0.0/24" in snmp1 and 'createUser mon SHA "authpass123"' in snmp1
+
+
+def test_identity_refresh_override_wins_and_payload_must_be_empty(helper, settings, monkeypatch):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+        helper.verb_snmp_apply(snmp_base(sys_descr="Rack 7 console"))
+    d = settings.root / "dev/rs232"
+    d.mkdir(parents=True)
+    (d / "b1p01").write_text("", encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_identity_refresh({}) == {"snmpd": False, "lldpd": True}
+    assert [c.args[0] for c in run.call_args_list] == [["systemctl", "try-restart", "lldpd"]]
+    assert "sysDescr Rack 7 console\n" in settings.snmp_conf.read_text(encoding="utf-8")
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "identity-refresh", {"x": 1}, monkeypatch) == 2
+    run.assert_not_called()
+
+
+def test_identity_refresh_leaves_unmanaged_snmpd_conf(helper, settings):
+    settings.snmp_conf.parent.mkdir(parents=True)
+    settings.snmp_conf.write_text("rocommunity public default\n", encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_identity_refresh({}) == {"snmpd": False, "lldpd": True}
+    assert settings.snmp_conf.read_text(encoding="utf-8") == "rocommunity public default\n"
+    assert settings.lldp_conf.exists()
+    assert [c.args[0] for c in run.call_args_list] == [["systemctl", "try-restart", "lldpd"]]
 
 
 def test_lldp_neighbors_ignores_payload(helper, monkeypatch, capsys):

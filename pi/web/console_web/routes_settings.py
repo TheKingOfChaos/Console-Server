@@ -7,7 +7,7 @@ from fastapi import Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from starlette.background import BackgroundTask
 
-from . import audit, auth, helper_client, lldp, netconfirm, validate
+from . import audit, auth, helper_client, identity, lldp, netconfirm, validate
 from .users import Role, User
 
 MAX_PEM = 64 * 1024
@@ -62,6 +62,14 @@ def register(app, page) -> None:
     def settings_page(request: Request, s: auth.Session, status: int = 200, **ctx):
         net, net_error = net_status()
         ctx.setdefault("snmp", snmp_cfg())
+        boards = identity.board_count(app.state.settings.rs232_dir)
+        model = identity.model(boards)
+        stored = snmp_cfg().get("sys_descr")
+        ctx.setdefault("boards", boards)
+        ctx.setdefault("model", model)
+        ctx.setdefault("auto_description", identity.description("", model))
+        ctx.setdefault("device_description",
+                       identity.description(stored if isinstance(stored, str) else "", model))
         ctx.setdefault("form", {})
         ctx.setdefault("lldp", lldp.load_config(app.state.settings))
         return page(request, "settings.html", status, user=s.user, csrf=s.csrf,
@@ -179,13 +187,14 @@ def register(app, page) -> None:
     @app.post("/settings/snmp", include_in_schema=False)
     def apply_snmp(request: Request, enabled: str = Form(""), v2c_enabled: str = Form(""),
                    v3_enabled: str = Form(""), sys_name: str = Form(""), location: str = Form(""),
-                   contact: str = Form(""), community: str = Form(""), sources: str = Form(""),
+                   contact: str = Form(""), sys_descr: str = Form(""), community: str = Form(""),
+                   sources: str = Form(""),
                    v3_user: str = Form(""), v3_auth_pass: str = Form(""),
                    v3_priv_pass: str = Form(""), s: auth.Session = Depends(admin_csrf)):
         payload = {"enabled": bool(enabled), "v2c_enabled": bool(v2c_enabled),
                    "v3_enabled": bool(v3_enabled), "sys_name": sys_name.strip(),
                    "location": location.strip(), "contact": contact.strip(),
-                   "community": community, "sources": _lines(sources),
+                   "sys_descr": sys_descr.strip(), "community": community, "sources": _lines(sources),
                    "v3_user": v3_user.strip(), "v3_auth_pass": v3_auth_pass,
                    "v3_priv_pass": v3_priv_pass}
         try:
@@ -193,9 +202,10 @@ def register(app, page) -> None:
         except (helper_client.HelperError, ValueError) as e:
             audit.event("snmp_change_failed", s.user.username, error=str(e))
             shown = {k: payload[k] for k in ("enabled", "v2c_enabled", "v3_enabled", "sys_name",
-                                             "location", "contact", "sources", "v3_user")}
+                                             "location", "contact", "sys_descr", "sources", "v3_user")}
             shown.update(snmp_cfg_flags(), sources=payload["sources"])
             return settings_page(request, s, 400, error=str(e), snmp=shown)
+        app.state.lldp.invalidate()  # snmp-apply restarts lldpd with the device description
         audit.event("snmp_changed", s.user.username, enabled=payload["enabled"],
                     v2c=payload["v2c_enabled"], v3=payload["v3_enabled"],
                     community_changed=bool(community),
@@ -209,14 +219,8 @@ def register(app, page) -> None:
     # ---- LLDP ----
 
     @app.post("/settings/lldp", include_in_schema=False)
-    def apply_lldp(request: Request, enabled: str = Form(""), description: str = Form(""),
-                   s: auth.Session = Depends(admin_csrf)):
-        payload = {"enabled": bool(enabled), "description": description.strip()}
-        try:
-            validate.snmp_text(payload["description"])
-        except ValueError as e:
-            audit.event("lldp_apply_failed", s.user.username, error=str(e))
-            return settings_page(request, s, 400, error=str(e), lldp=payload)
+    def apply_lldp(request: Request, enabled: str = Form(""), s: auth.Session = Depends(admin_csrf)):
+        payload = {"enabled": bool(enabled)}
         try:
             helper_client.run("lldp-apply", payload, app.state.settings)
         except helper_client.HelperError as e:
@@ -224,8 +228,7 @@ def register(app, page) -> None:
             return settings_page(request, s, 502, error=str(e), lldp=payload)
         finally:
             app.state.lldp.invalidate()
-        audit.event("lldp_apply", s.user.username, enabled=payload["enabled"],
-                    description=payload["description"])
+        audit.event("lldp_apply", s.user.username, enabled=payload["enabled"])
         return RedirectResponse("/settings?ok=LLDP+settings+saved.", status_code=303)
 
     # ---- certificate ----

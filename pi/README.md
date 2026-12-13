@@ -31,7 +31,8 @@ On the first run it prints the web interface's first admin password on a line
 | `console-web-helper` | `/usr/local/sbin`, the web interface's only root path (sudoers `/etc/sudoers.d/console-web`) |
 | `console-web-admin` | `/usr/local/sbin`, reset a web password or create an admin from the shell |
 | avahi, snmpd | `<hostname>.local` on the LAN; snmpd stays on Debian's localhost-only default until SNMP is set up in the web interface |
-| lldpd | LLDP on eth0 only (`/etc/default/lldpd`: `-x -I eth0`), with the AgentX subagent for LLDP-MIB; see [LLDP](#lldp) |
+| lldpd | LLDP on eth0 only (`/etc/default/lldpd`: `-x -I eth0`), with the AgentX subagent for LLDP-MIB; see [LLDP](#lldp-and-device-identity) |
+| `console-web-identity.service` | at boot: model from the boards present, SNMP `sysDescr` and LLDP description |
 
 ## Using it
 
@@ -100,17 +101,25 @@ shows a confirm link to the new address (`https://<hostname>.local/` for DHCP). 
 rollback time (default 120 s, 60–600) and the change is kept; if you cannot reach the Pi on the new
 settings, do nothing and it returns to the old ones by itself.
 
-### LLDP
+### LLDP and device identity
 
 lldpd announces the Pi on eth0 (never on the USB serial adapters): hostname, eth0's management
-address and the system description (default `Console server (48 x RS-232)`), so the switch lists
-the console server as a neighbour. Settings → LLDP (Admin) turns it on or off and sets the
-description; it writes `/etc/console-web/lldp.json` and `/etc/lldpd.d/console-web.conf`. A hostname
-change restarts lldpd so the new name is announced.
+address and the device description, so the switch lists the console server as a neighbour.
+Settings → LLDP (Admin) turns it on or off (`/etc/console-web/lldp.json`,
+`/etc/lldpd.d/console-web.conf`). A hostname change restarts lldpd so the new name is announced.
+
+**Device identity.** The model follows the boards present (distinct `b<N>` under `/dev/rs232`):
+1 board `CON0116`, 2 `CON0132`, 3 or more `CON0148`, none: no model. The device description is
+the Settings → SNMP field *Device description*; left empty it is automatic, e.g.
+`TKOC Computer And Design CON0148 console server`. The same text is the SNMP `sysDescr` and the
+LLDP system description; the LLDP-MED inventory says manufacturer `TKOC Computer And Design` and
+the model, so nothing announces a Raspberry Pi (`sysObjectID` stays Net-SNMP's Linux OID, so
+LibreNMS keeps its Linux graphs). `console-web-identity.service` recomputes it at boot, after udev,
+and restarts snmpd/lldpd only if the text changed: a board added shows up after a reboot.
 
 The Status page's **Network neighbour** card (every role) shows the switch seen on eth0: name, port
 ID and description, management address, VLAN and age. It is read with `lldpcli` and cached for 30 s.
-On the Pi: `sudo lldpcli show neighbors`, `sudo lldpcli show configuration`.
+On the Pi: `sudo lldpcli show neighbors`, `sudo lldpcli show chassis details`.
 
 **LibreNMS** discovers neighbours through LLDP-MIB (`1.0.8802.1.1.2`) over SNMP. lldpd serves it as an
 AgentX subagent of snmpd (`master agentx` and an `/var/agentx/master` socket the `_lldpd` group can

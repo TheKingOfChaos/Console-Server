@@ -1,7 +1,7 @@
 """Config rendering for conserver, snmpd, lldpd and /etc/hosts. Inputs are re-validated."""
 from dataclasses import dataclass, field
 
-from . import validate
+from . import identity, validate
 
 _HEAD = '# conserver: one console per RS-232 jack, b<board>p<jack> (see 99-console-server.rules).\n# Default 9600 8N1, no flow control. Change one port with e.g.:  console b1p03 { baud 115200; }\n# Every port is logged to /var/log/conserver/<name>.log all the time.\n\nconfig * {\n\treinitcheck 1;\n}\n\ndefault full {\n\trw *;\n}\n\ndefault * {\n\tmaster localhost;\n\tlogfile /var/log/conserver/&.log;\n\ttimestamp 1hab;\n\tinclude full;\n}\n\ndefault rs232 {\n\ttype device;\n\tbaud 9600;\n\tparity none;\n\tbreak 1;\n}\n\n'
 
@@ -16,6 +16,7 @@ class SnmpConfig:
     sys_name: str = ""
     location: str = ""
     contact: str = ""
+    sys_descr: str = ""  # the resolved device description; "" = automatic without a model
     community: str = ""
     sources: list = field(default_factory=list)
     v3_user: str = ""
@@ -51,7 +52,9 @@ def snmpd_conf(cfg):
     """The complete /etc/snmp/snmpd.conf. Nothing else is rendered: no default
     community, no views, no includeDir."""
     lines = ["# Managed by console-web. Changes are overwritten.",
-             "agentaddress udp:161,udp6:161" if cfg.enabled else "agentaddress 127.0.0.1,[::1]"]
+             "agentaddress udp:161,udp6:161" if cfg.enabled else "agentaddress 127.0.0.1,[::1]",
+             # The device description, not the Pi's uname; sysObjectID stays Net-SNMP Linux.
+             "sysDescr " + (validate.snmp_text(cfg.sys_descr) or identity.description("", ""))]
     if cfg.sys_name:
         lines.append("sysName " + validate.snmp_text(cfg.sys_name))
     if cfg.location:
@@ -75,11 +78,18 @@ def snmpd_conf(cfg):
 
 
 def lldpd_conf(cfg):
-    """/etc/lldpd.d/console-web.conf: announce on eth0 only, with the system description."""
+    """/etc/lldpd.d/console-web.conf: announce on eth0 only, with the device description (the
+    SNMP sysDescr). The LLDP-MED inventory, if sent, names the console server, not the Pi."""
     desc = validate.snmp_text(cfg.get("description"))
-    return ("# Managed by console-web. Changes are overwritten.\n"
-            "configure system interface pattern eth0\n"
-            f'configure system description "{desc}"\n')
+    model = validate.snmp_text(cfg.get("model"))
+    lines = ["# Managed by console-web. Changes are overwritten.",
+             "configure system interface pattern eth0",
+             f'configure system description "{desc}"',
+             f'configure inventory manufacturer "{identity.MANUFACTURER}"']
+    if model:
+        lines.append(f'configure inventory model "{model}"')
+    lines.append('configure inventory software-revision "Linux"')
+    return "\n".join(lines) + "\n"
 
 
 def hosts_file(old, hostname):
