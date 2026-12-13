@@ -1,0 +1,18 @@
+{# Confirmation for forms with data-confirm (app.js). The OK button submits that same form
+   (same POST, same CSRF field). Without Bootstrap's JS, app.js falls back to confirm(). #}
+<div class="modal fade" id="cw-confirm" tabindex="-1" aria-labelledby="cw-confirm-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5 d-flex align-items-center gap-2" id="cw-confirm-title">
+          <span class="material-icons text-danger" aria-hidden="true">warning</span>Please confirm</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel"></button>
+      </div>
+      <div class="modal-body"><p class="mb-0" id="cw-confirm-text"></p></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="cw-confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>

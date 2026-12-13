@@ -1,14 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Confirm network change - Console server{% endblock %}
+{% block page_title %}Confirm the network change{% endblock %}
 {% block content %}
-<h1>Confirm the network change</h1>
-<p>The Pi is switching to the new network settings. Open the link below from the new address within
-<strong id="net-countdown" data-remaining="{{ remaining }}">{{ remaining }}</strong> seconds to keep them.
-Without a confirm the Pi goes back to the old settings.</p>
-<p><a id="net-link" href="{{ link }}">{{ link }}</a></p>
-{% if method == "dhcp" %}
-<p>The new address comes from DHCP and is not known yet. If {{ hostname }}.local does not open, find the address in your DHCP server. Without a confirm the Pi goes back to the old settings. The browser will warn about the certificate at the new address. When you confirm, the self-signed certificate is renewed with the new address and the web service restarts.</p>
-{% else %}
-<p>The browser warns about the certificate at the new address. When you confirm, a new self-signed certificate with the new address ({{ new_ip }}) is made and the web service restarts to use it. A certificate you uploaded yourself is not changed.</p>
-{% endif %}
+<div class="row g-3">
+  <div class="col-12 col-lg-10 col-xl-8">
+    <section class="card cw-danger-zone">
+      <div class="card-header d-flex align-items-center gap-2">
+        <span class="material-icons" aria-hidden="true">timer</span>
+        <h2 class="h6 mb-0">Waiting for your confirmation</h2>
+      </div>
+      <div class="card-body">
+        <p>The Pi is switching to the new network settings. Open the link below from the new address within
+        <strong id="net-countdown" data-remaining="{{ remaining }}">{{ remaining }}</strong> seconds to keep them.
+        Without a confirm the Pi goes back to the old settings.</p>
+        {# app.js shrinks the bar from the server's remaining seconds; it starts full. #}
+        <div class="progress cw-countdown mb-3" role="progressbar" aria-label="Time left to confirm"
+             aria-valuemin="0" aria-valuemax="{{ remaining }}" aria-valuenow="{{ remaining }}">
+          <div class="progress-bar">{{ remaining }} s</div>
+        </div>
+        <div class="mb-3">
+          <div class="form-label mb-1">Confirm link</div>
+          <p class="mb-0 font-monospace text-break"><a id="net-link" href="{{ link }}">{{ link }}</a></p>
+        </div>
+        <div class="alert alert-secondary d-flex gap-2 mb-0 py-2" role="note">
+          <span class="material-icons text-body-secondary" aria-hidden="true">info</span>
+          {% if method == "dhcp" %}
+          <p class="mb-0">The new address comes from DHCP and is not known yet. If {{ hostname }}.local does not open, find the address in your DHCP server. Without a confirm the Pi goes back to the old settings. The browser will warn about the certificate at the new address. When you confirm, the self-signed certificate is renewed with the new address and the web service restarts.</p>
+          {% else %}
+          <p class="mb-0">The browser warns about the certificate at the new address. When you confirm, a new self-signed certificate with the new address ({{ new_ip }}) is made and the web service restarts to use it. A certificate you uploaded yourself is not changed.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
 {% endblock %}

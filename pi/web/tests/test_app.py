@@ -11,6 +11,7 @@ def test_static_css_served(client):
 
 
 import re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -209,3 +210,21 @@ def test_login_page_hides_device_model(client, settings):
         (rs / f"b{b}p01").write_text("")
     text = client.get("/login").text
     assert "TKOC" in text and "CON01" not in text
+
+
+WEB = Path(__file__).resolve().parents[1] / "console_web"
+# style="..." (or style='...') whose value sets a colour or a background, and the old
+# bgcolor=/color= attributes: fixed colours break dark mode (Review Focus 4).
+INLINE_COLOUR = re.compile(
+    r"""\bstyle\s*=\s*\\?(["'])(?:(?!\1).)*?\b(?:background|color)\b"""
+    r"""|(?<![\w-])(?:bgcolor|color)\s*=\s*\\?["']""", re.I | re.S)
+
+
+def test_no_inline_styles_with_colours():
+    files = sorted((WEB / "templates").glob("*.html")) + sorted((WEB / "static").glob("*.js"))
+    assert len(files) > 10
+    bad = []
+    for f in files:
+        for m in INLINE_COLOUR.finditer(f.read_text(encoding="utf-8")):
+            bad.append(f"{f.name}: {m.group(0)[:60]}")
+    assert not bad, bad

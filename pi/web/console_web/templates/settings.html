@@ -1,91 +1,221 @@
 {% extends "base.html" %}
 {% block title %}Settings - Console server{% endblock %}
+{% block page_title %}Settings{% endblock %}
 {% block head %}{% if restarting %}<meta http-equiv="refresh" content="8;url=/settings">{% endif %}{% endblock %}
 {% block content %}
-<h1>Settings</h1>
-{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if restarting %}<p class="ok" role="status">The web service restarts now to use the new certificate. This page reloads in a few seconds; you may have to log in again.</p>{% endif %}
-<p><a href="/settings/ldap">LDAP login settings</a></p>
+{% macro head(icon, title) -%}
+<div class="card-header d-flex align-items-center gap-2">
+  <span class="material-icons text-body-secondary" aria-hidden="true">{{ icon }}</span>
+  <h2 class="h6 mb-0">{{ title }}</h2>
+</div>
+{%- endmacro %}
+{% if message %}<div class="alert alert-success py-2" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endif %}
+{% if restarting %}<div class="alert alert-info py-2" role="status">The web service restarts now to use the new certificate. This page reloads in a few seconds; you may have to log in again.</div>{% endif %}
+<div class="mb-3">
+  <a class="btn btn-outline-secondary btn-sm" href="/settings/ldap"><span class="material-icons" aria-hidden="true">manage_accounts</span> LDAP login settings</a>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-xl-6 d-flex flex-column gap-3">
 
-<h2>Hostname</h2>
-<form method="post" action="/settings/hostname">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label>Hostname <input name="hostname" value="{{ form.hostname if form.hostname is defined else hostname }}" maxlength="63" required></label>
-  <button type="submit">Change hostname</button>
-</form>
+    <section class="card">
+      {{ head("label", "Hostname") }}
+      <div class="card-body">
+        <form method="post" action="/settings/hostname">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label class="form-label" for="host-name">Hostname</label>
+          <div class="input-group">
+            <input class="form-control" id="host-name" name="hostname" value="{{ form.hostname if form.hostname is defined else hostname }}" maxlength="63" required aria-describedby="host-help">
+            <button class="btn btn-primary" type="submit">Change hostname</button>
+          </div>
+          <div class="form-text" id="host-help">Letters, digits and hyphens. Regenerate the self-signed certificate afterwards so it carries the new name.</div>
+        </form>
+      </div>
+    </section>
 
-<h2>Network</h2>
-{% if pending %}<p class="error">A network change is waiting for confirmation.</p>{% endif %}
-<h3>Current values</h3>
-{% if net %}
-<dl>
-  <dt>Method</dt><dd>{{ net.method }}</dd>
-  <dt>Address</dt><dd>{{ net.address or "-" }}</dd>
-  <dt>Gateway</dt><dd>{{ net.gateway or "-" }}</dd>
-  <dt>DNS</dt><dd>{{ net.dns|join(", ") or "-" }}</dd>
-  <dt>MAC</dt><dd>{{ net.mac or "-" }}</dd>
-  <dt>Link speed</dt><dd>{% if net.speed %}{{ net.speed }} Mb/s{% else %}n/a{% endif %}</dd>
-</dl>
-{% else %}<p>Live values unavailable: {{ net_error }}</p>{% endif %}
-{% set nf = net_form if net_form is defined else {} %}
-{% set cur = nf.method or (net.method if net else "dhcp") %}
-<form method="post" action="/settings/network" data-confirm="Apply the network change? Open the confirm link within the time limit or the Pi reverts.">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label><input type="radio" name="method" value="dhcp"{% if cur != "manual" %} checked{% endif %}> DHCP</label>
-  <label><input type="radio" name="method" value="manual"{% if cur == "manual" %} checked{% endif %}> Manual</label>
-  <label>Address (a.b.c.d/nn) <input name="address" value="{{ nf.address if nf.address is defined else '' }}" placeholder="192.168.1.10/24"></label>
-  <label>Gateway <input name="gateway" value="{{ nf.gateway if nf.gateway is defined else '' }}"></label>
-  {% set d = nf.dns if nf.dns is defined else [] %}
-  <label>DNS 1 <input name="dns" value="{{ d[0] if d|length > 0 else '' }}"></label>
-  <label>DNS 2 <input name="dns" value="{{ d[1] if d|length > 1 else '' }}"></label>
-  <label>DNS 3 <input name="dns" value="{{ d[2] if d|length > 2 else '' }}"></label>
-  <label>Rollback seconds (60-600) <input name="rollback" type="number" min="60" max="600" value="{{ nf.rollback if nf.rollback is defined else 120 }}"></label>
-  <button type="submit">Apply with automatic rollback</button>
-</form>
+    <section class="card cw-danger-zone">
+      {{ head("settings_ethernet", "Network") }}
+      {% if pending %}<div class="alert alert-warning py-2 m-3 mb-0" role="status">A network change is waiting for confirmation.</div>{% endif %}
+      {% if net %}
+      <table class="table table-sm cw-kv">
+        <caption class="visually-hidden">Current values</caption>
+        <tbody>
+          <tr><th scope="row">Method</th><td>{{ net.method }}</td></tr>
+          <tr><th scope="row">Address</th><td>{{ net.address or "-" }}</td></tr>
+          <tr><th scope="row">Gateway</th><td>{{ net.gateway or "-" }}</td></tr>
+          <tr><th scope="row">DNS</th><td>{{ net.dns|join(", ") or "-" }}</td></tr>
+          <tr><th scope="row">MAC</th><td class="font-monospace">{{ net.mac or "-" }}</td></tr>
+          <tr><th scope="row">Link speed</th><td>{% if net.speed %}{{ net.speed }} Mb/s{% else %}n/a{% endif %}</td></tr>
+        </tbody>
+      </table>
+      {% else %}<p class="m-3 text-danger-emphasis">Live values unavailable: {{ net_error }}</p>{% endif %}
+      {% set nf = net_form if net_form is defined else {} %}
+      {% set cur = nf.method or (net.method if net else "dhcp") %}
+      <div class="card-body border-top">
+        <form method="post" action="/settings/network" data-confirm="Apply the network change? Open the confirm link within the time limit or the Pi reverts." data-confirm-ok="Apply">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <fieldset class="mb-2">
+            <legend class="form-label fs-6 mb-1">Address from</legend>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="net-dhcp" name="method" value="dhcp"{% if cur != "manual" %} checked{% endif %}>
+              <label class="form-check-label" for="net-dhcp">DHCP</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="net-manual" name="method" value="manual"{% if cur == "manual" %} checked{% endif %}>
+              <label class="form-check-label" for="net-manual">Manual</label>
+            </div>
+          </fieldset>
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="net-address">Address (a.b.c.d/nn)</label>
+              <input class="form-control" id="net-address" name="address" value="{{ nf.address if nf.address is defined else '' }}" placeholder="192.168.1.10/24">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="net-gateway">Gateway</label>
+              <input class="form-control" id="net-gateway" name="gateway" value="{{ nf.gateway if nf.gateway is defined else '' }}">
+            </div>
+            {% set d = nf.dns if nf.dns is defined else [] %}
+            {% for i in range(3) %}
+            <div class="col-sm-4">
+              <label class="form-label" for="net-dns{{ i + 1 }}">DNS {{ i + 1 }}</label>
+              <input class="form-control" id="net-dns{{ i + 1 }}" name="dns" value="{{ d[i] if d|length > i else '' }}">
+            </div>
+            {% endfor %}
+            <div class="col-sm-6">
+              <label class="form-label" for="net-rollback">Rollback seconds (60-600)</label>
+              <input class="form-control" id="net-rollback" name="rollback" type="number" min="60" max="600" value="{{ nf.rollback if nf.rollback is defined else 120 }}" aria-describedby="net-help">
+            </div>
+          </div>
+          <button class="btn btn-danger" type="submit"><span class="material-icons" aria-hidden="true">swap_horiz</span> Apply with automatic rollback</button>
+          <div class="form-text" id="net-help">Address, gateway and DNS are used for Manual only. Open the confirm link from the new address within the rollback time, or the Pi goes back to the old settings.</div>
+        </form>
+      </div>
+    </section>
 
-<h2 id="snmp">SNMP</h2>
-<form method="post" action="/settings/snmp">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label><input type="checkbox" name="enabled"{% if snmp.enabled %} checked{% endif %}> Enable SNMP</label>
-  <label>System name <input name="sys_name" value="{{ snmp.sys_name or '' }}" maxlength="64"></label>
-  <label>Location <input name="location" value="{{ snmp.location or '' }}" maxlength="64"></label>
-  <label>Contact <input name="contact" value="{{ snmp.contact or '' }}" maxlength="64"></label>
-  <p>Model: {% if model %}{{ model }} ({{ boards }} board{{ "s" if boards != 1 }}){% else %}none detected (no boards under /dev/rs232){% endif %}</p>
-  <label>Device description (sysDescr, also sent by LLDP; empty = automatic) <input name="sys_descr" value="{{ snmp.sys_descr or '' }}" placeholder="{{ auto_description }}" maxlength="64"></label>
-  <h3>SNMPv2c</h3>
-  <label><input type="checkbox" name="v2c_enabled"{% if snmp.v2c_enabled %} checked{% endif %}> Enable SNMPv2c</label>
-  <p>Community: {{ "set" if snmp.community_set else "not set" }}</p>
-  <label>New community (empty = keep) <input name="community" type="password" autocomplete="new-password" maxlength="32"></label>
-  <label>Allowed source networks (one per line) <textarea name="sources" rows="3">{{ (snmp.sources or [])|join("\n") }}</textarea></label>
-  <h3>SNMPv3</h3>
-  <label><input type="checkbox" name="v3_enabled"{% if snmp.v3_enabled %} checked{% endif %}> Enable SNMPv3</label>
-  <label>User <input name="v3_user" value="{{ snmp.v3_user or '' }}" maxlength="32"></label>
-  <p>Authentication password: {{ "set" if snmp.v3_auth_set else "not set" }}</p>
-  <label>New authentication password (empty = keep) <input name="v3_auth_pass" type="password" autocomplete="new-password" maxlength="64"></label>
-  <p>Privacy password: {{ "set" if snmp.v3_priv_set else "not set" }}</p>
-  <label>New privacy password (empty = keep) <input name="v3_priv_pass" type="password" autocomplete="new-password" maxlength="64"></label>
-  <button type="submit">Save SNMP</button>
-</form>
+  </div>
+  <div class="col-12 col-xl-6 d-flex flex-column gap-3">
 
-<h2>LLDP</h2>
-<p>Announces this console server to the switch on eth0 (hostname, management address, description). With SNMP enabled, LLDP-MIB answers too.</p>
-<form method="post" action="/settings/lldp">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label><input type="checkbox" name="enabled" id="lldp-enabled"{% if lldp.enabled %} checked{% endif %}> Enable LLDP</label>
-  <p>System description: {{ device_description }} (the device description, set under <a href="#snmp">SNMP</a>)</p>
-  <button type="submit">Save LLDP</button>
-</form>
+    <section class="card" id="snmp">
+      {{ head("insights", "SNMP") }}
+      <div class="card-body">
+        <form method="post" action="/settings/snmp">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="snmp-enabled" name="enabled"{% if snmp.enabled %} checked{% endif %}>
+            <label class="form-check-label" for="snmp-enabled">Enable SNMP</label>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-4">
+              <label class="form-label" for="snmp-name">System name</label>
+              <input class="form-control" id="snmp-name" name="sys_name" value="{{ snmp.sys_name or '' }}" maxlength="64">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="snmp-location">Location</label>
+              <input class="form-control" id="snmp-location" name="location" value="{{ snmp.location or '' }}" maxlength="64">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="snmp-contact">Contact</label>
+              <input class="form-control" id="snmp-contact" name="contact" value="{{ snmp.contact or '' }}" maxlength="64">
+            </div>
+          </div>
+          <p class="mb-2"><span class="material-icons text-body-secondary" aria-hidden="true">developer_board</span>
+            Model: {% if model %}{{ model }} ({{ boards }} board{{ "s" if boards != 1 }}){% else %}none detected (no boards under /dev/rs232){% endif %}</p>
+          <div class="mb-3">
+            <label class="form-label" for="snmp-descr">Device description</label>
+            <input class="form-control" id="snmp-descr" name="sys_descr" value="{{ snmp.sys_descr or '' }}" placeholder="{{ auto_description }}" maxlength="64" aria-describedby="snmp-descr-help">
+            <div class="form-text" id="snmp-descr-help">sysDescr, also sent by LLDP. Leave it empty for the automatic text shown in the box.</div>
+          </div>
 
-<h2>Certificate</h2>
-<form method="post" action="/settings/cert/selfsigned" data-confirm="Replace the certificate with a new self-signed one?">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <button type="submit">Regenerate the self-signed certificate</button>
-</form>
-<form method="post" action="/settings/cert/upload">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label>Certificate (PEM, max 64 KiB) <textarea name="cert_pem" rows="5" maxlength="65536"></textarea></label>
-  <label>Private key (PEM, unencrypted, max 64 KiB) <textarea name="key_pem" rows="5" maxlength="65536" autocomplete="off"></textarea></label>
-  <button type="submit">Install certificate</button>
-</form>
+          <h3 class="h6 border-top pt-3">SNMPv2c</h3>
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="snmp-v2c" name="v2c_enabled"{% if snmp.v2c_enabled %} checked{% endif %}>
+            <label class="form-check-label" for="snmp-v2c">Enable SNMPv2c</label>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="snmp-community">New community (empty = keep)</label>
+              <input class="form-control" id="snmp-community" name="community" type="password" autocomplete="new-password" maxlength="32" aria-describedby="snmp-community-help">
+              <div class="form-text" id="snmp-community-help">Community: {{ "set" if snmp.community_set else "not set" }}</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="snmp-sources">Allowed source networks (one per line)</label>
+              <textarea class="form-control font-monospace" id="snmp-sources" name="sources" rows="3">{{ (snmp.sources or [])|join("\n") }}</textarea>
+            </div>
+          </div>
+
+          <h3 class="h6 border-top pt-3">SNMPv3</h3>
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="snmp-v3" name="v3_enabled"{% if snmp.v3_enabled %} checked{% endif %}>
+            <label class="form-check-label" for="snmp-v3">Enable SNMPv3</label>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="snmp-user">User</label>
+              <input class="form-control" id="snmp-user" name="v3_user" value="{{ snmp.v3_user or '' }}" maxlength="32">
+            </div>
+            <div class="w-100 m-0"></div>
+            <div class="col-md-6">
+              <label class="form-label" for="snmp-auth">New authentication password (empty = keep)</label>
+              <input class="form-control" id="snmp-auth" name="v3_auth_pass" type="password" autocomplete="new-password" maxlength="64" aria-describedby="snmp-auth-help">
+              <div class="form-text" id="snmp-auth-help">Authentication password: {{ "set" if snmp.v3_auth_set else "not set" }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="snmp-priv">New privacy password (empty = keep)</label>
+              <input class="form-control" id="snmp-priv" name="v3_priv_pass" type="password" autocomplete="new-password" maxlength="64" aria-describedby="snmp-priv-help">
+              <div class="form-text" id="snmp-priv-help">Privacy password: {{ "set" if snmp.v3_priv_set else "not set" }}</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save SNMP</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      {{ head("lan", "LLDP") }}
+      <div class="card-body">
+        <p class="text-body-secondary small">Announces this console server to the switch on eth0 (hostname, management address, description). With SNMP enabled, LLDP-MIB answers too.</p>
+        <form method="post" action="/settings/lldp">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" name="enabled" id="lldp-enabled"{% if lldp.enabled %} checked{% endif %}>
+            <label class="form-check-label" for="lldp-enabled">Enable LLDP</label>
+          </div>
+          <div class="mb-3">
+            <div class="form-label mb-0">System description</div>
+            <div class="form-control-plaintext py-1">{{ device_description }}</div>
+            <div class="form-text mt-0">The device description, set under <a href="#snmp">SNMP</a>.</div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save LLDP</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+  <div class="col-12">
+    <section class="card cw-danger-zone">
+      {{ head("verified_user", "Certificate") }}
+      <div class="card-body">
+        <form class="mb-3 pb-3 border-bottom" method="post" action="/settings/cert/selfsigned" data-confirm="Replace the certificate with a new self-signed one?" data-confirm-ok="Regenerate">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn btn-danger" type="submit"><span class="material-icons" aria-hidden="true">autorenew</span> Regenerate the self-signed certificate</button>
+        </form>
+        <form method="post" action="/settings/cert/upload">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="row g-2 mb-3">
+            <div class="col-lg-6">
+              <label class="form-label" for="cert-pem">Certificate (PEM, max 64 KiB)</label>
+              <textarea class="form-control font-monospace" id="cert-pem" name="cert_pem" rows="5" maxlength="65536"></textarea>
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label" for="key-pem">Private key (PEM, unencrypted, max 64 KiB)</label>
+              <textarea class="form-control font-monospace" id="key-pem" name="key_pem" rows="5" maxlength="65536" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit"><span class="material-icons" aria-hidden="true">upload_file</span> Install certificate</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% include "_confirm_modal.html" %}
 {% endblock %}

@@ -208,6 +208,15 @@ def test_pending_page_serves_remaining_seconds_and_no_store(client, admin, helpe
     assert "data-expires" not in r.text
 
 
+def test_pending_page_progress_bar_starts_at_server_remaining(client, admin, helper_calls):
+    import re
+    r = post(client, "/settings/network", admin, method="dhcp", rollback="90")
+    secs = re.search(r'data-remaining="(\d+)"', r.text).group(1)
+    bar = re.search(r'<div class="progress cw-countdown[^>]*>', r.text, re.S).group(0)
+    assert f'aria-valuemax="{secs}"' in bar and f'aria-valuenow="{secs}"' in bar
+    assert f'<div class="progress-bar">{secs} s</div>' in r.text
+
+
 def test_helper_reply_without_checkpoint_is_502(client, admin, monkeypatch, helper_calls):
     monkeypatch.setattr(helper_client, "run", lambda v, p, s: STATUS if v == "net-status" else {})
     r = post(client, "/settings/network", admin, method="dhcp", rollback="120")
@@ -447,3 +456,11 @@ def test_lldp_post_needs_csrf(client, admin, helper_calls):
     r = client.post("/settings/lldp", data={"enabled": "1"}, follow_redirects=False)
     assert r.status_code == 403
     assert not helper_calls
+
+
+def test_network_form_keeps_three_dns_fields(client, admin, helper_calls):
+    import re
+    page = client.get("/settings").text
+    form = re.search(r'<form method="post" action="/settings/network".*?</form>', page, re.S).group(0)
+    assert form.count('name="dns"') == 3 and form.count('name="method"') == 2
+    assert f'name="csrf" value="{admin}"' in form

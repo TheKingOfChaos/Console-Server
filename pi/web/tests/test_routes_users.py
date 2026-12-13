@@ -283,3 +283,13 @@ def test_ldap_test_failure_json(app, client, admin, monkeypatch):
 def test_ldap_test_needs_csrf(app, client, admin):
     r = client.post("/settings/ldap/test", data={"username": "jo"})
     assert r.status_code == 403
+
+
+def test_delete_confirm_modal_keeps_post_form(app, client, admin):
+    import re
+    add(app, "bob")
+    page = client.get("/users").text
+    form = re.search(r'<form method="post" action="/users/bob/delete"[^>]*>(.*?)</form>', page, re.S)
+    assert form and 'data-confirm="Delete user bob?"' in form.group(0)
+    assert f'name="csrf" value="{admin}"' in form.group(1) and 'type="submit"' in form.group(1)
+    assert 'id="cw-confirm"' in page and 'id="cw-confirm-ok"' in page

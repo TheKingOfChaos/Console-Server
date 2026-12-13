@@ -109,6 +109,7 @@
 /* Public pages (sign in, network confirm without a session). */
 .cw-public .cw-content { min-height: 100vh; }
 .cw-login { max-width: 22rem; margin: 12vh auto 0; }
+.cw-notice { max-width: 36rem; margin: 12vh auto 0; }
 
 /* Key/value readings inside cards. */
 .cw-kv { margin: 0; }
@@ -149,15 +150,17 @@
 /* Housekeeping: out-of-range rows. */
 .cw-kv td.cw-bad { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); font-weight: 600; }
 
-/* Red action cards (Task 3: certificate, delete, IP change). */
+/* Red action cards (network / IP change, certificate). */
 .cw-danger-zone { --bs-card-border-color: var(--bs-danger-border-subtle); border-left: 3px solid var(--bs-danger); }
 .cw-danger-zone > .card-header { color: var(--bs-danger-text-emphasis); }
 
-/* Pages not restyled yet (settings, LDAP, users, network): keep their messages readable. */
-.cw-content .ok, .cw-content .error, .cw-content p.bad { padding: .5rem .75rem; border-radius: .375rem; border: 1px solid; }
-.cw-content .ok { color: var(--bs-success-text-emphasis); background: var(--bs-success-bg-subtle); border-color: var(--bs-success-border-subtle); }
-.cw-content .error, .cw-content p.bad { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); border-color: var(--bs-danger-border-subtle); }
-.muted { color: var(--bs-secondary-color); }
+/* Admin forms: users table password reset, LDAP test box, IP-change countdown. */
+.cw-accounts .cw-pw { width: 14.5rem; flex-wrap: nowrap; }
+.cw-narrow { max-width: 24rem; }
+.cw-countdown { height: 1.25rem; --bs-progress-bar-bg: var(--bs-primary); --bs-progress-bar-color: #fff; }
+[data-bs-theme="dark"] .cw-countdown { --bs-progress-bar-color: #0d1b21; }
+.cw-countdown .progress-bar { width: 100%; }  /* full without JS; app.js sets the width */
+.cw-countdown .progress-bar.bg-danger { color: #fff; }
 
 /* Terminal page: toolbar plus a terminal that takes the rest of the viewport. */
 body.cw-term { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }

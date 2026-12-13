@@ -72,6 +72,11 @@ is self-signed at install, so the browser warns once; upload your own under Sett
 Change it under Account after the first login (never pass a password on a command line: sudo logs
 it to the journal). Later setup runs leave the users alone.
 
+**Colour mode:** the pages follow the computer's light or dark setting. The button next to the
+user menu in the top bar switches to Light, Dark or "Same as system"; the choice is kept per
+browser (`localStorage` key `cw-theme`). Everything (Bootstrap, icons) is served by the Pi
+itself, so the interface works on a network without internet access.
+
 **Roles** (checked on the server for every page and terminal):
 
 | Role | Can |

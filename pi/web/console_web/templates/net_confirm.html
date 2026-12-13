@@ -2,23 +2,34 @@
 {% block title %}Network - Console server{% endblock %}
 {% block head %}{% if restarting %}<meta http-equiv="refresh" content="8;url=/login">{% endif %}{% endblock %}
 {% block content %}
+{# Shown without a session (opened from the new address): no shell, a centred card. #}
+<div class="cw-notice">
+  <div class="mb-3">
+    <div class="cw-plate-brand">TKOC</div>
+    <div class="text-body-secondary">Console server</div>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
 {% if ok %}
-<h1>Network settings kept.</h1>
-<p class="ok" role="status">The new network settings are now permanent.</p>
-{% if cert_error %}<p role="status">The certificate could not be renewed for the new address, so the old one stays in use. The network settings are saved.</p>{% endif %}
-{% if restarting %}<p class="ok" role="status">The web service restarts now to use a certificate with the new address. This page reloads in a few seconds.</p>{% endif %}
-<p><a href="/login">Log in</a></p>
+      <h1 class="h5 mb-3 d-flex align-items-center gap-2"><span class="material-icons text-success" aria-hidden="true">check_circle</span>Network settings kept.</h1>
+      <div class="alert alert-success py-2" role="status">The new network settings are now permanent.</div>
+      {% if cert_error %}<div class="alert alert-warning py-2" role="status">The certificate could not be renewed for the new address, so the old one stays in use. The network settings are saved.</div>{% endif %}
+      {% if restarting %}<div class="alert alert-info py-2" role="status">The web service restarts now to use a certificate with the new address. This page reloads in a few seconds.</div>{% endif %}
+      <a class="btn btn-primary" href="/login">Log in</a>
 {% elif failed %}
-<h1>Could not confirm</h1>
-{% if state == "gone" %}
-<p class="error" role="alert">The confirmation failed because the change was already rolled back. The old settings are active. Make the change again if you still want it.</p>
-{% elif state == "live" %}
-<p class="error" role="alert">The new settings are active but could not be saved. They stay active until the Pi restarts, and a restart goes back to the old saved settings.{% if can_retry %} Open this link again to save them.{% endif %}</p>
+      <h1 class="h5 mb-3 d-flex align-items-center gap-2"><span class="material-icons text-danger" aria-hidden="true">error</span>Could not confirm</h1>
+      {% if state == "gone" %}
+      <div class="alert alert-danger py-2 mb-0" role="alert">The confirmation failed because the change was already rolled back. The old settings are active. Make the change again if you still want it.</div>
+      {% elif state == "live" %}
+      <div class="alert alert-danger py-2 mb-0" role="alert">The new settings are active but could not be saved. They stay active until the Pi restarts, and a restart goes back to the old saved settings.{% if can_retry %} Open this link again to save them.{% endif %}</div>
+      {% else %}
+      <div class="alert alert-danger py-2 mb-0" role="alert">The confirmation failed.{% if can_retry %} Open this link again to retry. If the timer runs out first, the Pi goes back to the old settings.{% else %} The time is over, so the Pi goes back to the old settings. Check its network settings.{% endif %}</div>
+      {% endif %}
 {% else %}
-<p class="error" role="alert">The confirmation failed.{% if can_retry %} Open this link again to retry. If the timer runs out first, the Pi goes back to the old settings.{% else %} The time is over, so the Pi goes back to the old settings. Check its network settings.{% endif %}</p>
+      <h1 class="h5 mb-3 d-flex align-items-center gap-2"><span class="material-icons text-body-secondary" aria-hidden="true">link_off</span>This confirm link is not valid any more.</h1>
+      <p class="mb-0">It was already used, has expired, or is wrong.</p>
 {% endif %}
-{% else %}
-<h1>This confirm link is not valid any more.</h1>
-<p>It was already used, has expired, or is wrong.</p>
-{% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -1,9 +1,53 @@
 // Shared behaviour for the console server pages (added to by later tasks).
+
+// Forms with data-confirm ask first. With the page's #cw-confirm modal and Bootstrap's JS
+// the question is a modal whose OK button submits that same form (same POST, same CSRF
+// field); without them it falls back to the browser's confirm().
+var cwConfirmForm = null;
+function cwAskModal(f) {
+  var box = document.getElementById("cw-confirm");
+  if (!box || !window.bootstrap || !window.bootstrap.Modal) { return false; }
+  try {
+    document.getElementById("cw-confirm-text").textContent = f.dataset.confirm;
+    var ok = document.getElementById("cw-confirm-ok");
+    ok.textContent = f.dataset.confirmOk || "Confirm";
+    ok.disabled = false;
+    cwConfirmForm = f;
+    window.bootstrap.Modal.getOrCreateInstance(box).show();
+    return true;
+  } catch (e) {
+    cwConfirmForm = null;
+    return false;
+  }
+}
+(function () {
+  var box = document.getElementById("cw-confirm");
+  if (!box) { return; }
+  var ok = document.getElementById("cw-confirm-ok");
+  ok.addEventListener("click", function () {
+    var f = cwConfirmForm;
+    if (!f) { return; }
+    cwConfirmForm = null;
+    ok.disabled = true;
+    // form.submit() skips the submit event, so this does not ask again.
+    HTMLFormElement.prototype.submit.call(f);
+  });
+  box.addEventListener("hidden.bs.modal", function () {
+    cwConfirmForm = null;
+  });
+})();
+
 document.addEventListener("submit", function (ev) {
   var f = ev.target;
-  if (f.dataset && f.dataset.confirm && !window.confirm(f.dataset.confirm)) {
-    ev.preventDefault();
-    return;
+  if (f.dataset && f.dataset.confirm) {
+    if (cwAskModal(f)) {
+      ev.preventDefault();
+      return;
+    }
+    if (!window.confirm(f.dataset.confirm)) {
+      ev.preventDefault();
+      return;
+    }
   }
   if (f.id === "ldap-test") {
     ev.preventDefault();
@@ -344,15 +388,24 @@ function escHtml(s) {
   startPoller(box.dataset.poll, render, document.getElementById("ports-updated"));
 })();
 
-// Network change pending page: countdown to the rollback.
+// Network change pending page: countdown to the rollback, as text and a progress bar.
 (function () {
   var el = document.getElementById("net-countdown");
   if (!el) { return; }
   // Server-computed remaining seconds, counted on the browser's own clock (no Pi/browser skew).
-  var end = Date.now() + parseInt(el.dataset.remaining, 10) * 1000;
+  var total = Math.max(0, parseInt(el.dataset.remaining, 10) || 0);
+  var end = Date.now() + total * 1000;
+  var bar = document.querySelector(".cw-countdown .progress-bar");
+  var track = bar ? bar.parentNode : null;
   function tick() {
     var left = Math.max(0, Math.round((end - Date.now()) / 1000));
     el.textContent = left;
+    if (bar) {
+      bar.style.width = (total ? left / total * 100 : 0) + "%";
+      bar.textContent = left + " s";
+      bar.classList.toggle("bg-danger", left <= Math.min(30, total / 4));
+      track.setAttribute("aria-valuenow", left);
+    }
     if (left === 0) {
       el.parentNode.appendChild(document.createTextNode(" The time is up; the Pi is going back to the old settings."));
       clearInterval(timer);
