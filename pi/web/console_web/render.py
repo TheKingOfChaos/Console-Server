@@ -78,12 +78,15 @@ def snmpd_conf(cfg):
 
 
 def lldpd_conf(cfg):
-    """/etc/lldpd.d/console-web.conf: announce on eth0 only, with the device description (the
-    SNMP sysDescr). The LLDP-MED inventory, if sent, names the console server, not the Pi."""
+    """/etc/lldpd.d/console-web.conf: announce on eth0 only, with eth0's management address and
+    the device description (the SNMP sysDescr).
+    The LLDP-MED inventory, if sent, names the console server, not the Pi."""
     desc = validate.snmp_text(cfg.get("description"))
     model = validate.snmp_text(cfg.get("model"))
     lines = ["# Managed by console-web. Changes are overwritten.",
              "configure system interface pattern eth0",
+             # the management address too: eth0's first IPv4 and IPv6, never wlan0 or a dongle
+             "configure system ip management pattern eth0",
              f'configure system description "{desc}"',
              f'configure inventory manufacturer "{identity.MANUFACTURER}"']
     if model:

@@ -107,6 +107,7 @@ def test_lldpd_conf():
                               "model": "CON0148"}) == (
         "# Managed by console-web. Changes are overwritten.\n"
         "configure system interface pattern eth0\n"
+        "configure system ip management pattern eth0\n"
         'configure system description "TKOC Computer And Design CON0148 console server"\n'
         'configure inventory manufacturer "TKOC Computer And Design"\n'
         'configure inventory model "CON0148"\n'
