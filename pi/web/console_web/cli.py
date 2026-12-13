@@ -4,11 +4,10 @@
     console-web-admin create-admin <user> [--if-no-admin]
 
 A new random password is printed alone on stdout; messages go to stderr.
-create-admin takes CONSOLE_WEB_ADMIN_PASSWORD from the environment when set
-and then prints nothing on stdout.
+Passwords are never taken from the command line or environment: those end up in
+sudo's journal line (readable by the adm group), shell history and ps.
 """
 import argparse
-import os
 import secrets
 import string
 import sys
@@ -17,7 +16,6 @@ from .config import get_settings
 from .users import Role, UserError, UserStore
 
 ALPHABET = string.ascii_letters + string.digits
-ENV_PASSWORD = "CONSOLE_WEB_ADMIN_PASSWORD"
 
 
 def random_password(n: int = 16) -> str:
@@ -51,12 +49,10 @@ def main(argv=None) -> int:
         if args.if_no_admin and _has_local_admin(store):
             print("An enabled local Admin already exists; nothing created.", file=sys.stderr)
             return 0
-        given = os.environ.get(ENV_PASSWORD)
-        pw = given or random_password()
+        pw = random_password()
         store.create(args.user, pw, Role.ADMIN)
         print(f"Created Admin user {args.user}.", file=sys.stderr)
-        if not given:
-            print(pw)
+        print(pw)
         return 0
     except UserError as e:
         print(f"console-web-admin: {e}", file=sys.stderr)

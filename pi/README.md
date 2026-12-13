@@ -66,9 +66,9 @@ interface (its own users and roles, below).
 Open `https://<hostname>.local/` or `https://<address>/` (http redirects to https). The certificate
 is self-signed at install, so the browser warns once; upload your own under Settings → Certificate.
 
-**First login:** user `admin` with the password setup.sh printed (`FIRST-ADMIN-PASSWORD: ...`).
-To choose it yourself, run setup with `sudo CONSOLE_WEB_ADMIN_PASSWORD='...' sh console-setup/pi/setup.sh`
-(at least 10 characters). Change it under Account. Later setup runs leave the users alone.
+**First login:** user `admin` with the random password setup.sh printed (`FIRST-ADMIN-PASSWORD: ...`).
+Change it under Account after the first login (never pass a password on a command line: sudo logs
+it to the journal). Later setup runs leave the users alone.
 
 **Roles** (checked on the server for every page and terminal):
 

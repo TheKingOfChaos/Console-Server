@@ -48,18 +48,17 @@ def test_create_admin_if_no_admin_skips_when_one_exists(settings, capsys):
     assert "already" in err
 
 
-def test_create_admin_takes_password_from_environment(settings, capsys, monkeypatch):
+def test_create_admin_ignores_environment_password(settings, capsys, monkeypatch):
+    # A password on a command line (sudo VAR=...) lands in sudo's journal line, which
+    # the adm group (and so consoleweb) can read: no such path is offered.
     monkeypatch.setenv("CONSOLE_WEB_ADMIN_PASSWORD", "given-password-1")
-    code, out, _ = run(capsys, "create-admin", "admin", "--if-no-admin")
-    assert code == 0 and out == ""  # the caller knows it; never echoed
-    assert UserStore(settings.users_db).verify("admin", "given-password-1") is not None
-
-
-def test_create_admin_rejects_short_environment_password(settings, capsys, monkeypatch):
-    monkeypatch.setenv("CONSOLE_WEB_ADMIN_PASSWORD", "short")
-    code, out, err = run(capsys, "create-admin", "admin")
-    assert code == 1 and out == ""
-    assert "at least" in err
+    code, out, _ = run(capsys, "create-admin", "admin")
+    assert code == 0
+    pw = out.strip()
+    assert len(pw) == 16 and pw != "given-password-1"
+    store = UserStore(settings.users_db)
+    assert store.verify("admin", "given-password-1") is None
+    assert store.verify("admin", pw) is not None
 
 
 def test_usage_error(capsys):
