@@ -10,6 +10,12 @@ import signal
 import struct
 import time
 
+try:  # Linux only; imported up front (not in the forked child) for preexec_fn
+    import fcntl
+    import termios
+except ImportError:  # Windows: only the pure logic is used
+    fcntl = termios = None
+
 from . import audit, auth, ports
 from .users import Role, User
 
@@ -30,6 +36,14 @@ PONG_TIMEOUT = 10.0       # no frame from the browser this long after a ping -> 
 TOUCH_EVERY = 60.0        # typing refreshes the session at most once a minute
 KILL_GRACE = 2.0          # SIGTERM, then SIGKILL after this many seconds
 MAX_COLS = MAX_ROWS = 1000
+WRITE_TIMEOUT = 5.0       # give up on a pty that does not drain
+
+_os_write = os.write      # tests replace this to simulate a full pty
+
+
+class BridgeStuck(Exception):
+    """Part of a toolbar escape sequence is in the pty and the rest cannot follow:
+    the session must end so no keystroke completes a conserver command."""
 
 
 def client_argv(port: str, user: User) -> list:
@@ -92,7 +106,7 @@ class PtyBridge:
                 env["HOME"] = os.environ["HOME"]
             self.proc = await asyncio.create_subprocess_exec(
                 *self.argv, stdin=slave, stdout=slave, stderr=slave,
-                start_new_session=True, env=env)
+                start_new_session=True, preexec_fn=_set_ctty, env=env)
         except BaseException:
             os.close(master)
             raise
@@ -159,23 +173,30 @@ class PtyBridge:
         self._maybe_resume()
         return bytes(buf)
 
-    async def write(self, data: bytes) -> None:
+    async def write(self, data: bytes, atomic: bool = False) -> bool:
+        """Write to the pty; True when every byte went in.
+
+        Keyboard input (escape bytes already stripped) may be cut short if the pty does
+        not drain. atomic=True (toolbar escape sequences) is all-or-nothing: if nothing
+        could be written in WRITE_TIMEOUT it returns False and wrote none of it; once a
+        prefix is in, the rest must follow, otherwise BridgeStuck ends the session."""
         view = memoryview(data)
-        deadline = self._loop.time() + 5
+        deadline = self._loop.time() + WRITE_TIMEOUT
         while view and self.master is not None:
             try:
-                n = os.write(self.master, view)
+                n = _os_write(self.master, view)
                 view = view[n:]
             except BlockingIOError:
                 if self._loop.time() > deadline:
-                    return  # device not draining: drop the rest of this frame
+                    if atomic and len(view) < len(data):
+                        raise BridgeStuck("partial escape sequence in the pty")
+                    return False  # device not draining: drop (the rest of) this frame
                 await asyncio.sleep(0.01)
             except OSError:
-                return  # client already gone; read() reports the end
+                return False  # client already gone; read() reports the end
+        return not view
 
     def resize(self, cols: int, rows: int) -> None:
-        import fcntl
-        import termios
         if self.master is None:
             return
         try:
@@ -211,6 +232,12 @@ class PtyBridge:
                 self.master = None
 
 
+def _set_ctty():
+    """In the child, after setsid: the pty slave (stdin) becomes the controlling
+    terminal, so resizes deliver SIGWINCH and /dev/tty opens."""
+    fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+
 class _Ended(Exception):
     def __init__(self, code, reason):
         super().__init__(reason)
@@ -225,23 +252,32 @@ async def serve(websocket, port: str) -> None:
     if user is None:
         await websocket.close(code=4401)
         return
+    # 4401 stays before accept (no data may flow); 4404/4429 are sent after accept so
+    # the browser sees the code and can say why.
     if port not in ports.ALL:
-        await websocket.close(code=4404)
+        await websocket.accept()
+        await websocket.close(code=4404, reason="no such port")
         return
     if len(bridges) >= MAX_BRIDGES:
+        await websocket.accept()
         await websocket.close(code=4429, reason="too many sessions")
         return
-    token = websocket.cookies.get(auth.COOKIE)
-    start_role = user.role
-    await websocket.accept()
+    # Reserve the slot before any await, so concurrent connects cannot pass 64.
     bridge = PtyBridge(client_argv(port, user))
     bridges.add(bridge)
+    try:
+        await _run(websocket, app, port, user, bridge)
+    finally:
+        bridges.discard(bridge)
+
+
+async def _run(websocket, app, port, user, bridge) -> None:
+    token = websocket.cookies.get(auth.COOKIE)
+    start_role = user.role
     started = time.monotonic()
     loop = asyncio.get_running_loop()
     send_lock = asyncio.Lock()
     state = {"last_rx": loop.time(), "last_touch": loop.time()}
-    audit.event("console_open", user.username, port=port, role=start_role.name.lower(),
-                ip=auth.client_ip(websocket))
 
     async def send(**msg):
         async with send_lock:
@@ -287,7 +323,12 @@ async def serve(websocket, port: str) -> None:
                 if ctl["type"] == "resize":
                     bridge.resize(ctl["cols"], ctl["rows"])
                 elif ctl["type"] == "tool" and role_now(False) >= Role.OPERATOR:
-                    await bridge.write(TOOLBAR[ctl["name"]])
+                    try:
+                        ok = await bridge.write(TOOLBAR[ctl["name"]], atomic=True)
+                    except BridgeStuck:
+                        raise _Ended(1011, "pty_stuck") from None
+                    if not ok:
+                        await send(text='{"type":"busy"}')
 
     async def watch():
         ping_at = None
@@ -307,7 +348,12 @@ async def serve(websocket, port: str) -> None:
 
     code, reason = 1011, "error"
     tasks = []
+    opened = False
     try:
+        await websocket.accept()
+        audit.event("console_open", user.username, port=port, role=start_role.name.lower(),
+                    ip=auth.client_ip(websocket))
+        opened = True
         try:
             await bridge.start()
         except OSError as e:
@@ -324,10 +370,10 @@ async def serve(websocket, port: str) -> None:
     except _Ended as e:
         code, reason = e.code, e.reason
     finally:
-        for t in tasks:
-            t.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
         try:
+            for t in tasks:
+                t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
             if code is not None:
                 try:
                     if reason == "session_ended":
@@ -339,7 +385,7 @@ async def serve(websocket, port: str) -> None:
             try:
                 await asyncio.shield(bridge.close())
             finally:
-                bridges.discard(bridge)
-                audit.event("console_close", user.username, port=port,
-                            role=start_role.name.lower(), reason=reason,
-                            duration=round(time.monotonic() - started))
+                if opened:
+                    audit.event("console_close", user.username, port=port,
+                                role=start_role.name.lower(), reason=reason,
+                                duration=round(time.monotonic() - started))

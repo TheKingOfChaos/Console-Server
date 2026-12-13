@@ -48,16 +48,24 @@
       var msg = null;
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
       if (msg && msg.type === "ping") { sendJson({type: "pong"}); }
+      if (msg && msg.type === "busy") {
+        setStatus("connected (port busy: command not sent, try again)", false);
+        setTimeout(function () { if (open) { setStatus("connected", false); } }, 3000);
+      }
       return;
     }
     term.write(new Uint8Array(ev.data));
   };
-  ws.onclose = function () {
+  var WHY = {4404: "port not found", 4429: "too many sessions", 4401: "session ended",
+             4408: "connection timed out", 1009: "input too large"};
+  ws.onclose = function (ev) {
     open = false;
     if (ended) { return; }
     ended = true;
-    setStatus("disconnected", true);
-    term.write("\r\n[disconnected — reload to reconnect]\r\n");
+    var why = WHY[ev.code];
+    setStatus(why ? "disconnected: " + why : "disconnected", true);
+    term.write("\r\n[" + (why ? why + "; " : "") +
+               "disconnected — reload to reconnect]\r\n");
     Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"),
                                  function (b) { b.disabled = true; });
   };

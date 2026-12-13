@@ -81,6 +81,7 @@ class FakeBridge:
         self.resizes = []
         self.closed = False
         self.q = None
+        self.tool_result = "ok"
         FakeBridge.instances.append(self)
 
     async def start(self):
@@ -90,8 +91,13 @@ class FakeBridge:
     async def read(self):
         return await self.q.get()
 
-    async def write(self, data):
+    async def write(self, data, atomic=False):
+        if atomic and self.tool_result == "stuck":
+            raise terminal.BridgeStuck("partial")
+        if atomic and self.tool_result == "busy":
+            return False
         self.writes.append(data)
+        return True
 
     def resize(self, cols, rows):
         self.resizes.append((cols, rows))
@@ -169,19 +175,132 @@ def test_ws_foreign_origin(app, client, fake):
 
 def test_ws_unknown_port(app, client, fake):
     login(app, client, Role.ADMIN)
-    with pytest.raises(WebSocketDisconnect) as e:
-        with client.websocket_connect("wss://testserver/ws/port/b4p01", headers=ORIGIN):
-            pass
-    assert e.value.code == 4404 and not fake.instances
+    # Accepted, then closed with the code, so the browser can show why.
+    with client.websocket_connect("wss://testserver/ws/port/b4p01", headers=ORIGIN) as ws:
+        msg = ws.receive()
+        assert msg["type"] == "websocket.close" and msg["code"] == 4404
+    assert not fake.instances and not app.state.bridges
 
 
 def test_ws_bridge_cap(app, client, fake):
     login(app, client, Role.ADMIN)
     app.state.bridges.update(object() for _ in range(terminal.MAX_BRIDGES))
-    with pytest.raises(WebSocketDisconnect) as e:
-        with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN):
-            pass
-    assert e.value.code == 4429 and not fake.instances
+    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+        msg = ws.receive()
+        assert msg["type"] == "websocket.close" and msg["code"] == 4429
+        assert msg.get("reason") == "too many sessions"
+    assert not fake.instances and len(app.state.bridges) == terminal.MAX_BRIDGES
+
+
+def test_ws_slot_reserved_before_accept(app, client, fake, monkeypatch):
+    from starlette.websockets import WebSocket
+    seen = []
+    real_accept = WebSocket.accept
+
+    async def accept(self, *a, **k):
+        seen.append(len(app.state.bridges))
+        return await real_accept(self, *a, **k)
+    monkeypatch.setattr(WebSocket, "accept", accept)
+    login(app, client, Role.OPERATOR)
+    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+        ws.receive_bytes()
+        hang_up(app, ws)
+    assert seen == [1]
+
+
+def test_ws_audit_failure_releases_slot(app, client, fake, monkeypatch):
+    real = terminal.audit.event
+
+    def event(action, *a, **k):
+        if action == "console_open":
+            raise OSError("log disk full")
+        return real(action, *a, **k)
+    monkeypatch.setattr(terminal.audit, "event", event)
+    login(app, client, Role.OPERATOR)
+    with pytest.raises(Exception):
+        with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+            ws.receive()
+    assert wait_for(lambda: not app.state.bridges)
+    assert fake.instances[0].closed
+
+
+def test_ws_toolbar_busy(app, client, fake):
+    login(app, client, Role.OPERATOR)
+    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+        ws.receive_bytes()
+        b = fake.instances[0]
+        b.tool_result = "busy"
+        ws.send_text('{"type":"tool","name":"break"}')
+        assert ws.receive_text() == '{"type":"busy"}'
+        assert b.writes == [] and not b.closed
+        hang_up(app, ws)
+
+
+def test_ws_toolbar_stuck_ends_session(app, client, fake):
+    login(app, client, Role.OPERATOR)
+    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+        ws.receive_bytes()
+        b = fake.instances[0]
+        b.tool_result = "stuck"
+        ws.send_text('{"type":"tool","name":"disconnect"}')
+        code, _ = close_code(ws)
+        assert code == 1011
+        assert wait_for(lambda: not app.state.bridges)
+    assert b.closed
+
+
+# ---- PtyBridge.write against a simulated full pty (runs everywhere) -------------
+
+def pty_writer(monkeypatch, accept):
+    """accept: list of how many bytes each os.write call takes (0 = EAGAIN);
+    the last entry repeats."""
+    written = bytearray()
+    calls = []
+
+    def write(fd, view):
+        n = accept[min(len(calls), len(accept) - 1)]
+        calls.append(n)
+        if n == 0:
+            raise BlockingIOError
+        n = min(n, len(view))
+        written.extend(bytes(view[:n]))
+        return n
+    monkeypatch.setattr(terminal, "_os_write", write)
+    monkeypatch.setattr(terminal, "WRITE_TIMEOUT", 0.1)
+    return written
+
+
+def run_write(data, atomic):
+    async def go():
+        b = terminal.PtyBridge(["x"])
+        b.master, b._loop = 99, asyncio.get_running_loop()
+        return await b.write(data, atomic=atomic)
+    return asyncio.run(go())
+
+
+def test_write_toolbar_nothing_fits_writes_nothing(monkeypatch):
+    written = pty_writer(monkeypatch, [0])
+    assert run_write(terminal.TOOLBAR["break"], atomic=True) is False
+    assert written == b""
+
+
+def test_write_toolbar_partial_then_stuck_raises(monkeypatch):
+    written = pty_writer(monkeypatch, [2, 0])
+    with pytest.raises(terminal.BridgeStuck):
+        run_write(terminal.TOOLBAR["break"], atomic=True)
+    assert written == terminal.ESCAPE
+
+
+def test_write_toolbar_partial_then_completes(monkeypatch):
+    written = pty_writer(monkeypatch, [1, 0, 0, 1, 5])
+    assert run_write(terminal.TOOLBAR["break"], atomic=True) is True
+    assert written == terminal.TOOLBAR["break"]
+
+
+def test_write_keyboard_partial_is_dropped(monkeypatch):
+    written = pty_writer(monkeypatch, [3, 0])
+    assert run_write(b"abcdef", atomic=False) is False
+    assert written == b"abc"
 
 
 def test_ws_operator_input_and_tools(app, client, fake, caplog):
@@ -405,3 +524,14 @@ def test_bridge_close_kills_stubborn_child():
     assert not pid_alive(pid)
     assert 1.5 < took < 5
     assert b.proc.returncode is not None and b.master is None
+
+
+@linux_only
+def test_bridge_child_has_ctty_and_sees_resize(app, client, monkeypatch):
+    monkeypatch.setattr(terminal, "client_argv", fake_argv("winch"))
+    login(app, client, Role.OPERATOR)
+    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+        read_until(ws, b"ctty=ok")
+        ws.send_text('{"type":"resize","cols":101,"rows":33}')
+        read_until(ws, b"size=33x101")  # SIGWINCH delivered, TIOCGWINSZ on stdin
+        hang_up(app, ws)
