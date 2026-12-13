@@ -4,7 +4,8 @@ Changes for the next board revision, found while bringing up Rev B board 1 (Dece
 
 **Status (2026-12-12): items 1-3 are in the Rev C design files on branch `rev-c`.** See "What changed in Rev C"
 in the README. Item 2 uses an INA237AIDGSR (pin-compatible with the INA228, which had no stock anywhere) at 0x42.
-Still open: the firmware for the 24 V current reading, the R10/R11 mV measurement on board 1, and the Pi 5 power issue.
+Firmware 0x02 reads U35 (2026-12-13, running on board 1). The Pi 5 power issue is traced to Q1 (below); Rev C
+uses an AO4430 in SOIC-8. Still open: the R10/R11 mV measurement and the C24 reading on board 1.
 
 ## Hardware changes
 
@@ -64,8 +65,16 @@ Still to measure: the mV across R10 (5 mΩ, +5V) and R11 (10 mΩ, +3.3V). Depend
 ## Open issues to resolve before Rev C
 
 - **Pi 5 from the board's 5 V:** a Pi 5 fed through J2 pins 2/6 did not boot (power LED went green,
-  then steady red). A Pi 4 on the same supply works. Not yet explained; check the Pi 5's
-  power-supply settings and whether PI_5V can deliver the Pi 5's start-up current.
+  then steady red). **Cause found 2026-12-13 on board 1: Q1 is not switched on.**
+  - TP3 (+5V, before Q1) 5.06 V, TP7 (PI5V) 4.6 V with the Pi booting: 0.46 V across Q1, its body diode.
+  - Gate (U19 pin 5) 6.4 V, only 1.3 V above the source; the LM74700 should drive it about 10-12 V above.
+  - The Pi 4 runs too, but under-voltage and throttled (`vcgencmd get_throttled` = 0x50005). The Pi 5
+    switches itself off at about 4.6-4.7 V.
+  - Rev C: Q1 is an AO4430 (30 V, 7.5 mOhm, LCSC C5224297) in SOIC-8, same pinout, so every lead can be
+    inspected and probed. See the README.
+  - Still to measure on board 1: the voltage across C24 (U19 VCAP to +5V). About 10 V or more: U19 works and
+    the DFN (its source/gate pads, hidden under the body) is at fault. Only 1-2 V: U19's charge pump.
+  - Workaround on board 1: a wire from TP3 to TP7 bypasses Q1 (no back-feed protection while fitted).
 
 ## Notes for software, no hardware change
 

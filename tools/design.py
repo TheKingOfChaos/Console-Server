@@ -247,11 +247,12 @@ r.R('4.7k', 'PI3.3', 'PI_SDA', dnp=True, extra={'Note': 'DNP - Pi has 1.8k on bo
 r.R('4.7k', 'PI3.3', 'PI_SCL', dnp=True, extra={'Note': 'DNP - Pi has 1.8k on board'})
 
 # ideal diode
-pi.text('IDEAL DIODE: LM74700-Q1 + AON7524 (30 V, 3.3 mOhm) blocks back-feed from the Pi\'s own USB-C.\n'
+pi.text('IDEAL DIODE: LM74700-Q1 + AO4430 (30 V, 7.5 mOhm, SOIC-8) blocks back-feed from the Pi\'s own USB-C.\n'
         'C24 (VCAP) connects to ANODE per the LM74700 datasheet; rated >= 25 V. 100 nF = 2.3 ms turn-on delay.\n'
-        'BRING-UP: 3.3 mOhm is below TI\'s 8-20 mOhm window - scope the gate with the Pi idling for hunting.', (170, 22))
-pi.add('console_server:HYG032N03LR1C1', (230, 60), 'Q1', 'AON7524', {'1': '+5V', '4': 'Q1_GATE', '5': 'PI_5V'},
-       rot=270, fields=flds('Q:HYG032'))
+        'Rev C: SOIC-8 instead of the 3x3 DFN - on Rev B board 1 the DFN conducted through its body diode\n'
+        '(gate only 1.3 V above source, 0.46 V drop, Pi 5 shuts down). Leaded pins can be inspected and probed.', (170, 22))
+pi.add('Transistor_FET:IRF8721PBF-1', (230, 60), 'Q1', 'AO4430', {'1': '+5V', '4': 'Q1_GATE', '5': 'PI_5V'},
+       fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', fields=flds('Q:AO4430'))
 pi.add('Power_Management:LM74700', (230, 90), 'U19', 'LM74700QDBVRQ1',
        {'1': 'LM_VCAP', '2': 'GND', '3': '+5V', '4': 'PI_5V', '5': 'Q1_GATE', '6': '+5V'}, fields=flds('U:LM74700'))
 r = Row(pi, 260, 85)
@@ -616,6 +617,15 @@ pi.text('UPDI FROM THE PI (Rev C): GPIO12/13 = uart5 on a Pi 4 (dtoverlay=uart5,
         'J7 stays for an external programmer on boards without a Pi.', (20, 200), 1.27)
 r = Row(pi, 40, 228)
 r.R('4.7k', 'UPDI_PITX', 'UPDI', ref='R69', extra={'Note': 'Pi GPIO12 TX to UPDI'})
+
+# Rev C: ideal-diode test points below the Pi (Q1 and U19 sit under it), so the gate drive can be
+# measured with the Pi fitted. Gate - +5V should be about 10 V; VCAP - +5V likewise.
+pi.text('IDEAL-DIODE TEST POINTS (Rev C), outside the Pi footprint: GATE (Q1 pin 4), VCAP (U19 pin 1),\n'
+        '+5V (Q1 source) and GND. With the Pi running: GATE and VCAP about 10 V above +5V; +5V to TP PI_5V < 50 mV.',
+        (80, 205), 1.27)
+for i, (ref, n, big) in enumerate((('TP37', 'Q1_GATE', True), ('TP38', 'LM_VCAP', True), ('TP39', '+5V', True),
+                                    ('TP40', 'GND', True))):
+    pi.add('Connector:TestPoint', (85 + i * 12.7, 228), ref, n, {'1': n}, fp=TP_BIG if big else TP_SMALL, in_bom=False)
 
 # =====================================================================
 # Root sheet

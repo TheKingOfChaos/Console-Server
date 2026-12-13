@@ -24,7 +24,7 @@
 | Reg | Name | R/W | Contents |
 |---|---|---|---|
 | 0x00 | WHO_AM_I | R | 0xC5 |
-| 0x01 | FW_VERSION | R | 0x01 |
+| 0x01 | FW_VERSION | R | 0x02 (0x01 before the Rev C 24 V input monitor) |
 | 0x02 | BOARD | R | board index from the straps (0 = board 1) |
 | 0x03 | STATUS | R | live bits: 0 V24_LOW (< 20 V), 1 V24_HIGH (> 28 V), 2 V5_BAD (outside 4.75–5.35 V), 3 V33_BAD (outside 3.14–3.47 V), 4 INA5_FAIL, 5 INA33_FAIL, 6 RESET_REQ, 7 ALERT |
 | 0x04 | ALERT_LATCH | R | masked status bits latched since the last clear |
@@ -37,7 +37,12 @@
 | 0x10 | UPTIME_S | R | u32, seconds |
 | 0x14 | RESETS | R | hub/FTDI resets done |
 | 0x15 | RESET_CAUSE | R | RSTCTRL.RSTFR at start-up |
+| 0x16 | STATUS2 | R | fw 0x02: bit 0 INA24_FAIL (U35 missing or not answering; always set on Rev B), bit 1 PWR_IMPLAUSIBLE (input > 2 W and the 5 V + 3.3 V output power exceeds it by > 5 %) |
+| 0x17 | INA24_ID | R | fw 0x02: 0x37 = INA237, 0x28 = INA228, 0 = not found |
 | 0x18 | CMD | W | 0x01 reset hub + FTDI, 0x02 hub only, 0x03 FTDI only, 0x10 clear the ALERT latch. Reads back the last command done. |
+| 0x1A | V24IN_MV | R | fw 0x02: u16, mV, 24 V input behind the reverse-polarity FET (U35 VBUS) |
+| 0x1C | I24_MA | R | fw 0x02: s16, mA, 24 V input current through R68 (10 mΩ) |
+| 0x1E | P24_10MW | R | fw 0x02: u16, input power in 10 mW steps |
 
 From the Pi: `python3 tools/hk_status.py` (board 1), `python3 tools/hk_status.py 0x31` (board 2), or `python3 tools/hk_status.py 0x30 reset`.
 

@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 ST = ['V24_LOW', 'V24_HIGH', 'V5_BAD', 'V33_BAD', 'INA5_FAIL', 'INA33_FAIL', 'RESET_REQ', 'ALERT']
+ST2 = ['INA24_FAIL', 'PWR_IMPLAUSIBLE']
 CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'clear-alert': 0x10}
 
 
@@ -37,7 +38,14 @@ def main():
     print(f'  +24V  {u16(6) / 1000:6.2f} V')
     print(f'  +5V   {u16(8) / 1000:6.3f} V  {s16(10):5d} mA')
     print(f'  +3.3V {u16(12) / 1000:6.3f} V  {s16(14):5d} mA')
+    if r[1] >= 0x02:                                         # Rev C: U35 on the 24 V input
+        if r[0x17]:
+            print(f'  24V in {u16(0x1A) / 1000:6.2f} V  {s16(0x1C):5d} mA  {u16(0x1E) / 100:6.2f} W  (INA2{r[0x17]:02x})')
+        else:
+            print('  24V in: U35 not found (normal on Rev B)')
     print(f'  status: {flags(r[3])}   alert latch: {flags(r[4])}   alert mask: {flags(r[5])}')
+    if r[1] >= 0x02:
+        print('  status2: ' + (' '.join(n for b, n in enumerate(ST2) if r[0x16] >> b & 1) or '-'))
 
 
 if __name__ == '__main__':

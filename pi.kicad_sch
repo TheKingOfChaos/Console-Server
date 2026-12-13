@@ -3633,9 +3633,8 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "console_server:HYG032N03LR1C1"
+		(symbol "Transistor_FET:IRF8721PBF-1"
 			(pin_names
-				(offset 0)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -3644,39 +3643,53 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "Q"
-				(at 5.08 1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "HYG032N03LR1C1"
-				(at 5.08 -1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "console_server:DFN-8_L3.0-W3.0-P0.65-BL-2"
 				(at 5.08 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "IRF8721PBF-1"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf8721pbf-1.pdf"
+				(at 5.08 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Datasheet" ""
+			(property "Description" "14A Id, 30V Vds, HEXFET N-Channel MOSFET, SO-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3687,7 +3700,7 @@
 					)
 				)
 			)
-			(property "Description" "N-MOSFET transistor"
+			(property "ki_keywords" "HEXFET N-Channel MOSFET"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3698,7 +3711,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "NMOS N-MOS"
+			(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3709,7 +3722,7 @@
 					)
 				)
 			)
-			(symbol "HYG032N03LR1C1_0_1"
+			(symbol "IRF8721PBF-1_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905) (xy 0.254 -1.905)
@@ -3853,7 +3866,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.921 0.381) (xy 3.683 0.381)
+						(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
 					)
 					(stroke
 						(width 0)
@@ -3876,7 +3889,7 @@
 					)
 				)
 			)
-			(symbol "HYG032N03LR1C1_1_1"
+			(symbol "IRF8721PBF-1_1_1"
 				(pin passive line
 					(at 2.54 -5.08 90)
 					(length 2.54)
@@ -4019,25 +4032,6 @@
 						)
 					)
 					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 5.08 270)
-					(length 2.54)
-					(hide yes)
-					(name "D"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4707,7 +4701,18 @@
 		)
 		(uuid "1b59ce95-cc95-505e-a96a-64558941e4cf")
 	)
-	(text "IDEAL DIODE: LM74700-Q1 + AON7524 (30 V, 3.3 mOhm) blocks back-feed from the Pi's own USB-C.\nC24 (VCAP) connects to ANODE per the LM74700 datasheet; rated >= 25 V. 100 nF = 2.3 ms turn-on delay.\nBRING-UP: 3.3 mOhm is below TI's 8-20 mOhm window - scope the gate with the Pi idling for hunting."
+	(text "IDEAL-DIODE TEST POINTS (Rev C), outside the Pi footprint: GATE (Q1 pin 4), VCAP (U19 pin 1),\n+5V (Q1 source) and GND. With the Pi running: GATE and VCAP about 10 V above +5V; +5V to TP PI_5V < 50 mV."
+		(exclude_from_sim no)
+		(at 80 205 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2f83e6d7-aa03-5a75-a942-e82b26a9fb47")
+	)
+	(text "IDEAL DIODE: LM74700-Q1 + AO4430 (30 V, 7.5 mOhm, SOIC-8) blocks back-feed from the Pi's own USB-C.\nC24 (VCAP) connects to ANODE per the LM74700 datasheet; rated >= 25 V. 100 nF = 2.3 ms turn-on delay.\nRev C: SOIC-8 instead of the 3x3 DFN - on Rev B board 1 the DFN conducted through its body diode\n(gate only 1.3 V above source, 0.46 V drop, Pi 5 shuts down). Leaded pins can be inspected and probed."
 		(exclude_from_sim no)
 		(at 170 22 0)
 		(effects
@@ -4716,7 +4721,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "bfb6a8d5-1887-553b-99ed-f62a9372681a")
+		(uuid "aba3a84d-f577-529c-9274-72b548fe4601")
 	)
 	(text "RASPBERRY PI 40-PIN HEADER  (fit the Pi on ONE board only - nothing in hardware prevents three)\nFitted as a HAT-style 2x20 socket: the Pi sits below this board on standoffs, holes on the HAT pattern.\nPI_SDA/PI_SCL: the Pi has 1.8k pull-ups on GPIO2/3. Board-side pull-ups are DNP - more would\ndrop the effective pull-up too low. RESET_REQ is active-high: GPIO17 defaults to pull-down at boot."
 		(exclude_from_sim no)
@@ -5054,6 +5059,16 @@
 	)
 	(wire
 		(pts
+			(xy 85.09 228.6) (xy 85.09 231.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ef45d22-8f9d-55ca-a1d0-dd6123503615")
+	)
+	(wire
+		(pts
 			(xy 250.19 217.17) (xy 252.73 217.17)
 		)
 		(stroke
@@ -5101,16 +5116,6 @@
 			(type default)
 		)
 		(uuid "33b9875a-1854-5da8-9924-092a99516a94")
-	)
-	(wire
-		(pts
-			(xy 229.87 54.61) (xy 229.87 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "340df214-5551-558c-9dd3-9cf991d7678d")
 	)
 	(wire
 		(pts
@@ -5314,6 +5319,16 @@
 	)
 	(wire
 		(pts
+			(xy 232.41 64.77) (xy 232.41 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "627c4434-68b0-54ba-9c07-f47f4b23de1f")
+	)
+	(wire
+		(pts
 			(xy 25.4 270.51) (xy 25.4 273.05)
 		)
 		(stroke
@@ -5341,6 +5356,16 @@
 			(type default)
 		)
 		(uuid "6aca24de-3011-52bd-92ad-bee2b7e38d56")
+	)
+	(wire
+		(pts
+			(xy 97.79 228.6) (xy 97.79 231.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6cdc7203-47f6-5b08-906b-1c728f5a7b9b")
 	)
 	(wire
 		(pts
@@ -5421,6 +5446,16 @@
 			(type default)
 		)
 		(uuid "8319c035-39d9-5961-a220-e540741e1e97")
+	)
+	(wire
+		(pts
+			(xy 110.49 228.6) (xy 110.49 231.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "859f2920-8a1c-5ee3-b62b-e65dc97bf558")
 	)
 	(wire
 		(pts
@@ -5694,6 +5729,16 @@
 	)
 	(wire
 		(pts
+			(xy 123.19 228.6) (xy 123.19 231.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c7683fb9-36b4-5285-b084-c2b90190089c")
+	)
+	(wire
+		(pts
 			(xy 289.56 233.68) (xy 289.56 236.22)
 		)
 		(stroke
@@ -5731,16 +5776,6 @@
 			(type default)
 		)
 		(uuid "cf622a68-ac3d-58c3-994b-be4bdd6d31b2")
-	)
-	(wire
-		(pts
-			(xy 224.79 62.23) (xy 222.25 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d1ec9423-11ee-5886-8f49-881b85039bc9")
 	)
 	(wire
 		(pts
@@ -5784,6 +5819,16 @@
 	)
 	(wire
 		(pts
+			(xy 224.79 59.69) (xy 222.25 59.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "df02cd06-6197-51e5-9974-1c628ecd1bdb")
+	)
+	(wire
+		(pts
 			(xy 325.12 81.28) (xy 325.12 78.74)
 		)
 		(stroke
@@ -5801,6 +5846,16 @@
 			(type default)
 		)
 		(uuid "e391c970-e5c5-5dfa-9454-8f680dabcbc3")
+	)
+	(wire
+		(pts
+			(xy 232.41 54.61) (xy 232.41 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e8095b5b-1117-5542-8eb9-111cfe48cad4")
 	)
 	(wire
 		(pts
@@ -5831,16 +5886,6 @@
 			(type default)
 		)
 		(uuid "ed414395-704f-51e9-ac9d-f32d11d81994")
-	)
-	(wire
-		(pts
-			(xy 234.95 62.23) (xy 237.49 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "edf090ff-435d-5462-89ce-f6e15ed9dc70")
 	)
 	(wire
 		(pts
@@ -5992,6 +6037,16 @@
 		)
 		(uuid "217c7f1f-b1d3-5f6e-8fce-cb601823d8e0")
 	)
+	(label "Q1_GATE"
+		(at 222.25 59.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "28f8a0e7-00e7-5a34-b9a6-426c56841935")
+	)
 	(label "DBG_VN"
 		(at 252.73 237.49 0)
 		(effects
@@ -6142,6 +6197,16 @@
 		)
 		(uuid "8e77f687-ff5d-549a-bdb0-f4be51938186")
 	)
+	(label "Q1_GATE"
+		(at 85.09 231.14 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9380e039-c583-5675-b05c-75bddc4fd8a8")
+	)
 	(label "DBG_VN"
 		(at 320.04 236.22 270)
 		(effects
@@ -6191,16 +6256,6 @@
 			(justify left bottom)
 		)
 		(uuid "a25b9abb-4593-5fc3-a5fa-0d7b73be0f72")
-	)
-	(label "Q1_GATE"
-		(at 229.87 52.07 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "aab413fd-a250-5f83-8c80-9fe958295208")
 	)
 	(label "Q1_GATE"
 		(at 229.87 77.47 90)
@@ -6291,6 +6346,16 @@
 			(justify left bottom)
 		)
 		(uuid "eee1cc53-d66a-54c3-9c05-48ee5a743af8")
+	)
+	(label "LM_VCAP"
+		(at 97.79 231.14 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f10632a7-b034-5a73-bba3-1de07f5c592d")
 	)
 	(label "DBG_C1P"
 		(at 207.01 217.17 180)
@@ -6778,6 +6843,83 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
 					(reference "#PWR0126")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 110.49 231.14 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "07cdf07d-8320-54eb-988e-4487626a3acf")
+		(property "Reference" "#PWR0145"
+			(at 110.49 227.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 110.49 234.696 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 110.49 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 110.49 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f441c73-763f-5975-b3f6-12c10fea4850")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "#PWR0145")
 					(unit 1)
 				)
 			)
@@ -7865,6 +8007,82 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 85.09 228.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1cf1ed57-784e-5740-b9bd-ddaa0532e9a8")
+		(property "Reference" "TP37"
+			(at 85.09 221.742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Q1_GATE"
+			(at 85.09 223.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 90.17 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 90.17 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 85.09 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3ee21fe8-27a2-589d-b349-4e1f8a392799")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "TP37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 92.71 123.19 90)
 		(unit 1)
@@ -8905,83 +9123,6 @@
 		)
 	)
 	(symbol
-		(lib_id "console_server:PI_5V")
-		(at 237.49 62.23 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "44b3521e-0b4f-59f6-b034-ba7be22041b1")
-		(property "Reference" "#PWR0106"
-			(at 233.68 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PI_5V"
-			(at 244.24 62.23 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 237.49 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 237.49 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"PI_5V\""
-			(at 237.49 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "82a7a907-8f16-58db-87cc-84a5a9ffd2a7")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0106")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C_Polarized")
 		(at 314.96 85.09 0)
 		(unit 1)
@@ -9281,117 +9422,6 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
 					(reference "J2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "console_server:HYG032N03LR1C1")
-		(at 229.87 59.69 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4ec6330c-8553-5bfd-915a-15911f08d8f3")
-		(property "Reference" "Q1"
-			(at 229.87 49.53 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "AON7524"
-			(at 229.87 67.31 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "console_server:DFN-8_L3.0-W3.0-P0.65-BL-2"
-			(at 232.41 64.77 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 229.87 59.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "N-MOSFET transistor"
-			(at 229.87 59.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C431195"
-			(at 229.87 59.69 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "5"
-			(uuid "d5654816-3cc0-5ca7-9cbd-7680adb7e0d7")
-		)
-		(pin "6"
-			(uuid "030df0ed-6929-5ab5-976a-22bd082554e7")
-		)
-		(pin "7"
-			(uuid "7919bc33-8ad7-598b-8a9d-d2333fe18b1a")
-		)
-		(pin "8"
-			(uuid "7fe1e24d-f5a3-59d4-a066-c73b03b770c2")
-		)
-		(pin "9"
-			(uuid "441d4b6c-5c0c-5e0c-b333-e27cad6178bb")
-		)
-		(pin "4"
-			(uuid "7c2a6a2a-beba-582a-9969-2b9507687cae")
-		)
-		(pin "1"
-			(uuid "09f1ebaa-9ddd-575b-b38f-4197fe47ab23")
-		)
-		(pin "2"
-			(uuid "41e5a8e6-83ac-5be4-8ec9-f3d7ba541b31")
-		)
-		(pin "3"
-			(uuid "0e699e2e-a174-5d5a-8674-83afbecb7a17")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "Q1")
 					(unit 1)
 				)
 			)
@@ -10004,6 +10034,82 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
 					(reference "#PWR0123")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 123.19 228.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5e8dbcc8-ecb1-5c62-a3f5-cb3a1a6d3e1d")
+		(property "Reference" "TP40"
+			(at 123.19 221.742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 123.19 223.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 128.27 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 128.27 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 123.19 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "944c2767-5079-552c-b601-f39d5f021ee3")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "TP40")
 					(unit 1)
 				)
 			)
@@ -11253,6 +11359,82 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 97.79 228.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8856ccf5-74cd-573b-ba34-1c35241b8d36")
+		(property "Reference" "TP38"
+			(at 97.79 221.742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LM_VCAP"
+			(at 97.79 223.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 102.87 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 102.87 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 97.79 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f93a328c-0482-56d8-a36d-c691224c08c1")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "TP38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 309.88 236.22 0)
 		(unit 1)
@@ -11477,6 +11659,159 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
 					(reference "TP12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 110.49 228.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9383af98-f1c3-5e20-ab07-613e329d451a")
+		(property "Reference" "TP39"
+			(at 110.49 221.742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 110.49 223.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 115.57 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 115.57 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 110.49 228.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7d7bf7fe-dc6a-56d2-88a2-867fa12080aa")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "TP39")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 232.41 67.31 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9b1ff0b9-2556-5141-ac8c-e8beaea9bfe2")
+		(property "Reference" "#PWR0106"
+			(at 232.41 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 232.41 70.866 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 232.41 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 232.41 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 232.41 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c6f597a1-a998-5244-9a57-5ed3693d018e")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "#PWR0106")
 					(unit 1)
 				)
 			)
@@ -11862,6 +12197,83 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
 					(reference "#PWR0092")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "console_server:PI_5V")
+		(at 232.41 52.07 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a7f8758d-16d4-5f66-b2fa-03730aa48222")
+		(property "Reference" "#PWR0107"
+			(at 232.41 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PI_5V"
+			(at 232.41 48.514 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 232.41 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 232.41 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"PI_5V\""
+			(at 232.41 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "431892df-37e9-581e-abaf-c72f06a3719a")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "#PWR0107")
 					(unit 1)
 				)
 			)
@@ -13323,83 +13735,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 222.25 62.23 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e5fece6d-2e66-52b1-90e1-aff5768c0b73")
-		(property "Reference" "#PWR0107"
-			(at 226.06 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 216.6 62.23 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 222.25 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 222.25 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 222.25 62.23 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "fe418387-8f17-51f6-b304-61caecbd7ea9")
-		)
-		(instances
-			(project "usb-console-server"
-				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0107")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Diode:SMAJ6.0A")
 		(at 299.72 91.44 90)
 		(unit 1)
@@ -13761,6 +14096,118 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_FET:IRF8721PBF-1")
+		(at 229.87 59.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f1a7fb2e-7f89-5a99-aed5-7a59e708dcc4")
+		(property "Reference" "Q1"
+			(at 234.95 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "AO4430"
+			(at 234.95 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+			(at 234.95 61.595 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf8721pbf-1.pdf"
+			(at 234.95 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "14A Id, 30V Vds, HEXFET N-Channel MOSFET, SO-8"
+			(at 229.87 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C5224297"
+			(at 229.87 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0ba10bee-39ea-585b-9b86-4d5434873482")
+		)
+		(pin "2"
+			(uuid "6beb7b3f-a109-5d5b-a2a7-ce9f0b46c9e1")
+		)
+		(pin "3"
+			(uuid "f6b5cb83-c870-576b-b0c6-e3d888beda7d")
+		)
+		(pin "4"
+			(uuid "272628ed-d280-5e4f-965a-6ea8220663ff")
+		)
+		(pin "5"
+			(uuid "4bad7a96-af6a-55a5-ab1d-2373fdd6c6a9")
+		)
+		(pin "6"
+			(uuid "4f24cb1a-a3c3-5d81-b435-81eb15a0c337")
+		)
+		(pin "7"
+			(uuid "283c9c53-bb59-56c8-93f9-f251b20878d3")
+		)
+		(pin "8"
+			(uuid "7658b409-32c7-5ad8-b5a1-a16ff27324ec")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 35.56 160.02 0)
 		(unit 1)
@@ -13946,6 +14393,83 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
 					(reference "JP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 123.19 231.14 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fb2a5d41-2420-56b7-9764-6c311222449b")
+		(property "Reference" "#PWR0146"
+			(at 123.19 237.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 123.19 234.95 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 123.19 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 123.19 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 123.19 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f4f6d2b7-0c83-5e74-995a-a0b366572639")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
+					(reference "#PWR0146")
 					(unit 1)
 				)
 			)

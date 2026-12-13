@@ -23,6 +23,8 @@ LCSC = {
     'R:5m2512': 'C393074', 'R:10m1206': 'C188070',
     # --- Rev C: 24 V input current monitor (JLCPCB stock 9605 on 2026-12-12; INA228AIDGSR C2887910 had none)
     'U:INA237': 'C2864837',
+    # --- Rev C: ideal-diode FET in SOIC-8 (JLCPCB stock 6983 on 2026-12-13; 30 V, 7.5 mOhm at 10 V, Vth 1.4 V)
+    'Q:AO4430': 'C5224297',
     # --- passives (basic unless noted)
     'C:100nF': 'C14663', 'C:100nF50': 'C14663', 'C:1uF': 'C29936', 'C:1uF50': 'C91185', 'C:10uF': 'C15850',
     'C:4.7uF': 'C1779', 'C:22uF': 'C77091', 'C:2.2uF100': 'C153036', 'C:33pF': 'C1663', 'C:15pF': 'C1644',

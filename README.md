@@ -7,7 +7,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git
 |---|---|
 | Schematic | Complete, 7 sheets (FT4232H cluster reused 4×). ERC: **0 violations** at all severities. |
 | Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 263 nets, 0 mismatches. |
-| PCB | **150 × 155 mm**, 4 layers, all 365 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
+| PCB | **150 × 155 mm**, 4 layers, all 369 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
 | PCB DRC | **0 errors, 0 unconnected**, 0 schematic-parity issues. Warnings: silkscreen overlaps only. |
 | BOM | `bom/usb-console-server_bom.csv`. Every line has an LCSC number. |
 
@@ -25,8 +25,13 @@ From bringing up Rev B board 1 (see `REV-C-NOTES.md`). The Rev B board was updat
   - R10, R11 and R68 now use four-terminal footprints (`console_server:R_2512_Kelvin` / `R_1206_Kelvin`, from `tools/kelvin_fp.py`). Pads 1/4 are the stock power pads. Pads 2/3 are small copper-only sense pads on the inner edge of each power pad, net-tied to it.
   - IN+/IN- are now their own nets (`ISNS5_P/N`, `ISNS33_P/N`, `ISNS24_P/N`), routed from the sense pads only. DRC keeps them off the rail copper.
   - Still worth measuring the mV across R10/R11 on board 1, to confirm the old error was all sense routing.
-- **Not changed:** the Pi 5 that does not boot from the board's 5 V (open item in `REV-C-NOTES.md`). Nothing in the files explains it; it needs bench work first.
-- **Firmware** (not done yet): read U35 at 0x42 and add I24 (and P24) registers. Registers on the INA237: CONFIG 0x00 (bit 4 ADCRANGE), VSHUNT 0x04, VBUS 0x05 (3.125 mV/LSB).
+- **Ideal-diode FET Q1 in SOIC-8.** On Rev B board 1 the 3×3 mm DFN (HYG032N03, fitted for the AON7524) conducted through its body diode: TP3 (+5V) 5.06 V, TP7 (PI5V) 4.6 V, gate (U19 pin 5) 6.4 V, only 1.3 V above the source. The Pi 4 runs under-voltage and throttled (`vcgencmd get_throttled` = 0x50005), and a Pi 5 shuts down about 15 s into boot.
+  - Rev C uses an **AO4430** (30 V, 7.5 mΩ at 10 V, LCSC C5224297) in SOIC-8, same pinout (1–3 source, 4 gate, 5–8 drain). The leads can be inspected and probed, unlike the DFN's hidden source and gate pads. 7.5 mΩ is also closer to TI's 8–20 mΩ window for the LM74700.
+  - Q1 sits at the same spot (160.3, 88.4), turned so the drain row faces J2. Drain: 0.8 mm bus, three 0.8 mm vias under the body to the In2 run to J2 pins 2/4, and a PI_5V F.Cu zone. Source: 0.8 mm bus, three vias to the In2 +5V pour, and the reshaped +5V F.Cu zone. The gate runs from U19 pin 5 under the body to pin 4 (`tools/revc_q1.py`).
+  - R17 (DNP) moved above Q1 and C35 below it. LED_A now passes on B.Cu.
+  - **Test points TP37–TP40 below the Pi** (Q1 and U19 are under it), silkscreen GATE, VCAP, 5V, GND, in a 2×2 block left of TP8. With the Pi running, GATE and VCAP should both read about 10 V above 5V, and 5V minus TP7 (PI5V) under 50 mV.
+  - Still to find on board 1: whether the DFN (solder on its source and gate pads) or U19's charge pump was at fault. Measure across C24 (VCAP to +5V): about 10 V or more means U19 is fine.
+- **Firmware 0x02** reads U35 (INA237, or INA228 if fitted) at 0x42: registers STATUS2 0x16, INA24_ID 0x17, V24IN_MV 0x1A, I24_MA 0x1C, P24_10MW 0x1E (`firmware/housekeeping/README.md`). Running on Rev B board 1, where it reports U35 missing as expected.
 
 ## What changed in Rev B
 

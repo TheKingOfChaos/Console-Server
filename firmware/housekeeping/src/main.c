@@ -1,5 +1,5 @@
 /*
- * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B.
+ * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B and Rev C.
  *
  * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30 + board index from the ID straps
  *   (board 1 = 0x30, board 2 = 0x31, board 3 = 0x32). 100 kHz. Every read is served from a
@@ -8,6 +8,9 @@
  * - Rail monitoring: +24V on PA4 (ADC, 2.5 V reference, 47k/4.3k divider); +5V and +3.3V voltage
  *   and current from the two INA219s (U23 at 0x40 on +5V with 5 mOhm, U24 at 0x41 on +3.3V with
  *   10 mOhm) on a bit-banged I2C bus PA5 (SDA) / PA6 (SCL) with its own 4.7k pull-ups.
+ * - Rev C: 24 V input voltage, current and power from U35 at 0x42 on the same bus (INA237, or the
+ *   pin-compatible INA228, told apart by DEVICE_ID) behind the 10 mOhm input shunt R68. On a Rev B
+ *   board U35 is absent: STATUS2 bit INA24_FAIL is set and the 24 V input registers read 0.
  * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
  * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the four FT4232H.
  *   HUB_MR_N (PC0) and FTDI_RST_N (PC1) are open-drain (pulled up on the rails they reset).
@@ -25,7 +28,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define FW_VERSION      0x01
+#define FW_VERSION      0x02
 #define WHO_AM_I        0xC5
 
 /* ---- register map (16-bit values little-endian) ---- */
@@ -44,7 +47,12 @@ enum {
     REG_UPTIME_S    = 0x10,  /* u32 */
     REG_RESETS      = 0x14,  /* number of hub/FTDI resets done (wraps) */
     REG_RESET_CAUSE = 0x15,  /* RSTCTRL.RSTFR at power-up */
+    REG_STATUS2     = 0x16,  /* live status bits, see ST2_* (fw 0x02) */
+    REG_INA24_ID    = 0x17,  /* U35 type: 0x37 INA237, 0x28 INA228, 0 none (fw 0x02) */
     REG_CMD         = 0x18,  /* W: command, see CMD_*; reads back the last command done */
+    REG_V24IN_MV    = 0x1A,  /* u16, U35 bus voltage: +24V after the shunt (fw 0x02) */
+    REG_I24_MA      = 0x1C,  /* s16, U35 input current, mA (fw 0x02) */
+    REG_P24_10MW    = 0x1E,  /* u16, input power in 10 mW steps (fw 0x02) */
     REG_COUNT       = 0x20
 };
 enum {
@@ -56,6 +64,10 @@ enum {
     ST_INA33_FAIL= 0x20,  /* U24 does not answer */
     ST_RESET_REQ = 0x40,  /* RESET_REQ line is high */
     ST_ALERT     = 0x80   /* ALERT is being pulled low */
+};
+enum {
+    ST2_INA24_FAIL = 0x01,  /* U35 does not answer, or is not an INA237/INA228 */
+    ST2_PWR_IMPLAUSIBLE = 0x02  /* +5V and +3.3V together read more power than comes in: a sensor is off */
 };
 enum {
     CMD_RESET_ALL  = 0x01,  /* hub + FT4232H */
@@ -184,6 +196,64 @@ static uint8_t ina_read(uint8_t addr, uint8_t reg, int16_t *val)
     return 1;
 }
 
+static uint8_t ina_write(uint8_t addr, uint8_t reg, uint16_t val)
+{
+    i2c_start();
+    uint8_t ok = i2c_write((uint8_t)(addr << 1)) && i2c_write(reg) &&
+                 i2c_write((uint8_t)(val >> 8)) && i2c_write((uint8_t)val);
+    i2c_stop();
+    return ok;
+}
+/* read n (2 or 3) bytes, MSB first, into *val; returns 0 if the chip does not answer */
+static uint8_t ina_read_n(uint8_t addr, uint8_t reg, uint8_t n, uint32_t *val)
+{
+    i2c_start();
+    if (!i2c_write((uint8_t)(addr << 1)) || !i2c_write(reg)) { i2c_stop(); return 0; }
+    i2c_stop();
+    i2c_start();
+    if (!i2c_write((uint8_t)((addr << 1) | 1))) { i2c_stop(); return 0; }
+    uint32_t v = 0;
+    for (uint8_t i = 0; i < n; i++) v = (v << 8) | i2c_read(i + 1 < n);
+    i2c_stop();
+    *val = v;
+    return 1;
+}
+
+/* ------------------------------------------- 24 V input monitor U35 (Rev C): INA237 or INA228 */
+#define INA24_ADDR      0x42
+#define INA2X_CONFIG    0x00     /* bit 4 ADCRANGE: 1 = +-40.96 mV */
+#define INA2X_ADC_CFG   0x01
+#define INA2X_VSHUNT    0x04
+#define INA2X_VBUS      0x05
+#define INA2X_DEVICE_ID 0x3F     /* bits 15:4: 0x237 or 0x228 */
+static uint8_t ina24_type;       /* 0x37, 0x28 or 0 (not found / not set up yet) */
+
+static uint8_t ina24_setup(void)
+{
+    uint32_t id;
+    if (!ina_read_n(INA24_ADDR, INA2X_DEVICE_ID, 2, &id)) return 0;
+    uint8_t t = ((id >> 4) == 0x237) ? 0x37 : ((id >> 4) == 0x228) ? 0x28 : 0;
+    if (!t) return 0;
+    /* +-40.96 mV range: 4 A full scale on 10 mOhm. Continuous bus + shunt + temperature, 1052 us
+     * conversions, 16 averages: a fresh result every ~50 ms, inside the 100 ms sampling period. */
+    if (!ina_write(INA24_ADDR, INA2X_CONFIG, 0x0010) || !ina_write(INA24_ADDR, INA2X_ADC_CFG, 0xFB6A)) return 0;
+    return t;
+}
+/* both parts as 20-bit counts (the INA237's 16-bit results shifted up by 4): then the shunt
+ * reads 78.125 nV per count (7.8125 uA on 10 mOhm) and the bus 195.3125 uV per count */
+static uint8_t ina24_read(uint16_t *mv, int16_t *ma)
+{
+    uint8_t n = (ina24_type == 0x28) ? 3 : 2;
+    uint32_t rs, rb;
+    if (!ina_read_n(INA24_ADDR, INA2X_VSHUNT, n, &rs) || !ina_read_n(INA24_ADDR, INA2X_VBUS, n, &rb)) return 0;
+    int32_t sh, bus;
+    if (n == 3) { sh = ((int32_t)(rs << 8)) >> 12; bus = (int32_t)(rb >> 4); }   /* sign-extend bits 23:4 */
+    else        { sh = (int32_t)(int16_t)rs * 16; bus = (int32_t)(rb & 0x7FFF) * 16; }
+    *ma = (int16_t)(sh / 128);                                  /* 7.8125 uA per count */
+    *mv = (uint16_t)(((uint32_t)bus * 25UL) / 128UL);           /* 195.3125 uV per count */
+    return 1;
+}
+
 /* ----------------------------------------------------------------- +24V on the ADC (PA4/AIN4) */
 static void adc_init(void)
 {
@@ -265,8 +335,9 @@ int main(void)
     uputs(" reset cause "); uputx(cause); uputs("\r\n");
 
     uint8_t latch = 0, last_cmd = 0, req_prev = 0;
-    uint16_t v24 = 0, v5 = 0, v33 = 0;
-    int16_t i5 = 0, i33 = 0;
+    uint16_t v24 = 0, v5 = 0, v33 = 0, v24in = 0, p24 = 0;
+    int16_t i5 = 0, i33 = 0, i24 = 0;
+    uint8_t st2 = 0;
     uint32_t next_sample = 0;
 
     for (;;) {
@@ -297,6 +368,15 @@ int main(void)
             if (ina_read(0x40, 0x01, &r)) i5 = (int16_t)(r * 2);   /* 10 uV / 5 mOhm = 2 mA */
             if (ina_read(0x41, 0x02, &r)) v33 = (uint16_t)(((uint16_t)r >> 3) * 4u); else v33 = 0, st |= ST_INA33_FAIL;
             if (ina_read(0x41, 0x01, &r)) i33 = r;                 /* 10 uV / 10 mOhm = 1 mA */
+            /* U35: set it up again whenever it has dropped off the bus */
+            if (!ina24_type) ina24_type = ina24_setup();
+            if (!ina24_type || !ina24_read(&v24in, &i24)) { ina24_type = 0; v24in = 0; i24 = 0; }
+            st2 = ina24_type ? 0 : ST2_INA24_FAIL;
+            int32_t pin = ((int32_t)v24in * i24) / 1000;           /* mW */
+            p24 = (pin > 0) ? (uint16_t)(pin / 10) : 0;
+            /* both bucks run from +24V, so their outputs cannot exceed the input; check above 2 W */
+            int32_t pout = ((int32_t)v5 * i5 + (int32_t)v33 * i33) / 1000;
+            if (ina24_type && pin > 2000 && pout > pin + pin / 20) st2 |= ST2_PWR_IMPLAUSIBLE;
         } else {
             st |= snap[snap_active][REG_STATUS] & (ST_INA5_FAIL | ST_INA33_FAIL);
         }
@@ -334,7 +414,12 @@ int main(void)
             for (uint8_t k = 0; k < 4; k++) s[REG_UPTIME_S + k] = (uint8_t)(up >> (8 * k));
             s[REG_RESETS] = resets;
             s[REG_RESET_CAUSE] = cause;
+            s[REG_STATUS2] = st2;
+            s[REG_INA24_ID] = ina24_type;
             s[REG_CMD] = last_cmd;
+            s[REG_V24IN_MV] = (uint8_t)v24in;  s[REG_V24IN_MV + 1] = (uint8_t)(v24in >> 8);
+            s[REG_I24_MA] = (uint8_t)i24;      s[REG_I24_MA + 1] = (uint8_t)((uint16_t)i24 >> 8);
+            s[REG_P24_10MW] = (uint8_t)p24;    s[REG_P24_10MW + 1] = (uint8_t)(p24 >> 8);
             snap_active = nb;
         }
 
@@ -345,6 +430,9 @@ int main(void)
                 uputs("24V "); uputu(v24); uputs(" mV  5V "); uputu(v5); uputs(" mV "); uputi(i5);
                 uputs(" mA  3V3 "); uputu(v33); uputs(" mV "); uputi(i33); uputs(" mA  status ");
                 uputx(st); uputs(" latch "); uputx(latch); uputs("\r\n");
+                uputs("24V in "); if (ina24_type) { uputu(v24in); uputs(" mV "); uputi(i24); uputs(" mA ");
+                uputu(p24 * 10UL); uputs(" mW  type "); uputx(ina24_type); } else uputs("U35 not found");
+                uputs("  status2 "); uputx(st2); uputs("\r\n");
             }
         }
     }
