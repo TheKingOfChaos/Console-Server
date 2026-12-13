@@ -1,11 +1,13 @@
 from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from . import audit, auth
 from .config import Settings, get_settings
+from .users import User, UserError, UserStore
 
 PKG = Path(__file__).resolve().parent
 XTERM_DIR = Path("/usr/share/javascript/xterm")
@@ -20,9 +22,101 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if XTERM_DIR.is_dir():
         app.mount("/xterm", StaticFiles(directory=str(XTERM_DIR)), name="xterm")
 
+    app.state.users = UserStore(settings.users_db)
+    app.state.sessions = auth.SessionManager()
+    app.state.throttle = auth.LoginThrottle()
+    app.state.ldap_login = None  # set by the LDAP task; None = LDAP off
+
+    def page(request: Request, name: str, status: int = 200, **ctx):
+        return app.state.templates.TemplateResponse(
+            request, name, ctx, status_code=status)
+
+    def start_session(response: Response, user: User) -> None:
+        token = app.state.sessions.create(user)
+        response.set_cookie(auth.COOKIE, token, httponly=True, secure=True,
+                            samesite="strict", path="/")
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        if exc.status_code == 401 and "text/html" in request.headers.get("accept", ""):
+            return RedirectResponse("/login", status_code=303)
+        return Response(str(exc.detail), status_code=exc.status_code,
+                        headers=exc.headers, media_type="text/plain")
+
     @app.get("/", include_in_schema=False)
     def index(request: Request):
-        # Later tasks: redirect to /status when a session exists.
+        # /status arrives in a later task; until then land on the account page.
+        if app.state.sessions.get(request.cookies.get(auth.COOKIE)):
+            return RedirectResponse("/account", status_code=303)
         return RedirectResponse("/login", status_code=303)
+
+    @app.get("/login", include_in_schema=False)
+    def login_form(request: Request):
+        return page(request, "login.html")
+
+    @app.post("/login", include_in_schema=False)
+    def login(request: Request, username: str = Form(""), password: str = Form("")):
+        ip = auth.client_ip(request)
+        throttle = app.state.throttle
+        if throttle.blocked(username, ip):
+            audit.event("login_blocked", username, ip=ip)
+            return page(request, "login.html", 429,
+                        error="Too many failed attempts. Try again later.")
+        user = auth.authenticate(app.state.users, app.state.ldap_login,
+                                 username, password)
+        if user is None or not user.enabled:
+            throttle.failed(username, ip)
+            audit.event("login_failed", username, ip=ip)
+            return page(request, "login.html", 401,
+                        error="Invalid username or password.")
+        throttle.succeeded(username, ip)
+        audit.event("login_ok", user.username, ip=ip, source=user.source)
+        resp = RedirectResponse("/", status_code=303)
+        start_session(resp, user)
+        return resp
+
+    @app.post("/logout", include_in_schema=False)
+    def logout(request: Request, s: auth.Session = Depends(auth.verify_csrf)):
+        app.state.sessions.drop(request.cookies.get(auth.COOKIE))
+        audit.event("logout", s.user.username, ip=auth.client_ip(request))
+        resp = RedirectResponse("/login", status_code=303)
+        resp.delete_cookie(auth.COOKIE, path="/", secure=True,
+                           httponly=True, samesite="strict")
+        return resp
+
+    @app.get("/account", include_in_schema=False)
+    def account(request: Request, s: auth.Session = Depends(auth.current_session)):
+        return page(request, "account.html", user=s.user, csrf=s.csrf)
+
+    @app.post("/account/password", include_in_schema=False)
+    def change_password(request: Request, current: str = Form(""),
+                        new: str = Form(""), confirm: str = Form(""),
+                        s: auth.Session = Depends(auth.verify_csrf)):
+        user = s.user
+        ctx = dict(user=user, csrf=s.csrf)
+        if user.source != "local":
+            return page(request, "account.html", 403,
+                        error="Password is managed by the directory.", **ctx)
+        if new != confirm:
+            return page(request, "account.html", 400,
+                        error="New passwords do not match.", **ctx)
+        if app.state.users.verify(user.username, current) is None:
+            audit.event("password_change_failed", user.username,
+                        ip=auth.client_ip(request))
+            return page(request, "account.html", 400,
+                        error="Current password is wrong.", **ctx)
+        try:
+            app.state.users.set_password(user.username, new)
+        except UserError as e:
+            return page(request, "account.html", 400, error=str(e), **ctx)
+        audit.event("password_changed", user.username, ip=auth.client_ip(request))
+        # Invalidate every session of this user, then start a fresh one.
+        app.state.sessions.drop_user(user.username)
+        token = app.state.sessions.create(user)
+        resp = page(request, "account.html", user=user, message="Password changed.",
+                    csrf=app.state.sessions.get(token).csrf)
+        resp.set_cookie(auth.COOKIE, token, httponly=True, secure=True,
+                        samesite="strict", path="/")
+        return resp
 
     return app
