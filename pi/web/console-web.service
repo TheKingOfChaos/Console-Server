@@ -7,8 +7,9 @@ Wants=network-online.target
 Type=simple
 User=consoleweb
 Group=consoleweb
-# dialout: serial ports, i2c: hk-status, adm: read /var/log/conserver
-SupplementaryGroups=dialout i2c adm
+# dialout: serial ports, i2c: hk-status, adm: read /var/log/conserver,
+# video: vcgencmd (/dev/vcio_gencmd) for the Status page's throttled/temperature values
+SupplementaryGroups=dialout i2c adm video
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 # No ProtectSystem/ProtectHome/NoNewPrivileges: the root helper (sudo) runs as a child
 # of this service and needs a writable /etc and the right to gain privileges.

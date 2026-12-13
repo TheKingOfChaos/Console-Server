@@ -71,7 +71,7 @@ usermod -aG dialout,i2c "$USER_NAME"
 echo "== web interface"
 id consoleweb >/dev/null 2>&1 || useradd --system --user-group --home-dir $VAR \
     --no-create-home --shell /usr/sbin/nologin consoleweb
-usermod -aG dialout,i2c,adm consoleweb
+usermod -aG dialout,i2c,adm,video consoleweb
 # Code: root-owned, read-only for the service (the root helper imports it too).
 install -d -o root -g root -m 755 $OPT $OPT/tools
 rm -rf $OPT/console_web $OPT/tests
