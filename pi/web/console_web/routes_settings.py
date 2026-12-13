@@ -1,6 +1,7 @@
 """Admin settings: hostname, network (safe apply), SNMP, certificate."""
 import json
 import socket
+import time
 
 from fastapi import Depends, Form, Request
 from fastapi.responses import RedirectResponse
@@ -86,7 +87,7 @@ def register(app, page) -> None:
 
         def fail(status: int, msg: str):
             audit.event("net_apply_failed", s.user.username, method=method, error=msg)
-            return settings_page(request, s, status, net_error_apply=msg, error=msg, net_form=form)
+            return settings_page(request, s, status, error=msg, net_form=form)
 
         if app.state.pending.pending() is not None:
             return fail(409, "A network change is already waiting for confirmation.")
@@ -110,36 +111,48 @@ def register(app, page) -> None:
                 payload.update(address=address.strip(), gateway=gw, dns=servers)
         except ValueError as e:
             return fail(400, str(e))
+        t0 = time.monotonic()  # before the helper: our window must not outlast NM's
         try:
             res = helper_client.run("net-apply", payload, app.state.settings)
         except helper_client.HelperError as e:
             return fail(502, str(e))
+        checkpoint = res.get("checkpoint")
+        if not isinstance(checkpoint, str) or not checkpoint:
+            return fail(502, "unexpected reply from the helper")
         host = hostname_now()
         base = f"https://{new_ip}/" if method == "manual" else f"https://{host}.local/"
         try:
-            token = app.state.pending.start(res["checkpoint"], payload["rollback"], base)
-        except (netconfirm.PendingError, KeyError):
+            token = app.state.pending.start(checkpoint, payload["rollback"], base, started=t0)
+        except netconfirm.PendingError:
             return fail(409, "A network change is already waiting for confirmation.")
         audit.event("net_apply", s.user.username, method=method, address=payload.get("address", ""),
                     rollback=payload["rollback"])
         info = app.state.pending.pending()
-        return page(request, "net_pending.html", 200, user=s.user, csrf=s.csrf,
+        resp = page(request, "net_pending.html", 200, user=s.user, csrf=s.csrf,
                     link=f"{base}net/confirm/{token}", method=method, hostname=host,
-                    new_ip=new_ip, expires=info["expires"], rollback=payload["rollback"])
+                    new_ip=new_ip, remaining=info["remaining"])
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.get("/net/confirm/{token}", include_in_schema=False)
     def net_confirm(request: Request, token: str):
+        def reply(status: int, **ctx):
+            resp = page(request, "net_confirm.html", status, **ctx)
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+
         cp = app.state.pending.confirm(token)
         if cp is None:
             audit.event("net_confirm", None, result="failed", ip=auth.client_ip(request))
-            return page(request, "net_confirm.html", 404, ok=False)
+            return reply(404, ok=False)
         try:
             helper_client.run("net-confirm", {"checkpoint": cp}, app.state.settings)
         except helper_client.HelperError as e:
+            app.state.pending.restore(cp)  # let the admin retry until the same expiry
             audit.event("net_confirm", None, result="failed", error=str(e), ip=auth.client_ip(request))
-            return page(request, "net_confirm.html", 502, ok=False, failed=True)
+            return reply(502, ok=False, failed=True)
         audit.event("net_confirm", None, result="ok", ip=auth.client_ip(request))
-        return page(request, "net_confirm.html", 200, ok=True)
+        return reply(200, ok=True)
 
     # ---- SNMP ----
 

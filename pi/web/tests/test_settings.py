@@ -71,12 +71,26 @@ def test_token_single_use():
 def test_token_expires(monkeypatch):
     pc = netconfirm.PendingChange()
     now = [1000.0]
-    monkeypatch.setattr(netconfirm.time, "time", lambda: now[0])
+    monkeypatch.setattr(netconfirm.time, "monotonic", lambda: now[0])
     t = pc.start(CP, 120, "https://x/")
     assert pc.pending()["target_url"] == "https://x/"
     now[0] += 121
     assert pc.confirm(t) is None and pc.pending() is None
     assert pc.start(CP, 60)  # an expired change no longer blocks a new one
+
+
+def test_restore_after_failed_confirm(monkeypatch):
+    pc = netconfirm.PendingChange()
+    now = [10.0]
+    monkeypatch.setattr(netconfirm.time, "monotonic", lambda: now[0])
+    t = pc.start(CP, 100)
+    assert pc.confirm(t) == CP and pc.pending() is None
+    now[0] += 40
+    assert pc.restore(CP) is True
+    assert pc.pending()["remaining"] == 60  # same expiry moment, not a fresh window
+    assert pc.confirm(t) == CP
+    now[0] += 100
+    assert pc.restore(CP) is False
 
 
 def test_only_one_pending():
@@ -109,6 +123,29 @@ def test_wrong_token_404_and_not_logged(app, client, helper_calls, caplog):
     assert "net_confirm" in ours
 
 
+def test_confirm_helper_failure_502_then_retry_works(app, client, monkeypatch, helper_calls):
+    t = app.state.pending.start(CP, 120)
+    real = helper_client.run
+
+    def boom(verb, payload, settings):
+        raise helper_client.HelperError("nm failed")
+
+    monkeypatch.setattr(helper_client, "run", boom)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 502 and r.headers["cache-control"] == "no-store"
+    monkeypatch.setattr(helper_client, "run", real)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 200 and "Network settings kept." in r.text
+
+
+def test_security_headers(app, client):
+    t = app.state.pending.start(CP, 120)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.headers["referrer-policy"] == "no-referrer" and r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["cache-control"] == "no-store"
+    assert client.get("/login").headers["referrer-policy"] == "no-referrer"
+
+
 # ---- network ----
 
 def test_network_dhcp_link_uses_local_name(app, client, admin, helper_calls, settings):
@@ -120,6 +157,26 @@ def test_network_dhcp_link_uses_local_name(app, client, admin, helper_calls, set
     assert "find the address in your DHCP server" in r.text
     verb, payload = [c for c in helper_calls if c[0] == "net-apply"][0]
     assert payload["method"] == "dhcp" and payload["rollback"] == 120
+
+
+def test_pending_page_serves_remaining_seconds_and_no_store(client, admin, helper_calls):
+    r = post(client, "/settings/network", admin, method="dhcp", rollback="90")
+    assert r.headers["cache-control"] == "no-store" and r.headers["referrer-policy"] == "no-referrer"
+    import re
+    m = re.search(r'data-remaining="(\d+)"', r.text)
+    assert m and 85 <= int(m.group(1)) <= 90
+    assert "data-expires" not in r.text
+
+
+def test_helper_reply_without_checkpoint_is_502(client, admin, monkeypatch, helper_calls):
+    monkeypatch.setattr(helper_client, "run", lambda v, p, s: STATUS if v == "net-status" else {})
+    r = post(client, "/settings/network", admin, method="dhcp", rollback="120")
+    assert r.status_code == 502 and "unexpected reply from the helper" in r.text
+
+
+def test_manual_note_says_restart_needed(client, admin, helper_calls):
+    r = post(client, "/settings/network", admin, method="manual", address="10.1.2.3/24", rollback="120")
+    assert "until the web service is restarted" in r.text
 
 
 def test_network_manual_link_uses_new_address(app, client, admin, helper_calls):
@@ -206,7 +263,8 @@ def test_operator_403_on_settings(app, client, helper_calls):
     csrf = app.state.sessions.get(client.cookies.get("cw_session")).csrf
     assert client.get("/settings").status_code == 403
     for url, data in (("/settings/hostname", {"hostname": "x"}), ("/settings/network", {"method": "dhcp"}),
-                      ("/settings/snmp", {}), ("/settings/cert/selfsigned", {})):
+                      ("/settings/snmp", {}), ("/settings/cert/selfsigned", {}),
+                      ("/settings/cert/upload", {"cert_pem": "C", "key_pem": "K"})):
         assert post(client, url, csrf, **data).status_code == 403
     assert not helper_calls
 

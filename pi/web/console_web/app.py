@@ -62,6 +62,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.set_cookie(auth.COOKIE, token, httponly=True, secure=True,
                             samesite="strict", path="/")
 
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        resp = await call_next(request)
+        resp.headers.setdefault("Referrer-Policy", "no-referrer")
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return resp
+
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
         if exc.status_code == 401 and "text/html" in request.headers.get("accept", ""):

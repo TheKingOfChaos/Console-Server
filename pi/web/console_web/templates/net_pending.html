@@ -3,12 +3,12 @@
 {% block content %}
 <h1>Confirm the network change</h1>
 <p>The Pi is switching to the new network settings. Open the link below from the new address within
-<strong id="net-countdown" data-expires="{{ expires|int }}">{{ rollback }}</strong> seconds to keep them.
+<strong id="net-countdown" data-remaining="{{ remaining }}">{{ remaining }}</strong> seconds to keep them.
 Without a confirm the Pi goes back to the old settings.</p>
 <p><a id="net-link" href="{{ link }}">{{ link }}</a></p>
 {% if method == "dhcp" %}
 <p>The new address comes from DHCP and is not known yet. If {{ hostname }}.local does not open, find the address in your DHCP server. Without a confirm the Pi goes back to the old settings. The browser will warn about the certificate at the new address.</p>
 {% else %}
-<p>The self-signed certificate now includes the new address ({{ new_ip }}); the browser will still warn about it. A certificate you uploaded yourself is not changed.</p>
+<p>A new self-signed certificate with the new address ({{ new_ip }}) has been written; the browser warns about the certificate until the web service is restarted. A certificate you uploaded yourself is not changed.</p>
 {% endif %}
 {% endblock %}

@@ -249,7 +249,8 @@ function escHtml(s) {
 (function () {
   var el = document.getElementById("net-countdown");
   if (!el) { return; }
-  var end = parseInt(el.dataset.expires, 10) * 1000;
+  // Server-computed remaining seconds, counted on the browser's own clock (no Pi/browser skew).
+  var end = Date.now() + parseInt(el.dataset.remaining, 10) * 1000;
   function tick() {
     var left = Math.max(0, Math.round((end - Date.now()) / 1000));
     el.textContent = left;

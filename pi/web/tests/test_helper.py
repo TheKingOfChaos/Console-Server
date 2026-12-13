@@ -462,3 +462,18 @@ def test_snmp_failed_write_after_stop_restarts_snmpd(helper, settings):
     # secrets file is written last, so it still holds the old values
     stored = json.loads((settings.etc_dir / "snmp.secret").read_text(encoding="utf-8"))
     assert stored["v3_user"] == "mon"
+
+
+def test_snmp_failed_conf_write_leaves_snmp_json_untouched(helper, settings):
+    real = helper.write_atomic
+
+    def failing(path, *a, **kw):
+        if Path(path) == settings.snmp_conf:
+            raise helper.HelperError("disk full")
+        return real(path, *a, **kw)
+
+    with mock.patch("subprocess.run", return_value=ok()), \
+            mock.patch.object(helper, "write_atomic", side_effect=failing):
+        with pytest.raises(helper.HelperError):
+            helper.verb_snmp_apply(snmp_base())
+    assert not settings.snmp_json.exists() and not settings.snmp_secret.exists()
