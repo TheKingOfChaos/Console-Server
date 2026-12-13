@@ -46,6 +46,7 @@ def test_mounts_absent_without_packages(settings, tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod, "ICONS_DIR", tmp_path / "nope2")
     c = TestClient(app_mod.create_app(settings), base_url="https://testserver")
     assert c.get("/bootstrap/css/bootstrap.min.css").status_code == 404
+    assert c.get("/icons/MaterialIcons-Regular.woff2").status_code == 404
 
 
 @pytest.fixture
@@ -118,4 +119,93 @@ def test_bootstrap_symlinked_files_served(settings, tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod, "BOOTSTRAP_DIR", bs.parent)
     c = TestClient(app_mod.create_app(settings), base_url="https://testserver")
     assert c.get("/bootstrap/css/bootstrap.min.css").status_code == 200
-    assert c.get("/bootstrap/../bootstrap-html/css/bootstrap.min.css").status_code == 404
+    # Traversal is covered by test_static_mounts_refuse_traversal (httpx would normalise "..").
+
+
+# --- Path traversal on the /bootstrap and /icons mounts -------------------------------
+# httpx (TestClient) normalises "." and ".." segments before sending, so these requests go
+# straight to the ASGI app with a hand-built scope: raw_path is what the client sent and
+# path is what uvicorn passes on (percent-decoded, dot segments kept). A recording wrapper
+# proves the unnormalised path reached the app.
+import asyncio
+from urllib.parse import unquote
+
+SECRET = "TOP-SECRET-SIBLING-FILE"
+TRAVERSALS = [
+    "/bootstrap/../secret.txt",
+    "/bootstrap/%2e%2e/secret.txt",
+    "/bootstrap/..%2fsecret.txt",
+    "/bootstrap/..%5csecret.txt",
+    "/bootstrap/css/%2e%2e/%2e%2e/secret.txt",
+    "/icons/%2e%2e/secret.txt",
+    "/icons/..%2fsecret.txt",
+    "/icons/..%5csecret.txt",
+]
+
+
+def _asgi_get(app, raw: str):
+    seen, out = [], {"status": None, "body": b""}
+
+    async def wrapped(scope, receive, send):
+        if scope["type"] == "http":
+            seen.append(scope["path"])
+        await app(scope, receive, send)
+
+    async def run():
+        sent = False
+
+        async def receive():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": b"", "more_body": False}
+            await asyncio.sleep(3600)
+
+        async def send(msg):
+            if msg["type"] == "http.response.start":
+                out["status"] = msg["status"]
+            elif msg["type"] == "http.response.body":
+                out["body"] += msg.get("body", b"")
+
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                 "method": "GET", "scheme": "https", "path": unquote(raw),
+                 "raw_path": raw.encode("ascii"), "root_path": "", "query_string": b"",
+                 "headers": [(b"host", b"testserver")], "client": ("127.0.0.1", 1),
+                 "server": ("testserver", 443)}
+        await wrapped(scope, receive, send)
+
+    asyncio.run(run())
+    return out["status"], out["body"], seen
+
+
+@pytest.mark.parametrize("raw", TRAVERSALS)
+def test_static_mounts_refuse_traversal(settings, tmp_path, monkeypatch, raw):
+    # Mount dirs, each with a secret file next to it (one level up).
+    bs = tmp_path / "javascript/bootstrap5"
+    (bs / "css").mkdir(parents=True)
+    (bs / "css/bootstrap.min.css").write_text("body{}", encoding="utf-8")
+    (tmp_path / "javascript/secret.txt").write_text(SECRET, encoding="utf-8")
+    icons = tmp_path / "fonts/icons"
+    icons.mkdir(parents=True)
+    (icons / "MaterialIcons-Regular.woff2").write_bytes(b"wOF2")
+    (tmp_path / "fonts/secret.txt").write_text(SECRET, encoding="utf-8")
+    monkeypatch.setattr(app_mod, "BOOTSTRAP_DIR", bs)
+    monkeypatch.setattr(app_mod, "ICONS_DIR", icons)
+    app = app_mod.create_app(settings)
+    # sanity: the mounts serve their own files through the same raw-scope path
+    assert _asgi_get(app, "/bootstrap/css/bootstrap.min.css")[0] == 200
+    assert _asgi_get(app, "/icons/MaterialIcons-Regular.woff2")[0] == 200
+    status, body, seen = _asgi_get(app, raw)
+    assert seen == [unquote(raw)] and (".." in seen[0])  # not normalised on the way in
+    assert status == 404
+    assert SECRET.encode() not in body
+
+
+def test_login_page_hides_device_model(client, settings):
+    # Three boards present: the model would be CON0148. Not for anonymous visitors.
+    rs = settings.rs232_dir
+    rs.mkdir(parents=True)
+    for b in (1, 2, 3):
+        (rs / f"b{b}p01").write_text("")
+    text = client.get("/login").text
+    assert "TKOC" in text and "CON01" not in text
