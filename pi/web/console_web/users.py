@@ -13,6 +13,7 @@ from argon2.exceptions import InvalidHash, VerificationError
 
 USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
 MIN_PASSWORD = 10
+MAX_PASSWORD = 1024
 
 
 class UserError(ValueError):
@@ -66,6 +67,15 @@ def _norm(username: str) -> str:
 def _check_password(password: str) -> None:
     if len(password or "") < MIN_PASSWORD:
         raise UserError(f"password must be at least {MIN_PASSWORD} characters")
+    if len(password) > MAX_PASSWORD:
+        raise UserError(f"password must be at most {MAX_PASSWORD} characters")
+
+
+def _role(value) -> Role:
+    try:
+        return Role(value)
+    except ValueError:
+        raise UserError(f"invalid role: {value!r}") from None
 
 
 def _row(r) -> User:
@@ -83,7 +93,8 @@ class UserStore:
         try:
             os.chmod(self.path, 0o600)
         except OSError:
-            pass
+            if os.name != "nt":
+                raise
         with self._tx() as db:
             db.execute(_SCHEMA)
 
@@ -99,6 +110,15 @@ class UserStore:
                 db.execute("ROLLBACK")
                 raise
             db.execute("COMMIT")
+        finally:
+            db.close()
+
+    @contextmanager
+    def _ro(self):
+        # Plain connection, no write lock; for reads only.
+        db = sqlite3.connect(self.path, timeout=10)
+        try:
+            yield db
         finally:
             db.close()
 
@@ -130,7 +150,7 @@ class UserStore:
                 raise UserError("user already exists")
             db.execute(
                 "INSERT INTO users(username, hash, role, source, enabled) "
-                "VALUES (?,?,?,'local',1)", (name, h, int(Role(role))))
+                "VALUES (?,?,?,'local',1)", (name, h, int(_role(role))))
             return _row(self._fetch(db, name))
 
     def verify(self, username, password) -> User | None:
@@ -138,47 +158,57 @@ class UserStore:
             name = _norm(username)
         except UserError:
             return None
-        with self._tx() as db:
+        password = password or ""
+        if len(password) > MAX_PASSWORD:
+            return None
+        with self._ro() as db:
             r = db.execute(
                 "SELECT hash, source, enabled FROM users WHERE username=?",
                 (name,)).fetchone()
-            if r is None or r[1] != "local" or not r[0]:
-                try:
-                    self._ph.verify(self._dummy, password or "")
-                except VerificationError:
-                    pass
-                return None
+        # Argon2 runs outside any database transaction.
+        if r is None or r[1] != "local" or not r[0]:
             try:
-                self._ph.verify(r[0], password or "")
-            except (VerificationError, InvalidHash):
-                return None
-            if not r[2]:
-                return None
-            if self._ph.check_needs_rehash(r[0]):
-                db.execute("UPDATE users SET hash=? WHERE username=?",
-                           (self._ph.hash(password), name))
+                self._ph.verify(self._dummy, password)
+            except VerificationError:
+                pass
+            return None
+        try:
+            self._ph.verify(r[0], password)
+        except (VerificationError, InvalidHash):
+            return None
+        if not r[2]:
+            return None
+        new_hash = None
+        if self._ph.check_needs_rehash(r[0]):
+            new_hash = self._ph.hash(password)
+        with self._tx() as db:
+            if new_hash:
+                db.execute(
+                    "UPDATE users SET hash=? WHERE username=? AND hash=?",
+                    (new_hash, name, r[0]))
             db.execute("UPDATE users SET last_login=? WHERE username=?",
                        (time.time(), name))
-            return _row(self._fetch(db, name))
+            row = self._fetch(db, name)
+        return _row(row) if row else None
 
     def get(self, username) -> User | None:
         try:
             name = _norm(username)
         except UserError:
             return None
-        with self._tx() as db:
+        with self._ro() as db:
             r = self._fetch(db, name)
         return _row(r) if r else None
 
     def list(self) -> list[User]:
-        with self._tx() as db:
+        with self._ro() as db:
             rows = db.execute(
                 f"SELECT {_COLS} FROM users ORDER BY username").fetchall()
         return [_row(r) for r in rows]
 
     def set_role(self, username, role) -> None:
         name = _norm(username)
-        role = Role(role)
+        role = _role(role)
         with self._tx() as db:
             if role != Role.ADMIN:
                 self._guard_last_admin(db, name)
@@ -211,7 +241,7 @@ class UserStore:
 
     def record_ldap_login(self, username, role) -> User:
         name = _norm(username)
-        role = Role(role)
+        role = _role(role)
         now = time.time()
         with self._tx() as db:
             r = self._fetch(db, name)

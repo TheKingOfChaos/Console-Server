@@ -91,3 +91,64 @@ def test_list(store):
 def test_db_file_mode_0600(tmp_path):
     UserStore(tmp_path / "users.db")
     assert (os.stat(tmp_path / "users.db").st_mode & 0o777) == 0o600
+
+
+def test_verify_does_not_hold_db_lock(store, monkeypatch):
+    import threading
+    import time
+    store.create("alice", "correct-horse", Role.ADMIN)
+    started = threading.Event()
+    real = store._ph
+
+    class SlowHasher:
+        def verify(self, h, p):
+            started.set()
+            time.sleep(1.5)
+            return real.verify(h, p)
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+    monkeypatch.setattr(store, "_ph", SlowHasher())
+    res = {}
+    t = threading.Thread(
+        target=lambda: res.update(u=store.verify("alice", "correct-horse")))
+    t.start()
+    assert started.wait(5)
+    t0 = time.monotonic()
+    assert store.get("alice") is not None
+    assert len(store.list()) == 1
+    store.create("bob", "correct-horse", Role.VIEWER)  # write also not blocked
+    assert time.monotonic() - t0 < 1.0
+    t.join()
+    assert res["u"] is not None
+
+
+def test_password_length_cap(store):
+    with pytest.raises(UserError):
+        store.create("big", "x" * 1025, Role.VIEWER)
+    store.create("ok", "x" * 1024, Role.VIEWER)
+    assert store.verify("ok", "x" * 1025) is None
+    assert store.verify("ok", "x" * 1024) is not None
+
+
+def test_invalid_role_is_user_error(store):
+    with pytest.raises(UserError):
+        store.create("a", "correct-horse", 99)
+    store.create("a", "correct-horse", Role.ADMIN)
+    with pytest.raises(UserError):
+        store.set_role("a", 0)
+    with pytest.raises(UserError):
+        store.record_ldap_login("l", 7)
+
+
+def test_chmod_error_policy(tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise PermissionError("nope")
+
+    monkeypatch.setattr(os, "chmod", boom)
+    if os.name == "nt":
+        UserStore(tmp_path / "users.db")  # ignored on Windows
+    else:
+        with pytest.raises(OSError):
+            UserStore(tmp_path / "users.db")
