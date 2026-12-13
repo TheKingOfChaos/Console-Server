@@ -61,18 +61,38 @@ def test_port_table(settings):
         calls.append(cmd)
         assert kw.get("timeout") == 3
         return SimpleNamespace(returncode=0, stdout=SAMPLE, stderr="")
+    make_boards(settings, [1, 2])
     rows = ports.port_table(settings, run=run)
     assert calls == [["console", "-u"]]
-    assert [r["port"] for r in rows] == ports.ALL
+    assert [r["port"] for r in rows] == ports.ALL[:32]
     r = rows[2]
     assert r == {"port": "b1p03", "board": 1, "label": "Router 1", "baud": 115200,
                  "state": "up", "users": ["admin@localhost"]}
     assert rows[20]["state"] == "down" and rows[20]["board"] == 2
 
 
+def make_boards(settings, boards):
+    settings.rs232_dir.mkdir(parents=True, exist_ok=True)
+    for b in boards:
+        (settings.rs232_dir / f"b{b}p01").write_text("")
+
+
+@pytest.mark.parametrize("present, shown", [([1], [1]), ([1, 3], [1, 3]), ([1, 2, 3], [1, 2, 3]),
+                                            ([], [1]), ([2], [1, 2])])
+def test_port_table_lists_only_connected_boards(settings, present, shown):
+    """Boards 2 and 3 appear only when their ports exist under /dev/rs232; board 1 always does,
+    so a missing first board shows as "not connected" instead of an empty page."""
+    make_boards(settings, present)
+    run = lambda cmd, **kw: SimpleNamespace(returncode=0, stdout=SAMPLE, stderr="")
+    rows = ports.port_table(settings, run=run)
+    assert sorted({r["board"] for r in rows}) == shown
+    assert len(rows) == 16 * len(shown)
+
+
 def test_port_table_console_missing(settings):
     def run(cmd, **kw):
         raise FileNotFoundError("console")
+    make_boards(settings, [1, 2, 3])
     rows = ports.port_table(settings, run=run)
     assert len(rows) == 48 and {r["state"] for r in rows} == {"unknown"}
 

@@ -2,7 +2,7 @@
 import json
 import subprocess
 
-from . import validate
+from . import identity, validate
 
 ALL = [f"b{b}p{j:02d}" for b in (1, 2, 3) for j in range(1, 17)]
 _NAMES = frozenset(ALL)
@@ -61,7 +61,10 @@ def parse_console_u(text: str) -> dict:
 
 
 def port_table(settings, run=None) -> list:
-    """One row per port for /api/ports. state is "unknown" when console -u fails."""
+    """One row per port for /api/ports, for the boards connected (ports under /dev/rs232, the
+    same rule as the model number). Board 1 is always listed, so a missing first board shows as
+    not connected rather than an empty page. state is "unknown" when console -u fails."""
+    shown = identity.boards_present(settings.rs232_dir) | {1}
     run = run or subprocess.run
     try:
         r = run(["console", "-u"], capture_output=True, text=True, timeout=3)
@@ -71,6 +74,8 @@ def port_table(settings, run=None) -> list:
     cfg = load_port_settings(settings)
     rows = []
     for p in ALL:
+        if int(p[1]) not in shown:
+            continue
         if live is None:
             st = {"state": "unknown", "users": []}
         else:

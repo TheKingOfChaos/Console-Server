@@ -308,8 +308,8 @@ function escHtml(s) {
   }, msg);
 })();
 
-// Ports page: 48 rows from /api/ports, one card per board (three across on a laptop).
-// A board with every port down is folded into one "Board N not connected" row until
+// Ports page: 16 rows per connected board from /api/ports (board 1 always), one card per board
+// (three across on a laptop). A board with every port down is folded into one "Board N not connected" row until
 // clicked. The filter box hides rows whose port, label and users do not match.
 (function () {
   var box = document.getElementById("ports-table");
