@@ -14,5 +14,5 @@ def register(app, page) -> None:
         return page(request, "status.html", user=s.user, csrf=s.csrf)
 
     @app.get("/api/status", include_in_schema=False)
-    def status_api(user: User = Depends(viewer)):
+    def status_api(user: User = Depends(auth.require_poll(Role.VIEWER))):
         return status.collect()

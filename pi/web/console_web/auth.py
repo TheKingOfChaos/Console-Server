@@ -38,7 +38,7 @@ class SessionManager:
             self._s[token] = Session(user, secrets.token_urlsafe(32), time.time(), time.time())
         return token
 
-    def get(self, token: str | None) -> Session | None:
+    def get(self, token: str | None, touch: bool = True) -> Session | None:
         if not token:
             return None
         now = time.time()
@@ -50,7 +50,8 @@ class SessionManager:
                     or now - s.created > ABSOLUTE_SECONDS):
                 del self._s[token]
                 return None
-            s.last_seen = now
+            if touch:
+                s.last_seen = now
             return s
 
     def drop(self, token: str | None) -> None:
@@ -120,9 +121,12 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def live_session(app, token: str | None) -> Session | None:
-    """Session whose user is re-read from the store on every use."""
-    s = app.state.sessions.get(token)
+def live_session(app, token: str | None, touch: bool = True) -> Session | None:
+    """Session whose user is re-read from the store on every use.
+
+    touch=False leaves the idle timer alone (background polling).
+    """
+    s = app.state.sessions.get(token, touch=touch)
     if s is None:
         return None
     user = app.state.users.get(s.user.username)
@@ -140,6 +144,14 @@ def current_session(request: Request) -> Session:
     return s
 
 
+def poll_session(request: Request) -> Session:
+    """Like current_session, but does not refresh the idle timer."""
+    s = live_session(request.app, request.cookies.get(COOKIE), touch=False)
+    if s is None:
+        raise HTTPException(status_code=401, detail="login required")
+    return s
+
+
 def current_user(s: Session = Depends(current_session)) -> User:
     return s.user
 
@@ -149,6 +161,15 @@ def require(role: Role):
         if user.role < role:
             raise HTTPException(status_code=403, detail="forbidden")
         return user
+    return dep
+
+
+def require_poll(role: Role):
+    """require() for polled API endpoints: checks the role, never extends the session."""
+    def dep(s: Session = Depends(poll_session)) -> User:
+        if s.user.role < role:
+            raise HTTPException(status_code=403, detail="forbidden")
+        return s.user
     return dep
 
 

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Housekeeping - Console server{% endblock %}
+{% block content %}
+<h1>Housekeeping</h1>
+<div id="hk-cards" data-poll="/api/housekeeping" data-csrf="{{ csrf }}"
+     data-admin="{{ 1 if user.role >= Role.ADMIN else 0 }}">
+  <p>Loading...</p>
+</div>
+<p class="muted" id="hk-updated"></p>
+{% endblock %}
