@@ -85,6 +85,22 @@ The team runs LibreNMS, which discovers neighbours through LLDP-MIB over SNMP.
 - LLDP-MIB (1.0.8802.1.1.2) then answers on the existing SNMP community and v3 user, and LibreNMS discovers the neighbour.
 - If SNMP is disabled in the web interface, lldpd keeps running and announcing; only the MIB is unreachable.
 
+**Device identity (added at the user's request: LibreNMS must not show the device as a Raspberry Pi):**
+- **Device description field:** the SNMP settings get an Admin-editable field. The default is `Console server (48 x RS-232)`, and it uses the safe-text validation.
+  - The generated snmpd.conf sets `sysDescr` to it.
+  - lldpd's system description comes from the same field. There is one field, not two, and the LLDP section shows it read-only with a pointer to SNMP.
+- **LLDP hardware details:** lldpd must not send any Raspberry Pi identity in LLDP or LLDP-MED. Check `lldpcli show chassis details` and the inventory TLVs. Override them with `configure inventory ...` (manufacturer empty or neutral, model "Console server"), or stop sending the inventory.
+- **Manufacturer and model (user's values):**
+  - Manufacturer: `TKOC Computer And Design`.
+  - The model follows the number of boards present: 1 board gives `CON0116`, 2 boards give `CON0132`, 3 boards give `CON0148`.
+  - The board count is the number of distinct `b<N>` names under `/dev/rs232`. With 0 boards the model is omitted. With more than 3 boards it is `CON0148`.
+  - **Automatic description:** when the Device description field is empty (the new default), the description is `TKOC Computer And Design <model> console server`, for example `TKOC Computer And Design CON0148 console server`. A non-empty field overrides it.
+  - **LLDP-MED inventory:** manufacturer = `TKOC Computer And Design`, model = `<model>`.
+  - **When it is recomputed:** the helper works out the model whenever it writes snmpd.conf or the lldpd conf. A `console-web-identity.service` oneshot runs at boot, after udev settles, and calls the helper verb `identity-refresh` (empty payload only). That verb re-renders both files and restarts snmpd and lldpd only if the text changed. Adding a board therefore shows up after a reboot.
+  - The Settings page shows the detected model read-only.
+- **sysObjectID:** stays the Net-SNMP Linux OID, so LibreNMS still detects Linux and keeps the CPU, memory, storage and interface graphs. This is a deliberate trade-off.
+- **Hostname:** unchanged. Users rename it in Settings.
+
 **Hostname:** a hostname change is picked up by lldpd. The hostname flow restarts lldpd when LLDP is enabled.
 
 ## Left to the builder
