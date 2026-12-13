@@ -1,4 +1,5 @@
 import json
+import threading
 from pathlib import Path
 
 from console_web import lldp
@@ -114,3 +115,93 @@ def test_cache_helper_error():
     assert out["running"] is False
     cache.get()
     assert len(calls) == 1  # errors are cached too, so a broken helper is not hammered
+
+
+class SlowFetch:
+    """A fetch that blocks until released, so a test can act while it is in flight."""
+
+    def __init__(self, name="r169"):
+        self.started, self.release = threading.Event(), threading.Event()
+        self.calls, self.name = 0, name
+
+    def __call__(self):
+        self.calls += 1
+        self.started.set()
+        assert self.release.wait(5), "test never released the fetch"
+        raw = {"lldp": {"interface": iface("eth0", "524") if self.name == "r169" else iface("eth0", "7")}}
+        return {"enabled": True, "running": True, "raw": raw}
+
+
+def in_thread(fn):
+    out = {}
+    t = threading.Thread(target=lambda: out.setdefault("v", fn()), daemon=True)
+    t.start()
+    return t, out
+
+
+def test_invalidate_does_not_wait_for_a_fetch():
+    fetch = SlowFetch()
+    cache = lldp.NeighborCache(fetch)
+    t, _ = in_thread(cache.get)
+    assert fetch.started.wait(5)
+    done = threading.Event()
+    threading.Thread(target=lambda: (cache.invalidate(), done.set()), daemon=True).start()
+    assert done.wait(1), "invalidate() blocked behind the running fetch"
+    fetch.release.set()
+    t.join(5)
+
+
+def test_get_during_a_refresh_returns_the_last_value_without_a_second_fetch():
+    clock = Clock()
+    fetch = SlowFetch()
+    fetch.release.set()
+    cache = lldp.NeighborCache(fetch, clock=clock)
+    first = cache.get()
+    fetch.release.clear()
+    fetch.started.clear()
+    clock.t += 31
+    t, _ = in_thread(cache.get)  # starts the refresh and blocks in it
+    assert fetch.started.wait(5)
+    t2, out = in_thread(cache.get)
+    t2.join(1)
+    assert not t2.is_alive(), "a reader blocked behind the refresh"
+    assert out["v"] == first and fetch.calls == 2
+    fetch.release.set()
+    t.join(5)
+
+
+def test_first_load_readers_share_one_fetch():
+    fetch = SlowFetch()
+    cache = lldp.NeighborCache(fetch)
+    t1, o1 = in_thread(cache.get)
+    assert fetch.started.wait(5)
+    t2, o2 = in_thread(cache.get)
+    fetch.release.set()
+    t1.join(5)
+    t2.join(5)
+    assert fetch.calls == 1
+    assert o1["v"] == o2["v"] and o1["v"]["neighbors"][0]["system_name"] == "sw-524"
+
+
+def test_fetch_started_before_invalidate_is_not_kept_as_fresh():
+    fetch = SlowFetch()
+    cache = lldp.NeighborCache(fetch)
+    t, _ = in_thread(cache.get)
+    assert fetch.started.wait(5)
+    cache.invalidate()  # settings changed while the old fetch was running
+    fetch.release.set()
+    t.join(5)
+    cache.get()
+    assert fetch.calls == 2
+
+
+def test_error_ends_the_refresh():
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        raise RuntimeError("boom")
+    cache = lldp.NeighborCache(fetch)
+    assert cache.get()["error"] == "boom"
+    cache.invalidate()
+    assert cache.get()["error"] == "boom" and len(calls) == 2

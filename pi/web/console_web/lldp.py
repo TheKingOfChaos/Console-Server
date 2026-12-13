@@ -68,25 +68,48 @@ def parse_neighbors(data) -> list[dict]:
 
 class NeighborCache:
     """`fetch()` returns {"enabled", "running", "raw"} and is called at most once per `ttl`.
-    A failure is cached too, so a broken helper is not run on every status poll."""
+    A failure is cached too, so a broken helper is not run on every status poll.
+
+    The fetch (sudo helper -> lldpcli) can take seconds, so it runs outside the lock: one at a
+    time; while it runs, readers get the last value at once (only the first load waits for it),
+    and invalidate() never waits. A fetch that was already running when invalidate() was called
+    is used, but not kept as fresh."""
 
     def __init__(self, fetch, ttl=30.0, clock=time.monotonic):
         self._fetch, self._ttl, self._clock = fetch, ttl, clock
-        self._lock = threading.Lock()
-        self._at = None
+        self._cond = threading.Condition()
+        self._at = None          # when the cached value was fetched; None = stale
         self._value = None
+        self._loading = False    # a fetch is running
+        self._gen = 0            # bumped by invalidate()
 
     def invalidate(self) -> None:
-        with self._lock:
+        with self._cond:
+            self._gen += 1
             self._at = None
 
     def get(self) -> dict:
-        with self._lock:
+        with self._cond:
             now = self._clock()
-            if self._at is None or now - self._at >= self._ttl:
-                self._value = self._load()
-                self._at = now
-            return dict(self._value)
+            if self._at is not None and now - self._at < self._ttl:
+                return dict(self._value)
+            if self._loading:
+                while self._value is None and self._loading:
+                    self._cond.wait()
+                if self._value is not None:
+                    return dict(self._value)
+            self._loading, gen = True, self._gen
+        value = None
+        try:
+            value = self._load()
+        finally:
+            with self._cond:
+                self._loading = False
+                if value is not None:
+                    self._value = value
+                    self._at = now if gen == self._gen else None
+                self._cond.notify_all()
+        return dict(value)
 
     def _load(self) -> dict:
         try:
