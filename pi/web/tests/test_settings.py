@@ -464,3 +464,41 @@ def test_network_form_keeps_three_dns_fields(client, admin, helper_calls):
     form = re.search(r'<form method="post" action="/settings/network".*?</form>', page, re.S).group(0)
     assert form.count('name="dns"') == 3 and form.count('name="method"') == 2
     assert f'name="csrf" value="{admin}"' in form
+
+
+LLDP_NOTE = "SNMP settings are applied, but LLDP could not be updated"
+
+
+def test_snmp_post_lldp_warning_is_saved_audited_and_noted(app, client, admin, monkeypatch, caplog):
+    calls = []
+
+    def fake(verb, payload, settings):
+        calls.append(verb)
+        if verb == "net-status":
+            return dict(STATUS)
+        return {"enabled": True, "lldp_warning": "lldpd restart failed"}
+    monkeypatch.setattr(helper_client, "run", fake)
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        r = post(client, "/settings/snmp", admin, enabled="1", v2c_enabled="1", community="topsecret-comm",
+                 sources="10.0.0.0/24")
+    assert r.status_code == 303
+    assert "action=snmp_changed" in caplog.text and "snmp_change_failed" not in caplog.text
+    assert "lldp_warning=" in caplog.text and "topsecret-comm" not in caplog.text
+    page = client.get(r.headers["location"])
+    assert page.status_code == 200
+    assert "SNMP settings saved." in page.text and LLDP_NOTE in page.text
+    assert 'alert-warning' in page.text
+
+
+def test_snmp_post_without_lldp_warning_has_no_note(client, admin, helper_calls, caplog):
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        r = post(client, "/settings/snmp", admin, enabled="1", v2c_enabled="1", community="c-comm1",
+                 sources="10.0.0.0/24")
+    assert r.status_code == 303 and "lldp" not in r.headers["location"]
+    assert "lldp_warning" not in caplog.text
+    assert LLDP_NOTE not in client.get(r.headers["location"]).text
+
+
+def test_lldp_note_query_shows_only_fixed_text(client, admin, helper_calls):
+    r = client.get("/settings?lldp=<script>alert(1)</script>")
+    assert LLDP_NOTE not in r.text and "<script>alert(1)" not in r.text

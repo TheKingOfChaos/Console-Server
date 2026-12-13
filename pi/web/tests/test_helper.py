@@ -823,20 +823,26 @@ def test_identity_refresh_keeps_daemon_args_in_step(helper, settings):
     assert 'DAEMON_ARGS="-I eth0"\n' in _default(settings)
 
 
-def test_lldp_neighbors_ignores_payload(helper, monkeypatch, capsys):
+def test_lldp_neighbors_runs_constant_commands(helper, monkeypatch, capsys):
     raw = json.loads((Path(__file__).resolve().parent / "data/lldpcli-neighbors.json")
                      .read_text(encoding="utf-8"))
 
     def fake(argv, **kw):
         return ok("active\n") if argv[:2] == ["systemctl", "is-active"] else ok(json.dumps(raw))
     with mock.patch("subprocess.run", side_effect=fake) as run:
-        assert run_main(helper, "lldp-neighbors", {"args": ["; rm -rf /"], "iface": "wlan0"},
-                        monkeypatch) == 0
+        assert run_main(helper, "lldp-neighbors", {}, monkeypatch) == 0
     out = json.loads(capsys.readouterr().out)
     assert out == {"running": True, "raw": raw}
     argvs = [c.args[0] for c in run.call_args_list]
     assert argvs == [["systemctl", "is-active", "--quiet", "lldpd"],
                      ["lldpcli", "-f", "json", "show", "neighbors", "details"]]
+
+
+@pytest.mark.parametrize("payload", [{"args": ["; rm -rf /"]}, {"iface": "wlan0"}, {"x": 1}])
+def test_lldp_neighbors_rejects_any_payload_key(helper, monkeypatch, payload):
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "lldp-neighbors", payload, monkeypatch) == 2
+    run.assert_not_called()
 
 
 def test_lldp_neighbors_not_running(helper):
@@ -859,3 +865,67 @@ def test_set_hostname_restarts_lldpd_if_running(helper, settings):
         helper.verb_set_hostname({"hostname": "newname"})
     assert [c.args[0] for c in run.call_args_list] == [["hostnamectl", "set-hostname", "newname"],
                                                        ["systemctl", "try-restart", "lldpd"]]
+
+
+# ---- snmp-apply: the lldpd step is best-effort and restarts only on change ----
+
+def _fail_on(cmd):
+    def fake(argv, **kw):
+        if argv == cmd:
+            raise subprocess.CalledProcessError(1, argv)
+        return ok()
+    return fake
+
+
+def test_snmp_apply_lldpd_restart_failure_is_a_warning(helper, settings, monkeypatch, capsys):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+    with mock.patch("subprocess.run", side_effect=_fail_on(["systemctl", "restart", "lldpd"])) as run:
+        assert run_main(helper, "snmp-apply", snmp_base(), monkeypatch) == 0
+    captured = capsys.readouterr()
+    out = json.loads(captured.out)
+    assert out["enabled"] is True and out["lldp_warning"]
+    assert "first-comm1" not in captured.out + captured.err
+    cmds = [c.args[0] for c in run.call_args_list]
+    assert ["systemctl", "restart", "snmpd"] in cmds and cmds[-1] == ["systemctl", "restart", "lldpd"]
+    # SNMP itself is committed: config, public settings and secrets
+    assert "rocommunity first-comm1 10.0.0.0/24" in settings.snmp_conf.read_text(encoding="utf-8")
+    assert json.loads(settings.snmp_json.read_text(encoding="utf-8"))["enabled"] is True
+    assert json.loads(settings.snmp_secret.read_text(encoding="utf-8"))["community"] == "first-comm1"
+
+
+def test_snmp_apply_lldpd_write_failure_is_a_warning(helper, settings):
+    real = helper.write_atomic
+
+    def failing(path, *a, **kw):
+        if Path(path) in (settings.lldp_conf, settings.lldp_default):
+            raise OSError("read-only")
+        return real(path, *a, **kw)
+
+    with mock.patch("subprocess.run", return_value=ok()), \
+            mock.patch.object(helper, "write_atomic", side_effect=failing):
+        out = helper.verb_snmp_apply(snmp_base())
+    assert out["enabled"] is True and out["lldp_warning"]
+    assert json.loads(settings.snmp_secret.read_text(encoding="utf-8"))["community"] == "first-comm1"
+
+
+def test_snmp_apply_without_lldpd_problem_has_no_warning(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        assert helper.verb_snmp_apply(snmp_base()) == {"enabled": True}
+
+
+def test_snmp_apply_restarts_lldpd_only_when_its_files_change(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_lldp_apply({"enabled": True})
+        helper.verb_snmp_apply(snmp_base())
+    files = (settings.lldp_conf.read_text(encoding="utf-8"), _default(settings))
+    # a community or source change touches neither the lldpd conf nor /etc/default/lldpd
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_snmp_apply(snmp_base(community="other-comm2", sources=["10.1.0.0/24"])) == \
+            {"enabled": True}
+    assert not any("lldpd" in c.args[0] for c in run.call_args_list)
+    assert (settings.lldp_conf.read_text(encoding="utf-8"), _default(settings)) == files
+    # a new description changes the lldpd conf: restart
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base(sys_descr="Rack 7 console"))
+    assert [c.args[0] for c in run.call_args_list][-1] == ["systemctl", "restart", "lldpd"]

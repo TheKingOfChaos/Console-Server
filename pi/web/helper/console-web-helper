@@ -438,18 +438,32 @@ def verb_snmp_apply(p):
             stopped = False
         else:
             run(["systemctl", "disable", "--now", "snmpd"])
-        # lldpd announces the same description; after snmpd, so its AgentX link comes back at once.
-        write_atomic(settings.lldp_conf, _lldpd_text(model, desc), 0o644)
-        _sync_lldpd_default(settings, enabled)
-        if _load_json(settings.lldp_json).get("enabled") is True:
-            run(["systemctl", "restart", "lldpd"])
     finally:
         if stopped and enabled:
             try:
                 run(["systemctl", "restart", "snmpd"])
             except HelperError:
                 pass
-    return {"enabled": enabled}
+    # SNMP is applied. lldpd announces the same description; after snmpd, so its AgentX link
+    # comes back at once.
+    warning = _lldpd_after_snmp(settings, model, desc, enabled)
+    return {"enabled": enabled, "lldp_warning": warning} if warning else {"enabled": enabled}
+
+
+def _lldpd_after_snmp(settings, model, desc, snmp_enabled):
+    """Best-effort, like set-hostname's try-restart: update the lldpd conf and -x, and restart an
+    enabled lldpd only if one of them changed. Returns a short reason (no secrets) or None."""
+    try:
+        changed = _write_if_changed(settings.lldp_conf, _lldpd_text(model, desc), 0o644)
+        changed = _sync_lldpd_default(settings, snmp_enabled) or changed
+    except (HelperError, OSError, ValueError):
+        return "could not write the lldpd settings"
+    if changed and _load_json(settings.lldp_json).get("enabled") is True:
+        try:
+            run(["systemctl", "restart", "lldpd"])
+        except HelperError:
+            return "lldpd restart failed"
+    return None
 
 
 def _identity(settings, override):
@@ -532,7 +546,8 @@ def verb_identity_refresh(p):
 
 
 def verb_lldp_neighbors(p):
-    """Read-only. The payload is ignored: nothing from it reaches the command line."""
+    """Read-only. The payload must be empty: the command line is built from constants only."""
+    _payload_keys(p, set())
     try:
         run(["systemctl", "is-active", "--quiet", "lldpd"], read_only=True)
     except HelperError:

@@ -79,7 +79,8 @@ def register(app, page) -> None:
     @app.get("/settings", include_in_schema=False)
     def settings_get(request: Request, user: User = Depends(admin_only),
                      s: auth.Session = Depends(auth.current_session)):
-        return settings_page(request, s, message=request.query_params.get("ok"))
+        return settings_page(request, s, message=request.query_params.get("ok"),
+                             lldp_note=request.query_params.get("lldp") == "warn")
 
     # ---- hostname ----
 
@@ -198,19 +199,23 @@ def register(app, page) -> None:
                    "v3_user": v3_user.strip(), "v3_auth_pass": v3_auth_pass,
                    "v3_priv_pass": v3_priv_pass}
         try:
-            helper_client.run("snmp-apply", payload, app.state.settings)
+            res = helper_client.run("snmp-apply", payload, app.state.settings)
         except (helper_client.HelperError, ValueError) as e:
             audit.event("snmp_change_failed", s.user.username, error=str(e))
             shown = {k: payload[k] for k in ("enabled", "v2c_enabled", "v3_enabled", "sys_name",
                                              "location", "contact", "sys_descr", "sources", "v3_user")}
             shown.update(snmp_cfg_flags(), sources=payload["sources"])
             return settings_page(request, s, 400, error=str(e), snmp=shown)
-        app.state.lldp.invalidate()  # snmp-apply restarts lldpd with the device description
+        app.state.lldp.invalidate()  # snmp-apply may restart lldpd with the device description
+        # SNMP is applied either way; an lldpd problem is a separate, non-fatal warning.
+        lldp_warning = res.get("lldp_warning") if isinstance(res, dict) else None
+        extra = {"lldp_warning": lldp_warning} if lldp_warning else {}
         audit.event("snmp_changed", s.user.username, enabled=payload["enabled"],
                     v2c=payload["v2c_enabled"], v3=payload["v3_enabled"],
                     community_changed=bool(community),
-                    v3_secrets_changed=bool(v3_auth_pass or v3_priv_pass))
-        return RedirectResponse("/settings?ok=SNMP+settings+saved.", status_code=303)
+                    v3_secrets_changed=bool(v3_auth_pass or v3_priv_pass), **extra)
+        note = "&lldp=warn" if lldp_warning else ""
+        return RedirectResponse("/settings?ok=SNMP+settings+saved." + note, status_code=303)
 
     def snmp_cfg_flags() -> dict:
         cfg = snmp_cfg()
