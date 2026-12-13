@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}LDAP - Console server{% endblock %}
+{% block content %}
+<h1>LDAP login</h1>
+{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/settings/ldap">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label><input type="checkbox" name="enabled"{% if cfg.enabled %} checked{% endif %}> Enable LDAP login</label>
+  <label>Server URIs (one per line, up to 4) <textarea name="uris" rows="3">{{ cfg.uris|join("\n") }}</textarea></label>
+  <label>Security
+    <select name="security">
+      <option value="ldaps"{% if cfg.security == "ldaps" %} selected{% endif %}>LDAPS</option>
+      <option value="starttls"{% if cfg.security == "starttls" %} selected{% endif %}>STARTTLS</option>
+    </select></label>
+  <label><input type="checkbox" name="verify_cert"{% if cfg.verify_cert %} checked{% endif %}> Verify server certificate</label>
+  <label>CA certificate (PEM, leave empty to keep the current one) <textarea name="ca_pem" rows="4"></textarea></label>
+  <p>CA certificate: {{ "set" if cfg.ca_file else "not set" }}</p>
+  <label><input type="checkbox" name="ca_remove"> Remove CA certificate</label>
+  <label>Profile
+    <select name="profile">
+      <option value="ad"{% if cfg.profile == "ad" %} selected{% endif %}>Active Directory</option>
+      <option value="openldap"{% if cfg.profile == "openldap" %} selected{% endif %}>OpenLDAP</option>
+    </select></label>
+  <label>Bind DN <input name="bind_dn" value="{{ cfg.bind_dn }}" maxlength="512"></label>
+  <p>Bind password: {{ "set" if secret_set else "not set" }}</p>
+  <label>New bind password (leave empty to keep) <input name="secret" type="password" autocomplete="new-password" maxlength="256"></label>
+  <label>Base DN <input name="base_dn" value="{{ cfg.base_dn }}" maxlength="512"></label>
+  <label>User attribute (empty = default for the profile) <input name="user_attr" value="{{ cfg.user_attr }}"></label>
+  <label>Group lookup
+    <select name="group_mode">
+      <option value="memberof"{% if cfg.group_mode == "memberof" %} selected{% endif %}>memberOf</option>
+      <option value="groupofnames"{% if cfg.group_mode == "groupofnames" %} selected{% endif %}>groupOfNames</option>
+      <option value="posixgroup"{% if cfg.group_mode == "posixgroup" %} selected{% endif %}>posixGroup</option>
+    </select></label>
+  <label>Admin group DN <input name="group_admin" value="{{ cfg.group_admin }}" maxlength="512"></label>
+  <label>Operator group DN <input name="group_operator" value="{{ cfg.group_operator }}" maxlength="512"></label>
+  <label>Viewer group DN <input name="group_viewer" value="{{ cfg.group_viewer }}" maxlength="512"></label>
+  <button type="submit">Save</button>
+</form>
+<h2>Test lookup</h2>
+<p>Uses the saved settings. No password is checked.</p>
+<form id="ldap-test" data-csrf="{{ csrf }}" action="/settings/ldap/test" method="post">
+  <label>Username <input name="username" required></label>
+  <button type="submit">Test</button>
+</form>
+<pre id="ldap-test-result" aria-live="polite"></pre>
+{% endblock %}

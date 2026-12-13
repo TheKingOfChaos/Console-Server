@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Users - Console server{% endblock %}
+{% block content %}
+<h1>Users</h1>
+{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<table>
+  <thead><tr><th>Username</th><th>Role</th><th>Source</th><th>Enabled</th><th>Last login</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.username }}</td>
+    <td>
+      {% if u.source == "local" %}
+      <form method="post" action="/users/{{ u.username }}/role">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <select name="role" aria-label="Role of {{ u.username }}">
+          {% for r in roles %}<option value="{{ r.name|lower }}"{% if r == u.role %} selected{% endif %}>{{ r.name|lower }}</option>{% endfor %}
+        </select>
+        <button type="submit">Set role</button>
+      </form>
+      {% else %}{{ u.role.name|lower }} (from groups){% endif %}
+    </td>
+    <td>{{ u.source }}</td>
+    <td>{{ "yes" if u.enabled else "no" }}</td>
+    <td>{% if u.last_login %}{{ u.last_login|int|timestamp }}{% else %}never{% endif %}</td>
+    <td>
+      <form method="post" action="/users/{{ u.username }}/{{ 'disable' if u.enabled else 'enable' }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit">{{ "Disable" if u.enabled else "Enable" }}</button>
+      </form>
+      {% if u.source == "local" %}
+      <form method="post" action="/users/{{ u.username }}/password">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="password" type="password" autocomplete="new-password" minlength="10" placeholder="New password" aria-label="New password for {{ u.username }}" required>
+        <button type="submit">Reset password</button>
+      </form>
+      {% endif %}
+      <form method="post" action="/users/{{ u.username }}/delete" data-confirm="Delete user {{ u.username }}?">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>Add local user</h2>
+<form method="post" action="/users">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Username <input name="username" pattern="[a-z0-9][a-z0-9._-]{0,31}" maxlength="32" required></label>
+  <label>Password <input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+  <label>Role <select name="role">{% for r in roles %}<option value="{{ r.name|lower }}">{{ r.name|lower }}</option>{% endfor %}</select></label>
+  <button type="submit">Create user</button>
+</form>
+<p><a href="/settings/ldap">LDAP settings</a></p>
+{% endblock %}

@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -5,7 +6,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import audit, auth
+from . import audit, auth, routes_users
 from .config import Settings, get_settings
 from .ldap_auth import ldap_login, load_config, read_secret
 from .users import Role, User, UserError, UserStore
@@ -20,6 +21,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.templates = Jinja2Templates(directory=str(PKG / "templates"))
     app.state.templates.env.globals["Role"] = Role
+    app.state.templates.env.filters["timestamp"] = lambda t: time.strftime(
+        "%Y-%m-%d %H:%M", time.localtime(t))
     app.mount("/static", StaticFiles(directory=str(PKG / "static")), name="static")
     if XTERM_DIR.is_dir():
         app.mount("/xterm", StaticFiles(directory=str(XTERM_DIR)), name="xterm")
@@ -149,4 +152,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         samesite="strict", path="/")
         return resp
 
+    routes_users.register(app, page)
     return app

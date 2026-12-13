@@ -287,6 +287,8 @@ def verb_ldap_config(p):
     attr = c.get("user_attr") or _DEFAULT_ATTR[profile]
     if not isinstance(attr, str) or not _ATTR_RE.fullmatch(attr):
         raise ValueError("invalid user_attr")
+    # ca_file: absent = keep the stored CA, null = remove it, PEM string = replace it.
+    keep_ca = "ca_file" not in c
     ca = c.get("ca_file")
     ca_pem = None if ca is None else _pem(ca, "CA certificate", "CERTIFICATE")
     secret = p.get("secret")
@@ -294,7 +296,7 @@ def verb_ldap_config(p):
     settings = _settings()
     cfg = {"enabled": enabled, "uris": list(uris), "security": security,
            "verify_cert": _bool(c.get("verify_cert", True), "verify_cert"),
-           "ca_file": str(settings.ldap_ca) if ca_pem else None,
+           "ca_file": str(settings.ldap_ca) if ca_pem or (keep_ca and settings.ldap_ca.exists()) else None,
            "bind_dn": _dn(c.get("bind_dn", ""), "bind_dn"), "base_dn": _dn(c.get("base_dn", ""), "base_dn"),
            "profile": profile, "user_attr": attr, "group_mode": group_mode,
            "group_viewer": _dn(c.get("group_viewer", ""), "group_viewer"),
@@ -302,7 +304,7 @@ def verb_ldap_config(p):
            "group_admin": _dn(c.get("group_admin", ""), "group_admin")}
     if ca_pem:
         write_atomic(settings.ldap_ca, ca_pem, 0o644)
-    else:
+    elif not keep_ca:
         settings.ldap_ca.unlink(missing_ok=True)
     if secret:
         write_atomic(settings.ldap_secret, secret, 0o640, GROUP)

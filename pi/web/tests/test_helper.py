@@ -105,6 +105,37 @@ def test_ldap_config_ca_file(helper, settings):
     assert not settings.ldap_ca.exists()
 
 
+def _no_ca(**kw):
+    cfg = ldap_payload(**kw)
+    cfg.pop("ca_file", None)
+    return cfg
+
+
+def test_ldap_config_ca_absent_keeps_existing(helper, settings):
+    pem = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"
+    helper.verb_ldap_config({"config": ldap_payload(ca_file=pem)})
+    helper.verb_ldap_config({"config": _no_ca(enabled=False)})
+    assert settings.ldap_ca.read_text(encoding="utf-8") == pem
+    assert json.loads(settings.ldap_json.read_text(encoding="utf-8"))["ca_file"] == str(settings.ldap_ca)
+
+
+def test_ldap_config_ca_absent_without_existing(helper, settings):
+    helper.verb_ldap_config({"config": _no_ca()})
+    assert not settings.ldap_ca.exists()
+    assert json.loads(settings.ldap_json.read_text(encoding="utf-8"))["ca_file"] is None
+
+
+def test_ldap_config_ca_null_removes_and_pem_replaces(helper, settings):
+    old = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"
+    new = "-----BEGIN CERTIFICATE-----\nBBBB\n-----END CERTIFICATE-----\n"
+    helper.verb_ldap_config({"config": ldap_payload(ca_file=old)})
+    helper.verb_ldap_config({"config": ldap_payload(ca_file=new)})
+    assert settings.ldap_ca.read_text(encoding="utf-8") == new
+    helper.verb_ldap_config({"config": ldap_payload(ca_file=None)})
+    assert not settings.ldap_ca.exists()
+    assert json.loads(settings.ldap_json.read_text(encoding="utf-8"))["ca_file"] is None
+
+
 @pytest.mark.parametrize("bad", [
     {"uris": ["http://x"]}, {"uris": ["ldaps://a"] * 5}, {"uris": []}, {"uris": ["ldaps://a b"]},
     {"security": "plain"}, {"verify_cert": "yes"}, {"profile": "x"}, {"group_mode": "x"},
