@@ -398,32 +398,44 @@ def verb_snmp_apply(p):
     conf = render.snmpd_conf(cfg)
     old = (stored.get("v3_user", ""), stored.get("v3_auth_pass", ""), stored.get("v3_priv_pass", ""))
     v3_changed = old != (user, auth, priv) and (old[0] or user)
-    if v3_changed:
-        # snmpd rewrites its persistent state on shutdown, so stop it first.
-        run(["systemctl", "stop", "snmpd"])
-        state = settings.snmp_usm_state
-        text = _read_nofollow(state)
-        if text is not None:
-            st = os.lstat(state)
-            write_atomic(state, strip_usm_users(text, {n for n in (old[0], user) if n}),
-                         stat.S_IMODE(st.st_mode) or 0o600, owner=(st.st_uid, st.st_gid))
-    write_atomic(settings.snmp_secret, json.dumps({"community": community, "v3_user": user,
-                                                   "v3_auth_pass": auth, "v3_priv_pass": priv}), 0o600)
-    write_atomic(settings.snmp_json, json.dumps(
-        {"enabled": enabled, "v2c_enabled": v2c, "v3_enabled": v3, "sys_name": cfg.sys_name,
-         "location": cfg.location, "contact": cfg.contact, "sources": sources, "v3_user": user},
-        indent=2) + "\n", 0o640, GROUP)
-    dist = settings.snmp_conf.with_name("snmpd.conf.dist")
-    original = _read_nofollow(settings.snmp_conf)
-    if original is not None and "Managed by console-web" not in original and not os.path.lexists(dist):
-        write_atomic(dist, original, 0o600)
-    write_atomic(settings.snmp_conf, conf, 0o600)
-    settings.snmp_dropin.unlink(missing_ok=True)
-    if enabled:
-        run(["systemctl", "enable", "snmpd"])
-        run(["systemctl", "restart", "snmpd"])
-    else:
-        run(["systemctl", "disable", "--now", "snmpd"])
+    stopped = False
+    try:
+        if v3_changed:
+            # snmpd rewrites its persistent state on shutdown, so stop it first.
+            run(["systemctl", "stop", "snmpd"])
+            stopped = True
+            state = settings.snmp_usm_state
+            text = _read_nofollow(state)
+            if text is not None:
+                st = os.lstat(state)
+                write_atomic(state, strip_usm_users(text, {n for n in (old[0], user) if n}),
+                             stat.S_IMODE(st.st_mode) or 0o600, owner=(st.st_uid, st.st_gid))
+        write_atomic(settings.snmp_json, json.dumps(
+            {"enabled": enabled, "v2c_enabled": v2c, "v3_enabled": v3, "sys_name": cfg.sys_name,
+             "location": cfg.location, "contact": cfg.contact, "sources": sources, "v3_user": user,
+             "community_set": bool(community), "v3_auth_set": bool(auth), "v3_priv_set": bool(priv)},
+            indent=2) + "\n", 0o640, GROUP)
+        dist = settings.snmp_conf.with_name("snmpd.conf.dist")
+        original = _read_nofollow(settings.snmp_conf)
+        if original is not None and "Managed by console-web" not in original and not os.path.lexists(dist):
+            write_atomic(dist, original, 0o600)
+        write_atomic(settings.snmp_conf, conf, 0o600)
+        settings.snmp_dropin.unlink(missing_ok=True)
+        # The secrets file goes last: a failure above leaves the stored secrets untouched.
+        write_atomic(settings.snmp_secret, json.dumps({"community": community, "v3_user": user,
+                                                       "v3_auth_pass": auth, "v3_priv_pass": priv}), 0o600)
+        if enabled:
+            run(["systemctl", "enable", "snmpd"])
+            run(["systemctl", "restart", "snmpd"])
+            stopped = False
+        else:
+            run(["systemctl", "disable", "--now", "snmpd"])
+    finally:
+        if stopped and enabled:
+            try:
+                run(["systemctl", "restart", "snmpd"])
+            except HelperError:
+                pass
     return {"enabled": enabled}
 
 

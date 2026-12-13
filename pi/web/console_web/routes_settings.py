@@ -1,0 +1,203 @@
+"""Admin settings: hostname, network (safe apply), SNMP, certificate."""
+import json
+import socket
+
+from fastapi import Depends, Form, Request
+from fastapi.responses import RedirectResponse
+
+from . import audit, auth, helper_client, netconfirm, validate
+from .users import Role, User
+
+MAX_PEM = 64 * 1024
+RESTART_HINT = "sudo systemctl restart console-web"
+
+
+def _lines(text: str) -> list[str]:
+    return [x.strip() for x in (text or "").splitlines() if x.strip()]
+
+
+def register(app, page) -> None:
+    admin_only = auth.require(Role.ADMIN)
+    app.state.pending = netconfirm.PendingChange()
+
+    def admin_csrf(user: User = Depends(admin_only),
+                   s: auth.Session = Depends(auth.verify_csrf)) -> auth.Session:
+        return s
+
+    def hostname_now() -> str:
+        try:
+            name = (app.state.settings.root / "etc/hostname").read_text(encoding="utf-8").strip()
+            if name:
+                return name.split(".")[0]
+        except OSError:
+            pass
+        return socket.gethostname().split(".")[0]
+
+    def snmp_cfg() -> dict:
+        try:
+            data = json.loads(app.state.settings.snmp_json.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def net_status():
+        try:
+            return helper_client.run("net-status", {}, app.state.settings), None
+        except helper_client.HelperError as e:
+            return None, str(e)
+
+    def settings_page(request: Request, s: auth.Session, status: int = 200, **ctx):
+        net, net_error = net_status()
+        ctx.setdefault("snmp", snmp_cfg())
+        ctx.setdefault("form", {})
+        return page(request, "settings.html", status, user=s.user, csrf=s.csrf,
+                    hostname=hostname_now(), net=net, net_error=net_error,
+                    pending=app.state.pending.pending(), restart_hint=RESTART_HINT, **ctx)
+
+    @app.get("/settings", include_in_schema=False)
+    def settings_get(request: Request, user: User = Depends(admin_only),
+                     s: auth.Session = Depends(auth.current_session)):
+        return settings_page(request, s, message=request.query_params.get("ok"))
+
+    # ---- hostname ----
+
+    @app.post("/settings/hostname", include_in_schema=False)
+    def set_hostname(request: Request, hostname: str = Form(""),
+                     s: auth.Session = Depends(admin_csrf)):
+        try:
+            name = validate.hostname(hostname.strip())
+            helper_client.run("set-hostname", {"hostname": name}, app.state.settings)
+        except (ValueError, helper_client.HelperError) as e:
+            audit.event("hostname_change_failed", s.user.username, error=str(e))
+            return settings_page(request, s, 400, error=str(e), form={"hostname": hostname})
+        audit.event("hostname_changed", s.user.username, hostname=name)
+        return RedirectResponse("/settings?ok=Hostname+changed.+Regenerate+the+self-signed"
+                                "+certificate+so+it+carries+the+new+name.", status_code=303)
+
+    # ---- network ----
+
+    @app.post("/settings/network", include_in_schema=False)
+    def apply_network(request: Request, method: str = Form(""), address: str = Form(""),
+                      gateway: str = Form(""), dns: list[str] = Form(default=[]),
+                      rollback: str = Form("120"),
+                      s: auth.Session = Depends(admin_csrf)):
+        form = {"method": method, "address": address, "gateway": gateway, "dns": dns,
+                "rollback": rollback}
+
+        def fail(status: int, msg: str):
+            audit.event("net_apply_failed", s.user.username, method=method, error=msg)
+            return settings_page(request, s, status, net_error_apply=msg, error=msg, net_form=form)
+
+        if app.state.pending.pending() is not None:
+            return fail(409, "A network change is already waiting for confirmation.")
+        try:
+            if method not in ("dhcp", "manual"):
+                raise ValueError("Choose DHCP or manual.")
+            try:
+                secs = int(rollback.strip())
+            except ValueError:
+                raise ValueError("Rollback time must be 60-600 seconds") from None
+            payload = {"method": method, "rollback": validate.rollback_seconds(secs)}
+            new_ip = ""
+            if method == "manual":
+                iface = validate.ipv4_cidr(address.strip())
+                new_ip = str(iface.ip)
+                gw = gateway.strip()
+                if gw:
+                    validate.ipv4(gw)
+                servers = [d.strip() for d in dns if d.strip()]
+                validate.dns_list(servers)
+                payload.update(address=address.strip(), gateway=gw, dns=servers)
+        except ValueError as e:
+            return fail(400, str(e))
+        try:
+            res = helper_client.run("net-apply", payload, app.state.settings)
+        except helper_client.HelperError as e:
+            return fail(502, str(e))
+        host = hostname_now()
+        base = f"https://{new_ip}/" if method == "manual" else f"https://{host}.local/"
+        try:
+            token = app.state.pending.start(res["checkpoint"], payload["rollback"], base)
+        except (netconfirm.PendingError, KeyError):
+            return fail(409, "A network change is already waiting for confirmation.")
+        audit.event("net_apply", s.user.username, method=method, address=payload.get("address", ""),
+                    rollback=payload["rollback"])
+        info = app.state.pending.pending()
+        return page(request, "net_pending.html", 200, user=s.user, csrf=s.csrf,
+                    link=f"{base}net/confirm/{token}", method=method, hostname=host,
+                    new_ip=new_ip, expires=info["expires"], rollback=payload["rollback"])
+
+    @app.get("/net/confirm/{token}", include_in_schema=False)
+    def net_confirm(request: Request, token: str):
+        cp = app.state.pending.confirm(token)
+        if cp is None:
+            audit.event("net_confirm", None, result="failed", ip=auth.client_ip(request))
+            return page(request, "net_confirm.html", 404, ok=False)
+        try:
+            helper_client.run("net-confirm", {"checkpoint": cp}, app.state.settings)
+        except helper_client.HelperError as e:
+            audit.event("net_confirm", None, result="failed", error=str(e), ip=auth.client_ip(request))
+            return page(request, "net_confirm.html", 502, ok=False, failed=True)
+        audit.event("net_confirm", None, result="ok", ip=auth.client_ip(request))
+        return page(request, "net_confirm.html", 200, ok=True)
+
+    # ---- SNMP ----
+
+    @app.post("/settings/snmp", include_in_schema=False)
+    def apply_snmp(request: Request, enabled: str = Form(""), v2c_enabled: str = Form(""),
+                   v3_enabled: str = Form(""), sys_name: str = Form(""), location: str = Form(""),
+                   contact: str = Form(""), community: str = Form(""), sources: str = Form(""),
+                   v3_user: str = Form(""), v3_auth_pass: str = Form(""),
+                   v3_priv_pass: str = Form(""), s: auth.Session = Depends(admin_csrf)):
+        payload = {"enabled": bool(enabled), "v2c_enabled": bool(v2c_enabled),
+                   "v3_enabled": bool(v3_enabled), "sys_name": sys_name.strip(),
+                   "location": location.strip(), "contact": contact.strip(),
+                   "community": community, "sources": _lines(sources),
+                   "v3_user": v3_user.strip(), "v3_auth_pass": v3_auth_pass,
+                   "v3_priv_pass": v3_priv_pass}
+        try:
+            helper_client.run("snmp-apply", payload, app.state.settings)
+        except (helper_client.HelperError, ValueError) as e:
+            audit.event("snmp_change_failed", s.user.username, error=str(e))
+            shown = {k: payload[k] for k in ("enabled", "v2c_enabled", "v3_enabled", "sys_name",
+                                             "location", "contact", "sources", "v3_user")}
+            shown.update(snmp_cfg_flags(), sources=payload["sources"])
+            return settings_page(request, s, 400, error=str(e), snmp=shown)
+        audit.event("snmp_changed", s.user.username, enabled=payload["enabled"],
+                    v2c=payload["v2c_enabled"], v3=payload["v3_enabled"],
+                    community_changed=bool(community),
+                    v3_secrets_changed=bool(v3_auth_pass or v3_priv_pass))
+        return RedirectResponse("/settings?ok=SNMP+settings+saved.", status_code=303)
+
+    def snmp_cfg_flags() -> dict:
+        cfg = snmp_cfg()
+        return {k: bool(cfg.get(k)) for k in ("community_set", "v3_auth_set", "v3_priv_set")}
+
+    # ---- certificate ----
+
+    def cert_done(request: Request, s: auth.Session, result: dict, what: str):
+        audit.event(what, s.user.username)
+        return settings_page(request, s, message="Certificate saved.",
+                             restart_needed=bool(result.get("restart_needed")))
+
+    @app.post("/settings/cert/selfsigned", include_in_schema=False)
+    def cert_selfsigned(request: Request, s: auth.Session = Depends(admin_csrf)):
+        try:
+            res = helper_client.run("cert-selfsigned", {}, app.state.settings)
+        except helper_client.HelperError as e:
+            audit.event("cert_selfsigned_failed", s.user.username, error=str(e))
+            return settings_page(request, s, 502, error=str(e))
+        return cert_done(request, s, res, "cert_selfsigned")
+
+    @app.post("/settings/cert/upload", include_in_schema=False)
+    def cert_upload(request: Request, cert_pem: str = Form(""), key_pem: str = Form(""),
+                    s: auth.Session = Depends(admin_csrf)):
+        if len(cert_pem.encode()) > MAX_PEM or len(key_pem.encode()) > MAX_PEM:
+            return settings_page(request, s, 400, error="Certificate and key may be at most 64 KiB each.")
+        try:
+            res = helper_client.run("cert-install", {"cert_pem": cert_pem, "key_pem": key_pem},
+                                    app.state.settings)
+        except helper_client.HelperError as e:
+            audit.event("cert_upload_failed", s.user.username, error=str(e))
+            return settings_page(request, s, 400, error=str(e))
+        return cert_done(request, s, res, "cert_uploaded")

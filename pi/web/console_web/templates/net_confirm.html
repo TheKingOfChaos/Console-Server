@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Network - Console server{% endblock %}
+{% block content %}
+{% if ok %}
+<h1>Network settings kept.</h1>
+<p class="ok" role="status">The new network settings are now permanent.</p>
+<p><a href="/login">Log in</a></p>
+{% elif failed %}
+<h1>Could not confirm</h1>
+<p class="error" role="alert">The confirmation failed. The Pi will go back to the old settings when the timer runs out.</p>
+{% else %}
+<h1>This confirm link is not valid any more.</h1>
+<p>It was already used, has expired, or is wrong.</p>
+{% endif %}
+{% endblock %}

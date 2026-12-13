@@ -1,0 +1,217 @@
+import logging
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from console_web import helper_client, netconfirm
+from console_web.app import create_app
+from console_web.users import Role
+
+PW = "correct-horse-battery"
+CP = "/org/freedesktop/NetworkManager/Checkpoint/7"
+STATUS = {"method": "manual", "address": "10.0.0.5/24", "gateway": "10.0.0.1",
+          "dns": ["10.0.0.1"], "mac": "aa:bb", "speed": 1000}
+
+
+@pytest.fixture
+def app(settings):
+    return create_app(settings)
+
+
+@pytest.fixture
+def client(app):
+    return TestClient(app, base_url="https://testserver")
+
+
+def login(client, name):
+    r = client.post("/login", data={"username": name, "password": PW}, follow_redirects=False)
+    assert r.status_code == 303
+
+
+@pytest.fixture
+def admin(app, client):
+    app.state.users.create("boss", PW, Role.ADMIN)
+    login(client, "boss")
+    return app.state.sessions.get(client.cookies.get("cw_session")).csrf
+
+
+@pytest.fixture
+def helper_calls(monkeypatch):
+    calls = []
+
+    def fake(verb, payload, settings):
+        calls.append((verb, payload))
+        if verb == "net-status":
+            return dict(STATUS)
+        if verb == "net-apply":
+            return {"checkpoint": CP, "expires": int(time.time()) + 120}
+        if verb in ("cert-selfsigned", "cert-install"):
+            return {"restart_needed": True}
+        return {}
+
+    monkeypatch.setattr(helper_client, "run", fake)
+    return calls
+
+
+def post(client, url, csrf, **data):
+    return client.post(url, data={"csrf": csrf, **data}, follow_redirects=False)
+
+
+# ---- PendingChange ----
+
+def test_token_single_use():
+    pc = netconfirm.PendingChange()
+    t = pc.start(CP, 120)
+    assert pc.confirm("nope") is None
+    assert pc.confirm(t) == CP
+    assert pc.confirm(t) is None and pc.pending() is None
+
+
+def test_token_expires(monkeypatch):
+    pc = netconfirm.PendingChange()
+    now = [1000.0]
+    monkeypatch.setattr(netconfirm.time, "time", lambda: now[0])
+    t = pc.start(CP, 120, "https://x/")
+    assert pc.pending()["target_url"] == "https://x/"
+    now[0] += 121
+    assert pc.confirm(t) is None and pc.pending() is None
+    assert pc.start(CP, 60)  # an expired change no longer blocks a new one
+
+
+def test_only_one_pending():
+    pc = netconfirm.PendingChange()
+    pc.start(CP, 120)
+    with pytest.raises(netconfirm.PendingError):
+        pc.start(CP, 120)
+
+
+# ---- confirm route ----
+
+def test_confirm_needs_no_login(app, client, helper_calls):
+    t = app.state.pending.start(CP, 120)
+    r = client.get(f"/net/confirm/{t}")
+    assert r.status_code == 200 and "Network settings kept." in r.text and "/login" in r.text
+    assert ("net-confirm", {"checkpoint": CP}) in helper_calls
+    assert client.get(f"/net/confirm/{t}").status_code == 404
+
+
+def test_wrong_token_404_and_not_logged(app, client, helper_calls, caplog):
+    t = app.state.pending.start(CP, 120)
+    with caplog.at_level(logging.DEBUG):
+        bad = client.get("/net/confirm/WRONGTOKEN123")
+        ok = client.get(f"/net/confirm/{t}")
+    assert bad.status_code == 404 and "This confirm link is not valid any more." in bad.text
+    assert ok.status_code == 200
+    # the test client's own httpx logger echoes URLs; check the app's loggers only
+    ours = "\n".join(r.getMessage() for r in caplog.records if r.name.startswith("console_web"))
+    assert "WRONGTOKEN123" not in ours and t not in ours
+    assert "net_confirm" in ours
+
+
+# ---- network ----
+
+def test_network_dhcp_link_uses_local_name(app, client, admin, helper_calls, settings):
+    (settings.root / "etc").mkdir(exist_ok=True)
+    (settings.root / "etc/hostname").write_text("pi-console02\n", encoding="utf-8")
+    r = post(client, "/settings/network", admin, method="dhcp", rollback="120")
+    assert r.status_code == 200
+    assert "https://pi-console02.local/net/confirm/" in r.text
+    assert "find the address in your DHCP server" in r.text
+    verb, payload = [c for c in helper_calls if c[0] == "net-apply"][0]
+    assert payload["method"] == "dhcp" and payload["rollback"] == 120
+
+
+def test_network_manual_link_uses_new_address(app, client, admin, helper_calls):
+    r = post(client, "/settings/network", admin, method="manual", address="10.1.2.3/24",
+             gateway="10.1.2.1", dns=["10.1.2.1", "8.8.8.8"], rollback="90")
+    assert r.status_code == 200 and "https://10.1.2.3/net/confirm/" in r.text
+    payload = [c for c in helper_calls if c[0] == "net-apply"][0][1]
+    assert payload == {"method": "manual", "address": "10.1.2.3/24", "gateway": "10.1.2.1",
+                       "dns": ["10.1.2.1", "8.8.8.8"], "rollback": 90}
+
+
+def test_second_apply_while_pending_is_409(client, admin, helper_calls):
+    assert post(client, "/settings/network", admin, method="dhcp", rollback="120").status_code == 200
+    r = post(client, "/settings/network", admin, method="dhcp", rollback="120")
+    assert r.status_code == 409
+    assert len([c for c in helper_calls if c[0] == "net-apply"]) == 1
+
+
+def test_rollback_out_of_range_rejected(client, admin, helper_calls):
+    for v in ("30", "900", "abc"):
+        r = post(client, "/settings/network", admin, method="dhcp", rollback=v)
+        assert r.status_code == 400
+    assert not [c for c in helper_calls if c[0] == "net-apply"]
+
+
+def test_manual_needs_valid_address(client, admin, helper_calls):
+    r = post(client, "/settings/network", admin, method="manual", address="nonsense", rollback="120")
+    assert r.status_code == 400
+    assert not [c for c in helper_calls if c[0] == "net-apply"]
+
+
+# ---- page, hostname, snmp, cert ----
+
+def test_snmp_secrets_not_rendered(client, admin, helper_calls, settings):
+    (settings.etc_dir / "snmp.json").write_text(
+        '{"enabled": true, "v2c_enabled": true, "v3_enabled": true, "sys_name": "c", "location": "L",'
+        ' "contact": "ops", "sources": ["10.0.0.0/24"], "v3_user": "mon", "community_set": true,'
+        ' "v3_auth_set": true, "v3_priv_set": false}', encoding="utf-8")
+    (settings.etc_dir / "snmp.secret").write_text(
+        '{"community": "sekrit-community", "v3_auth_pass": "sekrit-auth"}', encoding="utf-8")
+    r = client.get("/settings")
+    assert r.status_code == 200
+    assert "sekrit" not in r.text and "10.0.0.0/24" in r.text and "mon" in r.text
+    assert "10.0.0.5/24" in r.text  # live network values
+
+
+def test_snmp_post_sends_secrets_only_to_helper(client, admin, helper_calls, caplog):
+    with caplog.at_level(logging.DEBUG):
+        r = post(client, "/settings/snmp", admin, enabled="1", v2c_enabled="1", community="topsecret-comm",
+                 sources="10.0.0.0/24\n192.168.0.1", v3_user="", v3_auth_pass="", v3_priv_pass="")
+    assert r.status_code == 303
+    payload = [c for c in helper_calls if c[0] == "snmp-apply"][0][1]
+    assert payload["community"] == "topsecret-comm" and payload["sources"] == ["10.0.0.0/24", "192.168.0.1"]
+    assert payload["enabled"] is True and payload["v3_enabled"] is False
+    assert "topsecret-comm" not in caplog.text
+    assert "topsecret-comm" not in client.get("/settings").text
+
+
+def test_hostname_change(client, admin, helper_calls):
+    r = post(client, "/settings/hostname", admin, hostname="Pi-Console03")
+    assert r.status_code == 303
+    assert ("set-hostname", {"hostname": "pi-console03"}) in helper_calls
+    r = post(client, "/settings/hostname", admin, hostname="bad name")
+    assert r.status_code == 400
+
+
+def test_cert_selfsigned_shows_restart_hint(client, admin, helper_calls):
+    r = post(client, "/settings/cert/selfsigned", admin)
+    assert r.status_code == 200
+    assert "sudo systemctl restart console-web" in r.text
+
+
+def test_cert_upload_limits_and_restart_hint(client, admin, helper_calls):
+    r = post(client, "/settings/cert/upload", admin, cert_pem="x" * (64 * 1024 + 1), key_pem="k")
+    assert r.status_code == 400
+    r = post(client, "/settings/cert/upload", admin, cert_pem="CERT", key_pem="KEY")
+    assert r.status_code == 200 and "sudo systemctl restart console-web" in r.text
+    assert ("cert-install", {"cert_pem": "CERT", "key_pem": "KEY"}) in helper_calls
+
+
+def test_operator_403_on_settings(app, client, helper_calls):
+    app.state.users.create("olive", PW, Role.OPERATOR)
+    login(client, "olive")
+    csrf = app.state.sessions.get(client.cookies.get("cw_session")).csrf
+    assert client.get("/settings").status_code == 403
+    for url, data in (("/settings/hostname", {"hostname": "x"}), ("/settings/network", {"method": "dhcp"}),
+                      ("/settings/snmp", {}), ("/settings/cert/selfsigned", {})):
+        assert post(client, url, csrf, **data).status_code == 403
+    assert not helper_calls
+
+
+def test_post_needs_csrf(client, admin, helper_calls):
+    r = client.post("/settings/hostname", data={"hostname": "abc"}, follow_redirects=False)
+    assert r.status_code == 403
+    assert not helper_calls

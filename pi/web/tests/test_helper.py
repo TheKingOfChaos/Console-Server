@@ -428,3 +428,37 @@ def test_cert_selfsigned(helper, settings):
     assert out == {"restart_needed": True}
     assert settings.cert_file.read_text(encoding="utf-8") == "CERT"
     assert not (settings.etc_dir / "cert.uploaded").exists()
+
+
+def test_snmp_json_carries_set_flags_not_values(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_snmp_apply(snmp_base())
+        helper.verb_snmp_apply(snmp_base(v3_enabled=False, v3_user="", v3_auth_pass="", v3_priv_pass=""))
+    pub = json.loads(settings.snmp_json.read_text(encoding="utf-8"))
+    assert pub["community_set"] is True and pub["v3_auth_set"] is False and pub["v3_priv_set"] is False
+    text = json.dumps(pub)
+    assert "first-comm1" not in text and "authpass123" not in text
+
+
+def test_snmp_failed_write_after_stop_restarts_snmpd(helper, settings):
+    settings.etc_dir.joinpath("snmp.secret").write_text(json.dumps(
+        {"community": "", "v3_user": "mon", "v3_auth_pass": "authpass123", "v3_priv_pass": "privpass123"}),
+        encoding="utf-8")
+    real = helper.write_atomic
+
+    def failing(path, *a, **kw):
+        if Path(path) == settings.snmp_conf:
+            raise helper.HelperError("disk full")
+        return real(path, *a, **kw)
+
+    with mock.patch("subprocess.run", return_value=ok()) as run, \
+            mock.patch.object(helper, "write_atomic", side_effect=failing):
+        with pytest.raises(helper.HelperError):
+            helper.verb_snmp_apply(snmp_base(v2c_enabled=False, v3_user="newu", v3_auth_pass="otherpass99",
+                                             v3_priv_pass="", community=""))
+    cmds = [c.args[0] for c in run.call_args_list]
+    assert cmds[0] == ["systemctl", "stop", "snmpd"]
+    assert cmds[-1] == ["systemctl", "restart", "snmpd"]
+    # secrets file is written last, so it still holds the old values
+    stored = json.loads((settings.etc_dir / "snmp.secret").read_text(encoding="utf-8"))
+    assert stored["v3_user"] == "mon"

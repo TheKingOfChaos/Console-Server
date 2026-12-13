@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Settings - Console server{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if restart_needed %}<p class="error" role="status">Restart the web service to use the new certificate: {{ restart_hint }}</p>{% endif %}
+<p><a href="/settings/ldap">LDAP login settings</a></p>
+
+<h2>Hostname</h2>
+<form method="post" action="/settings/hostname">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Hostname <input name="hostname" value="{{ form.hostname if form.hostname is defined else hostname }}" maxlength="63" required></label>
+  <button type="submit">Change hostname</button>
+</form>
+
+<h2>Network</h2>
+{% if pending %}<p class="error">A network change is waiting for confirmation.</p>{% endif %}
+<h3>Current values</h3>
+{% if net %}
+<dl>
+  <dt>Method</dt><dd>{{ net.method }}</dd>
+  <dt>Address</dt><dd>{{ net.address or "-" }}</dd>
+  <dt>Gateway</dt><dd>{{ net.gateway or "-" }}</dd>
+  <dt>DNS</dt><dd>{{ net.dns|join(", ") or "-" }}</dd>
+  <dt>MAC</dt><dd>{{ net.mac or "-" }}</dd>
+  <dt>Link speed</dt><dd>{% if net.speed %}{{ net.speed }} Mb/s{% else %}n/a{% endif %}</dd>
+</dl>
+{% else %}<p>Live values unavailable: {{ net_error }}</p>{% endif %}
+{% set nf = net_form if net_form is defined else {} %}
+{% set cur = nf.method or (net.method if net else "dhcp") %}
+<form method="post" action="/settings/network" data-confirm="Apply the network change? Open the confirm link within the time limit or the Pi reverts.">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label><input type="radio" name="method" value="dhcp"{% if cur != "manual" %} checked{% endif %}> DHCP</label>
+  <label><input type="radio" name="method" value="manual"{% if cur == "manual" %} checked{% endif %}> Manual</label>
+  <label>Address (a.b.c.d/nn) <input name="address" value="{{ nf.address if nf.address is defined else '' }}" placeholder="192.168.1.10/24"></label>
+  <label>Gateway <input name="gateway" value="{{ nf.gateway if nf.gateway is defined else '' }}"></label>
+  {% set d = nf.dns if nf.dns is defined else [] %}
+  <label>DNS 1 <input name="dns" value="{{ d[0] if d|length > 0 else '' }}"></label>
+  <label>DNS 2 <input name="dns" value="{{ d[1] if d|length > 1 else '' }}"></label>
+  <label>DNS 3 <input name="dns" value="{{ d[2] if d|length > 2 else '' }}"></label>
+  <label>Rollback seconds (60-600) <input name="rollback" type="number" min="60" max="600" value="{{ nf.rollback if nf.rollback is defined else 120 }}"></label>
+  <button type="submit">Apply with automatic rollback</button>
+</form>
+
+<h2>SNMP</h2>
+<form method="post" action="/settings/snmp">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label><input type="checkbox" name="enabled"{% if snmp.enabled %} checked{% endif %}> Enable SNMP</label>
+  <label>System name <input name="sys_name" value="{{ snmp.sys_name or '' }}" maxlength="64"></label>
+  <label>Location <input name="location" value="{{ snmp.location or '' }}" maxlength="64"></label>
+  <label>Contact <input name="contact" value="{{ snmp.contact or '' }}" maxlength="64"></label>
+  <h3>SNMPv2c</h3>
+  <label><input type="checkbox" name="v2c_enabled"{% if snmp.v2c_enabled %} checked{% endif %}> Enable SNMPv2c</label>
+  <p>Community: {{ "set" if snmp.community_set else "not set" }}</p>
+  <label>New community (empty = keep) <input name="community" type="password" autocomplete="new-password" maxlength="32"></label>
+  <label>Allowed source networks (one per line) <textarea name="sources" rows="3">{{ (snmp.sources or [])|join("\n") }}</textarea></label>
+  <h3>SNMPv3</h3>
+  <label><input type="checkbox" name="v3_enabled"{% if snmp.v3_enabled %} checked{% endif %}> Enable SNMPv3</label>
+  <label>User <input name="v3_user" value="{{ snmp.v3_user or '' }}" maxlength="32"></label>
+  <p>Authentication password: {{ "set" if snmp.v3_auth_set else "not set" }}</p>
+  <label>New authentication password (empty = keep) <input name="v3_auth_pass" type="password" autocomplete="new-password" maxlength="64"></label>
+  <p>Privacy password: {{ "set" if snmp.v3_priv_set else "not set" }}</p>
+  <label>New privacy password (empty = keep) <input name="v3_priv_pass" type="password" autocomplete="new-password" maxlength="64"></label>
+  <button type="submit">Save SNMP</button>
+</form>
+
+<h2>Certificate</h2>
+<form method="post" action="/settings/cert/selfsigned" data-confirm="Replace the certificate with a new self-signed one?">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit">Regenerate the self-signed certificate</button>
+</form>
+<form method="post" action="/settings/cert/upload">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Certificate (PEM, max 64 KiB) <textarea name="cert_pem" rows="5" maxlength="65536"></textarea></label>
+  <label>Private key (PEM, unencrypted, max 64 KiB) <textarea name="key_pem" rows="5" maxlength="65536" autocomplete="off"></textarea></label>
+  <button type="submit">Install certificate</button>
+</form>
+{% endblock %}

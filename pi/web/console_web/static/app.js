@@ -244,3 +244,20 @@ function escHtml(s) {
   });
   startPoller(table.dataset.poll, render, document.getElementById("ports-updated"));
 })();
+
+// Network change pending page: countdown to the rollback.
+(function () {
+  var el = document.getElementById("net-countdown");
+  if (!el) { return; }
+  var end = parseInt(el.dataset.expires, 10) * 1000;
+  function tick() {
+    var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    el.textContent = left;
+    if (left === 0) {
+      el.parentNode.appendChild(document.createTextNode(" The time is up; the Pi is going back to the old settings."));
+      clearInterval(timer);
+    }
+  }
+  var timer = setInterval(tick, 1000);
+  tick();
+})();
