@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import audit, auth
 from .config import Settings, get_settings
-from .users import User, UserError, UserStore
+from .users import Role, User, UserError, UserStore
 
 PKG = Path(__file__).resolve().parent
 XTERM_DIR = Path("/usr/share/javascript/xterm")
@@ -18,6 +18,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Console server", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.templates = Jinja2Templates(directory=str(PKG / "templates"))
+    app.state.templates.env.globals["Role"] = Role
     app.mount("/static", StaticFiles(directory=str(PKG / "static")), name="static")
     if XTERM_DIR.is_dir():
         app.mount("/xterm", StaticFiles(directory=str(XTERM_DIR)), name="xterm")
@@ -46,7 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/", include_in_schema=False)
     def index(request: Request):
         # /status arrives in a later task; until then land on the account page.
-        if app.state.sessions.get(request.cookies.get(auth.COOKIE)):
+        if auth.live_session(app, request.cookies.get(auth.COOKIE)):
             return RedirectResponse("/account", status_code=303)
         return RedirectResponse("/login", status_code=303)
 
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/login", include_in_schema=False)
     def login(request: Request, username: str = Form(""), password: str = Form("")):
+        username = auth.clean_name(username)
         ip = auth.client_ip(request)
         throttle = app.state.throttle
         if throttle.blocked(username, ip):
@@ -100,7 +102,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if new != confirm:
             return page(request, "account.html", 400,
                         error="New passwords do not match.", **ctx)
+        ip = auth.client_ip(request)
+        if app.state.throttle.blocked(user.username, ip):
+            audit.event("password_change_blocked", user.username, ip=ip)
+            return page(request, "account.html", 429,
+                        error="Too many failed attempts. Try again later.", **ctx)
         if app.state.users.verify(user.username, current) is None:
+            app.state.throttle.failed(user.username, ip)
             audit.event("password_change_failed", user.username,
                         ip=auth.client_ip(request))
             return page(request, "account.html", 400,

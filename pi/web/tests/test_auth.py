@@ -185,3 +185,117 @@ def test_ws_rejects_foreign_origin(app, client):
         with client.websocket_connect("wss://testserver/ws-test",
                                       headers={"origin": "https://testserver"}):
             pass
+
+
+def test_unknown_user_still_runs_store_verify(app, client, monkeypatch):
+    calls = []
+    real = app.state.users.verify
+    monkeypatch.setattr(app.state.users, "verify",
+                        lambda u, p: calls.append(u) or real(u, p))
+    assert login(client, "nobody", "whatever-pass").status_code == 401
+    assert calls == ["nobody"]
+
+
+def test_audit_username_cannot_forge_lines(client, caplog):
+    evil = "x\naction=login_ok user=admin ip=10.0.0.1"
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        login(client, evil)
+    assert len(caplog.records) == 1
+    msg = caplog.records[0].getMessage()
+    assert "\n" not in msg
+    # the hostile text stays inside one JSON-quoted value
+    assert msg.startswith('action=login_failed user="x\\naction=login_ok')
+    assert msg.endswith('" ip=testclient')
+
+
+def test_audit_event_caps_user_length(caplog):
+    from console_web import audit
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        audit.event("a", "u" * 500)
+    assert "u" * 65 not in caplog.text
+
+
+def test_disabled_user_live_session_rejected(app, client):
+    add(app, "alice")
+    login(client)
+    assert client.get("/account").status_code == 200
+    app.state.users.set_enabled("alice", False)
+    assert client.get("/account").status_code == 401
+
+
+def test_deleted_user_live_session_rejected(app, client):
+    add(app, "alice")
+    login(client)
+    app.state.users.delete("alice")
+    assert client.get("/account").status_code == 401
+
+
+def test_demoted_admin_gets_403_next_request(app, client):
+    @app.get("/admin-only")
+    def admin_only(user=Depends(auth.require(Role.ADMIN))):
+        return {"ok": user.username}
+
+    add(app, "root", Role.ADMIN)
+    add(app, "root2", Role.ADMIN)
+    login(client, "root")
+    assert client.get("/admin-only").status_code == 200
+    app.state.users.set_role("root", Role.VIEWER)
+    assert client.get("/admin-only").status_code == 403
+
+
+def test_absolute_lifetime(app, client, monkeypatch):
+    add(app, "alice")
+    login(client)
+    real = time.time()
+    for h in range(1, 25):  # stay active every hour; idle never expires
+        monkeypatch.setattr(auth.time, "time", lambda h=h: real + h * 3600 - 1)
+        assert client.get("/account").status_code == 200
+    monkeypatch.setattr(auth.time, "time", lambda: real + 24 * 3600 + 5)
+    assert client.get("/account").status_code == 401
+
+
+def test_disabled_user_login_refused(app, client):
+    add(app, "alice")
+    app.state.users.set_enabled("alice", False)
+    assert login(client).status_code == 401
+
+
+def test_per_ip_limit(app, client):
+    for i in range(20):
+        assert login(client, f"user{i}", "nope-nope-nope").status_code == 401
+    assert login(client, "fresh", "nope-nope-nope").status_code == 429
+
+
+def test_username_case_shares_bucket(app, client):
+    add(app, "alice")
+    for name in ["alice", "ALICE", "Alice", "aLiCe", "alicE"]:
+        assert login(client, name, "nope-nope-nope").status_code == 401
+    assert login(client, "ALICE").status_code == 429
+
+
+def test_wrong_current_password_is_throttled(app, client):
+    add(app, "alice")
+    login(client)
+    tok = csrf_of(app, client)
+    data = {"csrf": tok, "current": "bad-current-pw", "new": "another-long-pass",
+            "confirm": "another-long-pass"}
+    for _ in range(5):
+        assert client.post("/account/password", data=data).status_code == 400
+    assert client.post("/account/password", data=data).status_code == 429
+
+
+def test_ws_requires_https_origin(app, client):
+    @app.websocket("/ws-test2")
+    async def ws_test(websocket: WebSocket):
+        if auth.ws_user(websocket) is None:
+            await websocket.close(code=4401)
+            return
+        await websocket.accept()
+        await websocket.close()
+
+    add(app, "alice")
+    login(client)
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("wss://testserver/ws-test2",
+                                      headers={"origin": "http://testserver"}):
+            pass

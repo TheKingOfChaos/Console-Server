@@ -11,6 +11,8 @@ from .users import Role, User, UserStore
 
 COOKIE = "cw_session"
 IDLE_SECONDS = 8 * 3600
+ABSOLUTE_SECONDS = 24 * 3600
+MAX_NAME = 64
 THROTTLE_WINDOW = 15 * 60
 MAX_PER_USER = 5
 MAX_PER_IP = 20
@@ -21,6 +23,7 @@ class Session:
     user: User
     csrf: str
     last_seen: float = field(default_factory=lambda: time.time())
+    created: float = field(default_factory=lambda: time.time())
 
 
 class SessionManager:
@@ -32,7 +35,7 @@ class SessionManager:
     def create(self, user: User) -> str:
         token = secrets.token_urlsafe(32)
         with self._lock:
-            self._s[token] = Session(user, secrets.token_urlsafe(32), time.time())
+            self._s[token] = Session(user, secrets.token_urlsafe(32), time.time(), time.time())
         return token
 
     def get(self, token: str | None) -> Session | None:
@@ -43,7 +46,8 @@ class SessionManager:
             s = self._s.get(token)
             if s is None:
                 return None
-            if now - s.last_seen > self.idle_seconds:
+            if (now - s.last_seen > self.idle_seconds
+                    or now - s.created > ABSOLUTE_SECONDS):
                 del self._s[token]
                 return None
             s.last_seen = now
@@ -58,6 +62,10 @@ class SessionManager:
             for t in [t for t, s in self._s.items()
                       if s.user.username == username]:
                 del self._s[t]
+
+
+def clean_name(username: str | None) -> str:
+    return (username or "").strip().lower()[:MAX_NAME]
 
 
 class LoginThrottle:
@@ -78,13 +86,13 @@ class LoginThrottle:
         return lst
 
     def blocked(self, username: str, ip: str) -> bool:
-        now, name = time.time(), (username or "").strip().lower()
+        now, name = time.time(), clean_name(username)
         with self._lock:
             return (len(self._recent(self._users, name, now)) >= MAX_PER_USER
                     or len(self._recent(self._ips, ip, now)) >= MAX_PER_IP)
 
     def failed(self, username: str, ip: str) -> None:
-        now, name = time.time(), (username or "").strip().lower()
+        now, name = time.time(), clean_name(username)
         with self._lock:
             self._recent(self._users, name, now)
             self._recent(self._ips, ip, now)
@@ -93,7 +101,7 @@ class LoginThrottle:
 
     def succeeded(self, username: str, ip: str) -> None:
         with self._lock:
-            self._users.pop((username or "").strip().lower(), None)
+            self._users.pop(clean_name(username), None)
 
 
 def authenticate(store: UserStore, ldap_login, username: str,
@@ -103,7 +111,8 @@ def authenticate(store: UserStore, ldap_login, username: str,
     if existing is not None and existing.source == "local":
         return store.verify(username, password)
     if ldap_login is None:
-        return None
+        # Not a local account: still burn a dummy argon2 verify (constant timing).
+        return store.verify(username, password)
     return ldap_login(username, password)
 
 
@@ -111,8 +120,21 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def live_session(app, token: str | None) -> Session | None:
+    """Session whose user is re-read from the store on every use."""
+    s = app.state.sessions.get(token)
+    if s is None:
+        return None
+    user = app.state.users.get(s.user.username)
+    if user is None or not user.enabled:
+        app.state.sessions.drop(token)
+        return None
+    s.user = user
+    return s
+
+
 def current_session(request: Request) -> Session:
-    s = request.app.state.sessions.get(request.cookies.get(COOKIE))
+    s = live_session(request.app, request.cookies.get(COOKIE))
     if s is None:
         raise HTTPException(status_code=401, detail="login required")
     return s
@@ -146,7 +168,10 @@ def ws_user(websocket: WebSocket) -> User | None:
     """Session user for a WebSocket, or None (caller must close the socket)."""
     origin = websocket.headers.get("origin")
     host = websocket.headers.get("host")
-    if not origin or not host or urlsplit(origin).netloc.lower() != host.lower():
+    if not origin or not host:
         return None
-    s = websocket.app.state.sessions.get(websocket.cookies.get(COOKIE))
+    parts = urlsplit(origin)
+    if parts.scheme != "https" or parts.netloc.lower() != host.lower():
+        return None
+    s = live_session(websocket.app, websocket.cookies.get(COOKIE))
     return s.user if s else None

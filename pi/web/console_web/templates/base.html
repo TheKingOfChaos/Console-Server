@@ -14,7 +14,7 @@
   <a href="/status">Status</a>
   <a href="/ports">Ports</a>
   <a href="/housekeeping">Housekeeping</a>
-  {% if user.role >= 3 %}
+  {% if user.role >= Role.ADMIN %}
   <a href="/settings">Settings</a>
   <a href="/users">Users</a>
   {% endif %}
