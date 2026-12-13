@@ -612,3 +612,90 @@ def test_snmp_failed_conf_write_leaves_snmp_json_untouched(helper, settings):
         with pytest.raises(helper.HelperError):
             helper.verb_snmp_apply(snmp_base())
     assert not settings.snmp_json.exists() and not settings.snmp_secret.exists()
+
+
+# ---- LLDP ----
+
+LLDP_DESC = "Console server (48 x RS-232)"
+
+
+def test_lldp_apply_writes_files_and_enables(helper, settings, monkeypatch):
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert run_main(helper, "lldp-apply", {"enabled": True, "description": LLDP_DESC}, monkeypatch) == 0
+    assert json.loads(settings.lldp_json.read_text(encoding="utf-8")) == \
+        {"enabled": True, "description": LLDP_DESC}
+    assert settings.lldp_conf == settings.root / "etc/lldpd.d/console-web.conf"
+    conf = settings.lldp_conf.read_text(encoding="utf-8")
+    assert "configure system interface pattern eth0\n" in conf
+    assert f'configure system description "{LLDP_DESC}"\n' in conf
+    assert [c.args[0] for c in run.call_args_list] == [["systemctl", "enable", "lldpd"],
+                                                       ["systemctl", "restart", "lldpd"]]
+    if POSIX:
+        assert oct(settings.lldp_json.stat().st_mode & 0o777) == "0o640"
+        assert oct(settings.lldp_conf.stat().st_mode & 0o777) == "0o644"
+
+
+def test_lldp_apply_returns_ok(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        assert helper.verb_lldp_apply({"enabled": True, "description": LLDP_DESC}) == {"ok": True}
+
+
+def test_lldp_apply_disable_stops(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_lldp_apply({"enabled": False, "description": LLDP_DESC})
+    assert [c.args[0] for c in run.call_args_list] == [["systemctl", "disable", "--now", "lldpd"]]
+    assert json.loads(settings.lldp_json.read_text(encoding="utf-8"))["enabled"] is False
+
+
+@pytest.mark.parametrize("payload", [
+    {"enabled": True, "description": 'evil"\nconfigure system hostname x'},
+    {"enabled": True, "description": "a;b"},
+    {"enabled": True, "description": "x" * 65},
+    {"enabled": "yes", "description": "ok"},
+    {"enabled": True, "description": "ok", "iface": "wlan0"},
+    {"enabled": True},
+    {"description": "ok"},
+])
+def test_lldp_apply_rejects_bad_description(helper, settings, monkeypatch, payload):
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "lldp-apply", payload, monkeypatch) == 2
+    run.assert_not_called()
+    assert not settings.lldp_json.exists() and not settings.lldp_conf.exists()
+
+
+def test_lldp_neighbors_ignores_payload(helper, monkeypatch, capsys):
+    raw = json.loads((Path(__file__).resolve().parent / "data/lldpcli-neighbors.json")
+                     .read_text(encoding="utf-8"))
+
+    def fake(argv, **kw):
+        return ok("active\n") if argv[:2] == ["systemctl", "is-active"] else ok(json.dumps(raw))
+    with mock.patch("subprocess.run", side_effect=fake) as run:
+        assert run_main(helper, "lldp-neighbors", {"args": ["; rm -rf /"], "iface": "wlan0"},
+                        monkeypatch) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out == {"running": True, "raw": raw}
+    argvs = [c.args[0] for c in run.call_args_list]
+    assert argvs == [["systemctl", "is-active", "--quiet", "lldpd"],
+                     ["lldpcli", "-f", "json", "show", "neighbors", "details"]]
+
+
+def test_lldp_neighbors_not_running(helper):
+    def fake(argv, **kw):
+        raise subprocess.CalledProcessError(3, argv)
+    with mock.patch("subprocess.run", side_effect=fake) as run:
+        assert helper.verb_lldp_neighbors({}) == {"running": False, "raw": {}}
+    assert run.call_count == 1
+
+
+def test_lldp_neighbors_bad_json_is_error(helper, monkeypatch):
+    def fake(argv, **kw):
+        return ok("") if argv[:2] == ["systemctl", "is-active"] else ok("not json")
+    with mock.patch("subprocess.run", side_effect=fake):
+        assert run_main(helper, "lldp-neighbors", {}, monkeypatch) == 1
+
+
+def test_set_hostname_restarts_lldpd_if_running(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_set_hostname({"hostname": "newname"})
+    assert [c.args[0] for c in run.call_args_list] == [["hostnamectl", "set-hostname", "newname"],
+                                                       ["systemctl", "try-restart", "lldpd"]]

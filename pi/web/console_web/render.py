@@ -1,4 +1,4 @@
-"""Config rendering for conserver, snmpd and /etc/hosts. Inputs are re-validated."""
+"""Config rendering for conserver, snmpd, lldpd and /etc/hosts. Inputs are re-validated."""
 from dataclasses import dataclass, field
 
 from . import validate
@@ -68,7 +68,18 @@ def snmpd_conf(cfg):
         priv = validate.snmp_v3_pass(cfg.v3_priv_pass)
         lines.append(f'createUser {user} SHA "{auth}" AES "{priv}"')
         lines.append(f"rouser {user} authPriv")
+    # Always on, so lldpd (-x) can attach and serve LLDP-MIB whenever snmpd runs.
+    lines += ["master agentx", "agentXSocket unix:/var/agentx/master",
+              "agentXPerms 0660 0550 root _lldpd"]
     return "\n".join(lines) + "\n"
+
+
+def lldpd_conf(cfg):
+    """/etc/lldpd.d/console-web.conf: announce on eth0 only, with the system description."""
+    desc = validate.snmp_text(cfg.get("description"))
+    return ("# Managed by console-web. Changes are overwritten.\n"
+            "configure system interface pattern eth0\n"
+            f'configure system description "{desc}"\n')
 
 
 def hosts_file(old, hostname):

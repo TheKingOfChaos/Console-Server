@@ -159,6 +159,11 @@ def verb_set_hostname(p):
     new = render.hosts_file(old, host)
     run(["hostnamectl", "set-hostname", host])
     write_atomic(hosts, new, 0o644)
+    try:
+        # lldpd reads the hostname at start; try-restart leaves a stopped (disabled) lldpd alone.
+        run(["systemctl", "try-restart", "lldpd"])
+    except HelperError:
+        pass  # the hostname is changed; LLDP keeps announcing the old name until lldpd restarts
     return {"hostname": host}
 
 
@@ -439,6 +444,40 @@ def verb_snmp_apply(p):
     return {"enabled": enabled}
 
 
+def verb_lldp_apply(p):
+    _payload_keys(p, {"enabled", "description"})
+    if "enabled" not in p or "description" not in p:
+        raise ValueError("enabled and description are required")
+    enabled = _bool(p["enabled"], "enabled")
+    cfg = {"enabled": enabled, "description": validate.snmp_text(p["description"])}
+    conf = render.lldpd_conf(cfg)
+    settings = _settings()
+    write_atomic(settings.lldp_json, json.dumps(cfg, indent=2) + "\n", 0o640, GROUP)
+    write_atomic(settings.lldp_conf, conf, 0o644)
+    if enabled:
+        run(["systemctl", "enable", "lldpd"])
+        run(["systemctl", "restart", "lldpd"])
+    else:
+        run(["systemctl", "disable", "--now", "lldpd"])
+    return {"ok": True}
+
+
+def verb_lldp_neighbors(p):
+    """Read-only. The payload is ignored: nothing from it reaches the command line."""
+    try:
+        run(["systemctl", "is-active", "--quiet", "lldpd"], read_only=True)
+    except HelperError:
+        return {"running": False, "raw": {}}
+    out = run(["lldpcli", "-f", "json", "show", "neighbors", "details"], read_only=True).stdout
+    try:
+        raw = json.loads(out)
+    except ValueError:
+        raise HelperError("lldpcli returned invalid JSON") from None
+    if not isinstance(raw, dict):
+        raise HelperError("lldpcli returned invalid JSON")
+    return {"running": True, "raw": raw}
+
+
 def _busctl(*args, read_only=False):
     return run(["busctl", "call", NM, NM_PATH, NM, *args], read_only=read_only).stdout.strip()
 
@@ -599,6 +638,8 @@ VERBS = {
     "cert-install": verb_cert_install,
     "ldap-config": verb_ldap_config,
     "web-restart": verb_web_restart,
+    "lldp-apply": verb_lldp_apply,
+    "lldp-neighbors": verb_lldp_neighbors,
 }
 
 

@@ -105,6 +105,25 @@ function escHtml(s) {
       });
     } else { row("USB boards", "n/a"); }
     table.innerHTML = "<tbody>" + rows.join("") + "</tbody>";
+    renderLldp(d.lldp);
+  }
+  // "Network neighbour" card: the switch seen on eth0 via LLDP.
+  function renderLldp(l) {
+    var box = document.getElementById("lldp-body");
+    if (!box) { return; }
+    function p(text, cls) { return '<p class="' + cls + '">' + esc(text) + "</p>"; }
+    if (!l) { box.innerHTML = p("n/a", "muted"); return; }
+    if (!l.enabled) { box.innerHTML = p("LLDP is off.", "muted"); return; }
+    if (l.error) { box.innerHTML = p("LLDP data unavailable: " + l.error, "bad"); return; }
+    if (!l.running) { box.innerHTML = p("LLDP is enabled but lldpd is not running.", "bad"); return; }
+    if (!l.neighbors.length) { box.innerHTML = p("No LLDP neighbour seen", "muted"); return; }
+    box.innerHTML = l.neighbors.map(function (n) {
+      function r(k, v) { return "<tr><th>" + esc(k) + "</th><td>" + esc(v || "-") + "</td></tr>"; }
+      return '<table class="kv"><tbody>' + r("Switch", n.system_name) +
+             r("Port", n.port_id + (n.port_descr ? " (" + n.port_descr + ")" : "")) +
+             r("Management IP", n.mgmt_ip) + r("VLAN", n.vlan) + r("Age", n.age) +
+             "</tbody></table>";
+    }).join("");
   }
   startPoller(table.dataset.poll, render, document.getElementById("status-updated"));
 })();

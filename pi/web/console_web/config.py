@@ -58,6 +58,14 @@ class Settings:
         return self.root / "var/lib/snmp/snmpd.conf"
 
     @property
+    def lldp_json(self) -> Path:
+        return self.etc_dir / "lldp.json"
+
+    @property
+    def lldp_conf(self) -> Path:
+        return self.root / "etc/lldpd.d/console-web.conf"
+
+    @property
     def ldap_ca(self) -> Path:
         return self.etc_dir / "ldap-ca.pem"
 

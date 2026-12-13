@@ -136,3 +136,56 @@ def test_viewer_can_read_status(app, client, monkeypatch):
 
 def test_status_requires_login(client):
     assert client.get("/api/status").status_code == 401
+
+
+NEIGHBORS = (Path(__file__).resolve().parent / "data/lldpcli-neighbors.json")
+
+
+def test_api_status_has_lldp(app, client, monkeypatch):
+    import json
+    from console_web import helper_client
+    monkeypatch.setattr(status, "collect", lambda: {"hostname": "x"})
+    calls = []
+
+    def fake(verb, payload, settings):
+        calls.append((verb, payload))
+        return {"running": True, "raw": json.loads(NEIGHBORS.read_text(encoding="utf-8"))}
+    monkeypatch.setattr(helper_client, "run", fake)
+    login(app, client, Role.VIEWER)
+    d = client.get("/api/status").json()
+    assert d["lldp"]["enabled"] is True and d["lldp"]["running"] is True
+    assert d["lldp"]["error"] is None
+    assert d["lldp"]["neighbors"][0]["system_name"] == "r169"
+    client.get("/api/status")
+    assert calls == [("lldp-neighbors", {})]  # cached for 30 s
+
+
+def test_api_status_lldp_disabled_skips_helper(app, client, monkeypatch, settings):
+    from console_web import helper_client
+    monkeypatch.setattr(status, "collect", lambda: {"hostname": "x"})
+    settings.lldp_json.write_text('{"enabled": false, "description": "x"}', encoding="utf-8")
+    monkeypatch.setattr(helper_client, "run", lambda *a: pytest.fail("helper called"))
+    login(app, client, Role.VIEWER)
+    assert client.get("/api/status").json()["lldp"] == \
+        {"enabled": False, "running": False, "neighbors": [], "error": None}
+
+
+def test_api_status_lldp_helper_failure_still_200(app, client, monkeypatch):
+    from console_web import helper_client
+    monkeypatch.setattr(status, "collect", lambda: {"hostname": "x"})
+
+    def boom(verb, payload, settings):
+        raise helper_client.HelperError("sudo: a password is required")
+    monkeypatch.setattr(helper_client, "run", boom)
+    login(app, client, Role.VIEWER)
+    r = client.get("/api/status")
+    assert r.status_code == 200
+    assert r.json()["lldp"]["error"] == "sudo: a password is required"
+    assert r.json()["lldp"]["neighbors"] == []
+    assert r.json()["hostname"] == "x"
+
+
+def test_status_page_has_lldp_card(app, client):
+    login(app, client, Role.VIEWER)
+    page = client.get("/status").text
+    assert 'id="lldp-card"' in page and "Network neighbour" in page

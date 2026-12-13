@@ -1,4 +1,4 @@
-"""Admin settings: hostname, network (safe apply), SNMP, certificate."""
+"""Admin settings: hostname, network (safe apply), SNMP, LLDP, certificate."""
 import json
 import socket
 import time
@@ -7,7 +7,7 @@ from fastapi import Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from starlette.background import BackgroundTask
 
-from . import audit, auth, helper_client, netconfirm, validate
+from . import audit, auth, helper_client, lldp, netconfirm, validate
 from .users import Role, User
 
 MAX_PEM = 64 * 1024
@@ -63,6 +63,7 @@ def register(app, page) -> None:
         net, net_error = net_status()
         ctx.setdefault("snmp", snmp_cfg())
         ctx.setdefault("form", {})
+        ctx.setdefault("lldp", lldp.load_config(app.state.settings))
         return page(request, "settings.html", status, user=s.user, csrf=s.csrf,
                     hostname=hostname_now(), net=net, net_error=net_error,
                     pending=app.state.pending.pending(), **ctx)
@@ -204,6 +205,28 @@ def register(app, page) -> None:
     def snmp_cfg_flags() -> dict:
         cfg = snmp_cfg()
         return {k: bool(cfg.get(k)) for k in ("community_set", "v3_auth_set", "v3_priv_set")}
+
+    # ---- LLDP ----
+
+    @app.post("/settings/lldp", include_in_schema=False)
+    def apply_lldp(request: Request, enabled: str = Form(""), description: str = Form(""),
+                   s: auth.Session = Depends(admin_csrf)):
+        payload = {"enabled": bool(enabled), "description": description.strip()}
+        try:
+            validate.snmp_text(payload["description"])
+        except ValueError as e:
+            audit.event("lldp_apply_failed", s.user.username, error=str(e))
+            return settings_page(request, s, 400, error=str(e), lldp=payload)
+        try:
+            helper_client.run("lldp-apply", payload, app.state.settings)
+        except helper_client.HelperError as e:
+            audit.event("lldp_apply_failed", s.user.username, error=str(e))
+            return settings_page(request, s, 502, error=str(e), lldp=payload)
+        finally:
+            app.state.lldp.invalidate()
+        audit.event("lldp_apply", s.user.username, enabled=payload["enabled"],
+                    description=payload["description"])
+        return RedirectResponse("/settings?ok=LLDP+settings+saved.", status_code=303)
 
     # ---- certificate ----
 

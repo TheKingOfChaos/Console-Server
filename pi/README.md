@@ -31,6 +31,7 @@ On the first run it prints the web interface's first admin password on a line
 | `console-web-helper` | `/usr/local/sbin`, the web interface's only root path (sudoers `/etc/sudoers.d/console-web`) |
 | `console-web-admin` | `/usr/local/sbin`, reset a web password or create an admin from the shell |
 | avahi, snmpd | `<hostname>.local` on the LAN; snmpd stays on Debian's localhost-only default until SNMP is set up in the web interface |
+| lldpd | LLDP on eth0 only (`/etc/default/lldpd`: `-x -I eth0`), with the AgentX subagent for LLDP-MIB; see [LLDP](#lldp) |
 
 ## Using it
 
@@ -76,7 +77,7 @@ it to the journal). Later setup runs leave the users alone.
 |---|---|
 | Viewer | Status, Housekeeping, Ports, watch a terminal (read only, `console -s`) |
 | Operator | as Viewer, plus type into terminals (break, disconnect) and read port logs |
-| Admin | everything: port labels and baud rates, Settings (hostname, network, SNMP, certificate, LDAP) and Users |
+| Admin | everything: port labels and baud rates, Settings (hostname, network, SNMP, LLDP, certificate, LDAP) and Users |
 
 **LDAP** (Settings → LDAP login settings). Local users are always checked first and keep working
 when the directory is down. Use `ldaps://` (or StartTLS) and upload the directory's CA certificate.
@@ -98,6 +99,30 @@ role (highest wins); everyone else is refused. Use **Test** with a username befo
 shows a confirm link to the new address (`https://<hostname>.local/` for DHCP). Open it within the
 rollback time (default 120 s, 60–600) and the change is kept; if you cannot reach the Pi on the new
 settings, do nothing and it returns to the old ones by itself.
+
+### LLDP
+
+lldpd announces the Pi on eth0 (never on the USB serial adapters): hostname, eth0's management
+address and the system description (default `Console server (48 x RS-232)`), so the switch lists
+the console server as a neighbour. Settings → LLDP (Admin) turns it on or off and sets the
+description; it writes `/etc/console-web/lldp.json` and `/etc/lldpd.d/console-web.conf`. A hostname
+change restarts lldpd so the new name is announced.
+
+The Status page's **Network neighbour** card (every role) shows the switch seen on eth0: name, port
+ID and description, management address, VLAN and age. It is read with `lldpcli` and cached for 30 s.
+On the Pi: `sudo lldpcli show neighbors`, `sudo lldpcli show configuration`.
+
+**LibreNMS** discovers neighbours through LLDP-MIB (`1.0.8802.1.1.2`) over SNMP. lldpd serves it as an
+AgentX subagent of snmpd (`master agentx` and an `/var/agentx/master` socket the `_lldpd` group can
+use are always in the generated `snmpd.conf`), so it answers on the same v2c community and v3 user
+as the rest of the agent:
+
+```
+snmpwalk -v2c -c <community> <pi> 1.0.8802.1.1.2.1.4
+```
+
+With SNMP disabled in the web interface, snmpd is stopped: lldpd keeps announcing to the switch, but
+LibreNMS sees no LLDP-MIB until SNMP is enabled again.
 
 **Locked out?** SSH in and run
 

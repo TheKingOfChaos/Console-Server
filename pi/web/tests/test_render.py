@@ -80,3 +80,35 @@ def test_snmpd_conf_flags_and_disabled():
     assert "rocommunity" not in out and "createUser" not in out
     off = render.snmpd_conf(cfg(enabled=False, v2c_enabled=True, community="readonly-1", sources=["10.0.0.0/24"]))
     assert "rocommunity" not in off and "agentaddress 127.0.0.1" in off
+
+
+AGENTX = ["master agentx", "agentXSocket unix:/var/agentx/master", "agentXPerms 0660 0550 root _lldpd"]
+
+
+def test_snmpd_conf_has_agentx_when_enabled_and_disabled():
+    for c in (cfg(), cfg(enabled=False), cfg(v2c_enabled=True, community="readonly-1", sources=["10.0.0.0/24"])):
+        lines = render.snmpd_conf(c).splitlines()
+        for line in AGENTX:
+            assert lines.count(line) == 1
+
+
+def test_snmpd_conf_exact_disabled():
+    assert render.snmpd_conf(cfg(enabled=False, sys_name="", location="", contact="")) == (
+        "# Managed by console-web. Changes are overwritten.\n"
+        "agentaddress 127.0.0.1,[::1]\n"
+        "master agentx\n"
+        "agentXSocket unix:/var/agentx/master\n"
+        "agentXPerms 0660 0550 root _lldpd\n")
+
+
+def test_lldpd_conf():
+    assert render.lldpd_conf({"enabled": True, "description": "Console server (48 x RS-232)"}) == (
+        "# Managed by console-web. Changes are overwritten.\n"
+        "configure system interface pattern eth0\n"
+        'configure system description "Console server (48 x RS-232)"\n')
+
+
+@pytest.mark.parametrize("bad", ['say "hi"', "two\nlines", "back\\slash", "x" * 65, 5, None])
+def test_lldpd_conf_rejects_quote_newline(bad):
+    with pytest.raises(ValueError):
+        render.lldpd_conf({"enabled": True, "description": bad})

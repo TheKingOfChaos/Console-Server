@@ -366,3 +366,60 @@ def test_post_needs_csrf(client, admin, helper_calls):
     r = client.post("/settings/hostname", data={"hostname": "abc"}, follow_redirects=False)
     assert r.status_code == 403
     assert not helper_calls
+
+
+# ---- LLDP ----
+
+def test_lldp_form_shows_current_values(client, admin, helper_calls, settings):
+    r = client.get("/settings")
+    assert r.status_code == 200
+    assert 'action="/settings/lldp"' in r.text and "Console server (48 x RS-232)" in r.text
+    assert 'id="lldp-enabled" checked' in r.text
+    settings.lldp_json.write_text('{"enabled": false, "description": "Rack 7 console"}', encoding="utf-8")
+    r = client.get("/settings")
+    assert "Rack 7 console" in r.text
+    assert 'id="lldp-enabled" checked' not in r.text
+
+
+def test_lldp_post_saves_audits_and_invalidates(app, client, admin, helper_calls, caplog):
+    app.state.lldp.invalidate = lambda: helper_calls.append(("invalidate", None))
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        r = post(client, "/settings/lldp", admin, enabled="1", description=" Rack 7 console ")
+    assert r.status_code == 303 and r.headers["location"].startswith("/settings?ok=")
+    assert ("lldp-apply", {"enabled": True, "description": "Rack 7 console"}) in helper_calls
+    assert ("invalidate", None) in helper_calls
+    assert "action=lldp_apply" in caplog.text and "enabled=True" in caplog.text
+    r = post(client, "/settings/lldp", admin, description="Rack 7 console")
+    assert ("lldp-apply", {"enabled": False, "description": "Rack 7 console"}) in helper_calls
+
+
+def test_lldp_post_rejects_bad_description(client, admin, helper_calls, caplog):
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        r = post(client, "/settings/lldp", admin, enabled="1", description='bad "quote"')
+    assert r.status_code == 400 and "printable ASCII" in r.text
+    assert "lldp-apply" not in [v for v, _ in helper_calls]
+    assert "action=lldp_apply_failed" in caplog.text
+
+
+def test_lldp_post_helper_failure(client, admin, monkeypatch, helper_calls):
+    def fake(verb, payload, settings):
+        if verb == "net-status":
+            return dict(STATUS)
+        raise helper_client.HelperError("command failed: systemctl restart")
+    monkeypatch.setattr(helper_client, "run", fake)
+    r = post(client, "/settings/lldp", admin, enabled="1", description="ok")
+    assert r.status_code == 502 and "command failed" in r.text
+
+
+def test_lldp_operator_403(app, client, helper_calls):
+    app.state.users.create("olive", PW, Role.OPERATOR)
+    login(client, "olive")
+    csrf = app.state.sessions.get(client.cookies.get("cw_session")).csrf
+    assert post(client, "/settings/lldp", csrf, enabled="1", description="x").status_code == 403
+    assert not helper_calls
+
+
+def test_lldp_post_needs_csrf(client, admin, helper_calls):
+    r = client.post("/settings/lldp", data={"enabled": "1", "description": "x"}, follow_redirects=False)
+    assert r.status_code == 403
+    assert not helper_calls

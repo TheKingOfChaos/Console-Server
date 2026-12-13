@@ -1,0 +1,113 @@
+{
+  "lldp": {
+    "interface": {
+      "eth0": {
+        "via": "LLDP",
+        "rid": "1",
+        "age": "0 day, 00:00:04",
+        "chassis": {
+          "r169": {
+            "id": {
+              "type": "mac",
+              "value": "f8:c0:01:c7:90:c0"
+            },
+            "descr": "Juniper Networks, Inc. ex2200-c-12p-2g , version 12.3R12-S21 Build date: 2022-03-02 16:28:50 UTC ",
+            "capability": [
+              {
+                "type": "Bridge",
+                "enabled": true
+              },
+              {
+                "type": "Router",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        "port": {
+          "id": {
+            "type": "local",
+            "value": "524"
+          },
+          "descr": "AP: Unassigned",
+          "ttl": "120",
+          "mfs": "1514",
+          "auto-negotiation": {
+            "supported": true,
+            "enabled": true,
+            "advertised": [
+              {
+                "type": "10Base-T",
+                "hd": true,
+                "fd": true
+              },
+              {
+                "type": "100Base-TX",
+                "hd": true,
+                "fd": true
+              },
+              {
+                "type": "1000Base-T",
+                "hd": false,
+                "fd": true
+              }
+            ],
+            "current": "unknown"
+          },
+          "power": {
+            "supported": true,
+            "enabled": true,
+            "paircontrol": false,
+            "device-type": "PSE",
+            "pairs": "signal",
+            "class": "class 0"
+          }
+        },
+        "vlan": [
+          {
+            "vlan-id": "11",
+            "pvid": true,
+            "value": "access"
+          },
+          {
+            "vlan-id": "12",
+            "pvid": false,
+            "value": "rksaccess"
+          },
+          {
+            "vlan-id": "411",
+            "pvid": false,
+            "value": "wifi-overlay-access"
+          }
+        ],
+        "lldp-med": {
+          "device-type": "Network Connectivity Device",
+          "capability": [
+            {
+              "type": "Capabilities",
+              "available": true
+            },
+            {
+              "type": "Policy",
+              "available": true
+            },
+            {
+              "type": "Location",
+              "available": true
+            },
+            {
+              "type": "MDI/PSE",
+              "available": true
+            }
+          ],
+          "poe": {
+            "device-type": "PSE",
+            "source": "Primary Power Source",
+            "priority": "low",
+            "power": "0"
+          }
+        }
+      }
+    }
+  }
+}

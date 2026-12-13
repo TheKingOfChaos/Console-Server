@@ -17,7 +17,7 @@ echo "== packages"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
     conserver-server conserver-client i2c-tools git tio picocom screen python3-serial \
     python3-fastapi python3-uvicorn python3-websockets python3-jinja2 python3-ldap3 \
-    python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl
+    python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl lldpd
 
 echo "== boot config (UPDI on uart5, software I2C for the ATtiny)"
 CFG=/boot/firmware/config.txt
@@ -95,6 +95,18 @@ install -d -o consoleweb -g consoleweb -m 700 $VAR
     install -o root -g consoleweb -m 640 $ETC/ports.json.new $ETC/ports.json; rm -f $ETC/ports.json.new; }
 [ -e $ETC/snmp.json ] || { printf '{"enabled": false, "v2c_enabled": false, "v3_enabled": false}\n' > $ETC/snmp.json.new
     install -o root -g consoleweb -m 640 $ETC/snmp.json.new $ETC/snmp.json; rm -f $ETC/snmp.json.new; }
+# LLDP on eth0 with the AgentX subagent (LLDP-MIB through snmpd). The helper writes lldp.json and
+# /etc/lldpd.d/console-web.conf and enables+restarts lldpd, or keeps it stopped if LLDP is off.
+printf 'DAEMON_ARGS="-x -I eth0"\n' > /etc/default/lldpd
+[ -e $ETC/lldp.json ] || printf '{"enabled": true, "description": "Console server (48 x RS-232)"}\n' > $ETC/lldp.json
+/usr/local/sbin/console-web-helper lldp-apply < $ETC/lldp.json >/dev/null
+# An snmpd.conf written by an older version lacks the AgentX lines: write it again from the stored
+# settings (the helper keeps the stored community and v3 passwords).
+if grep -qs 'Managed by console-web' /etc/snmp/snmpd.conf && ! grep -qs '^master agentx' /etc/snmp/snmpd.conf; then
+    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); print(json.dumps({k: d[k] for k in ("enabled", "v2c_enabled", "v3_enabled", "sys_name", "location", "contact", "sources", "v3_user") if k in d}))' \
+        $ETC/snmp.json | /usr/local/sbin/console-web-helper snmp-apply >/dev/null \
+        || echo "   snmpd.conf not rewritten; save the SNMP settings once in the web interface"
+fi
 [ -s $ETC/cert.pem ] && [ -s $ETC/key.pem ] || echo '{}' | /usr/local/sbin/console-web-helper cert-selfsigned >/dev/null
 install -m 644 "$WEB/console-web.service" /etc/systemd/system/
 systemctl daemon-reload
