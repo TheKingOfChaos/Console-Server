@@ -1,0 +1,85 @@
+# conserver: one console per RS-232 jack, b<board>p<jack> (see 99-console-server.rules).
+# Default 9600 8N1, no flow control. Change one port with e.g.:  console b1p03 { baud 115200; }
+# Every port is logged to /var/log/conserver/<name>.log all the time.
+
+config * {
+	reinitcheck 1;
+}
+
+default full {
+	rw *;
+}
+
+default * {
+	master localhost;
+	logfile /var/log/conserver/&.log;
+	timestamp 1hab;
+	include full;
+}
+
+default rs232 {
+	type device;
+	baud 9600;
+	parity none;
+	break 1;
+}
+
+# Board 1
+console b1p01 { include rs232; device /dev/rs232/b1p01; }
+console b1p02 { include rs232; device /dev/rs232/b1p02; }
+console b1p03 { include rs232; device /dev/rs232/b1p03; }
+console b1p04 { include rs232; device /dev/rs232/b1p04; }
+console b1p05 { include rs232; device /dev/rs232/b1p05; }
+console b1p06 { include rs232; device /dev/rs232/b1p06; }
+console b1p07 { include rs232; device /dev/rs232/b1p07; }
+console b1p08 { include rs232; device /dev/rs232/b1p08; }
+console b1p09 { include rs232; device /dev/rs232/b1p09; }
+console b1p10 { include rs232; device /dev/rs232/b1p10; }
+console b1p11 { include rs232; device /dev/rs232/b1p11; }
+console b1p12 { include rs232; device /dev/rs232/b1p12; }
+console b1p13 { include rs232; device /dev/rs232/b1p13; }
+console b1p14 { include rs232; device /dev/rs232/b1p14; }
+console b1p15 { include rs232; device /dev/rs232/b1p15; }
+console b1p16 { include rs232; device /dev/rs232/b1p16; }
+
+# Board 2
+console b2p01 { include rs232; device /dev/rs232/b2p01; }
+console b2p02 { include rs232; device /dev/rs232/b2p02; }
+console b2p03 { include rs232; device /dev/rs232/b2p03; }
+console b2p04 { include rs232; device /dev/rs232/b2p04; }
+console b2p05 { include rs232; device /dev/rs232/b2p05; }
+console b2p06 { include rs232; device /dev/rs232/b2p06; }
+console b2p07 { include rs232; device /dev/rs232/b2p07; }
+console b2p08 { include rs232; device /dev/rs232/b2p08; }
+console b2p09 { include rs232; device /dev/rs232/b2p09; }
+console b2p10 { include rs232; device /dev/rs232/b2p10; }
+console b2p11 { include rs232; device /dev/rs232/b2p11; }
+console b2p12 { include rs232; device /dev/rs232/b2p12; }
+console b2p13 { include rs232; device /dev/rs232/b2p13; }
+console b2p14 { include rs232; device /dev/rs232/b2p14; }
+console b2p15 { include rs232; device /dev/rs232/b2p15; }
+console b2p16 { include rs232; device /dev/rs232/b2p16; }
+
+# Board 3
+console b3p01 { include rs232; device /dev/rs232/b3p01; }
+console b3p02 { include rs232; device /dev/rs232/b3p02; }
+console b3p03 { include rs232; device /dev/rs232/b3p03; }
+console b3p04 { include rs232; device /dev/rs232/b3p04; }
+console b3p05 { include rs232; device /dev/rs232/b3p05; }
+console b3p06 { include rs232; device /dev/rs232/b3p06; }
+console b3p07 { include rs232; device /dev/rs232/b3p07; }
+console b3p08 { include rs232; device /dev/rs232/b3p08; }
+console b3p09 { include rs232; device /dev/rs232/b3p09; }
+console b3p10 { include rs232; device /dev/rs232/b3p10; }
+console b3p11 { include rs232; device /dev/rs232/b3p11; }
+console b3p12 { include rs232; device /dev/rs232/b3p12; }
+console b3p13 { include rs232; device /dev/rs232/b3p13; }
+console b3p14 { include rs232; device /dev/rs232/b3p14; }
+console b3p15 { include rs232; device /dev/rs232/b3p15; }
+console b3p16 { include rs232; device /dev/rs232/b3p16; }
+
+# Only local users (log in to the Pi over SSH, then run `console`). SSH is the gate,
+# so localhost is trusted and needs no conserver password.
+access * {
+	trusted 127.0.0.1;
+}

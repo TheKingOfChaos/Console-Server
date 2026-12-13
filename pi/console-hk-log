@@ -1,0 +1,17 @@
+#!/bin/sh
+# Log every housekeeping MCU (board 1-3 at 0x30-0x32) to the journal, one block per board.
+# Board 1 must answer; boards 2 and 3 are skipped quietly when they are not chained.
+# Run by console-hk.timer. Read the log with:  journalctl -t console-hk
+rc=0
+for a in 0x30 0x31 0x32; do
+    if out=$(/usr/local/bin/hk-status "$a" 2>&1); then
+        printf '%s\n' "$out"
+        # Warn on the live status and the alert latch only (the mask and status2 are informational).
+        st=$(printf '%s\n' "$out" | sed -n 's/^ *status: \(.*\) *alert mask:.*/\1/p')
+        case "$st" in *[A-Z]*) echo "<4>board at $a: $st";; esac
+    elif [ "$a" = 0x30 ]; then
+        echo "<3>$out"
+        rc=1
+    fi
+done
+exit $rc

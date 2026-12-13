@@ -1,0 +1,11 @@
+[Unit]
+Description=Console Server: log housekeeping MCU readings (24V / 5V / 3.3V)
+After=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+User=nobody
+SupplementaryGroups=i2c
+SyslogIdentifier=console-hk
+SyslogLevelPrefix=yes
+ExecStart=/usr/local/bin/console-hk-log
