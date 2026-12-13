@@ -34,6 +34,18 @@ class Settings:
         return self.etc_dir / "ports.json"
 
     @property
+    def snmp_secret(self) -> Path:
+        return self.etc_dir / "snmp.secret"
+
+    @property
+    def snmp_json(self) -> Path:
+        return self.etc_dir / "snmp.json"
+
+    @property
+    def snmp_conf(self) -> Path:
+        return self.root / "etc/snmp/snmpd.conf.d/console-web.conf"
+
+    @property
     def cert_file(self) -> Path:
         return self.etc_dir / "cert.pem"
 

@@ -1,0 +1,66 @@
+import re
+from pathlib import Path
+
+import pytest
+
+from console_web import render
+
+REPO_CF = Path(__file__).resolve().parents[2] / "conserver.cf"
+
+
+def console_lines(text):
+    return [l for l in text.splitlines() if l.startswith("console ")]
+
+
+def test_conserver_cf_defaults_match_repo():
+    out = render.conserver_cf({})
+    repo = REPO_CF.read_text(encoding="utf-8")
+    assert console_lines(out) == console_lines(repo)
+    assert len(console_lines(out)) == 48
+    for needle in ["master localhost;", "trusted 127.0.0.1;", "default rs232 {", "reinitcheck 1;"]:
+        assert needle in out
+    assert out == repo
+
+
+def test_conserver_cf_label_and_baud():
+    out = render.conserver_cf({"b1p03": {"label": "Core sw", "baud": 115200},
+                               "b2p01": {"label": "", "baud": 9600}})
+    assert "# Core sw\nconsole b1p03 { include rs232; baud 115200; device /dev/rs232/b1p03; }" in out
+    assert "console b2p01 { include rs232; device /dev/rs232/b2p01; }" in out
+    with pytest.raises(ValueError):
+        render.conserver_cf({"b9p01": {"label": "", "baud": 9600}})
+    with pytest.raises(ValueError):
+        render.conserver_cf({"b1p01": {"label": "x\n}", "baud": 9600}})
+
+
+def cfg(**kw):
+    base = dict(enabled=True, sys_name="console", location="Rack 1", contact="ops",
+                community="", sources=[], v3_user="", v3_auth_pass="", v3_priv_pass="")
+    base.update(kw)
+    return render.SnmpConfig(**base)
+
+
+def test_snmpd_conf_v2c_and_v3():
+    out = render.snmpd_conf(cfg(community="readonly-1", sources=["10.0.0.0/24", "192.168.1.5"],
+                                v3_user="monitor", v3_auth_pass="authpass123", v3_priv_pass="privpass123"))
+    assert "rocommunity readonly-1 10.0.0.0/24" in out
+    assert "rocommunity readonly-1 192.168.1.5/32" in out
+    assert 'createUser monitor SHA "authpass123" AES "privpass123"' in out
+    assert "rouser monitor authPriv" in out
+    assert "sysLocation Rack 1" in out
+    assert "\r" not in out
+
+
+def test_snmpd_conf_v2c_only():
+    out = render.snmpd_conf(cfg(community="readonly-1", sources=["10.0.0.0/24"]))
+    assert "rouser" not in out and "createUser" not in out
+
+
+def test_hosts_replaces_only_127_0_1_1():
+    old = "127.0.0.1\tlocalhost\n127.0.1.1\toldname\n::1\tlocalhost\n"
+    new = render.hosts_file(old, "newname")
+    assert new == "127.0.0.1\tlocalhost\n127.0.1.1\tnewname\n::1\tlocalhost\n"
+    added = render.hosts_file("127.0.0.1\tlocalhost\n", "n1")
+    assert added.endswith("127.0.1.1\tn1\n") and "127.0.0.1\tlocalhost" in added
+    with pytest.raises(ValueError):
+        render.hosts_file(old, "bad name")

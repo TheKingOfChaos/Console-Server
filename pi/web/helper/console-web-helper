@@ -1,0 +1,400 @@
+#!/usr/bin/python3
+"""console-web-helper: the only privileged path of the web UI.
+
+Run as root via `sudo -n console-web-helper <verb>` with a JSON object on stdin.
+Exit 0: JSON object on stdout.  Exit 2: bad verb/payload, nothing changed.
+Exit 1: a system command failed.  Messages are one line on stderr and never
+contain secrets.  Every payload is treated as hostile and re-validated.
+"""
+import ipaddress
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+try:
+    import console_web  # noqa: F401
+except ImportError:
+    sys.path.insert(0, "/opt/console-web")
+
+from console_web import render, validate  # noqa: E402
+from console_web.config import get_settings  # noqa: E402
+
+CON_NAME = "Wired connection 1"
+IFACE = "eth0"
+NM = "org.freedesktop.NetworkManager"
+NM_PATH = "/org/freedesktop/NetworkManager"
+MAX_STDIN = 256 * 1024
+MAX_PEM = 64 * 1024
+GROUP = "consoleweb"
+
+_DEVICE_RE = re.compile(r'o "(/org/freedesktop/NetworkManager/Devices/\d+)"')
+_CHECKPOINT_RE = re.compile(r'o "(/org/freedesktop/NetworkManager/Checkpoint/\d+)"')
+_CHECKPOINT_PATH = re.compile(r"/org/freedesktop/NetworkManager/Checkpoint/\d+")
+
+
+class HelperError(Exception):
+    """A system command failed (exit 1)."""
+
+
+# ---------------------------------------------------------------- plumbing
+
+def run(argv, input=None):
+    try:
+        return subprocess.run(argv, input=input, capture_output=True, text=True,
+                              check=True, timeout=60)
+    except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
+        raise HelperError("command failed: " + " ".join(argv[:2])) from None
+
+
+def _chown(path, group):
+    """root:<group>; skipped when not root or the group does not exist (tests)."""
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        return
+    try:
+        import grp
+        grp.getgrnam(group)
+    except (ImportError, KeyError):
+        return
+    shutil.chown(path, "root", group)
+
+
+def write_atomic(path, data, mode, group=None):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.chmod(tmp, mode)
+        if group:
+            _chown(tmp, group)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _payload_keys(p, allowed):
+    extra = set(p) - set(allowed)
+    if extra:
+        raise ValueError("unexpected field in payload")
+
+
+# ---------------------------------------------------------------- verbs
+
+def verb_set_hostname(p):
+    _payload_keys(p, {"hostname"})
+    host = validate.hostname(p.get("hostname"))
+    settings = get_settings()
+    hosts = settings.root / "etc/hosts"
+    old = hosts.read_text(encoding="utf-8") if hosts.exists() else ""
+    new = render.hosts_file(old, host)
+    run(["hostnamectl", "set-hostname", host])
+    write_atomic(hosts, new, 0o644)
+    return {"hostname": host}
+
+
+def _current_ips():
+    out = run(["nmcli", "-t", "-f", "IP4.ADDRESS", "device", "show", IFACE]).stdout
+    ips = []
+    for line in out.splitlines():
+        key, _, val = line.partition(":")
+        if key.startswith("IP4.ADDRESS") and val:
+            try:
+                ips.append(str(ipaddress.IPv4Interface(val).ip))
+            except ValueError:
+                continue
+    return ips
+
+
+def generate_cert(settings, extra_ips=()):
+    try:
+        host = validate.hostname(socket.gethostname().split(".")[0])
+    except ValueError:
+        host = "console"
+    ips = []
+    for ip in list(_current_ips()) + [str(i) for i in extra_ips]:
+        if ip not in ips:
+            ips.append(ip)
+    san = f"DNS:{host},DNS:{host}.local" + "".join(f",IP:{ip}" for ip in ips)
+    settings.etc_dir.mkdir(parents=True, exist_ok=True)
+    tmpdir = Path(tempfile.mkdtemp(dir=settings.etc_dir, prefix=".cert."))
+    try:
+        key_t, cert_t = tmpdir / "key.pem", tmpdir / "cert.pem"
+        run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
+             "-days", "3650", "-nodes", "-subj", f"/CN={host}", "-addext", f"subjectAltName={san}",
+             "-keyout", str(key_t), "-out", str(cert_t)])
+        write_atomic(settings.key_file, key_t.read_bytes(), 0o640, GROUP)
+        write_atomic(settings.cert_file, cert_t.read_bytes(), 0o644)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def verb_cert_selfsigned(p):
+    _payload_keys(p, set())
+    settings = get_settings()
+    generate_cert(settings)
+    (settings.etc_dir / "cert.uploaded").unlink(missing_ok=True)
+    return {"restart_needed": True}
+
+
+def _pem(s, what, marker):
+    if not isinstance(s, str) or not s.isascii() or "\0" in s:
+        raise ValueError(f"{what} is not valid PEM")
+    if len(s.encode()) > MAX_PEM:
+        raise ValueError(f"{what} is too large (max 64 KiB)")
+    s = s.strip()
+    if not s.startswith(f"-----BEGIN {marker}-----") or f"-----END {marker}-----" not in s:
+        raise ValueError(f"{what} is not valid PEM")
+    return s + "\n"
+
+
+def verb_cert_install(p):
+    _payload_keys(p, {"cert_pem", "key_pem"})
+    cert = _pem(p.get("cert_pem"), "Certificate", "CERTIFICATE")
+    kp = p.get("key_pem")
+    if not isinstance(kp, str) or not re.match(r"\s*-----BEGIN ([A-Z0-9 ]*)PRIVATE KEY-----", kp):
+        raise ValueError("Private key is not valid PEM")
+    m = re.match(r"\s*-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----", kp)
+    key = _pem(kp, "Private key", m.group(1))
+    pub_cert = run(["openssl", "x509", "-noout", "-pubkey"], input=cert).stdout
+    pub_key = run(["openssl", "pkey", "-pubout"], input=key).stdout
+    if not pub_cert.strip() or pub_cert.strip() != pub_key.strip():
+        raise ValueError("The certificate and private key do not match")
+    settings = get_settings()
+    write_atomic(settings.key_file, key, 0o640, GROUP)
+    write_atomic(settings.cert_file, cert, 0o644)
+    write_atomic(settings.etc_dir / "cert.uploaded", "", 0o644)
+    return {"restart_needed": True}
+
+
+def verb_ldap_secret(p):
+    _payload_keys(p, {"secret"})
+    s = p.get("secret")
+    if not isinstance(s, str) or not 1 <= len(s) <= 256 or any(c in s for c in "\n\r\0"):
+        raise ValueError("Secret must be 1-256 characters without line breaks")
+    write_atomic(get_settings().ldap_secret, s, 0o640, GROUP)
+    return {}
+
+
+def verb_conserver_apply(p):
+    _payload_keys(p, {"ports"})
+    ports = p.get("ports")
+    if not isinstance(ports, dict):
+        raise ValueError("ports must be an object")
+    clean = {}
+    for name, v in ports.items():
+        if not isinstance(v, dict):
+            raise ValueError("port settings must be an object")
+        _payload_keys(v, {"label", "baud"})
+        clean[validate.port_name(name)] = {"label": validate.label(v.get("label", "")),
+                                           "baud": validate.baud(v.get("baud", 9600))}
+    cf = render.conserver_cf(clean)
+    settings = get_settings()
+    write_atomic(settings.ports_json, json.dumps(clean, indent=2, sort_keys=True) + "\n", 0o644)
+    write_atomic(settings.root / "etc/conserver/conserver.cf", cf, 0o644)
+    run(["systemctl", "reload", "conserver-server"])
+    return {"ports": len(clean)}
+
+
+def _load_json(path):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def verb_snmp_apply(p):
+    fields = {"enabled", "sys_name", "location", "contact", "community", "sources",
+              "v3_user", "v3_auth_pass", "v3_priv_pass"}
+    _payload_keys(p, fields)
+    settings = get_settings()
+    stored = _load_json(settings.snmp_secret)
+    sources = p.get("sources", [])
+    if not isinstance(sources, list):
+        raise ValueError("sources must be a list")
+    enabled = p.get("enabled", False)
+    if not isinstance(enabled, bool):
+        raise ValueError("enabled must be true or false")
+    secrets = {}
+    for key in ("community", "v3_auth_pass", "v3_priv_pass"):
+        new = p.get(key) or ""
+        if not isinstance(new, str):
+            raise ValueError(f"{key} must be text")
+        secrets[key] = new or stored.get(key, "") or ""
+    cfg = render.SnmpConfig(
+        enabled=enabled,
+        sys_name=validate.snmp_text(p.get("sys_name", "")),
+        location=validate.snmp_text(p.get("location", "")),
+        contact=validate.snmp_text(p.get("contact", "")),
+        community=validate.community(secrets["community"]) if secrets["community"] else "",
+        sources=[str(validate.source_net(s)) for s in sources],
+        v3_user=validate.snmp_v3_user(p["v3_user"]) if p.get("v3_user") else "",
+        v3_auth_pass=secrets["v3_auth_pass"], v3_priv_pass=secrets["v3_priv_pass"])
+    if cfg.v3_user:
+        validate.snmp_v3_pass(cfg.v3_auth_pass)
+        validate.snmp_v3_pass(cfg.v3_priv_pass)
+    if enabled:
+        if cfg.community and not cfg.sources:
+            raise ValueError("Add at least one allowed source network for the community")
+        if not cfg.community and not cfg.v3_user:
+            raise ValueError("Set a community or an SNMPv3 user")
+    conf = render.snmpd_conf(cfg) if enabled else None
+    write_atomic(settings.snmp_secret, json.dumps(secrets), 0o600)
+    if enabled:
+        write_atomic(settings.snmp_conf, conf, 0o600)
+        run(["systemctl", "enable", "snmpd"])
+        run(["systemctl", "restart", "snmpd"])
+    else:
+        settings.snmp_conf.unlink(missing_ok=True)
+        run(["systemctl", "disable", "--now", "snmpd"])
+    return {"enabled": enabled}
+
+
+def _busctl(*args):
+    return run(["busctl", "call", NM, NM_PATH, NM, *args]).stdout.strip()
+
+
+def _rollback(checkpoint):
+    try:
+        _busctl("CheckpointRollback", "o", checkpoint)
+    except HelperError:
+        pass
+
+
+def verb_net_apply(p):
+    _payload_keys(p, {"method", "address", "gateway", "dns", "rollback"})
+    method = p.get("method")
+    if method not in ("dhcp", "manual"):
+        raise ValueError("method must be dhcp or manual")
+    rollback = validate.rollback_seconds(p.get("rollback", 120))
+    mod = ["nmcli", "con", "mod", CON_NAME]
+    new_ips = []
+    if method == "manual":
+        iface = validate.ipv4_cidr(p.get("address"))
+        gw = p.get("gateway")
+        if gw:
+            gw = validate.ipv4(gw)
+            if gw not in iface.network:
+                raise ValueError("Gateway is not inside the address network")
+        dns = validate.dns_list(p.get("dns") or [])
+        new_ips = [iface.ip]
+        mod += ["ipv4.method", "manual", "ipv4.addresses", str(iface),
+                "ipv4.gateway", str(gw) if gw else "",
+                "ipv4.dns", ",".join(map(str, dns))]
+    else:
+        mod += ["ipv4.method", "auto", "ipv4.addresses", "", "ipv4.gateway", "", "ipv4.dns", ""]
+    settings = get_settings()
+    if not (settings.etc_dir / "cert.uploaded").exists():
+        generate_cert(settings, new_ips)
+    m = _DEVICE_RE.fullmatch(_busctl("GetDeviceByIpIface", "s", IFACE))
+    if not m:
+        raise HelperError("unexpected NetworkManager reply")
+    out = _busctl("CheckpointCreate", "aouu", "1", m.group(1), str(rollback), "0")
+    m = _CHECKPOINT_RE.fullmatch(out)
+    if not m:
+        raise HelperError("unexpected NetworkManager reply")
+    checkpoint = m.group(1)
+    expires = int(time.time()) + rollback
+    try:
+        run(mod)
+        subprocess.Popen(["nmcli", "con", "up", CON_NAME], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+    except (HelperError, OSError):
+        _rollback(checkpoint)
+        raise HelperError("network change failed and was rolled back") from None
+    return {"checkpoint": checkpoint, "expires": expires}
+
+
+def verb_net_confirm(p):
+    _payload_keys(p, {"checkpoint"})
+    cp = p.get("checkpoint")
+    if not isinstance(cp, str) or not _CHECKPOINT_PATH.fullmatch(cp):
+        raise ValueError("invalid checkpoint")
+    _busctl("CheckpointDestroy", "o", cp)
+    return {}
+
+
+def verb_net_status(p):
+    _payload_keys(p, set())
+    settings = get_settings()
+    method = run(["nmcli", "-t", "-g", "ipv4.method", "con", "show", CON_NAME]).stdout.strip()
+    out = run(["nmcli", "-t", "-f", "GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS",
+               "device", "show", IFACE]).stdout
+    res = {"method": "dhcp" if method == "auto" else method, "address": "", "gateway": "",
+           "dns": [], "mac": "", "speed": None}
+    for line in out.splitlines():
+        key, _, val = line.partition(":")
+        val = val.replace("\\:", ":")
+        if key == "GENERAL.HWADDR":
+            res["mac"] = val.lower()
+        elif key.startswith("IP4.ADDRESS") and not res["address"]:
+            res["address"] = val
+        elif key == "IP4.GATEWAY" and val != "--":
+            res["gateway"] = val
+        elif key.startswith("IP4.DNS") and val:
+            res["dns"].append(val)
+    try:
+        res["speed"] = int((settings.root / f"sys/class/net/{IFACE}/speed").read_text().strip())
+    except (OSError, ValueError):
+        pass
+    return res
+
+
+VERBS = {
+    "set-hostname": verb_set_hostname,
+    "net-apply": verb_net_apply,
+    "net-confirm": verb_net_confirm,
+    "net-status": verb_net_status,
+    "snmp-apply": verb_snmp_apply,
+    "conserver-apply": verb_conserver_apply,
+    "cert-selfsigned": verb_cert_selfsigned,
+    "cert-install": verb_cert_install,
+    "ldap-secret": verb_ldap_secret,
+}
+
+
+def main(argv):
+    if len(argv) != 2 or argv[1] not in VERBS:
+        print("usage: console-web-helper <verb>  (unknown verb)", file=sys.stderr)
+        return 2
+    try:
+        raw = sys.stdin.read(MAX_STDIN + 1)
+        if len(raw) > MAX_STDIN:
+            raise ValueError("payload too large")
+        payload = json.loads(raw or "{}")
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be a JSON object")
+        result = VERBS[argv[1]](payload)
+    except HelperError as e:
+        print(str(e).splitlines()[0] if str(e) else "failed", file=sys.stderr)
+        return 1
+    except (ValueError, TypeError, KeyError, AttributeError) as e:
+        msg = str(e).splitlines()[0] if str(e) else "bad payload"
+        print(msg, file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"file error: {type(e).__name__}", file=sys.stderr)
+        return 1
+    json.dump(result, sys.stdout)
+    sys.stdout.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
