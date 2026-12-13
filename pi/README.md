@@ -138,6 +138,10 @@ snmpwalk -v2c -c <community> <pi> 1.0.8802.1.1.2.1.4
 With SNMP disabled in the web interface, snmpd is stopped and lldpd runs without `-x` (so it does
 not log a failed AgentX connect every 15 s): it keeps announcing to the switch, but LibreNMS sees no
 LLDP-MIB until SNMP is enabled again. lldpd advertises only the Station capability.
+Saving SNMP settings restarts lldpd when the LLDP-related settings change (the device description,
+or SNMP on/off, which switches `-x`); the switch then briefly loses the neighbour until lldpd's next
+frame. A community or source-network change alone does not restart lldpd. If lldpd cannot be
+updated, SNMP is still saved and the page shows a warning.
 
 **Locked out?** SSH in and run
 

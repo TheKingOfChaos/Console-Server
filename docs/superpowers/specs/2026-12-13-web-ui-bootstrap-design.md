@@ -64,6 +64,8 @@ The team runs LibreNMS, which discovers neighbours through LLDP-MIB over SNMP.
 **Announce:**
 - Install `lldpd` (Debian 1.0.18). It is enabled by default.
 - It announces the hostname and the management IP of eth0, so switches list the console server as a neighbour.
+  - The generated lldpd conf pins the management address to eth0 (`configure system ip management pattern eth0`: eth0's first IPv4 and first IPv6), so a wlan0 or USB-Ethernet address is never advertised.
+  - It advertises the Station capability only (`configure system capabilities enabled station`).
 - It runs on eth0 only. The USB serial adapters never take part.
 
 **Show the neighbour:**
@@ -74,19 +76,20 @@ The team runs LibreNMS, which discovers neighbours through LLDP-MIB over SNMP.
 
 **Settings (Admin):**
 - An LLDP section with an Enabled switch and a System description text field.
-  - The default description is "Console server (48 x RS-232)".
+  - The description field defaults to empty, which gives the automatic text (see Device identity below).
   - The description uses the same safe-text validation as the SNMP fields.
 - Saving goes through a new helper verb `lldp-apply`. It writes `/etc/console-web/lldp.json` and `/etc/lldpd.d/console-web.conf`, then enables and restarts `lldpd`, or disables and stops it.
 - Each change is written to the audit log.
 
 **SNMP for LibreNMS:**
-- lldpd runs with its AgentX subagent (`-x`).
+- lldpd runs with its AgentX subagent (`-x`) only while SNMP is enabled. The helper renders `/etc/default/lldpd` (`DAEMON_ARGS="-x -I eth0"` or `"-I eth0"`) from the SNMP state whenever snmp-apply, lldp-apply or identity-refresh runs. With snmpd stopped, `-x` would only log a failed AgentX connect every 15 s.
+- snmp-apply re-renders the lldpd conf (the description) and `/etc/default/lldpd` (`-x`). It restarts an enabled lldpd only if one of those files changed, so a community or source-network change does not make the switch lose the neighbour. The lldpd step is best-effort: the SNMP change is applied and audited as `snmp_changed`, and an lldpd problem is reported as a separate warning (`lldp_warning`) on the page and in the audit line.
 - The generated snmpd.conf gets `master agentx` and an AgentX socket that the `_lldpd` user can reach.
 - LLDP-MIB (1.0.8802.1.1.2) then answers on the existing SNMP community and v3 user, and LibreNMS discovers the neighbour.
-- If SNMP is disabled in the web interface, lldpd keeps running and announcing; only the MIB is unreachable.
+- If SNMP is disabled in the web interface, lldpd keeps running and announcing (without `-x`); only the MIB is unreachable.
 
 **Device identity (added at the user's request: LibreNMS must not show the device as a Raspberry Pi):**
-- **Device description field:** the SNMP settings get an Admin-editable field. The default is `Console server (48 x RS-232)`, and it uses the safe-text validation.
+- **Device description field:** the SNMP settings get an Admin-editable field. It defaults to empty, which gives the automatic description below, and it uses the safe-text validation.
   - The generated snmpd.conf sets `sysDescr` to it.
   - lldpd's system description comes from the same field. There is one field, not two, and the LLDP section shows it read-only with a pointer to SNMP.
 - **LLDP hardware details:** lldpd must not send any Raspberry Pi identity in LLDP or LLDP-MED. Check `lldpcli show chassis details` and the inventory TLVs. Override them with `configure inventory ...` (manufacturer empty or neutral, model "Console server"), or stop sending the inventory.
