@@ -34,14 +34,14 @@ def test_conserver_cf_label_and_baud():
 
 
 def cfg(**kw):
-    base = dict(enabled=True, sys_name="console", location="Rack 1", contact="ops",
+    base = dict(enabled=True, v2c_enabled=False, v3_enabled=False, sys_name="console", location="Rack 1", contact="ops",
                 community="", sources=[], v3_user="", v3_auth_pass="", v3_priv_pass="")
     base.update(kw)
     return render.SnmpConfig(**base)
 
 
 def test_snmpd_conf_v2c_and_v3():
-    out = render.snmpd_conf(cfg(community="readonly-1", sources=["10.0.0.0/24", "192.168.1.5"],
+    out = render.snmpd_conf(cfg(v2c_enabled=True, v3_enabled=True, community="readonly-1", sources=["10.0.0.0/24", "192.168.1.5"],
                                 v3_user="monitor", v3_auth_pass="authpass123", v3_priv_pass="privpass123"))
     assert "rocommunity readonly-1 10.0.0.0/24" in out
     assert "rocommunity readonly-1 192.168.1.5/32" in out
@@ -52,7 +52,7 @@ def test_snmpd_conf_v2c_and_v3():
 
 
 def test_snmpd_conf_v2c_only():
-    out = render.snmpd_conf(cfg(community="readonly-1", sources=["10.0.0.0/24"]))
+    out = render.snmpd_conf(cfg(v2c_enabled=True, community="readonly-1", sources=["10.0.0.0/24"]))
     assert "rouser" not in out and "createUser" not in out
 
 
@@ -64,3 +64,17 @@ def test_hosts_replaces_only_127_0_1_1():
     assert added.endswith("127.0.1.1\tn1\n") and "127.0.0.1\tlocalhost" in added
     with pytest.raises(ValueError):
         render.hosts_file(old, "bad name")
+
+
+def test_snmpd_conf_is_complete_and_has_no_defaults():
+    out = render.snmpd_conf(cfg(v2c_enabled=True, community="readonly-1", sources=["10.0.0.0/24"]))
+    assert "public" not in out and "includeDir" not in out and "-V" not in out
+    assert "agentaddress udp:161,udp6:161" in out
+
+
+def test_snmpd_conf_flags_and_disabled():
+    out = render.snmpd_conf(cfg(community="readonly-1", sources=["10.0.0.0/24"],
+                                v3_user="mon", v3_auth_pass="authpass123", v3_priv_pass="privpass123"))
+    assert "rocommunity" not in out and "createUser" not in out
+    off = render.snmpd_conf(cfg(enabled=False, v2c_enabled=True, community="readonly-1", sources=["10.0.0.0/24"]))
+    assert "rocommunity" not in off and "agentaddress 127.0.0.1" in off

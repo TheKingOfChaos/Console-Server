@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 -I
 """console-web-helper: the only privileged path of the web UI.
 
 Run as root via `sudo -n console-web-helper <verb>` with a JSON object on stdin.
@@ -10,8 +10,10 @@ import ipaddress
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -24,7 +26,7 @@ except ImportError:
     sys.path.insert(0, "/opt/console-web")
 
 from console_web import render, validate  # noqa: E402
-from console_web.config import get_settings  # noqa: E402
+from console_web.config import Settings, get_settings  # noqa: E402
 
 CON_NAME = "Wired connection 1"
 IFACE = "eth0"
@@ -33,6 +35,8 @@ NM_PATH = "/org/freedesktop/NetworkManager"
 MAX_STDIN = 256 * 1024
 MAX_PEM = 64 * 1024
 GROUP = "consoleweb"
+CMD_TIMEOUT = 20
+_state = {"changed": False}
 
 _DEVICE_RE = re.compile(r'o "(/org/freedesktop/NetworkManager/Devices/\d+)"')
 _CHECKPOINT_RE = re.compile(r'o "(/org/freedesktop/NetworkManager/Checkpoint/\d+)"')
@@ -45,39 +49,68 @@ class HelperError(Exception):
 
 # ---------------------------------------------------------------- plumbing
 
-def run(argv, input=None):
+def run(argv, input=None, read_only=False):
+    if not read_only:
+        _state["changed"] = True
     try:
         return subprocess.run(argv, input=input, capture_output=True, text=True,
-                              check=True, timeout=60)
+                              check=True, timeout=CMD_TIMEOUT)
     except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
         raise HelperError("command failed: " + " ".join(argv[:2])) from None
 
 
-def _chown(path, group):
-    """root:<group>; skipped when not root or the group does not exist (tests)."""
-    if not hasattr(os, "geteuid") or os.geteuid() != 0:
-        return
+def _is_root():
+    return hasattr(os, "geteuid") and os.geteuid() == 0
+
+
+def _settings():
+    """As root the paths are fixed; CONSOLE_WEB_ROOT is only honoured unprivileged (tests)."""
+    if _is_root():
+        return Settings(root=Path("/"))
+    return get_settings()
+
+
+def _group_gid(group):
     try:
         import grp
-        grp.getgrnam(group)
+        return grp.getgrnam(group).gr_gid
     except (ImportError, KeyError):
-        return
-    shutil.chown(path, "root", group)
+        return None
 
 
-def write_atomic(path, data, mode, group=None):
+def _is_symlink(path):
+    return os.path.islink(path)
+
+
+def write_atomic(path, data, mode, group=None, owner=None):
+    """Write via an O_EXCL|O_NOFOLLOW random temp file; chmod/chown on the descriptor
+    (never by path), fsync, rename, fsync the directory. Refuses a symlink target."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    if _is_symlink(path):
+        raise HelperError("refusing to write through a symlink: " + path.name)
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
     if isinstance(data, str):
         data = data.encode("utf-8")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_BINARY", 0)
+    fd = os.open(tmp, flags, 0o600)
+    _state["changed"] = True
     try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-        os.chmod(tmp, mode)
-        if group:
-            _chown(tmp, group)
+        try:
+            fchmod = getattr(os, "fchmod", None)
+            if fchmod:
+                fchmod(fd, mode)
+            if _is_root():
+                uid, gid = (owner if owner else (0, _group_gid(group) if group else None)) or (0, None)
+                if gid is not None and hasattr(os, "fchown"):
+                    os.fchown(fd, uid, gid)
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -85,6 +118,28 @@ def write_atomic(path, data, mode, group=None):
         except OSError:
             pass
         raise
+    try:
+        dfd = os.open(path.parent, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(dfd)
+    except OSError:
+        pass
+    finally:
+        os.close(dfd)
+
+
+def _read_nofollow(path):
+    """File text, or None if missing/unreadable/a symlink."""
+    if _is_symlink(path):
+        return None
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as f:
+        return f.read().decode("utf-8", "replace")
 
 
 def _payload_keys(p, allowed):
@@ -98,9 +153,9 @@ def _payload_keys(p, allowed):
 def verb_set_hostname(p):
     _payload_keys(p, {"hostname"})
     host = validate.hostname(p.get("hostname"))
-    settings = get_settings()
+    settings = _settings()
     hosts = settings.root / "etc/hosts"
-    old = hosts.read_text(encoding="utf-8") if hosts.exists() else ""
+    old = _read_nofollow(hosts) or ""
     new = render.hosts_file(old, host)
     run(["hostnamectl", "set-hostname", host])
     write_atomic(hosts, new, 0o644)
@@ -108,7 +163,7 @@ def verb_set_hostname(p):
 
 
 def _current_ips():
-    out = run(["nmcli", "-t", "-f", "IP4.ADDRESS", "device", "show", IFACE]).stdout
+    out = run(["nmcli", "-t", "-f", "IP4.ADDRESS", "device", "show", IFACE], read_only=True).stdout
     ips = []
     for line in out.splitlines():
         key, _, val = line.partition(":")
@@ -130,8 +185,7 @@ def generate_cert(settings, extra_ips=()):
         if ip not in ips:
             ips.append(ip)
     san = f"DNS:{host},DNS:{host}.local" + "".join(f",IP:{ip}" for ip in ips)
-    settings.etc_dir.mkdir(parents=True, exist_ok=True)
-    tmpdir = Path(tempfile.mkdtemp(dir=settings.etc_dir, prefix=".cert."))
+    tmpdir = Path(tempfile.mkdtemp(prefix="console-web-cert."))  # 0700, random, outside etc_dir
     try:
         key_t, cert_t = tmpdir / "key.pem", tmpdir / "cert.pem"
         run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
@@ -145,7 +199,7 @@ def generate_cert(settings, extra_ips=()):
 
 def verb_cert_selfsigned(p):
     _payload_keys(p, set())
-    settings = get_settings()
+    settings = _settings()
     generate_cert(settings)
     (settings.etc_dir / "cert.uploaded").unlink(missing_ok=True)
     return {"restart_needed": True}
@@ -168,25 +222,91 @@ def verb_cert_install(p):
     kp = p.get("key_pem")
     if not isinstance(kp, str) or not re.match(r"\s*-----BEGIN ([A-Z0-9 ]*)PRIVATE KEY-----", kp):
         raise ValueError("Private key is not valid PEM")
+    if re.match(r"\s*-----BEGIN ENCRYPTED PRIVATE KEY-----", kp) or "ENCRYPTED" in kp.split("-----END")[0]:
+        raise ValueError("encrypted private keys are not supported")
     m = re.match(r"\s*-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----", kp)
     key = _pem(kp, "Private key", m.group(1))
-    pub_cert = run(["openssl", "x509", "-noout", "-pubkey"], input=cert).stdout
-    pub_key = run(["openssl", "pkey", "-pubout"], input=key).stdout
+    pub_cert = run(["openssl", "x509", "-noout", "-pubkey"], input=cert, read_only=True).stdout
+    pub_key = run(["openssl", "pkey", "-pubout", "-passin", "pass:"], input=key, read_only=True).stdout
     if not pub_cert.strip() or pub_cert.strip() != pub_key.strip():
         raise ValueError("The certificate and private key do not match")
-    settings = get_settings()
+    settings = _settings()
     write_atomic(settings.key_file, key, 0o640, GROUP)
     write_atomic(settings.cert_file, cert, 0o644)
     write_atomic(settings.etc_dir / "cert.uploaded", "", 0o644)
     return {"restart_needed": True}
 
 
-def verb_ldap_secret(p):
-    _payload_keys(p, {"secret"})
-    s = p.get("secret")
+_URI_RE = re.compile(r"ldaps?://[A-Za-z0-9._\[\]:-]{1,253}")
+_ATTR_RE = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,63}")
+_LDAP_KEYS = {"enabled", "uris", "security", "verify_cert", "ca_file", "bind_dn", "base_dn",
+              "profile", "user_attr", "group_mode", "group_viewer", "group_operator", "group_admin"}
+_DEFAULT_ATTR = {"ad": "sAMAccountName", "openldap": "uid"}
+
+
+def _bool(v, what):
+    if not isinstance(v, bool):
+        raise ValueError(f"{what} must be true or false")
+    return v
+
+
+def _dn(v, what):
+    if not isinstance(v, str) or len(v) > 512 or any(c in v for c in "\n\r\0"):
+        raise ValueError(f"{what} must be at most 512 characters without line breaks")
+    return v
+
+
+def _secret(s):
     if not isinstance(s, str) or not 1 <= len(s) <= 256 or any(c in s for c in "\n\r\0"):
         raise ValueError("Secret must be 1-256 characters without line breaks")
-    write_atomic(get_settings().ldap_secret, s, 0o640, GROUP)
+    return s
+
+
+def verb_ldap_config(p):
+    _payload_keys(p, {"config", "secret"})
+    c = p.get("config")
+    if not isinstance(c, dict):
+        raise ValueError("config must be an object")
+    _payload_keys(c, _LDAP_KEYS)
+    enabled = _bool(c.get("enabled", False), "enabled")
+    uris = c.get("uris", [])
+    if not isinstance(uris, list) or len(uris) > 4 or enabled and not uris:
+        raise ValueError("uris must be a list of 1-4 ldap:// or ldaps:// URIs")
+    for u in uris:
+        if not isinstance(u, str) or not _URI_RE.fullmatch(u):
+            raise ValueError("uris must be ldap:// or ldaps:// URIs")
+    security = c.get("security", "ldaps")
+    group_mode = c.get("group_mode", "memberof")
+    profile = c.get("profile", "ad")
+    if security not in ("ldaps", "starttls"):
+        raise ValueError("security must be ldaps or starttls")
+    if group_mode not in ("memberof", "groupofnames", "posixgroup"):
+        raise ValueError("invalid group_mode")
+    if profile not in _DEFAULT_ATTR:
+        raise ValueError("profile must be ad or openldap")
+    attr = c.get("user_attr") or _DEFAULT_ATTR[profile]
+    if not isinstance(attr, str) or not _ATTR_RE.fullmatch(attr):
+        raise ValueError("invalid user_attr")
+    ca = c.get("ca_file")
+    ca_pem = None if ca is None else _pem(ca, "CA certificate", "CERTIFICATE")
+    secret = p.get("secret")
+    secret = _secret(secret) if secret else None
+    settings = _settings()
+    cfg = {"enabled": enabled, "uris": list(uris), "security": security,
+           "verify_cert": _bool(c.get("verify_cert", True), "verify_cert"),
+           "ca_file": str(settings.ldap_ca) if ca_pem else None,
+           "bind_dn": _dn(c.get("bind_dn", ""), "bind_dn"), "base_dn": _dn(c.get("base_dn", ""), "base_dn"),
+           "profile": profile, "user_attr": attr, "group_mode": group_mode,
+           "group_viewer": _dn(c.get("group_viewer", ""), "group_viewer"),
+           "group_operator": _dn(c.get("group_operator", ""), "group_operator"),
+           "group_admin": _dn(c.get("group_admin", ""), "group_admin")}
+    if ca_pem:
+        write_atomic(settings.ldap_ca, ca_pem, 0o644)
+    else:
+        settings.ldap_ca.unlink(missing_ok=True)
+    if secret:
+        write_atomic(settings.ldap_secret, secret, 0o640, GROUP)
+    write_atomic(settings.ldap_json, json.dumps(cfg, indent=2) + "\n", 0o640, GROUP)
     return {}
 
 
@@ -203,7 +323,7 @@ def verb_conserver_apply(p):
         clean[validate.port_name(name)] = {"label": validate.label(v.get("label", "")),
                                            "baud": validate.baud(v.get("baud", 9600))}
     cf = render.conserver_cf(clean)
-    settings = get_settings()
+    settings = _settings()
     write_atomic(settings.ports_json, json.dumps(clean, indent=2, sort_keys=True) + "\n", 0o644)
     write_atomic(settings.root / "etc/conserver/conserver.cf", cf, 0o644)
     run(["systemctl", "reload", "conserver-server"])
@@ -212,61 +332,101 @@ def verb_conserver_apply(p):
 
 def _load_json(path):
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = json.loads(_read_nofollow(path) or "")
         return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
+    except ValueError:
         return {}
 
 
+def _usm_names(name):
+    return {name, f'"{name}"', "0x" + name.encode().hex()}
+
+
+def strip_usm_users(text, names):
+    """Drop persisted usmUser lines whose name/secName is one of `names` (plain, quoted or 0x-hex)."""
+    wanted = set()
+    for n in names:
+        wanted |= {x.lower() for x in _usm_names(n)}
+    keep = []
+    for line in text.splitlines():
+        f = line.split()
+        if f[:1] == ["usmUser"] and any(t.lower() in wanted for t in f[4:6]):
+            continue
+        keep.append(line)
+    return "\n".join(keep) + ("\n" if keep else "")
+
+
 def verb_snmp_apply(p):
-    fields = {"enabled", "sys_name", "location", "contact", "community", "sources",
-              "v3_user", "v3_auth_pass", "v3_priv_pass"}
+    fields = {"enabled", "v2c_enabled", "v3_enabled", "sys_name", "location", "contact", "community",
+              "sources", "v3_user", "v3_auth_pass", "v3_priv_pass"}
     _payload_keys(p, fields)
-    settings = get_settings()
+    settings = _settings()
     stored = _load_json(settings.snmp_secret)
+    enabled = _bool(p.get("enabled", False), "enabled")
+    v2c = _bool(p.get("v2c_enabled", False), "v2c_enabled")
+    v3 = _bool(p.get("v3_enabled", False), "v3_enabled")
     sources = p.get("sources", [])
     if not isinstance(sources, list):
         raise ValueError("sources must be a list")
-    enabled = p.get("enabled", False)
-    if not isinstance(enabled, bool):
-        raise ValueError("enabled must be true or false")
-    secrets = {}
-    for key in ("community", "v3_auth_pass", "v3_priv_pass"):
+    sources = [str(validate.source_net(s)) for s in sources]
+
+    def pick(key):
         new = p.get(key) or ""
         if not isinstance(new, str):
             raise ValueError(f"{key} must be text")
-        secrets[key] = new or stored.get(key, "") or ""
+        return new or stored.get(key, "") or ""
+
+    community = user = auth = priv = ""
+    if v2c:
+        community = validate.community(pick("community"))
+        if not sources:
+            raise ValueError("Add at least one allowed source network for the community")
+    if v3:
+        user = validate.snmp_v3_user(p.get("v3_user") or stored.get("v3_user", ""))
+        auth = validate.snmp_v3_pass(pick("v3_auth_pass"))
+        priv = validate.snmp_v3_pass(pick("v3_priv_pass"))
+    if enabled and not (v2c or v3):
+        raise ValueError("Enable SNMPv2c or SNMPv3")
     cfg = render.SnmpConfig(
-        enabled=enabled,
+        enabled=enabled, v2c_enabled=v2c, v3_enabled=v3,
         sys_name=validate.snmp_text(p.get("sys_name", "")),
         location=validate.snmp_text(p.get("location", "")),
         contact=validate.snmp_text(p.get("contact", "")),
-        community=validate.community(secrets["community"]) if secrets["community"] else "",
-        sources=[str(validate.source_net(s)) for s in sources],
-        v3_user=validate.snmp_v3_user(p["v3_user"]) if p.get("v3_user") else "",
-        v3_auth_pass=secrets["v3_auth_pass"], v3_priv_pass=secrets["v3_priv_pass"])
-    if cfg.v3_user:
-        validate.snmp_v3_pass(cfg.v3_auth_pass)
-        validate.snmp_v3_pass(cfg.v3_priv_pass)
+        community=community, sources=sources, v3_user=user, v3_auth_pass=auth, v3_priv_pass=priv)
+    conf = render.snmpd_conf(cfg)
+    old = (stored.get("v3_user", ""), stored.get("v3_auth_pass", ""), stored.get("v3_priv_pass", ""))
+    v3_changed = old != (user, auth, priv) and (old[0] or user)
+    if v3_changed:
+        # snmpd rewrites its persistent state on shutdown, so stop it first.
+        run(["systemctl", "stop", "snmpd"])
+        state = settings.snmp_usm_state
+        text = _read_nofollow(state)
+        if text is not None:
+            st = os.lstat(state)
+            write_atomic(state, strip_usm_users(text, {n for n in (old[0], user) if n}),
+                         stat.S_IMODE(st.st_mode) or 0o600, owner=(st.st_uid, st.st_gid))
+    write_atomic(settings.snmp_secret, json.dumps({"community": community, "v3_user": user,
+                                                   "v3_auth_pass": auth, "v3_priv_pass": priv}), 0o600)
+    write_atomic(settings.snmp_json, json.dumps(
+        {"enabled": enabled, "v2c_enabled": v2c, "v3_enabled": v3, "sys_name": cfg.sys_name,
+         "location": cfg.location, "contact": cfg.contact, "sources": sources, "v3_user": user},
+        indent=2) + "\n", 0o640, GROUP)
+    dist = settings.snmp_conf.with_name("snmpd.conf.dist")
+    original = _read_nofollow(settings.snmp_conf)
+    if original is not None and "Managed by console-web" not in original and not os.path.lexists(dist):
+        write_atomic(dist, original, 0o600)
+    write_atomic(settings.snmp_conf, conf, 0o600)
+    settings.snmp_dropin.unlink(missing_ok=True)
     if enabled:
-        if cfg.community and not cfg.sources:
-            raise ValueError("Add at least one allowed source network for the community")
-        if not cfg.community and not cfg.v3_user:
-            raise ValueError("Set a community or an SNMPv3 user")
-    conf = render.snmpd_conf(cfg) if enabled else None
-    write_atomic(settings.snmp_secret, json.dumps(secrets), 0o600)
-    if enabled:
-        write_atomic(settings.snmp_conf, conf, 0o600)
         run(["systemctl", "enable", "snmpd"])
         run(["systemctl", "restart", "snmpd"])
     else:
-        settings.snmp_conf.unlink(missing_ok=True)
         run(["systemctl", "disable", "--now", "snmpd"])
     return {"enabled": enabled}
 
 
-def _busctl(*args):
-    return run(["busctl", "call", NM, NM_PATH, NM, *args]).stdout.strip()
+def _busctl(*args, read_only=False):
+    return run(["busctl", "call", NM, NM_PATH, NM, *args], read_only=read_only).stdout.strip()
 
 
 def _rollback(checkpoint):
@@ -298,10 +458,10 @@ def verb_net_apply(p):
                 "ipv4.dns", ",".join(map(str, dns))]
     else:
         mod += ["ipv4.method", "auto", "ipv4.addresses", "", "ipv4.gateway", "", "ipv4.dns", ""]
-    settings = get_settings()
-    if not (settings.etc_dir / "cert.uploaded").exists():
+    settings = _settings()
+    if not os.path.lexists(settings.etc_dir / "cert.uploaded"):
         generate_cert(settings, new_ips)
-    m = _DEVICE_RE.fullmatch(_busctl("GetDeviceByIpIface", "s", IFACE))
+    m = _DEVICE_RE.fullmatch(_busctl("GetDeviceByIpIface", "s", IFACE, read_only=True))
     if not m:
         raise HelperError("unexpected NetworkManager reply")
     out = _busctl("CheckpointCreate", "aouu", "1", m.group(1), str(rollback), "0")
@@ -332,10 +492,10 @@ def verb_net_confirm(p):
 
 def verb_net_status(p):
     _payload_keys(p, set())
-    settings = get_settings()
-    method = run(["nmcli", "-t", "-g", "ipv4.method", "con", "show", CON_NAME]).stdout.strip()
+    settings = _settings()
+    method = run(["nmcli", "-t", "-g", "ipv4.method", "con", "show", CON_NAME], read_only=True).stdout.strip()
     out = run(["nmcli", "-t", "-f", "GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS",
-               "device", "show", IFACE]).stdout
+               "device", "show", IFACE], read_only=True).stdout
     res = {"method": "dhcp" if method == "auto" else method, "address": "", "gateway": "",
            "dns": [], "mac": "", "speed": None}
     for line in out.splitlines():
@@ -365,7 +525,7 @@ VERBS = {
     "conserver-apply": verb_conserver_apply,
     "cert-selfsigned": verb_cert_selfsigned,
     "cert-install": verb_cert_install,
-    "ldap-secret": verb_ldap_secret,
+    "ldap-config": verb_ldap_config,
 }
 
 
@@ -373,6 +533,7 @@ def main(argv):
     if len(argv) != 2 or argv[1] not in VERBS:
         print("usage: console-web-helper <verb>  (unknown verb)", file=sys.stderr)
         return 2
+    _state["changed"] = False
     try:
         raw = sys.stdin.read(MAX_STDIN + 1)
         if len(raw) > MAX_STDIN:
@@ -384,8 +545,12 @@ def main(argv):
     except HelperError as e:
         print(str(e).splitlines()[0] if str(e) else "failed", file=sys.stderr)
         return 1
-    except (ValueError, TypeError, KeyError, AttributeError) as e:
-        msg = str(e).splitlines()[0] if str(e) else "bad payload"
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as e:
+        # Before any change: bad payload (2). After a change something unexpected broke (1).
+        if _state["changed"]:
+            print(f"unexpected error after changes: {type(e).__name__}", file=sys.stderr)
+            return 1
+        msg = str(e).splitlines()[0] if isinstance(e, ValueError) and str(e) else "bad payload"
         print(msg, file=sys.stderr)
         return 2
     except OSError as e:

@@ -10,7 +10,7 @@ class HelperError(Exception):
 def run(verb, payload, settings):
     try:
         proc = subprocess.run(["sudo", "-n", str(settings.helper), verb],
-                              input=json.dumps(payload), capture_output=True, text=True, timeout=30)
+                              input=json.dumps(payload), capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise HelperError(f"helper could not run: {type(e).__name__}") from None
     if proc.returncode != 0:

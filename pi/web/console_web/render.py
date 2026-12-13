@@ -11,6 +11,8 @@ _TAIL = '# Only local users (log in to the Pi over SSH, then run `console`). SSH
 @dataclass
 class SnmpConfig:
     enabled: bool = False
+    v2c_enabled: bool = False
+    v3_enabled: bool = False
     sys_name: str = ""
     location: str = ""
     contact: str = ""
@@ -46,18 +48,21 @@ def conserver_cf(ports):
 
 
 def snmpd_conf(cfg):
-    lines = ["# Managed by console-web. Changes are overwritten.", "agentaddress udp:161"]
+    """The complete /etc/snmp/snmpd.conf. Nothing else is rendered: no default
+    community, no views, no includeDir."""
+    lines = ["# Managed by console-web. Changes are overwritten.",
+             "agentaddress udp:161,udp6:161" if cfg.enabled else "agentaddress 127.0.0.1,[::1]"]
     if cfg.sys_name:
         lines.append("sysName " + validate.snmp_text(cfg.sys_name))
     if cfg.location:
         lines.append("sysLocation " + validate.snmp_text(cfg.location))
     if cfg.contact:
         lines.append("sysContact " + validate.snmp_text(cfg.contact))
-    if cfg.community:
+    if cfg.enabled and cfg.v2c_enabled:
         comm = validate.community(cfg.community)
         for src in cfg.sources:
             lines.append(f"rocommunity {comm} {validate.source_net(src)}")
-    if cfg.v3_user:
+    if cfg.enabled and cfg.v3_enabled:
         user = validate.snmp_v3_user(cfg.v3_user)
         auth = validate.snmp_v3_pass(cfg.v3_auth_pass)
         priv = validate.snmp_v3_pass(cfg.v3_priv_pass)

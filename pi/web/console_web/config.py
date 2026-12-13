@@ -43,7 +43,19 @@ class Settings:
 
     @property
     def snmp_conf(self) -> Path:
+        return self.root / "etc/snmp/snmpd.conf"
+
+    @property
+    def snmp_dropin(self) -> Path:
         return self.root / "etc/snmp/snmpd.conf.d/console-web.conf"
+
+    @property
+    def snmp_usm_state(self) -> Path:
+        return self.root / "var/lib/snmp/snmpd.conf"
+
+    @property
+    def ldap_ca(self) -> Path:
+        return self.etc_dir / "ldap-ca.pem"
 
     @property
     def cert_file(self) -> Path:

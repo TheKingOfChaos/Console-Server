@@ -43,7 +43,7 @@ def test_bad_payload_changes_nothing(helper, settings, monkeypatch, capsys):
         assert run_main(helper, "set-hostname", {"hostname": "bad name;"}, monkeypatch) == 2
         assert run_main(helper, "conserver-apply", {"ports": {"b1p01": {"label": "x", "baud": 1}}}, monkeypatch) == 2
         assert run_main(helper, "net-confirm", {"checkpoint": "/etc/passwd"}, monkeypatch) == 2
-        assert run_main(helper, "ldap-secret", {"secret": "a\nb"}, monkeypatch) == 2
+        assert run_main(helper, "ldap-config", {"config": {}, "secret": "a\nb"}, monkeypatch) == 2
     run.assert_not_called()
     assert not settings.ports_json.exists()
 
@@ -76,28 +76,197 @@ def test_conserver_apply_writes_and_reloads(helper, settings):
     assert run.call_args.args[0] == ["systemctl", "reload", "conserver-server"]
 
 
-def test_ldap_secret(helper, settings):
-    helper.verb_ldap_secret({"secret": "s3cret"})
+def ldap_payload(**kw):
+    cfg = {"enabled": True, "uris": ["ldaps://dc1.example.com"], "security": "ldaps", "verify_cert": True,
+           "ca_file": None, "bind_dn": "cn=svc,dc=example,dc=com", "base_dn": "dc=example,dc=com",
+           "profile": "ad", "user_attr": "sAMAccountName", "group_mode": "memberof",
+           "group_viewer": "cn=v", "group_operator": "cn=o", "group_admin": "cn=a"}
+    cfg.update(kw)
+    return cfg
+
+
+def test_ldap_config_writes_json_and_secret(helper, settings):
+    helper.verb_ldap_config({"config": ldap_payload(), "secret": "s3cret"})
+    assert settings.ldap_secret.read_text(encoding="utf-8") == "s3cret"
+    data = json.loads(settings.ldap_json.read_text(encoding="utf-8"))
+    assert data["uris"] == ["ldaps://dc1.example.com"] and data["ca_file"] is None
+    helper.verb_ldap_config({"config": ldap_payload(enabled=False)})  # no secret: kept
     assert settings.ldap_secret.read_text(encoding="utf-8") == "s3cret"
     if POSIX:
         assert oct(settings.ldap_secret.stat().st_mode & 0o777) == "0o640"
-    for bad in ["", "x" * 257, "a\0b"]:
+
+
+def test_ldap_config_ca_file(helper, settings):
+    pem = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"
+    helper.verb_ldap_config({"config": ldap_payload(ca_file=pem)})
+    assert settings.ldap_ca.read_text(encoding="utf-8") == pem
+    assert json.loads(settings.ldap_json.read_text(encoding="utf-8"))["ca_file"] == str(settings.ldap_ca)
+    helper.verb_ldap_config({"config": ldap_payload(ca_file=None)})
+    assert not settings.ldap_ca.exists()
+
+
+@pytest.mark.parametrize("bad", [
+    {"uris": ["http://x"]}, {"uris": ["ldaps://a"] * 5}, {"uris": []}, {"uris": ["ldaps://a b"]},
+    {"security": "plain"}, {"verify_cert": "yes"}, {"profile": "x"}, {"group_mode": "x"},
+    {"user_attr": "1abc"}, {"user_attr": "a b"}, {"user_attr": "a" * 65}, {"bind_dn": "a\nb"},
+    {"base_dn": "x" * 513}, {"group_admin": "a\0b"}, {"enabled": 1}, {"ca_file": "junk"}, {"extra": 1},
+])
+def test_ldap_config_rejects(helper, settings, bad):
+    with pytest.raises(ValueError):
+        helper.verb_ldap_config({"config": ldap_payload(**bad), "secret": "x"})
+    assert not settings.ldap_json.exists() and not settings.ldap_secret.exists()
+
+
+def test_ldap_config_secret_rules(helper):
+    for bad in ["x" * 257, "a\0b", "a\rb"]:
         with pytest.raises(ValueError):
-            helper.verb_ldap_secret({"secret": bad})
+            helper.verb_ldap_config({"config": ldap_payload(), "secret": bad})
+
+
+def snmp_base(**kw):
+    base = dict(enabled=True, v2c_enabled=True, v3_enabled=True, sys_name="c", location="L", contact="ops",
+                sources=["10.0.0.0/24"], v3_user="mon", community="first-comm1",
+                v3_auth_pass="authpass123", v3_priv_pass="privpass123")
+    base.update(kw)
+    return base
 
 
 def test_snmp_apply_keeps_stored_secrets(helper, settings):
-    base = dict(enabled=True, sys_name="c", location="L", contact="ops", sources=["10.0.0.0/24"],
-                v3_user="mon", v3_auth_pass="", v3_priv_pass="")
     with mock.patch("subprocess.run", return_value=ok()) as run:
-        helper.verb_snmp_apply({**base, "community": "first-comm1",
-                                "v3_auth_pass": "authpass123", "v3_priv_pass": "privpass123"})
-        helper.verb_snmp_apply({**base, "community": ""})
+        helper.verb_snmp_apply(snmp_base())
+        helper.verb_snmp_apply(snmp_base(community="", v3_auth_pass="", v3_priv_pass=""))
     stored = json.loads((settings.etc_dir / "snmp.secret").read_text(encoding="utf-8"))
-    assert stored["community"] == "first-comm1"
-    conf = (settings.root / "etc/snmp/snmpd.conf.d/console-web.conf").read_text(encoding="utf-8")
+    assert stored["community"] == "first-comm1" and stored["v3_auth_pass"] == "authpass123"
+    conf = settings.snmp_conf.read_text(encoding="utf-8")
     assert "rocommunity first-comm1 10.0.0.0/24" in conf and "authpass123" in conf
+    assert "public" not in conf
+    pub = json.loads(settings.snmp_json.read_text(encoding="utf-8"))
+    assert pub["sources"] == ["10.0.0.0/24"] and "community" not in pub and "authpass123" not in json.dumps(pub)
     assert ["systemctl", "restart", "snmpd"] in [c.args[0] for c in run.call_args_list]
+
+
+def test_snmp_apply_backs_up_original_once_and_removes_dropin(helper, settings):
+    settings.snmp_conf.parent.mkdir(parents=True)
+    settings.snmp_conf.write_text("rocommunity public default -V systemonly\n", encoding="utf-8")
+    settings.snmp_dropin.parent.mkdir()
+    settings.snmp_dropin.write_text("old", encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_snmp_apply(snmp_base())
+        helper.verb_snmp_apply(snmp_base())
+    dist = settings.snmp_conf.with_name("snmpd.conf.dist")
+    assert "public" in dist.read_text(encoding="utf-8")
+    assert "public" not in settings.snmp_conf.read_text(encoding="utf-8")
+    assert not settings.snmp_dropin.exists()
+
+
+def test_snmp_v2c_can_be_disabled(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()):
+        helper.verb_snmp_apply(snmp_base())
+        helper.verb_snmp_apply(snmp_base(v2c_enabled=False, community="", sources=[]))
+    stored = json.loads((settings.etc_dir / "snmp.secret").read_text(encoding="utf-8"))
+    assert stored["community"] == ""
+    conf = settings.snmp_conf.read_text(encoding="utf-8")
+    assert "rocommunity" not in conf and "rouser mon authPriv" in conf
+    with mock.patch("subprocess.run", return_value=ok()):
+        with pytest.raises(ValueError):
+            helper.verb_snmp_apply(snmp_base(sources=[]))
+        with pytest.raises(ValueError):
+            helper.verb_snmp_apply(snmp_base(v2c_enabled=False, v3_enabled=False))
+
+
+def test_snmp_v3_change_cleans_usm_user(helper, settings):
+    state = settings.snmp_usm_state
+    state.parent.mkdir(parents=True)
+    hexname = "0x" + b"mon".hex()
+    state.write_text(
+        f"engineBoots 3\nusmUser 1 3 0x80001f88 {hexname} {hexname} NULL .1.3.6 0xaa .1.3.6 0xbb 0x\n"
+        "usmUser 1 3 0x80001f88 other other NULL .1.3.6 0xaa .1.3.6 0xbb 0x\n"
+        'usmUser 1 3 0x80001f88 "newu" "newu" NULL .1.3.6 0xaa .1.3.6 0xbb 0x\n', encoding="utf-8")
+    secret = settings.etc_dir / "snmp.secret"
+    secret.write_text(json.dumps({"community": "", "v3_user": "mon", "v3_auth_pass": "authpass123",
+                                  "v3_priv_pass": "privpass123"}), encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        helper.verb_snmp_apply(snmp_base(v2c_enabled=False, v3_user="newu", v3_auth_pass="otherpass99",
+                                         v3_priv_pass="", community=""))
+    text = state.read_text(encoding="utf-8")
+    assert "engineBoots 3" in text and " other other " in text
+    assert hexname not in text and '"newu"' not in text
+    cmds = [c.args[0] for c in run.call_args_list]
+    assert cmds[0] == ["systemctl", "stop", "snmpd"]
+    assert cmds[-1] == ["systemctl", "restart", "snmpd"]
+
+
+def test_strip_usm_users_matches_forms(helper):
+    text = "usmUser 1 3 0x01 0x6D6F6E 0x6D6F6E x\nusmUser 1 3 0x01 mon mon x\nkeep me\n"
+    assert helper.strip_usm_users(text, {"mon"}) == "keep me\n"
+
+
+def test_write_atomic_uses_nofollow_and_fd_ops(helper, settings, monkeypatch):
+    calls = {"flags": [], "fchmod": [], "fchown": []}
+    real_open = os.open
+    monkeypatch.setattr(os, "O_NOFOLLOW", 0x20000, raising=False)
+
+    def fake_open(path, flags, *a, **kw):
+        calls["flags"].append(flags)
+        return real_open(path, flags & ~0x20000, *a, **kw)
+    monkeypatch.setattr(os, "open", fake_open)
+    monkeypatch.setattr(os, "fchmod", lambda fd, m: calls["fchmod"].append(m), raising=False)
+    monkeypatch.setattr(os, "fchown", lambda fd, u, g: calls["fchown"].append((u, g)), raising=False)
+    monkeypatch.setattr(os, "geteuid", lambda: 0, raising=False)
+    monkeypatch.setattr(helper, "_group_gid", lambda g: 1234)
+    helper.write_atomic(settings.etc_dir / "x.txt", "hi", 0o640, "consoleweb")
+    assert calls["flags"][0] & 0x20000 and calls["flags"][0] & os.O_EXCL
+    assert calls["fchmod"] == [0o640] and calls["fchown"] == [(0, 1234)]
+    assert (settings.etc_dir / "x.txt").read_text(encoding="utf-8") == "hi"
+    assert not [f for f in settings.etc_dir.iterdir() if f.name.endswith(".tmp")]
+
+
+def test_write_atomic_refuses_symlink_target(helper, settings, monkeypatch):
+    target = settings.etc_dir / "link"
+    target.write_text("x", encoding="utf-8")
+    monkeypatch.setattr(os.path, "islink", lambda p: Path(p).name == "link")
+    with pytest.raises(helper.HelperError):
+        helper.write_atomic(target, "evil", 0o600)
+    assert target.read_text(encoding="utf-8") == "x"
+
+
+def test_load_json_ignores_symlink(helper, settings, monkeypatch):
+    f = settings.etc_dir / "j.json"
+    f.write_text('{"a": 1}', encoding="utf-8")
+    assert helper._load_json(f) == {"a": 1}
+    monkeypatch.setattr(os.path, "islink", lambda p: True)
+    assert helper._load_json(f) == {}
+
+
+def test_root_ignores_env_root(helper, settings, monkeypatch):
+    assert helper._settings().root == settings.root
+    monkeypatch.setattr(os, "geteuid", lambda: 0, raising=False)
+    assert helper._settings().root == Path("/")
+
+
+def test_error_after_change_is_exit_1(helper, settings, monkeypatch, capsys):
+    def boom(p):
+        helper.write_atomic(settings.etc_dir / "a", "x", 0o600)
+        raise TypeError("oops")
+    monkeypatch.setitem(helper.VERBS, "net-status", boom)
+    assert run_main(helper, "net-status", {}, monkeypatch) == 1
+    monkeypatch.setitem(helper.VERBS, "net-status", lambda p: p["missing"])
+    assert run_main(helper, "net-status", {}, monkeypatch) == 2
+
+
+def test_deeply_nested_payload_exit_2(helper, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO("[" * 100000))
+    assert helper.main(["h", "set-hostname"]) == 2
+
+
+def test_cert_install_rejects_encrypted_key(helper):
+    cert = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"
+    for key in ["-----BEGIN ENCRYPTED PRIVATE KEY-----\nB\n-----END ENCRYPTED PRIVATE KEY-----\n",
+                "-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nB\n-----END RSA PRIVATE KEY-----\n"]:
+        with mock.patch("subprocess.run") as run:
+            with pytest.raises(ValueError, match="encrypted"):
+                helper.verb_cert_install({"cert_pem": cert, "key_pem": key})
+        run.assert_not_called()
 
 
 def nm_run(fail_on=None):
@@ -195,9 +364,10 @@ def test_cert_install_validates(helper, settings):
 def test_cert_install_ok_and_mismatch(helper, settings):
     cert = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"
     key = "-----BEGIN PRIVATE KEY-----\nBBBB\n-----END PRIVATE KEY-----\n"
-    with mock.patch("subprocess.run", return_value=ok("PUB\n")):
+    with mock.patch("subprocess.run", return_value=ok("PUB\n")) as run:
         out = helper.verb_cert_install({"cert_pem": cert, "key_pem": key})
     assert out == {"restart_needed": True}
+    assert ["openssl", "pkey", "-pubout", "-passin", "pass:"] in [c.args[0] for c in run.call_args_list]
     assert settings.cert_file.read_text(encoding="utf-8") == cert
     assert (settings.etc_dir / "cert.uploaded").exists()
     other = [ok("PUB1\n"), ok("PUB2\n")]
