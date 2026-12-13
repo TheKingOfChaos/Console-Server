@@ -152,7 +152,7 @@ def register(app, page) -> None:
         info = app.state.pending.pending()
         resp = page(request, "net_pending.html", 200, user=s.user, csrf=s.csrf,
                     link=f"{base}net/confirm/{token}", method=method, hostname=host,
-                    new_ip=new_ip, remaining=info["remaining"])
+                    new_ip=new_ip, remaining=info["remaining"], total=payload["rollback"])
         resp.headers["Cache-Control"] = "no-store"
         return resp
 

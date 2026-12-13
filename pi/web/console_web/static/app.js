@@ -398,8 +398,10 @@ function escHtml(s) {
   var el = document.getElementById("net-countdown");
   if (!el) { return; }
   // Server-computed remaining seconds, counted on the browser's own clock (no Pi/browser skew).
-  var total = Math.max(0, parseInt(el.dataset.remaining, 10) || 0);
-  var end = Date.now() + total * 1000;
+  // The bar is the share of the whole rollback window that is left, so it does not start full.
+  var remaining = Math.max(0, parseInt(el.dataset.remaining, 10) || 0);
+  var total = Math.max(remaining, parseInt(el.dataset.total, 10) || 0);
+  var end = Date.now() + remaining * 1000;
   var bar = document.querySelector(".cw-countdown .progress-bar");
   var track = bar ? bar.parentNode : null;
   function tick() {

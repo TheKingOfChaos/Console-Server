@@ -30,6 +30,8 @@ def test_app_js_confirm_and_countdown_hooks():
     assert "HTMLFormElement.prototype.submit.call(f)" in src
     # the bar counts down from the server's remaining seconds
     assert "el.dataset.remaining" in src and ".cw-countdown .progress-bar" in src
+    # ...as a share of the whole rollback window, not of the seconds left at page load
+    assert "el.dataset.total" in src and "left / total" in src
 
 
 def test_app_js_board_identity_and_sensor_fault():

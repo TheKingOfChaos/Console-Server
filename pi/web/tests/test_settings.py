@@ -208,13 +208,26 @@ def test_pending_page_serves_remaining_seconds_and_no_store(client, admin, helpe
     assert "data-expires" not in r.text
 
 
-def test_pending_page_progress_bar_starts_at_server_remaining(client, admin, helper_calls):
+def test_pending_page_progress_bar_is_measured_against_the_whole_window(client, admin, helper_calls,
+                                                                       monkeypatch):
+    """The bar's full width is the rollback window chosen, not the seconds left at page load:
+    time spent applying the change already shows as used."""
     import re
+    from console_web import netconfirm
+    real = netconfirm.PendingChange.start
+
+    def start_6s_ago(self, checkpoint, rollback_s, target_url="", started=None):
+        return real(self, checkpoint, rollback_s, target_url, started=started - 6)
+    monkeypatch.setattr(netconfirm.PendingChange, "start", start_6s_ago)
     r = post(client, "/settings/network", admin, method="dhcp", rollback="90")
-    secs = re.search(r'data-remaining="(\d+)"', r.text).group(1)
+    secs = int(re.search(r'data-remaining="(\d+)"', r.text).group(1))
+    assert 80 <= secs <= 84
+    assert 'data-total="90"' in r.text
     bar = re.search(r'<div class="progress cw-countdown[^>]*>', r.text, re.S).group(0)
-    assert f'aria-valuemax="{secs}"' in bar and f'aria-valuenow="{secs}"' in bar
-    assert f'<div class="progress-bar">{secs} s</div>' in r.text
+    assert 'aria-valuemax="90"' in bar and f'aria-valuenow="{secs}"' in bar
+    width = float(re.search(r'<div class="progress-bar" style="width: ([\d.]+)%">', r.text).group(1))
+    assert abs(width - secs / 90 * 100) < 0.1
+    assert f'{secs} s</div>' in r.text
 
 
 def test_helper_reply_without_checkpoint_is_502(client, admin, monkeypatch, helper_calls):

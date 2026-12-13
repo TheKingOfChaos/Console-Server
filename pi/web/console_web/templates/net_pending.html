@@ -11,12 +11,13 @@
       </div>
       <div class="card-body">
         <p>The Pi is switching to the new network settings. Open the link below from the new address within
-        <strong id="net-countdown" data-remaining="{{ remaining }}">{{ remaining }}</strong> seconds to keep them.
+        <strong id="net-countdown" data-remaining="{{ remaining }}" data-total="{{ total }}">{{ remaining }}</strong> seconds to keep them.
         Without a confirm the Pi goes back to the old settings.</p>
-        {# app.js shrinks the bar from the server's remaining seconds; it starts full. #}
+        {# The bar is the time left as a share of the whole rollback window (the seconds spent applying
+           already show as used); app.js counts it down from the server's remaining seconds. #}
         <div class="progress cw-countdown mb-3" role="progressbar" aria-label="Time left to confirm"
-             aria-valuemin="0" aria-valuemax="{{ remaining }}" aria-valuenow="{{ remaining }}">
-          <div class="progress-bar">{{ remaining }} s</div>
+             aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ remaining }}">
+          <div class="progress-bar" style="width: {{ '%.1f' % (remaining / total * 100 if total else 0) }}%">{{ remaining }} s</div>
         </div>
         <div class="mb-3">
           <div class="form-label mb-1">Confirm link</div>
