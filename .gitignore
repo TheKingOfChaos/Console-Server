@@ -17,3 +17,6 @@ backups/*
 *.try
 # firmware build: only the .hex is committed
 firmware/housekeeping/bin/*.elf
+
+# 116 MB, over the GitHub limit: committed zipped as 3d/usb-console-server-with-pi5.step.zip
+3d/usb-console-server-with-pi5.step
