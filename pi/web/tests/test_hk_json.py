@@ -58,3 +58,52 @@ def test_json_cli_no_answer(monkeypatch, capsys):
     assert code == 1
     out = json.loads(capsys.readouterr().out)
     assert out["addr"] == "0x31" and "error" in out
+
+
+def fw3(rev=0x42, fitted=False):
+    """Firmware 0x03 registers; rev is HW_REV (0x19), fitted says whether U35 answers."""
+    r = regs()
+    r[1] = 3
+    r[0x19] = rev
+    r[0x16] = 0
+    r[0x17] = 0x37 if fitted else 0
+    return r
+
+
+def test_decode_fw3_rev_b_not_fitted():
+    d = hk_status.decode(fw3(), 0x30)
+    assert d["hw_rev"] == "B"
+    assert d["u35"] == "not fitted"
+    assert d["in24"] is None and d["status2"] == []
+
+
+def test_decode_fw3_fitted_but_failing_is_a_fault():
+    r = fw3(rev=0x43)
+    r[0x16] = 0x01
+    d = hk_status.decode(r, 0x30)
+    assert d["hw_rev"] == "C" and d["u35"] == "missing" and d["status2"] == ["INA24_FAIL"]
+
+
+def test_decode_fw3_fitted_and_answering():
+    d = hk_status.decode(fw3(rev=0x43, fitted=True), 0x30)
+    assert d["u35"] == "INA237" and d["in24"] is not None
+
+
+def test_decode_fw3_blank_userrow():
+    r = fw3(rev=0)
+    r[0x16] = 0x01
+    d = hk_status.decode(r, 0x30)
+    assert d["hw_rev"] is None and d["u35"] == "missing"
+
+
+def test_decode_fw2_has_no_rev():
+    d = hk_status.decode(regs(), 0x30)
+    assert "hw_rev" not in d and "u35" not in d
+
+
+def test_text_fw3_rev_b(monkeypatch, capsys):
+    monkeypatch.setattr(hk_status, "read_regs", lambda addr: fw3())
+    monkeypatch.setattr(sys, "argv", ["hk_status.py"])
+    hk_status.main()
+    out = capsys.readouterr().out
+    assert "Rev B" in out and "U35 not fitted" in out and "status2: -" in out

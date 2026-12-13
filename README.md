@@ -31,7 +31,7 @@ From bringing up Rev B board 1 (see `REV-C-NOTES.md`). The Rev B board was updat
   - R17 (DNP) moved above Q1 and C35 below it. LED_A now passes on B.Cu.
   - **Test points TP37–TP40 below the Pi** (Q1 and U19 are under it), silkscreen GATE, VCAP, 5V, GND, in a 2×2 block left of TP8. With the Pi running, GATE and VCAP should both read about 10 V above 5V, and 5V minus TP7 (PI5V) under 50 mV.
   - Still to find on board 1: whether the DFN (solder on its source and gate pads) or U19's charge pump was at fault. Measure across C24 (VCAP to +5V): about 10 V or more means U19 is fine.
-- **Firmware 0x02** reads U35 (INA237, or INA228 if fitted) at 0x42: registers STATUS2 0x16, INA24_ID 0x17, V24IN_MV 0x1A, I24_MA 0x1C, P24_10MW 0x1E (`firmware/housekeeping/README.md`). Running on Rev B board 1, where it reports U35 missing as expected.
+- **Firmware 0x02** reads U35 (INA237, or INA228 if fitted) at 0x42: registers STATUS2 0x16, INA24_ID 0x17, V24IN_MV 0x1A, I24_MA 0x1C, P24_10MW 0x1E (`firmware/housekeeping/README.md`). **Firmware 0x03** adds the board revision in the MCU's USERROW (`make rev-b` / `make rev-c`, served in HW_REV 0x19): a board marked Rev B never probes U35, so it no longer reports INA24_FAIL.
 
 ## What changed in Rev B
 

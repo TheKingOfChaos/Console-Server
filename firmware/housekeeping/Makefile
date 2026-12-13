@@ -24,7 +24,19 @@ $(BIN)/$(TARGET).hex: $(BIN)/$(TARGET).elf
 flash: $(BIN)/$(TARGET).hex
 	pymcuprog -t uart -u $(PORT) -d $(MCU) write -f $< --erase --verify
 
+# Board identity in the USERROW (kept by the chip erase in `make flash`, so do it once per board):
+# byte 0 revision letter, byte 1 fitted options (bit 0 = U35). The firmware reads it at start-up.
+UPDI = pymcuprog -t uart -u $(PORT) -d $(MCU)
+rev-b:
+	$(UPDI) write -m user_row -o 0 -l 0x42 0x00
+	$(UPDI) reset
+rev-c:
+	$(UPDI) write -m user_row -o 0 -l 0x43 0x01
+	$(UPDI) reset
+userrow:
+	$(UPDI) read -m user_row -o 0 -b 2
+
 clean:
 	rm -f $(BIN)/$(TARGET).elf $(BIN)/$(TARGET).hex
 
-.PHONY: all flash clean
+.PHONY: all flash rev-b rev-c userrow clean

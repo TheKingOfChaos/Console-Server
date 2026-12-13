@@ -239,9 +239,10 @@ function escHtml(s) {
            "</div>";
   }
   function card(b) {
+    // STATUS2 says a sensor cannot be trusted, not that a rail is out of range
     var alarm = b.error ? "not answering" :
-        ((b.status && b.status.length) || (b.alert_latch && b.alert_latch.length) ||
-         (b.status2 && b.status2.length) ? "out of range" : "");
+        ((b.status && b.status.length) || (b.alert_latch && b.alert_latch.length) ? "out of range" :
+         (b.status2 && b.status2.length ? "sensor fault" : ""));
     var h = head("Board " + na(b.board), na(b.addr), alarm);
     if (b.error) {
       return h + '<div class="card-body"><p class="mb-0 text-danger-emphasis">Not answering: ' +
@@ -249,6 +250,10 @@ function escHtml(s) {
     }
     var r = [], in24 = b.in24;
     r.push(row("Firmware", na(b.fw, hex2)));
+    if (b.u35 !== undefined) {  // fw 0x03+: board identity from the MCU's USERROW
+      r.push(row("Hardware", b.hw_rev ? "Rev " + b.hw_rev : "Rev not set"));
+      r.push(row("24 V input sensor", b.u35, b.u35 === "missing" ? "cw-bad" : ""));
+    }
     r.push(row("Uptime", na(b.uptime_s, dur)));
     r.push(row("Reset cause", na(b.reset_cause, hex2) + " (" + na(b.resets) + " hub/FTDI resets)"));
     r.push(row("+24V", na(b.v24, function (v) { return num(v, 2) + " V"; })));

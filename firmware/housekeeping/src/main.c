@@ -9,8 +9,13 @@
  *   and current from the two INA219s (U23 at 0x40 on +5V with 5 mOhm, U24 at 0x41 on +3.3V with
  *   10 mOhm) on a bit-banged I2C bus PA5 (SDA) / PA6 (SCL) with its own 4.7k pull-ups.
  * - Rev C: 24 V input voltage, current and power from U35 at 0x42 on the same bus (INA237, or the
- *   pin-compatible INA228, told apart by DEVICE_ID) behind the 10 mOhm input shunt R68. On a Rev B
- *   board U35 is absent: STATUS2 bit INA24_FAIL is set and the 24 V input registers read 0.
+ *   pin-compatible INA228, told apart by DEVICE_ID) behind the 10 mOhm input shunt R68.
+ * - Board identity in the USERROW (0x1300, kept by a chip erase, so reflashing does not lose it;
+ *   written over UPDI with `make rev-b` / `make rev-c`):
+ *     byte 0: hardware revision letter 'A'..'Z', served in HW_REV (0x19); anything else reads 0.
+ *     byte 1: fitted options, bit 0 = U35 fitted. Cleared on Rev B: U35 is then never probed,
+ *             STATUS2 stays clear and the 24 V input registers read 0. A blank USERROW (0xFF)
+ *             probes U35 as fw 0x02 did, so an unmarked Rev B board reports INA24_FAIL.
  * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
  * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the four FT4232H.
  *   HUB_MR_N (PC0) and FTDI_RST_N (PC1) are open-drain (pulled up on the rails they reset).
@@ -28,7 +33,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define FW_VERSION      0x02
+#define FW_VERSION      0x03
 #define WHO_AM_I        0xC5
 
 /* ---- register map (16-bit values little-endian) ---- */
@@ -50,6 +55,7 @@ enum {
     REG_STATUS2     = 0x16,  /* live status bits, see ST2_* (fw 0x02) */
     REG_INA24_ID    = 0x17,  /* U35 type: 0x37 INA237, 0x28 INA228, 0 none (fw 0x02) */
     REG_CMD         = 0x18,  /* W: command, see CMD_*; reads back the last command done */
+    REG_HW_REV      = 0x19,  /* USERROW byte 0: revision letter 'A'..'Z', or 0 (fw 0x03) */
     REG_V24IN_MV    = 0x1A,  /* u16, U35 bus voltage: +24V after the shunt (fw 0x02) */
     REG_I24_MA      = 0x1C,  /* s16, U35 input current, mA (fw 0x02) */
     REG_P24_10MW    = 0x1E,  /* u16, input power in 10 mW steps (fw 0x02) */
@@ -319,6 +325,9 @@ int main(void)
 
     uint8_t board = (uint8_t)(((PORTB.IN & PIN5_bm) ? 2 : 0) | ((PORTB.IN & PIN4_bm) ? 1 : 0));
     uint8_t addr = (uint8_t)(0x30 + board);
+    uint8_t hw_rev = USERROW.USERROW0;
+    if (hw_rev < 'A' || hw_rev > 'Z') hw_rev = 0;
+    uint8_t u35_fitted = USERROW.USERROW1 & 0x01;             /* blank (0xFF) = probe for it */
 
     TCB0.CCMP = (uint16_t)(F_CPU / 1000 - 1);
     TCB0.CTRLB = TCB_CNTMODE_INT_gc;
@@ -332,7 +341,10 @@ int main(void)
 
     uputs("\r\nconsole-server housekeeping fw "); uputx(FW_VERSION);
     uputs(" board "); uputu(board + 1u); uputs(" i2c "); uputx(addr);
-    uputs(" reset cause "); uputx(cause); uputs("\r\n");
+    uputs(" reset cause "); uputx(cause);
+    if (hw_rev) { uputs(" rev "); uputc((char)hw_rev); }
+    if (!u35_fitted) uputs(" u35 not fitted");
+    uputs("\r\n");
 
     uint8_t latch = 0, last_cmd = 0, req_prev = 0;
     uint16_t v24 = 0, v5 = 0, v33 = 0, v24in = 0, p24 = 0;
@@ -368,10 +380,14 @@ int main(void)
             if (ina_read(0x40, 0x01, &r)) i5 = (int16_t)(r * 2);   /* 10 uV / 5 mOhm = 2 mA */
             if (ina_read(0x41, 0x02, &r)) v33 = (uint16_t)(((uint16_t)r >> 3) * 4u); else v33 = 0, st |= ST_INA33_FAIL;
             if (ina_read(0x41, 0x01, &r)) i33 = r;                 /* 10 uV / 10 mOhm = 1 mA */
-            /* U35: set it up again whenever it has dropped off the bus */
-            if (!ina24_type) ina24_type = ina24_setup();
-            if (!ina24_type || !ina24_read(&v24in, &i24)) { ina24_type = 0; v24in = 0; i24 = 0; }
-            st2 = ina24_type ? 0 : ST2_INA24_FAIL;
+            /* U35: set it up again whenever it has dropped off the bus; skipped when not fitted */
+            if (u35_fitted) {
+                if (!ina24_type) ina24_type = ina24_setup();
+                if (!ina24_type || !ina24_read(&v24in, &i24)) { ina24_type = 0; v24in = 0; i24 = 0; }
+                st2 = ina24_type ? 0 : ST2_INA24_FAIL;
+            } else {
+                st2 = 0;
+            }
             int32_t pin = ((int32_t)v24in * i24) / 1000;           /* mW */
             p24 = (pin > 0) ? (uint16_t)(pin / 10) : 0;
             /* both bucks run from +24V, so their outputs cannot exceed the input; check above 2 W */
@@ -417,6 +433,7 @@ int main(void)
             s[REG_STATUS2] = st2;
             s[REG_INA24_ID] = ina24_type;
             s[REG_CMD] = last_cmd;
+            s[REG_HW_REV] = hw_rev;
             s[REG_V24IN_MV] = (uint8_t)v24in;  s[REG_V24IN_MV + 1] = (uint8_t)(v24in >> 8);
             s[REG_I24_MA] = (uint8_t)i24;      s[REG_I24_MA + 1] = (uint8_t)((uint16_t)i24 >> 8);
             s[REG_P24_10MW] = (uint8_t)p24;    s[REG_P24_10MW + 1] = (uint8_t)(p24 >> 8);

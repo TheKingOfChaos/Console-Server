@@ -5,7 +5,7 @@
   python3 tools/hk_status.py --json     # one JSON object instead of text (for the web UI)
   python3 tools/hk_status.py 0x30 reset # reset the hub and all FT4232H on that board
 
-Uses only i2ctransfer from i2c-tools (no Python packages). Register map: firmware/housekeeping/main.c.
+Uses only i2ctransfer from i2c-tools (no Python packages). Register map: firmware/housekeeping/README.md.
 """
 import json
 import subprocess
@@ -46,13 +46,26 @@ def names(v, table):
     return [n for b, n in enumerate(table) if v >> b & 1]
 
 
+def hw_rev(r):
+    """fw 0x03+: board revision letter from the USERROW (HW_REV, 0x19), or None when not marked."""
+    return chr(r[0x19]) if r[1] >= 0x03 and 0x41 <= r[0x19] <= 0x5A else None
+
+
+def u35_state(r):
+    """fw 0x03+: 'INA237' / 'INA228' when U35 answers, 'missing' when it should but does not,
+    'not fitted' when the USERROW says the board has no U35 (the firmware then never probes it)."""
+    if r[0x17]:
+        return f'INA2{r[0x17]:02x}'
+    return 'missing' if r[0x16] & 0x01 else 'not fitted'
+
+
 def decode(r, addr):
     """32 register bytes -> JSON-ready dict."""
-    rev_c = r[1] >= 0x02                                     # Rev C: U35 on the 24 V input
+    rev_c = r[1] >= 0x02                                     # fw 0x02+: U35 on the 24 V input
     in24 = None
     if rev_c and r[0x17]:
         in24 = {'v': u16(r, 0x1A) / 1000, 'ma': s16(r, 0x1C), 'w': u16(r, 0x1E) / 100}
-    return {
+    d = {
         'addr': f'0x{addr:02x}',
         'board': r[2] + 1,
         'fw': r[1],
@@ -70,6 +83,10 @@ def decode(r, addr):
         'alert_mask': names(r[5], ST),
         'status2': names(r[0x16], ST2) if rev_c else [],
     }
+    if r[1] >= 0x03:
+        d['hw_rev'] = hw_rev(r)
+        d['u35'] = u35_state(r)
+    return d
 
 
 def main():
@@ -98,11 +115,15 @@ def main():
     print(f'  +24V  {u16(r, 6) / 1000:6.2f} V')
     print(f'  +5V   {u16(r, 8) / 1000:6.3f} V  {s16(r, 10):5d} mA')
     print(f'  +3.3V {u16(r, 12) / 1000:6.3f} V  {s16(r, 14):5d} mA')
-    if r[1] >= 0x02:                                         # Rev C: U35 on the 24 V input
+    if r[1] >= 0x03:
+        print(f'  hardware: Rev {hw_rev(r) or "? (USERROW not set)"}')
+    if r[1] >= 0x02:                                         # fw 0x02+: U35 on the 24 V input
         if r[0x17]:
             print(f'  24V in {u16(r, 0x1A) / 1000:6.2f} V  {s16(r, 0x1C):5d} mA  {u16(r, 0x1E) / 100:6.2f} W  (INA2{r[0x17]:02x})')
+        elif r[1] >= 0x03 and not r[0x16] & 0x01:
+            print('  24V in: U35 not fitted (USERROW)')
         else:
-            print('  24V in: U35 not found (normal on Rev B)')
+            print('  24V in: U35 not found (normal on an unmarked Rev B)')
     print(f'  status: {flags(r[3])}   alert latch: {flags(r[4])}   alert mask: {flags(r[5])}')
     if r[1] >= 0x02:
         print('  status2: ' + (' '.join(names(r[0x16], ST2)) or '-'))

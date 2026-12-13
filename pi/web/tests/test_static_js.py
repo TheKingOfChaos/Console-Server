@@ -30,3 +30,10 @@ def test_app_js_confirm_and_countdown_hooks():
     assert "HTMLFormElement.prototype.submit.call(f)" in src
     # the bar counts down from the server's remaining seconds
     assert "el.dataset.remaining" in src and ".cw-countdown .progress-bar" in src
+
+
+def test_app_js_board_identity_and_sensor_fault():
+    src = (Path(__file__).resolve().parents[1] / "console_web/static/app.js").read_text(encoding="utf-8")
+    # fw 0x03 boards show their USERROW revision and U35 state; STATUS2 alone is a sensor fault
+    assert 'row("Hardware"' in src and 'b.u35 === "missing"' in src
+    assert '"sensor fault"' in src
