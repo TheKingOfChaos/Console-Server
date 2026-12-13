@@ -9,7 +9,10 @@ from typing import Literal
 
 import ldap3
 from ldap3.core.exceptions import (LDAPCommunicationError, LDAPException,
-                                   LDAPSocketOpenError)
+                                   LDAPSocketOpenError,
+                                   LDAPSSLConfigurationError,
+                                   LDAPSSLNotSupportedError,
+                                   LDAPStartTLSError)
 from ldap3.utils.conv import escape_filter_chars
 
 from .users import Role
@@ -103,27 +106,56 @@ def _tls(cfg: LdapConfig):
 
 def _default_connect(cfg: LdapConfig):
     def connect(uri, user, password):
+        # No referral chasing: ldap3 would re-bind with these credentials on
+        # whatever host the referral names, possibly in cleartext.
         server = ldap3.Server(uri, connect_timeout=TIMEOUT, get_info=ldap3.NONE,
-                              use_ssl=(cfg.security == "ldaps"), tls=_tls(cfg))
+                              use_ssl=(cfg.security == "ldaps"), tls=_tls(cfg),
+                              allowed_referral_hosts=[])
         conn = ldap3.Connection(server, user=user, password=password,
-                                receive_timeout=TIMEOUT, raise_exceptions=False)
-        conn.open()
-        if cfg.security == "starttls" and not uri.lower().startswith("ldaps"):
-            if not conn.start_tls():
-                raise LDAPCommunicationError("STARTTLS failed")
-        conn.bind()
+                                receive_timeout=TIMEOUT, raise_exceptions=False,
+                                auto_referrals=False)
+        try:
+            conn.open()
+            if cfg.security == "starttls":
+                if not conn.start_tls():
+                    raise LDAPStartTLSError("STARTTLS failed")
+            conn.bind()
+        except BaseException:
+            try:
+                conn.unbind()
+            except Exception:
+                pass
+            raise
         return conn
     return connect
 
 
+class _ConnError(Exception):
+    pass
+
+
+def _is_tls_error(e: BaseException) -> bool:
+    if isinstance(e, (LDAPStartTLSError, LDAPSSLConfigurationError,
+                      LDAPSSLNotSupportedError, ssl.SSLError)):
+        return True
+    if isinstance(e.__cause__, ssl.SSLError):
+        return True
+    text = str(e).lower()
+    return any(w in text for w in ("certificate", "ssl", "tls", "handshake"))
+
+
 def _bound(connect, uris, user, password):
-    """First reachable server's connection (bound or not); None if none reachable."""
+    """(connection, uri) of the first server that answers, preferred URI first.
+
+    The connection may be unbound (bad credentials). Raises _ConnError."""
+    tls = False
     for uri in uris:
         try:
-            return connect(uri, user, password)
-        except (LDAPSocketOpenError, LDAPCommunicationError, OSError):
-            continue
-    return None
+            return connect(uri, user, password), uri
+        except (LDAPSocketOpenError, LDAPCommunicationError, LDAPSSLConfigurationError,
+                LDAPSSLNotSupportedError, LDAPStartTLSError, OSError) as e:
+            tls = tls or _is_tls_error(e)
+    raise _ConnError("TLS/certificate error" if tls else "LDAP server not reachable")
 
 
 def _norm_dn(dn: str) -> str:
@@ -146,11 +178,17 @@ def _attr_values(entry, name) -> list[str]:
     return [str(x) for x in v]
 
 
-def _groups(cfg, conn, user_dn, entry, username):
+def _member_of_group(conn, group_dn: str, flt: str) -> bool:
+    """BASE-scope check on the group entry itself (groups may live anywhere)."""
+    return bool(conn.search(group_dn, flt, search_scope=ldap3.BASE,
+                            attributes=[], size_limit=1, time_limit=TIMEOUT)
+                and conn.entries)
+
+
+def _groups(cfg, conn, user_dn, entry, uid):
     wanted = [(Role.ADMIN, cfg.group_admin), (Role.OPERATOR, cfg.group_operator),
               (Role.VIEWER, cfg.group_viewer)]
     wanted = [(r, g) for r, g in wanted if g.strip()]
-    hits: list[tuple[Role, str]] = []
     if cfg.profile == "ad":
         hits = [(r, g) for r, g in wanted if _ad_member(conn, user_dn, g)]
     elif cfg.group_mode == "memberof":
@@ -162,11 +200,8 @@ def _groups(cfg, conn, user_dn, entry, username):
                    f"(member={escape_filter_chars(user_dn)}))")
         else:
             flt = (f"(&(objectClass=posixGroup)"
-                   f"(memberUid={escape_filter_chars(username)}))")
-        have = set()
-        if conn.search(cfg.base_dn, flt, attributes=[], time_limit=TIMEOUT):
-            have = {_norm_dn(e.entry_dn) for e in conn.entries}
-        hits = [(r, g) for r, g in wanted if _norm_dn(g) in have]
+                   f"(memberUid={escape_filter_chars(uid)}))")
+        hits = [(r, g) for r, g in wanted if _member_of_group(conn, g, flt)]
     role = max((r for r, _ in hits), default=None)
     return role, [g for _, g in hits]
 
@@ -182,16 +217,14 @@ def _lookup(cfg, secret, username, password, connect) -> LdapResult:
         return LdapResult(False, error="LDAP server not reachable (none configured)")
     connect = connect or _default_connect(cfg)
     try:
-        svc = _bound(connect, cfg.uris, cfg.bind_dn or None, secret or None)
-        if svc is None:
-            return LdapResult(False, error="LDAP server not reachable")
+        svc, uri = _bound(connect, cfg.uris, cfg.bind_dn or None, secret or None)
         try:
             if not svc.bound:
                 return LdapResult(False, error="LDAP service bind failed")
             obj = "user" if cfg.profile == "ad" else "person"
             flt = (f"(&(objectClass={obj})"
                    f"({cfg.user_attr}={escape_filter_chars(username)}))")
-            attrs = ["memberOf"] if cfg.group_mode == "memberof" else []
+            attrs = [cfg.user_attr] + (["memberOf"] if cfg.group_mode == "memberof" else [])
             if not svc.search(cfg.base_dn, flt, attributes=attrs, size_limit=2,
                               time_limit=TIMEOUT) or len(svc.entries) != 1:
                 return LdapResult(False, error=GENERIC_FAIL)
@@ -200,9 +233,8 @@ def _lookup(cfg, secret, username, password, connect) -> LdapResult:
             if password is not None:
                 if not password:
                     return LdapResult(False, error=GENERIC_FAIL)
-                u = _bound(connect, cfg.uris, user_dn, password)
-                if u is None:
-                    return LdapResult(False, error="LDAP server not reachable")
+                u, _ = _bound(connect, [uri] + [x for x in cfg.uris if x != uri],
+                              user_dn, password)
                 ok = u.bound
                 try:
                     u.unbind()
@@ -210,12 +242,16 @@ def _lookup(cfg, secret, username, password, connect) -> LdapResult:
                     pass
                 if not ok:
                     return LdapResult(False, error=GENERIC_FAIL)
-            role, groups = _groups(cfg, svc, user_dn, entry, username)
+            vals = _attr_values(entry, cfg.user_attr)
+            role, groups = _groups(cfg, svc, user_dn, entry,
+                                   vals[0] if vals else username)
         finally:
             try:
                 svc.unbind()
             except LDAPException:
                 pass
+    except _ConnError as e:
+        return LdapResult(False, error=str(e))
     except LDAPException as e:
         return LdapResult(False, error=f"LDAP error: {type(e).__name__}")
     if role is None:

@@ -1,3 +1,4 @@
+import ssl as ssl_mod
 import time
 
 import ldap3
@@ -274,3 +275,143 @@ def test_wiring_login_end_to_end(settings, monkeypatch):
                follow_redirects=False)
     assert r.status_code == 303
     assert c.get("/account").status_code == 200
+
+
+# ---- fix round 1 ----
+def test_ad_chain_query_is_exact():
+    class Conn:
+        entries = [1]
+
+        def search(self, base, flt, **kw):
+            self.q = (base, flt, kw)
+            return True
+    c = Conn()
+    assert ldap_auth._ad_member(c, "cn=Ann,dc=ex", "cn=g(1)*,dc=ex")
+    base, flt, kw = c.q
+    assert base == "cn=Ann,dc=ex"
+    assert flt == "(memberOf:1.2.840.113556.1.4.1941:=cn=g\\281\\29\\2a,dc=ex)"
+    assert kw["search_scope"] == ldap3.BASE
+
+
+class FakeConn:
+    log = []
+
+    def __init__(self, server, **kw):
+        self.server, self.kw = server, kw
+        FakeConn.log.append(("conn", kw))
+
+    def open(self):
+        FakeConn.log.append("open")
+
+    def start_tls(self):
+        FakeConn.log.append("start_tls")
+        return True
+
+    def bind(self):
+        FakeConn.log.append("bind")
+        return True
+
+    def unbind(self):
+        FakeConn.log.append("unbind")
+
+
+class FakeServer:
+    def __init__(self, uri, **kw):
+        self.uri, self.kw = uri, kw
+        FakeConn.log.append(("server", kw))
+
+
+@pytest.fixture
+def fakes(monkeypatch):
+    FakeConn.log = []
+    monkeypatch.setattr(ldap3, "Connection", FakeConn)
+    monkeypatch.setattr(ldap3, "Server", FakeServer)
+    return FakeConn.log
+
+
+def test_default_connect_ldaps_no_referrals_verifies(fakes, tmp_path):
+    ca = tmp_path / "ca.pem"
+    ca.write_text("x")
+    cfg = ol_cfg(security="ldaps", ca_file=str(ca))
+    ldap_auth._default_connect(cfg)("ldaps://h", "dn", "pw")
+    skw = next(x[1] for x in fakes if isinstance(x, tuple) and x[0] == "server")
+    ckw = next(x[1] for x in fakes if isinstance(x, tuple) and x[0] == "conn")
+    assert skw["use_ssl"] is True and skw["allowed_referral_hosts"] == []
+    assert skw["connect_timeout"] == 5
+    assert skw["tls"].validate == ssl_mod.CERT_REQUIRED
+    assert skw["tls"].ca_certs_file == str(ca)
+    assert ckw["auto_referrals"] is False and ckw["receive_timeout"] == 5
+    assert "start_tls" not in fakes
+
+
+def test_default_connect_no_verify(fakes):
+    ldap_auth._default_connect(ol_cfg(verify_cert=False))("ldaps://h", "d", "p")
+    skw = next(x[1] for x in fakes if isinstance(x, tuple) and x[0] == "server")
+    assert skw["tls"].validate == ssl_mod.CERT_NONE
+
+
+def test_default_connect_starttls_before_bind(fakes):
+    ldap_auth._default_connect(ol_cfg(security="starttls"))("ldap://h", "d", "p")
+    skw = next(x[1] for x in fakes if isinstance(x, tuple) and x[0] == "server")
+    assert skw["use_ssl"] is False
+    names = [x for x in fakes if isinstance(x, str)]
+    assert names == ["open", "start_tls", "bind"]
+
+
+def test_default_connect_closes_socket_on_failure(fakes, monkeypatch):
+    monkeypatch.setattr(FakeConn, "bind",
+                        lambda self: (_ for _ in ()).throw(LDAPSocketOpenError("x")))
+    with pytest.raises(LDAPSocketOpenError):
+        ldap_auth._default_connect(ol_cfg())("ldaps://h", "d", "p")
+    assert "unbind" in fakes
+
+
+def test_tls_error_reported_distinctly():
+    def connect(uri, u, p):
+        raise LDAPSocketOpenError("certificate verify failed")
+    r = ldap_login(ol_cfg(), "svcpw", "bob", "pw", connect=connect)
+    assert r.error == "TLS/certificate error"
+
+
+def test_user_bind_tries_answering_uri_first():
+    ents = [SVC_ENTRY, user(f"uid=bob,{BASE}", "bob", "pw", "person", "uid",
+                            memberOf=[G("views")])]
+    good = make(ents)
+    order = []
+
+    def connect(uri, u, p):
+        order.append((uri, u))
+        if uri == "ldaps://a":
+            raise LDAPSocketOpenError("down")
+        return good(uri, u, p)
+    r = ldap_login(ol_cfg(uris=["ldaps://a", "ldaps://b"]), "svcpw", "bob",
+                   "pw", connect=connect)
+    assert r.ok and order[-1] == ("ldaps://b", f"uid=bob,{BASE}")
+
+
+def test_groups_outside_user_base_and_uid_from_entry():
+    people = f"ou=people,{BASE}"
+    ents = [SVC_ENTRY,
+            user(f"uid=Bob,{people}", "Bob", "pw", "person", "uid"),
+            (G("views"), {"objectClass": "posixGroup", "memberUid": ["Bob"]}),
+            (G("admins"), {"objectClass": "groupOfNames",
+                           "member": [f"uid=Bob,{people}"]})]
+    c = make(ents)
+    r = ldap_login(ol_cfg(base_dn=people, group_mode="posixgroup"), "svcpw",
+                   "bob", "pw", connect=c)
+    assert r.ok and r.role == Role.VIEWER
+    r = ldap_login(ol_cfg(base_dn=people, group_mode="groupofnames"), "svcpw",
+                   "bob", "pw", connect=c)
+    assert r.ok and r.role == Role.ADMIN
+
+
+def test_wiring_unexpected_exception_audited(settings, monkeypatch, caplog):
+    import logging
+    from console_web import app as appmod
+    caplog.set_level(logging.INFO, "console_web.audit")
+    save_config(settings, ol_cfg())
+    monkeypatch.setattr(appmod, "ldap_login",
+                        lambda *a, **k: (_ for _ in ()).throw(KeyError("boom")))
+    app = appmod.create_app(settings)
+    assert app.state.ldap_login("bob", "pw") is None
+    assert "ldap_login_failed" in caplog.text and "KeyError" in caplog.text

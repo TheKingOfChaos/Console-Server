@@ -33,7 +33,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not cfg.enabled:
             # LDAP off: same timing as the no-LDAP path (dummy argon2 verify).
             return app.state.users.verify(username, password)
-        res = ldap_login(cfg, read_secret(settings), username, password)
+        try:
+            res = ldap_login(cfg, read_secret(settings), username, password)
+        except Exception as e:
+            audit.event("ldap_login_failed", username, error=type(e).__name__)
+            return None
         if not res.ok:
             audit.event("ldap_login_failed", username, error=res.error)
             return None
