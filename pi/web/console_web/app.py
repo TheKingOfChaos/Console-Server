@@ -6,13 +6,19 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import audit, auth, routes_hk, routes_ports, routes_settings, routes_status, routes_users
+from . import audit, auth, identity, routes_hk, routes_ports, routes_settings, routes_status, routes_users
 from .config import Settings, get_settings
 from .ldap_auth import ldap_login, load_config, read_secret
 from .users import Role, User, UserError, UserStore
 
 PKG = Path(__file__).resolve().parent
 XTERM_DIR = Path("/usr/share/javascript/xterm")
+# libjs-bootstrap5. Its css/ and js/ files are symlinks into /usr/share/bootstrap-html, so
+# the mount follows symlinks (request paths are still kept inside the directory).
+BOOTSTRAP_DIR = Path("/usr/share/javascript/bootstrap5")
+# fonts-material-design-icons-iconfont: its own CSS points at a ./fonts/ dir the package
+# does not ship, so app.css carries the @font-face and the app serves the woff/woff2 dir.
+ICONS_DIR = Path("/usr/share/fonts/woff/material-design-icons-iconfont")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -26,6 +32,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=str(PKG / "static")), name="static")
     if XTERM_DIR.is_dir():
         app.mount("/xterm", StaticFiles(directory=str(XTERM_DIR)), name="xterm")
+    if BOOTSTRAP_DIR.is_dir():
+        app.mount("/bootstrap", StaticFiles(directory=str(BOOTSTRAP_DIR), follow_symlink=True),
+                  name="bootstrap")
+    if ICONS_DIR.is_dir():
+        app.mount("/icons", StaticFiles(directory=str(ICONS_DIR)), name="icons")
 
     app.state.users = UserStore(settings.users_db)
     app.state.sessions = auth.SessionManager()
@@ -54,6 +65,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.ldap_login = ldap_login_cb
 
     def page(request: Request, name: str, status: int = 200, **ctx):
+        # Side-menu name plate: the same board-count model as SNMP and LLDP.
+        ctx.setdefault("device_model", identity.model(
+            identity.board_count(settings.rs232_dir)))
         return app.state.templates.TemplateResponse(
             request, name, ctx, status_code=status)
 

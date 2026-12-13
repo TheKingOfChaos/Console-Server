@@ -1,26 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{{ port }}{% if label %} {{ label }}{% endif %}</title>
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/xterm/xterm.css">
   <link rel="stylesheet" href="/static/app.css">
 </head>
-<body class="terminal">
-<header class="term-bar">
-  <strong>{{ port }}</strong>{% if label %} <span>{{ label }}</span>{% endif %}
+<body class="cw cw-term">
+<header class="cw-term-bar">
+  <span class="material-icons text-body-secondary" aria-hidden="true">terminal</span>
+  <span class="cw-term-port">{{ port }}</span>{% if label %}<span class="cw-term-label" title="{{ label }}">{{ label }}</span>{% endif %}
   {% if user.role >= Role.OPERATOR %}
-  <span class="term-tools">
-    <button type="button" data-tool="break" title="Send a serial break">Break</button>
-    <button type="button" data-tool="write" title="Take write access from another user">Take write access</button>
-    <button type="button" data-tool="disconnect" title="Detach from this port">Disconnect</button>
-    <a href="/ports/{{ port }}/log" download>Download log</a>
-  </span>
+  <div class="btn-group btn-group-sm ms-2" role="group" aria-label="Console tools">
+    <button type="button" class="btn btn-outline-secondary" data-tool="break" title="Send a serial break">Break</button>
+    <button type="button" class="btn btn-outline-secondary" data-tool="write" title="Take write access from another user">Take write access</button>
+    <button type="button" class="btn btn-outline-secondary" data-tool="disconnect" title="Detach from this port">Disconnect</button>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="/ports/{{ port }}/log" download title="Download this port's log"><span class="material-icons" aria-hidden="true">download</span>Log</a>
   {% else %}
-  <span class="muted">read-only (viewer)</span>
+  <span class="badge text-bg-secondary d-inline-flex align-items-center gap-1" title="Spy: you see the output; your keys are not sent">
+    <span class="material-icons" aria-hidden="true">visibility</span>Spy (read-only)</span>
   {% endif %}
-  <span id="term-status" class="term-status">connecting...</span>
+  <span id="term-status" class="term-status connecting" role="status">connecting...</span>
 </header>
 <div id="term" data-port="{{ port }}"></div>
 <script src="/xterm/xterm.js"></script>

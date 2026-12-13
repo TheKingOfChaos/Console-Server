@@ -1,24 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Account - Console server{% endblock %}
+{% block page_title %}Account{% endblock %}
 {% block content %}
-<h1>Account</h1>
-<p>Signed in as <strong>{{ user.username }}</strong> ({{ user.role.name|lower }}, {{ user.source }}).</p>
-{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if user.source == "local" %}
-<h2>Change password</h2>
-<form method="post" action="/account/password">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label>Current password <input name="current" type="password" autocomplete="current-password" required></label>
-  <label>New password <input name="new" type="password" autocomplete="new-password" minlength="10" required></label>
-  <label>Confirm new password <input name="confirm" type="password" autocomplete="new-password" minlength="10" required></label>
-  <button type="submit">Change password</button>
-</form>
-{% else %}
-<p>This account is managed by the directory (LDAP); change the password there.</p>
-{% endif %}
-<form method="post" action="/logout">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <button type="submit">Sign out</button>
-</form>
+<div class="row g-3">
+  <div class="col-12 col-lg-8 col-xl-6">
+    {% if message %}<div class="alert alert-success py-2" role="status">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endif %}
+    <section class="card mb-3">
+      <div class="card-body d-flex align-items-center gap-3">
+        <span class="material-icons fs-1 text-body-secondary" aria-hidden="true">account_circle</span>
+        <div>
+          <div>Signed in as <strong>{{ user.username }}</strong></div>
+          <div class="text-body-secondary small">Role {{ user.role.name|lower }}, {{ "local account" if user.source == "local" else user.source ~ " account" }}</div>
+        </div>
+        <form class="ms-auto" method="post" action="/logout">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn btn-outline-secondary btn-sm" type="submit"><span class="material-icons" aria-hidden="true">logout</span> Log out</button>
+        </form>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2 class="h6 mb-0">Change password</h2></div>
+      <div class="card-body">
+      {% if user.source == "local" %}
+        <form method="post" action="/account/password">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="mb-3">
+            <label class="form-label" for="pw-current">Current password</label>
+            <input class="form-control" id="pw-current" name="current" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pw-new">New password</label>
+            <input class="form-control" id="pw-new" name="new" type="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-help">
+            <div class="form-text" id="pw-help">At least 10 characters.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pw-confirm">Confirm new password</label>
+            <input class="form-control" id="pw-confirm" name="confirm" type="password" autocomplete="new-password" minlength="10" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Change password</button>
+        </form>
+      {% else %}
+        <p class="mb-0">This account is managed by the directory (LDAP); change the password there.</p>
+      {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
 {% endblock %}

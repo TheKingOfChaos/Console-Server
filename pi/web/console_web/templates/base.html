@@ -1,28 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Console server{% endblock %}</title>
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/static/app.css">
   {% block head %}{% endblock %}
 </head>
-<body>
-{# `user` may be None (not logged in); later tasks hide items by user.role. #}
-{% if user is defined and user %}
-<nav class="side">
-  <div class="brand">Console server</div>
-  <a href="/status">Status</a>
-  <a href="/ports">Ports</a>
-  <a href="/housekeeping">Housekeeping</a>
-  {% if user.role >= Role.ADMIN %}
-  <a href="/settings">Settings</a>
-  <a href="/users">Users</a>
-  {% endif %}
-  <a href="/account">Account</a>
-</nav>
+{% set signed_in = user is defined and user %}
+<body class="cw{% if not signed_in %} cw-public{% endif %}">
+{% if signed_in %}
+<div class="cw-shell">
+  <aside class="cw-side offcanvas-lg offcanvas-start" tabindex="-1" id="cw-menu" aria-labelledby="cw-plate">
+    <div class="cw-plate" id="cw-plate">
+      <a class="cw-plate-link" href="/status">
+        <span class="cw-plate-brand">TKOC</span>
+        {% if device_model %}<span class="cw-plate-model">{{ device_model }}</span>{% endif %}
+        <span class="cw-plate-kind">Console server</span>
+      </a>
+      <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#cw-menu" aria-label="Close menu"></button>
+    </div>
+    <nav class="cw-nav" aria-label="Main">
+      {% macro item(href, icon, text) -%}
+      {%- set here = request.url.path -%}
+      <a class="cw-nav-link{% if here == href or here.startswith(href ~ '/') %} active{% endif %}" href="{{ href }}"
+         {%- if here == href %} aria-current="page"{% endif %}>
+        <span class="material-icons" aria-hidden="true">{{ icon }}</span><span>{{ text }}</span></a>
+      {%- endmacro %}
+      {{ item("/status", "monitor_heart", "Status") }}
+      {{ item("/ports", "settings_input_component", "Ports") }}
+      {{ item("/housekeeping", "developer_board", "Housekeeping") }}
+      {% if user.role >= Role.ADMIN %}
+      <div class="cw-nav-sep" role="separator"></div>
+      {{ item("/settings", "tune", "Settings") }}
+      {{ item("/users", "group", "Users") }}
+      {% endif %}
+    </nav>
+  </aside>
+  <div class="cw-main">
+    <header class="cw-top">
+      <button class="btn btn-sm cw-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cw-menu" aria-controls="cw-menu" aria-label="Open menu">
+        <span class="material-icons" aria-hidden="true">menu</span>
+      </button>
+      {% if self.page_title() | trim %}<h1 class="cw-title">{% block page_title %}{% endblock %}</h1>{% endif %}
+      <div class="cw-top-tools">
+        <div class="dropdown">
+          <button class="btn btn-sm cw-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Colour mode" title="Colour mode">
+            <span class="material-icons" id="cw-theme-icon" aria-hidden="true">brightness_auto</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button type="button" class="dropdown-item" data-cw-theme-value="light"><span class="material-icons" aria-hidden="true">light_mode</span>Light</button></li>
+            <li><button type="button" class="dropdown-item" data-cw-theme-value="dark"><span class="material-icons" aria-hidden="true">dark_mode</span>Dark</button></li>
+            <li><button type="button" class="dropdown-item" data-cw-theme-value="auto"><span class="material-icons" aria-hidden="true">brightness_auto</span>Same as system</button></li>
+          </ul>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-sm cw-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="material-icons" aria-hidden="true">account_circle</span>
+            <span class="cw-user-name">{{ user.username }}</span>
+            <span class="badge cw-role">{{ user.role.name|lower }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/account"><span class="material-icons" aria-hidden="true">person</span>Account</a></li>
+            {% if csrf is defined and csrf %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="/logout">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button type="submit" class="dropdown-item"><span class="material-icons" aria-hidden="true">logout</span>Log out</button>
+              </form>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="cw-content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% else %}
+<main class="cw-content">{{ self.content() }}</main>
 {% endif %}
-<main>{% block content %}{% endblock %}</main>
+<script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

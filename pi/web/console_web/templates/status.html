@@ -1,14 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Status - Console server{% endblock %}
+{% block page_title %}Status{% endblock %}
 {% block content %}
-<h1>Status</h1>
-<div id="power-alert" class="bad" role="alert" hidden></div>
-<table class="kv" id="status-table" data-poll="/api/status">
-  <tbody><tr><td>Loading...</td></tr></tbody>
-</table>
-<section class="card" id="lldp-card">
-  <h2>Network neighbour</h2>
-  <div id="lldp-body"><p class="muted">Loading...</p></div>
-</section>
-<p class="muted" id="status-updated"></p>
+<div id="power-alert" class="alert alert-danger py-2" role="alert" hidden></div>
+<div class="row g-3">
+  {# app.js redraws the reading cards in here; display: contents keeps them in this grid. #}
+  <div id="status-table" class="cw-contents" data-poll="/api/status">
+    <div class="col-12"><p class="text-body-secondary">Loading...</p></div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <section class="card h-100" id="lldp-card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <span class="material-icons text-body-secondary" aria-hidden="true">lan</span>
+        <h2 class="h6 mb-0">Network neighbour</h2>
+      </div>
+      <div id="lldp-body"><p class="text-body-secondary m-3">Loading...</p></div>
+    </section>
+  </div>
+</div>
+<p class="cw-updated mt-3" id="status-updated"></p>
 {% endblock %}

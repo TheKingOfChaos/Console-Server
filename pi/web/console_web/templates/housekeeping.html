@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Housekeeping - Console server{% endblock %}
+{% block page_title %}Housekeeping{% endblock %}
 {% block content %}
-<h1>Housekeeping</h1>
-<div id="hk-cards" data-poll="/api/housekeeping" data-csrf="{{ csrf }}"
+<div id="hk-cards" class="row g-3" data-poll="/api/housekeeping" data-csrf="{{ csrf }}"
      data-admin="{{ 1 if user.role >= Role.ADMIN else 0 }}">
-  <p>Loading...</p>
+  <div class="col-12"><p class="text-body-secondary">Loading...</p></div>
 </div>
-<p class="muted" id="hk-updated"></p>
+<p class="cw-updated mt-3" id="hk-updated" role="status"></p>
 {% endblock %}

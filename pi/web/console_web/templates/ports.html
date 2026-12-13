@@ -1,30 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Ports - Console server{% endblock %}
+{% block page_title %}Ports{% endblock %}
 {% block content %}
-<h1>Ports</h1>
-{% if error %}<p class="bad" role="alert">{{ error }}</p>{% endif %}
-{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
+{% if error %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endif %}
+{% if message %}<div class="alert alert-success py-2" role="status">{{ message }}</div>{% endif %}
 {% if form and user.role >= Role.ADMIN %}
-<form class="card port-settings" method="post" action="/ports/{{ form.port }}/settings">
-  <h2>Settings for {{ form.port }}</h2>
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label>Label <input name="label" value="{{ form.label }}" maxlength="32"
-         pattern="[A-Za-z0-9 ._/\-]*"></label>
-  <label>Baud
-    <select name="baud">
-      {% for b in bauds %}<option value="{{ b }}"{% if form.baud|string == b|string %} selected{% endif %}>{{ b }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <button type="submit">Save</button> <a href="/ports">Cancel</a>
-  <p class="muted"><small>Saving reloads conserver; open sessions on other ports stay up.</small></p>
+<form class="card mb-3 port-settings" method="post" action="/ports/{{ form.port }}/settings">
+  <div class="card-header"><h2 class="h6 mb-0">Settings for <span class="font-monospace">{{ form.port }}</span></h2></div>
+  <div class="card-body">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-sm-6 col-lg-4">
+        <label class="form-label" for="port-label">Label</label>
+        <input class="form-control form-control-sm" id="port-label" name="label" value="{{ form.label }}" maxlength="32"
+               pattern="[A-Za-z0-9 ._/\-]*" aria-describedby="port-help">
+      </div>
+      <div class="col-6 col-sm-3 col-lg-2">
+        <label class="form-label" for="port-baud">Baud</label>
+        <select class="form-select form-select-sm" id="port-baud" name="baud">
+          {% for b in bauds %}<option value="{{ b }}"{% if form.baud|string == b|string %} selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
+        <a class="btn btn-outline-secondary btn-sm" href="/ports">Cancel</a>
+      </div>
+    </div>
+    <div class="form-text" id="port-help">Letters, digits, space and . _ / -. Saving reloads conserver; open sessions on other ports stay up.</div>
+  </div>
 </form>
 {% endif %}
-<table class="kv ports" id="ports-table" data-poll="/api/ports"
-       data-admin="{{ 1 if user.role >= Role.ADMIN else 0 }}">
-  <thead><tr><th>Port</th><th>Label</th><th>Baud</th><th>State</th><th>Users</th>
-  {% if user.role >= Role.ADMIN %}<th></th>{% endif %}</tr></thead>
-  <tbody><tr><td colspan="6">Loading...</td></tr></tbody>
-</table>
-<p class="muted" id="ports-updated"></p>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <div class="input-group input-group-sm cw-filter">
+    <span class="input-group-text"><span class="material-icons" aria-hidden="true">search</span></span>
+    <input class="form-control" type="search" id="ports-filter" placeholder="Filter by port, label or user"
+           aria-label="Filter ports" autocomplete="off">
+  </div>
+  <p class="cw-updated ms-auto" id="ports-updated"></p>
+</div>
+<div class="row g-3 cw-ports" id="ports-table" data-poll="/api/ports"
+     data-admin="{{ 1 if user.role >= Role.ADMIN else 0 }}"
+     data-open="{{ 'Open' if user.role >= Role.OPERATOR else 'Spy' }}">
+  <div class="col-12"><p class="text-body-secondary">Loading...</p></div>
+</div>
 {% endblock %}

@@ -17,7 +17,8 @@ echo "== packages"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
     conserver-server conserver-client i2c-tools git tio picocom screen python3-serial \
     python3-fastapi python3-uvicorn python3-websockets python3-jinja2 python3-ldap3 \
-    python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl lldpd
+    python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl lldpd \
+    libjs-bootstrap5 fonts-material-design-icons-iconfont
 
 echo "== boot config (UPDI on uart5, software I2C for the ATtiny)"
 CFG=/boot/firmware/config.txt

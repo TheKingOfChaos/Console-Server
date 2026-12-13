@@ -49,10 +49,10 @@ function escHtml(s) {
   });
 }
 
-// Status page: redraw from /api/status (no full reload).
+// Status page: redraw from /api/status (no full reload), as a few cards of readings.
 (function () {
-  var table = document.getElementById("status-table");
-  if (!table) { return; }
+  var box = document.getElementById("status-table");
+  if (!box) { return; }
   var esc = escHtml;
   function val(v, fmt) { return v === null || v === undefined ? "n/a" : (fmt ? fmt(v) : v); }
   function dur(s) {
@@ -61,38 +61,60 @@ function escHtml(s) {
   }
   function mb(kb) { return Math.round(kb / 1024) + " MB"; }
   function gb(b) { return (b / 1e9).toFixed(1) + " GB"; }
+  // cls: "bad" = red badge (alarm), "warn" = amber badge, "muted" = grey text.
+  function cell(v, cls) {
+    if (cls === "bad") { return '<span class="badge text-bg-danger">' + esc(v) + "</span>"; }
+    if (cls === "warn") { return '<span class="badge text-bg-warning">' + esc(v) + "</span>"; }
+    if (cls === "muted") { return '<span class="text-body-secondary">' + esc(v) + "</span>"; }
+    return esc(v);
+  }
+  function card(title, icon, rows) {
+    return '<div class="col-12 col-md-6 col-xl-4"><section class="card h-100">' +
+           '<div class="card-header d-flex align-items-center gap-2">' +
+           '<span class="material-icons text-body-secondary" aria-hidden="true">' + esc(icon) +
+           '</span><h2 class="h6 mb-0">' + esc(title) + "</h2></div>" +
+           '<table class="table table-sm cw-kv"><tbody>' + rows.join("") + "</tbody></table>" +
+           "</section></div>";
+  }
   function render(d) {
-    var rows = [], t = d.throttled, uv = false, power = "";
+    var t = d.throttled, uv = false, hard = false, power = "";
     if (t) {
       uv = t.now.indexOf("under-voltage") >= 0 || t.since_boot.indexOf("under-voltage") >= 0;
+      hard = uv || t.now.indexOf("throttled") >= 0 || t.since_boot.indexOf("throttled") >= 0;
       power = "now: " + (t.now.join(", ") || "ok") + "; since boot: " +
               (t.since_boot.join(", ") || "ok") + " (" + t.raw + ")";
     }
     var alert = document.getElementById("power-alert");
     alert.hidden = !uv;
     alert.textContent = uv ? "UNDER-VOLTAGE detected - check the power supply. " + power : "";
+    var rows = [];
     function row(k, v, cls) {
-      rows.push("<tr><th>" + esc(k) + "</th><td" + (cls ? ' class="' + cls + '"' : "") +
-                ">" + esc(v) + "</td></tr>");
+      rows.push("<tr><th>" + esc(k) + "</th><td>" + cell(v, cls) + "</td></tr>");
     }
+    function take() { var r = rows; rows = []; return r; }
+    var cards = [];
     row("Model", val(d.model)); row("Hostname", val(d.hostname));
     row("OS", val(d.os)); row("Kernel", val(d.kernel));
     row("Uptime", val(d.uptime_s, dur));
     row("Load (1/5/15)", val(d.load, function (l) { return l.join(" "); }));
+    cards.push(card("System", "dns", take()));
     row("CPU temperature", val(d.cpu_temp_c, function (v) { return v + " \u00b0C"; }));
     row("CPU clock", val(d.cpu_mhz, function (v) { return v + " MHz"; }));
     row("Memory", val(d.mem, function (m) {
       return mb(m.total_kb - m.available_kb) + " used of " + mb(m.total_kb); }));
     row("Disk /", val(d.disk, function (k) { return gb(k.used) + " used of " + gb(k.total); }));
-    row("Power", t ? power : "n/a", uv ? "bad" : "");
+    row("Power", t ? power : "n/a",
+        hard ? "bad" : (t && (t.now.length || t.since_boot.length) ? "warn" : ""));
+    cards.push(card("Resources", "memory", take()));
     if (d.net) {
       row("Address", val(d.net.address)); row("Gateway", val(d.net.gateway));
       row("DNS", d.net.dns && d.net.dns.length ? d.net.dns.join(", ") : "n/a");
       row("MAC", val(d.net.mac));
       row("Link speed", val(d.net.speed, function (v) { return v + " Mb/s"; }));
     } else { row("Network", "n/a"); }
-    row("NTP synced", d.ntp_synced === null ? "n/a" : (d.ntp_synced ? "yes" : "no"),
-        d.ntp_synced === false ? "bad" : "");
+    row("NTP synced", d.ntp_synced === null || d.ntp_synced === undefined ? "n/a" :
+        (d.ntp_synced ? "yes" : "no"), d.ntp_synced === false ? "bad" : "");
+    cards.push(card("Network", "router", take()));
     if (d.services) {
       Object.keys(d.services).forEach(function (u) {
         row(u, val(d.services[u]), d.services[u] === "active" ? "" : "bad");
@@ -104,28 +126,30 @@ function escHtml(s) {
         row("USB board " + b, n + " of 4 ports", n === 4 ? "" : "muted");
       });
     } else { row("USB boards", "n/a"); }
-    table.innerHTML = "<tbody>" + rows.join("") + "</tbody>";
+    cards.push(card("Services and USB", "settings_input_component", take()));
+    box.innerHTML = cards.join("");
     renderLldp(d.lldp);
   }
   // "Network neighbour" card: the switch seen on eth0 via LLDP.
   function renderLldp(l) {
-    var box = document.getElementById("lldp-body");
-    if (!box) { return; }
-    function p(text, cls) { return '<p class="' + cls + '">' + esc(text) + "</p>"; }
-    if (!l) { box.innerHTML = p("n/a", "muted"); return; }
-    if (!l.enabled) { box.innerHTML = p("LLDP is off.", "muted"); return; }
-    if (l.error) { box.innerHTML = p("LLDP data unavailable: " + l.error, "bad"); return; }
-    if (!l.running) { box.innerHTML = p("LLDP is enabled but lldpd is not running.", "bad"); return; }
-    if (!l.neighbors.length) { box.innerHTML = p("No LLDP neighbour seen", "muted"); return; }
-    box.innerHTML = l.neighbors.map(function (n) {
+    var body = document.getElementById("lldp-body");
+    if (!body) { return; }
+    function p(text, cls) { return '<p class="m-3 ' + cls + '">' + esc(text) + "</p>"; }
+    var MUTED = "text-body-secondary", BAD = "text-danger-emphasis fw-semibold";
+    if (!l) { body.innerHTML = p("n/a", MUTED); return; }
+    if (!l.enabled) { body.innerHTML = p("LLDP is off.", MUTED); return; }
+    if (l.error) { body.innerHTML = p("LLDP data unavailable: " + l.error, BAD); return; }
+    if (!l.running) { body.innerHTML = p("LLDP is enabled but lldpd is not running.", BAD); return; }
+    if (!l.neighbors.length) { body.innerHTML = p("No LLDP neighbour seen", MUTED); return; }
+    body.innerHTML = l.neighbors.map(function (n) {
       function r(k, v) { return "<tr><th>" + esc(k) + "</th><td>" + esc(v || "-") + "</td></tr>"; }
-      return '<table class="kv"><tbody>' + r("Switch", n.system_name) +
+      return '<table class="table table-sm cw-kv cw-neighbour"><tbody>' + r("Switch", n.system_name) +
              r("Port", n.port_id + (n.port_descr ? " (" + n.port_descr + ")" : "")) +
              r("Management IP", n.mgmt_ip) + r("VLAN", n.vlan) + r("Age", n.age) +
              "</tbody></table>";
     }).join("");
   }
-  startPoller(table.dataset.poll, render, document.getElementById("status-updated"));
+  startPoller(box.dataset.poll, render, document.getElementById("status-updated"));
 })();
 
 // Housekeeping page: one card per answering board, with Admin-only commands.
@@ -142,7 +166,7 @@ function escHtml(s) {
   function hex2(v) { return "0x" + ("0" + Number(v).toString(16)).slice(-2); }
   function num(v, n) { return Number(v).toFixed(n); }
   function words(l) { return l && l.length ? l.join(", ") : "OK"; }
-  function bad(l) { return l && l.length ? "bad" : ""; }
+  function bad(l) { return l && l.length ? "cw-bad" : ""; }
   function row(k, v, cls) {
     return "<tr><th>" + esc(k) + "</th><td" + (cls ? ' class="' + cls + '"' : "") + ">" +
            esc(v) + "</td></tr>";
@@ -150,17 +174,34 @@ function escHtml(s) {
   function buttons(b) {
     if (!admin) { return ""; }
     var out = "";
+    // The resets drop every console port on the board, so they are red; clearing the alert is not.
     [["reset", "Reset board"], ["reset-hub", "Reset hub"], ["reset-ftdi", "Reset FTDI"],
      ["clear-alert", "Clear alert"]].forEach(function (c) {
-      out += '<button type="button" data-addr="' + esc(b.addr) + '" data-cmd="' + c[0] +
-             '" data-board="' + esc(b.board) + '">' + c[1] + "</button> ";
+      out += '<button type="button" class="btn btn-sm ' +
+             (c[0] === "clear-alert" ? "btn-outline-secondary" : "btn-outline-danger") +
+             '" data-addr="' + esc(b.addr) + '" data-cmd="' + c[0] +
+             '" data-board="' + esc(b.board) + '">' + c[1] + "</button>";
     });
-    return '<p class="hk-actions">' + out + "</p>";
+    return '<div class="card-footer d-flex flex-wrap gap-2 hk-actions">' + out + "</div>";
+  }
+  var COL = '<div class="col-12 col-lg-6 col-xxl-4">';
+  function head(title, addr, alarm) {
+    return COL + '<section class="card h-100' + (alarm ? " border-danger" : "") + '">' +
+           '<div class="card-header d-flex align-items-center gap-2">' +
+           '<span class="material-icons text-body-secondary" aria-hidden="true">developer_board</span>' +
+           '<h2 class="h6 mb-0">' + esc(title) + "</h2>" +
+           (addr ? '<span class="ms-auto small text-body-secondary font-monospace">' + esc(addr) + "</span>" : "") +
+           (alarm ? '<span class="badge text-bg-danger' + (addr ? "" : " ms-auto") + '">' + esc(alarm) + "</span>" : "") +
+           "</div>";
   }
   function card(b) {
-    var h = '<section class="card"><h2>Board ' + esc(na(b.board)) + " (" + esc(na(b.addr)) + ")</h2>";
+    var alarm = b.error ? "not answering" :
+        ((b.status && b.status.length) || (b.alert_latch && b.alert_latch.length) ||
+         (b.status2 && b.status2.length) ? "out of range" : "");
+    var h = head("Board " + na(b.board), na(b.addr), alarm);
     if (b.error) {
-      return h + '<p class="bad">Not answering: ' + esc(b.error) + "</p></section>";
+      return h + '<div class="card-body"><p class="mb-0 text-danger-emphasis">Not answering: ' +
+             esc(b.error) + "</p></div></section></div>";
     }
     var r = [], in24 = b.in24;
     r.push(row("Firmware", na(b.fw, hex2)));
@@ -177,14 +218,15 @@ function escHtml(s) {
     r.push(row("Status", words(b.status), bad(b.status)));
     r.push(row("Alert latch", words(b.alert_latch), bad(b.alert_latch)));
     r.push(row("Status 2", words(b.status2), bad(b.status2)));
-    return h + '<table class="kv"><tbody>' + r.join("") + "</tbody></table>" +
-           '<p class="muted"><small>Alert mask: ' + esc(words(b.alert_mask)) + "</small></p>" +
-           buttons(b) + "</section>";
+    return h + '<table class="table table-sm cw-kv"><tbody>' + r.join("") + "</tbody></table>" +
+           '<p class="small text-body-secondary px-2 py-1 mb-0">Alert mask: ' +
+           esc(words(b.alert_mask)) + "</p>" + buttons(b) + "</section></div>";
   }
   function safeCard(b) {
     try { return card(b || {}); } catch (e) {
-      return '<section class="card"><h2>Board ' + esc(b && b.board || "?") +
-             '</h2><p class="bad">Unreadable data from this board.</p></section>';
+      return head("Board " + (b && b.board || "?"), "", "unreadable") +
+             '<div class="card-body"><p class="mb-0 text-danger-emphasis">Unreadable data from this board.</p>' +
+             "</div></section></div>";
     }
   }
   var msg = document.getElementById("hk-updated");
@@ -212,56 +254,94 @@ function escHtml(s) {
   });
   startPoller(box.dataset.poll, function (d) {
     if (inflight) { return; }  // keep the buttons (and their disabled state) while a command runs
-    box.innerHTML = d.map(safeCard).join("") || "<p>No boards answered.</p>";
+    box.innerHTML = d.map(safeCard).join("") ||
+      '<div class="col-12"><p class="text-body-secondary">No boards answered.</p></div>';
   }, msg);
 })();
 
-// Ports page: 48 rows from /api/ports; a board with every port down is folded into
-// one "Board N not connected" row until clicked.
+// Ports page: 48 rows from /api/ports, one card per board (three across on a laptop).
+// A board with every port down is folded into one "Board N not connected" row until
+// clicked. The filter box hides rows whose port, label and users do not match.
 (function () {
-  var table = document.getElementById("ports-table");
-  if (!table) { return; }
-  var esc = escHtml, admin = table.dataset.admin === "1";
-  var tbody = table.querySelector("tbody");
+  var box = document.getElementById("ports-table");
+  if (!box) { return; }
+  var esc = escHtml, admin = box.dataset.admin === "1";
+  var openText = box.dataset.open === "Open" ? "Open" : "Spy";
+  var filterEl = document.getElementById("ports-filter");
   var expanded = {}, last = null;
+  function matches(p, q) {
+    if (!q) { return true; }
+    return [p.port, p.label, (p.users || []).join(" ")].join(" ").toLowerCase().indexOf(q) >= 0;
+  }
+  function stateBadge(st) {
+    var cls = st === "up" ? "text-bg-success" : (st === "down" ? "text-bg-secondary" : "text-bg-warning");
+    return '<span class="badge ' + cls + '">' + esc(st) + "</span>";
+  }
   function row(p) {
-    var link = '<a href="/ports/' + esc(p.port) + '" target="_blank" rel="noopener">' +
-               esc(p.port) + "</a>";
+    var url = "/ports/" + esc(p.port);
     var users = p.users && p.users.length ? p.users.join(", ") : "";
-    return '<tr class="' + esc(p.state) + '"><td>' + link + "</td><td>" + esc(p.label) +
-           "</td><td>" + esc(p.baud) + "</td><td>" + esc(p.state) + "</td><td>" +
-           esc(users) + "</td>" +
-           (admin ? '<td><a href="/ports?edit=' + esc(p.port) + '">Settings</a></td>' : "") +
-           "</tr>";
+    var who = users ? ' <span class="cw-users" title="' + esc(users) + '">' +
+              '<span class="material-icons" aria-hidden="true">person</span>' +
+              esc(p.users.length) + '<span class="visually-hidden"> ' + esc(users) + "</span></span>" : "";
+    return '<tr class="' + esc(p.state) + '">' +
+           '<td class="c-port">' + esc(p.port) + "</td>" +
+           '<td class="c-label" title="' + esc(p.label) + '">' + esc(p.label) + "</td>" +
+           '<td class="c-baud">' + esc(p.baud) + "</td>" +
+           '<td class="c-state">' + stateBadge(p.state) + who + "</td>" +
+           '<td class="c-act"><a class="btn btn-sm btn-outline-primary" href="' + url +
+           '" target="_blank" rel="noopener" title="' + openText + " " + esc(p.port) +
+           (openText === "Spy" ? " (read-only)" : "") + '"><span class="material-icons" aria-hidden="true">' +
+           (openText === "Spy" ? "visibility" : "terminal") + '</span><span class="cw-act-text">' +
+           openText + "</span></a>" +
+           (admin ? ' <a class="btn btn-sm btn-outline-secondary" href="/ports?edit=' + esc(p.port) +
+                    '" title="Settings for ' + esc(p.port) + '" aria-label="Settings for ' + esc(p.port) +
+                    '"><span class="material-icons" aria-hidden="true">tune</span></a>' : "") +
+           "</td></tr>";
+  }
+  function boardCard(b, list, q) {
+    var up = list.filter(function (p) { return p.state === "up"; }).length;
+    var allDown = list.every(function (p) { return p.state === "down"; });
+    var shown = list.filter(function (p) { return matches(p, q); });
+    if (q && !shown.length) { return ""; }
+    var out = [];
+    if (allDown && !q) {
+      out.push('<tr class="board-row cw-fold" data-board="' + esc(b) + '"><td colspan="5">' +
+               (expanded[b] ? "\u25be " : "\u25b8 ") + "Board " + esc(b) +
+               " not connected (" + list.length + " ports)</td></tr>");
+    }
+    if (!allDown || q || expanded[b]) { shown.forEach(function (p) { out.push(row(p)); }); }
+    return '<div class="col-12 col-md-6 col-xl-4"><section class="card">' +
+           '<div class="card-header"><span class="material-icons text-body-secondary" aria-hidden="true">developer_board</span>' +
+           '<h2 class="h6 mb-0">Board ' + esc(b) + "</h2>" +
+           '<span class="ms-auto small text-body-secondary">' + up + " of " + list.length + " up</span></div>" +
+           '<table class="table table-sm table-hover"><thead><tr>' +
+           '<th class="c-port" scope="col">Port</th><th class="c-label" scope="col">Label</th>' +
+           '<th class="c-baud" scope="col">Baud</th><th class="c-state" scope="col">State</th>' +
+           '<th class="c-act" scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>' +
+           "<tbody>" + out.join("") + "</tbody></table></section></div>";
   }
   function render(d) {
     last = d;
-    var boards = {}, order = [], out = [];
+    var boards = {}, order = [];
+    var q = filterEl ? filterEl.value.trim().toLowerCase() : "";
     d.forEach(function (p) {
       if (!boards[p.board]) { boards[p.board] = []; order.push(p.board); }
       boards[p.board].push(p);
     });
-    order.forEach(function (b) {
-      var list = boards[b];
-      var allDown = list.every(function (p) { return p.state === "down"; });
-      if (allDown) {
-        out.push('<tr class="board-row" data-board="' + esc(b) + '"><td colspan="' +
-                 (admin ? 6 : 5) + '">' + (expanded[b] ? "\u25be " : "\u25b8 ") +
-                 "Board " + esc(b) + " not connected (" + list.length + " ports)</td></tr>");
-        if (!expanded[b]) { return; }
-      }
-      list.forEach(function (p) { out.push(row(p)); });
-    });
-    tbody.innerHTML = out.join("") || '<tr><td colspan="6">No ports.</td></tr>';
+    box.innerHTML = order.map(function (b) { return boardCard(b, boards[b], q); }).join("") ||
+      '<div class="col-12"><p class="text-body-secondary">' + (q ? "No port matches the filter." : "No ports.") + "</p></div>";
   }
-  tbody.addEventListener("click", function (ev) {
+  box.addEventListener("click", function (ev) {
     var tr = ev.target.closest ? ev.target.closest("tr.board-row") : null;
     if (!tr) { return; }
     var b = tr.dataset.board;
     expanded[b] = !expanded[b];
     if (last) { render(last); }
   });
-  startPoller(table.dataset.poll, render, document.getElementById("ports-updated"));
+  if (filterEl) {
+    filterEl.addEventListener("input", function () { if (last) { render(last); } });
+  }
+  startPoller(box.dataset.poll, render, document.getElementById("ports-updated"));
 })();
 
 // Network change pending page: countdown to the rollback.

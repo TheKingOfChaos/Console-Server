@@ -1,30 +1,182 @@
-:root { color-scheme: light dark; --bg: #f6f7f9; --fg: #1c1f24; --panel: #fff; --line: #d5d9e0; --accent: #1d6fd1; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #14171b; --fg: #e4e7eb; --panel: #1d2127; --line: #333a43; --accent: #5aa2f0; }
+/* Console server: the few rules Bootstrap 5.3 lacks. Colours come from Bootstrap's
+   variables (data-bs-theme set by theme.js), so every rule works in light and dark. */
+
+/* Material Icons (fonts-material-design-icons-iconfont, served at /icons). The package's
+   own CSS points at a ./fonts/ directory it does not ship, so the face is declared here. */
+@font-face {
+  font-family: "Material Icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/icons/MaterialIcons-Regular.woff2") format("woff2"),
+       url("/icons/MaterialIcons-Regular.woff") format("woff");
 }
-body { margin: 0; display: flex; min-height: 100vh; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, sans-serif; }
-nav.side { width: 11rem; padding: 1rem; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: .4rem; }
-nav.side .brand { font-weight: 600; margin-bottom: .6rem; }
-nav.side a { color: var(--fg); text-decoration: none; padding: .3rem .5rem; border-radius: 4px; }
-nav.side a:hover { background: var(--line); }
-main { flex: 1; padding: 1.5rem; }
-a { color: var(--accent); }
-table.kv { border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
-table.kv th, table.kv td { text-align: left; padding: .3rem .8rem; border-bottom: 1px solid var(--line); }
-table.kv th { font-weight: 500; color: var(--fg); opacity: .75; }
-.bad { color: #fff; background: #c62828; font-weight: 600; }
-td.bad { padding: .3rem .8rem; }
-#power-alert { padding: .6rem 1rem; margin-bottom: 1rem; border-radius: 4px; }
-.muted { opacity: .65; }
-.ok { color: #fff; background: #2e7d32; font-weight: 600; padding: .4rem .8rem; border-radius: 4px; }
-p.bad { padding: .4rem .8rem; border-radius: 4px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .6rem 1rem; margin-bottom: 1rem; }
-form.port-settings label { margin-right: 1rem; }
-table.ports tr.down td { opacity: .6; }
-table.ports tr.board-row td { font-weight: 600; cursor: pointer; }
-body.terminal { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #000; }
-.term-bar { display: flex; align-items: center; gap: .8rem; padding: .3rem .8rem; background: var(--panel); border-bottom: 1px solid var(--line); }
-.term-bar .term-tools { display: flex; gap: .4rem; align-items: center; }
-.term-status { margin-left: auto; }
-.term-status.down { color: #c62828; font-weight: 600; }
-#term { flex: 1; min-height: 0; padding: 2px; }
+.material-icons {
+  font-family: "Material Icons";
+  font-weight: normal; font-style: normal; font-size: 1.25em;
+  display: inline-block; line-height: 1; vertical-align: -.25em;
+  text-transform: none; letter-spacing: normal; word-wrap: normal; white-space: nowrap;
+  direction: inherit; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-feature-settings: "liga"; user-select: none;
+}
+
+/* Palette: cool slate neutrals, a steel-teal accent. Red stays for alarms only. */
+[data-bs-theme="light"] {
+  --bs-body-bg: #eef1f4; --bs-body-bg-rgb: 238, 241, 244;
+  --bs-body-color: #1d2733; --bs-body-color-rgb: 29, 39, 51;
+  --bs-secondary-bg: #e3e8ed; --bs-tertiary-bg: #f6f8fa;
+  --bs-border-color: #d3dae1;
+  --bs-primary: #1f6f8b; --bs-primary-rgb: 31, 111, 139;
+  --bs-primary-text-emphasis: #154b5e; --bs-primary-bg-subtle: #d6e9f0;
+  --bs-primary-border-subtle: #a8cfdc;
+  --bs-link-color: #1f6f8b; --bs-link-color-rgb: 31, 111, 139;
+  --bs-link-hover-color: #154b5e; --bs-link-hover-color-rgb: 21, 75, 94;
+  --cw-surface: #ffffff; --cw-side: #e4e9ee; --cw-side-ink: #3b4856; --cw-input: #ffffff;
+}
+[data-bs-theme="dark"] {
+  --bs-body-bg: #151a20; --bs-body-bg-rgb: 21, 26, 32;
+  --bs-body-color: #d5dbe2; --bs-body-color-rgb: 213, 219, 226;
+  --bs-secondary-bg: #222a33; --bs-tertiary-bg: #1b2129;
+  --bs-border-color: #2c3540;
+  --bs-primary: #5aaecb; --bs-primary-rgb: 90, 174, 203;
+  --bs-primary-text-emphasis: #9fd0e2; --bs-primary-bg-subtle: #14303b;
+  --bs-primary-border-subtle: #22566a;
+  --bs-link-color: #6dbad5; --bs-link-color-rgb: 109, 186, 213;
+  --bs-link-hover-color: #9fd0e2; --bs-link-hover-color-rgb: 159, 208, 226;
+  --cw-surface: #1b2129; --cw-side: #10151a; --cw-side-ink: #a9b4c0; --cw-input: #151a20;
+}
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary); --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: var(--bs-primary-text-emphasis); --bs-btn-hover-border-color: var(--bs-primary-text-emphasis);
+  --bs-btn-active-bg: var(--bs-primary-text-emphasis); --bs-btn-active-border-color: var(--bs-primary-text-emphasis);
+  --bs-btn-disabled-bg: var(--bs-primary); --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff;
+}
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #0d1b21; --bs-btn-hover-color: #0d1b21; --bs-btn-active-color: #0d1b21;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-primary); --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: var(--bs-primary); --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-active-bg: var(--bs-primary); --bs-btn-active-border-color: var(--bs-primary);
+  --bs-btn-hover-color: var(--bs-body-bg); --bs-btn-active-color: var(--bs-body-bg);
+}
+.form-control, .form-select, .form-control:focus, .form-select:focus { background-color: var(--cw-input); }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: rgba(var(--bs-primary-rgb), .6);
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+.form-check-input:checked { background-color: var(--bs-primary); border-color: var(--bs-primary); }
+.card { --bs-card-bg: var(--cw-surface); --bs-card-cap-bg: transparent; }
+.table { --bs-table-bg: transparent; }
+.cw { font-size: .9375rem; font-variant-numeric: tabular-nums; }
+
+/* Shell: fixed menu at lg and up, offcanvas below. */
+.cw-shell { display: flex; min-height: 100vh; }
+.cw-shell .cw-side { --bs-offcanvas-width: 12rem; --bs-offcanvas-bg: var(--cw-side);
+                     background-color: var(--cw-side) !important; color: var(--cw-side-ink); }
+@media (min-width: 992px) {
+  .cw-side { width: 12rem; flex: 0 0 12rem; position: sticky; top: 0; height: 100vh;
+             border-right: 1px solid var(--bs-border-color); display: flex; flex-direction: column; }
+}
+.cw-plate { display: flex; justify-content: space-between; align-items: flex-start;
+            padding: 1rem 1rem .9rem; border-bottom: 1px solid var(--bs-border-color); }
+.cw-plate-link { display: grid; gap: .05rem; text-decoration: none; color: inherit; }
+.cw-plate-brand { font-weight: 700; font-size: 1.05rem; letter-spacing: .14em; color: var(--bs-emphasis-color); }
+.cw-plate-model { font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--bs-primary); }
+.cw-plate-kind { font-size: .8rem; }
+.cw-nav { display: flex; flex-direction: column; gap: .125rem; padding: .75rem .5rem; }
+.cw-nav-link { display: flex; align-items: center; gap: .65rem; padding: .45rem .65rem; border-radius: .375rem;
+               color: var(--cw-side-ink); text-decoration: none; border-left: 3px solid transparent; }
+.cw-nav-link:hover { background: rgba(var(--bs-emphasis-color-rgb), .06); color: var(--bs-emphasis-color); }
+.cw-nav-link.active { background: rgba(var(--bs-primary-rgb), .14); color: var(--bs-emphasis-color);
+                      border-left-color: var(--bs-primary); font-weight: 600; }
+.cw-nav-link.active .material-icons { color: var(--bs-primary); }
+.cw-nav-sep { height: 1px; background: var(--bs-border-color); margin: .5rem .65rem; }
+.cw-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.cw-top { display: flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: .4rem 1.25rem;
+          border-bottom: 1px solid var(--bs-border-color); background: var(--cw-surface); position: sticky; top: 0; z-index: 1020; }
+.cw-title { font-size: 1.125rem; font-weight: 600; margin: 0; display: flex; align-items: center; gap: .5rem; }
+.cw-top-tools { margin-left: auto; display: flex; align-items: center; gap: .25rem; }
+.cw-icon-btn, .cw-user-btn { color: var(--bs-body-color); border: 0; display: inline-flex; align-items: center; gap: .35rem; }
+.cw-icon-btn:hover, .cw-user-btn:hover, .cw-icon-btn[aria-expanded="true"], .cw-user-btn[aria-expanded="true"] { background: var(--bs-secondary-bg); color: var(--bs-emphasis-color); }
+.cw-role { background: var(--bs-secondary-bg); color: var(--bs-secondary-color); font-weight: 500; }
+.dropdown-item { display: flex; align-items: center; gap: .6rem; }
+.dropdown-item.active, .dropdown-item:active { background: rgba(var(--bs-primary-rgb), .18); color: var(--bs-emphasis-color); }
+.cw-content { padding: 1rem 1rem 1.5rem; flex: 1 1 auto; }
+.cw-updated { font-size: .8125rem; color: var(--bs-secondary-color); margin: 0; }
+
+/* Public pages (sign in, network confirm without a session). */
+.cw-public .cw-content { min-height: 100vh; }
+.cw-login { max-width: 22rem; margin: 12vh auto 0; }
+
+/* Key/value readings inside cards. */
+.cw-kv { margin: 0; }
+.cw-kv th { font-weight: 500; color: var(--bs-secondary-color); width: 42%; white-space: nowrap; }
+.cw-kv td, .cw-kv th { padding: .3rem .75rem; }
+.cw-kv tr:last-child > * { border-bottom: 0; }
+.cw-kv .badge { white-space: normal; text-align: left; line-height: 1.3; }
+
+/* Ports: one card per board, three across at xl so 48 ports fit a 1280 x 720 screen. */
+.cw-ports .table { margin: 0; table-layout: fixed; font-size: .8125rem; }
+.cw-ports th, .cw-ports td { padding: .2rem .35rem; vertical-align: middle; line-height: 1.3; }
+.cw-ports th { font-weight: 500; color: var(--bs-secondary-color); }
+.cw-ports .c-port { width: 3.6rem; }
+.cw-ports td.c-port { font-family: var(--bs-font-monospace); }
+.cw-ports .c-baud { width: 3.7rem; text-align: right; white-space: nowrap; color: var(--bs-secondary-color); }
+.cw-ports .c-state { width: 4.1rem; white-space: nowrap; }
+.cw-ports .c-act { width: 4.1rem; text-align: right; white-space: nowrap; }
+.cw-ports[data-admin="0"] .c-act { width: 2.4rem; }
+/* Open / Spy shows its word where there is room (xxl); an icon with a title below that. */
+.cw-act-text { display: none; margin-left: .2rem; }
+@media (min-width: 1400px) {
+  .cw-act-text { display: inline; }
+  .cw-ports .c-act { width: 6.2rem; }
+  .cw-ports[data-admin="0"] .c-act { width: 4.4rem; }
+}
+.cw-ports .c-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-ports tr.down .c-label, .cw-ports tr.down td.c-port { color: var(--bs-secondary-color); }
+.cw-ports .btn-sm { --bs-btn-padding-y: 0; --bs-btn-padding-x: .35rem; --bs-btn-font-size: .8125rem; line-height: 1.3; }
+.cw-ports .btn-sm .material-icons { font-size: 1rem; vertical-align: -.2em; }
+.cw-ports .card-header { padding: .35rem .6rem; display: flex; align-items: center; gap: .5rem; }
+.cw-ports .table > :last-child > tr:last-child > * { border-bottom: 0; }
+.cw-users { color: var(--bs-primary); white-space: nowrap; margin-left: .2rem; }
+.cw-users .material-icons { font-size: 1rem; vertical-align: -.2em; }
+.cw-filter { max-width: 18rem; }
+.cw-fold { cursor: pointer; color: var(--bs-secondary-color); }
+.cw-fold:hover { color: var(--bs-emphasis-color); }
+
+/* Housekeeping: out-of-range rows. */
+.cw-kv td.cw-bad { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); font-weight: 600; }
+
+/* Red action cards (Task 3: certificate, delete, IP change). */
+.cw-danger-zone { --bs-card-border-color: var(--bs-danger-border-subtle); border-left: 3px solid var(--bs-danger); }
+.cw-danger-zone > .card-header { color: var(--bs-danger-text-emphasis); }
+
+/* Pages not restyled yet (settings, LDAP, users, network): keep their messages readable. */
+.cw-content .ok, .cw-content .error, .cw-content p.bad { padding: .5rem .75rem; border-radius: .375rem; border: 1px solid; }
+.cw-content .ok { color: var(--bs-success-text-emphasis); background: var(--bs-success-bg-subtle); border-color: var(--bs-success-border-subtle); }
+.cw-content .error, .cw-content p.bad { color: var(--bs-danger-text-emphasis); background: var(--bs-danger-bg-subtle); border-color: var(--bs-danger-border-subtle); }
+.muted { color: var(--bs-secondary-color); }
+
+/* Terminal page: toolbar plus a terminal that takes the rest of the viewport. */
+body.cw-term { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.cw-term-bar { display: flex; align-items: center; gap: .5rem; padding: .3rem .6rem; flex: 0 0 auto;
+               background: var(--cw-surface); border-bottom: 1px solid var(--bs-border-color); flex-wrap: wrap; }
+.cw-term-port { font-family: var(--bs-font-monospace); font-weight: 600; }
+.cw-term-label { color: var(--bs-secondary-color); max-width: 20rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-term-bar .btn { display: inline-flex; align-items: center; gap: .3rem; }
+.term-status { margin-left: auto; font-size: .8125rem; color: var(--bs-secondary-color); display: inline-flex; align-items: center; gap: .35rem; }
+.term-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--bs-success); }
+.term-status.connecting::before { background: var(--bs-warning); }
+.term-status.down { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+.term-status.down::before { background: var(--bs-danger); }
+/* The terminal stays black in both modes (xterm's own colours), framed by the themed toolbar. */
+#term { flex: 1 1 auto; min-height: 0; padding: 4px 6px; background: #000; }
+
+@media (prefers-reduced-motion: reduce) { .offcanvas-lg { transition: none !important; } }
+.cw-neighbour + .cw-neighbour { border-top: 2px solid var(--bs-border-color); }
+/* Cards redrawn by app.js sit in a wrapper with display: contents; give them the row's gutters. */
+.cw-contents { display: contents; }
+.row > .cw-contents > * { flex-shrink: 0; max-width: 100%; padding-right: calc(var(--bs-gutter-x) * .5);
+                          padding-left: calc(var(--bs-gutter-x) * .5); margin-top: var(--bs-gutter-y); }

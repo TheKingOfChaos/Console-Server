@@ -14,3 +14,10 @@ def test_js_present():
 @pytest.mark.parametrize("path", JS, ids=lambda p: p.name)
 def test_js_parses(path):
     esprima.parseScript(path.read_text(encoding="utf-8"))
+
+
+def test_theme_js_parses():
+    path = Path(__file__).resolve().parents[1] / "console_web/static/theme.js"
+    src = path.read_text(encoding="utf-8")
+    esprima.parseScript(src)
+    assert "cw-theme" in src and "data-bs-theme" in src
