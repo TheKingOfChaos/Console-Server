@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import audit, auth, routes_hk, routes_status, routes_users
+from . import audit, auth, routes_hk, routes_ports, routes_status, routes_users
 from .config import Settings, get_settings
 from .ldap_auth import ldap_login, load_config, read_secret
 from .users import Role, User, UserError, UserStore
@@ -154,4 +154,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     routes_users.register(app, page)
     routes_status.register(app, page)
     routes_hk.register(app, page)
+    routes_ports.register(app, page)
     return app

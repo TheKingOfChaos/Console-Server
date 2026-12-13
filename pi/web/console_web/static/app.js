@@ -196,3 +196,51 @@ function escHtml(s) {
     box.innerHTML = d.map(safeCard).join("") || "<p>No boards answered.</p>";
   }, msg);
 })();
+
+// Ports page: 48 rows from /api/ports; a board with every port down is folded into
+// one "Board N not connected" row until clicked.
+(function () {
+  var table = document.getElementById("ports-table");
+  if (!table) { return; }
+  var esc = escHtml, admin = table.dataset.admin === "1";
+  var tbody = table.querySelector("tbody");
+  var expanded = {}, last = null;
+  function row(p) {
+    var link = '<a href="/ports/' + esc(p.port) + '" target="_blank" rel="noopener">' +
+               esc(p.port) + "</a>";
+    var users = p.users && p.users.length ? p.users.join(", ") : "";
+    return '<tr class="' + esc(p.state) + '"><td>' + link + "</td><td>" + esc(p.label) +
+           "</td><td>" + esc(p.baud) + "</td><td>" + esc(p.state) + "</td><td>" +
+           esc(users) + "</td>" +
+           (admin ? '<td><a href="/ports?edit=' + esc(p.port) + '">Settings</a></td>' : "") +
+           "</tr>";
+  }
+  function render(d) {
+    last = d;
+    var boards = {}, order = [], out = [];
+    d.forEach(function (p) {
+      if (!boards[p.board]) { boards[p.board] = []; order.push(p.board); }
+      boards[p.board].push(p);
+    });
+    order.forEach(function (b) {
+      var list = boards[b];
+      var allDown = list.every(function (p) { return p.state === "down"; });
+      if (allDown) {
+        out.push('<tr class="board-row" data-board="' + esc(b) + '"><td colspan="' +
+                 (admin ? 6 : 5) + '">' + (expanded[b] ? "\u25be " : "\u25b8 ") +
+                 "Board " + esc(b) + " not connected (" + list.length + " ports)</td></tr>");
+        if (!expanded[b]) { return; }
+      }
+      list.forEach(function (p) { out.push(row(p)); });
+    });
+    tbody.innerHTML = out.join("") || '<tr><td colspan="6">No ports.</td></tr>';
+  }
+  tbody.addEventListener("click", function (ev) {
+    var tr = ev.target.closest ? ev.target.closest("tr.board-row") : null;
+    if (!tr) { return; }
+    var b = tr.dataset.board;
+    expanded[b] = !expanded[b];
+    if (last) { render(last); }
+  });
+  startPoller(table.dataset.poll, render, document.getElementById("ports-updated"));
+})();

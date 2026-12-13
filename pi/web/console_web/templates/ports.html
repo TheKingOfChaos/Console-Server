@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Ports - Console server{% endblock %}
+{% block content %}
+<h1>Ports</h1>
+{% if error %}<p class="bad" role="alert">{{ error }}</p>{% endif %}
+{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
+{% if form and user.role >= Role.ADMIN %}
+<form class="card port-settings" method="post" action="/ports/{{ form.port }}/settings">
+  <h2>Settings for {{ form.port }}</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Label <input name="label" value="{{ form.label }}" maxlength="32"
+         pattern="[A-Za-z0-9 ._/\-]*"></label>
+  <label>Baud
+    <select name="baud">
+      {% for b in bauds %}<option value="{{ b }}"{% if form.baud|string == b|string %} selected{% endif %}>{{ b }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Save</button> <a href="/ports">Cancel</a>
+  <p class="muted"><small>Saving reloads conserver; open sessions on other ports stay up.</small></p>
+</form>
+{% endif %}
+<table class="kv ports" id="ports-table" data-poll="/api/ports"
+       data-admin="{{ 1 if user.role >= Role.ADMIN else 0 }}">
+  <thead><tr><th>Port</th><th>Label</th><th>Baud</th><th>State</th><th>Users</th>
+  {% if user.role >= Role.ADMIN %}<th></th>{% endif %}</tr></thead>
+  <tbody><tr><td colspan="6">Loading...</td></tr></tbody>
+</table>
+<p class="muted" id="ports-updated"></p>
+{% endblock %}

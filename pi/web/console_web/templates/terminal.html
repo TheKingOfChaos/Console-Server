@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ port }}{% if label %} {{ label }}{% endif %}</title>
+  <link rel="stylesheet" href="/xterm/xterm.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="terminal">
+<header class="term-bar">
+  <strong>{{ port }}</strong>{% if label %} <span>{{ label }}</span>{% endif %}
+  {% if user.role >= Role.OPERATOR %}
+  <span class="term-tools">
+    <button type="button" data-tool="break" title="Send a serial break">Break</button>
+    <button type="button" data-tool="write" title="Take write access from another user">Take write access</button>
+    <button type="button" data-tool="disconnect" title="Detach from this port">Disconnect</button>
+    <a href="/ports/{{ port }}/log" download>Download log</a>
+  </span>
+  {% else %}
+  <span class="muted">read-only (viewer)</span>
+  {% endif %}
+  <span id="term-status" class="term-status">connecting...</span>
+</header>
+<div id="term" data-port="{{ port }}"></div>
+<script src="/xterm/xterm.js"></script>
+<script src="/xterm/addons/fit/xterm-addon-fit.js"></script>
+<script src="/static/terminal.js"></script>
+</body>
+</html>

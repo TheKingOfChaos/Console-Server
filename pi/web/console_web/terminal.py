@@ -1,0 +1,345 @@
+"""Browser terminal: conserver client argv, input filtering, the pty bridge and the
+WebSocket session that joins them.
+
+Pure logic (client_argv, filter_input, parse_control, TOOLBAR) runs anywhere; PtyBridge
+needs Linux (pty, fcntl, termios), imported lazily so the module loads on Windows."""
+import asyncio
+import json
+import os
+import signal
+import struct
+import time
+
+from . import audit, auth, ports
+from .users import Role, User
+
+# Escape sequence given to `console -e 'M-~M-}'`: Meta-~ Meta-} = 0xFE 0xFD. Only the
+# toolbar sends it; these bytes are stripped from keyboard input, so ^E and everything
+# else typed goes to the device.
+ESCAPE = b"\xfe\xfd"
+TOOLBAR = {"break": ESCAPE + b"l1", "write": ESCAPE + b"f", "disconnect": ESCAPE + b"."}
+
+MAX_FRAME = 4096          # bytes per inbound frame; larger -> close 1009
+MAX_BRIDGES = 64          # live terminals on the whole server; more -> close 4429
+READ_CHUNK = 16384        # coalesce pty output up to 16 KiB ...
+COALESCE_S = 0.02         # ... or 20 ms
+QUEUE_HIGH, QUEUE_LOW = 64, 16  # pause/resume reading the pty (slow browser)
+CHECK_EVERY = 10.0        # re-check the session (without touching it)
+PING_EVERY = 20.0         # server -> browser {"type":"ping"}
+PONG_TIMEOUT = 10.0       # no frame from the browser this long after a ping -> close
+TOUCH_EVERY = 60.0        # typing refreshes the session at most once a minute
+KILL_GRACE = 2.0          # SIGTERM, then SIGKILL after this many seconds
+MAX_COLS = MAX_ROWS = 1000
+
+
+def client_argv(port: str, user: User) -> list:
+    return (["console", "-e", "M-~M-}", "-l", user.username]
+            + (["-s"] if user.role == Role.VIEWER else []) + [port])
+
+
+def filter_input(data: bytes, role: Role) -> bytes:
+    if role < Role.OPERATOR:
+        return b""
+    return data.replace(b"\xfe", b"").replace(b"\xfd", b"")
+
+
+def _dim(v, top):
+    return isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= top
+
+
+def parse_control(text: str):
+    """A browser control message, or None if it is not one we accept."""
+    try:
+        m = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(m, dict):
+        return None
+    kind = m.get("type")
+    if kind == "resize" and _dim(m.get("cols"), MAX_COLS) and _dim(m.get("rows"), MAX_ROWS):
+        return {"type": "resize", "cols": m["cols"], "rows": m["rows"]}
+    if kind == "tool" and m.get("name") in TOOLBAR:
+        return {"type": "tool", "name": m["name"]}
+    if kind == "pong":
+        return {"type": "pong"}
+    return None
+
+
+class PtyBridge:
+    """One `console` client on a pty. Output goes through an asyncio.Queue fed by
+    loop.add_reader (no thread per session)."""
+
+    def __init__(self, argv):
+        self.argv = list(argv)
+        self.proc = None
+        self.master = None
+        self._loop = None
+        self._q = None
+        self._reading = False
+        self._eof = False
+        self._closed = False
+
+    async def start(self):
+        import pty
+        self._loop = asyncio.get_running_loop()
+        master, slave = pty.openpty()
+        try:
+            os.set_blocking(master, False)
+            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                   "LANG": os.environ.get("LANG", "C.UTF-8"),
+                   "TERM": "xterm-256color"}
+            if "HOME" in os.environ:
+                env["HOME"] = os.environ["HOME"]
+            self.proc = await asyncio.create_subprocess_exec(
+                *self.argv, stdin=slave, stdout=slave, stderr=slave,
+                start_new_session=True, env=env)
+        except BaseException:
+            os.close(master)
+            raise
+        finally:
+            os.close(slave)
+        self.master = master
+        self._q = asyncio.Queue()
+        self._loop.add_reader(master, self._on_readable)
+        self._reading = True
+
+    def _stop_reading(self):
+        if self._reading:
+            self._loop.remove_reader(self.master)
+            self._reading = False
+
+    def _on_readable(self):
+        try:
+            data = os.read(self.master, READ_CHUNK)
+        except BlockingIOError:
+            return
+        except OSError:  # EIO: the client side of the pty is gone
+            data = b""
+        if not data:
+            self._stop_reading()
+            self._q.put_nowait(b"")
+            return
+        self._q.put_nowait(data)
+        if self._q.qsize() >= QUEUE_HIGH:
+            self._stop_reading()  # back-pressure; read() resumes
+
+    def _maybe_resume(self):
+        if (not self._reading and not self._eof and not self._closed
+                and self.master is not None and self._q.qsize() <= QUEUE_LOW):
+            self._loop.add_reader(self.master, self._on_readable)
+            self._reading = True
+
+    async def read(self) -> bytes:
+        """Next output (coalesced up to READ_CHUNK / COALESCE_S); b"" at end of output."""
+        if self._eof:
+            return b""
+        self._maybe_resume()
+        chunk = await self._q.get()
+        if not chunk:
+            self._eof = True
+            return b""
+        buf = bytearray(chunk)
+        deadline = self._loop.time() + COALESCE_S
+        while len(buf) < READ_CHUNK:
+            if self._q.empty():
+                self._maybe_resume()
+                remaining = deadline - self._loop.time()
+                if remaining <= 0:
+                    break
+                try:
+                    chunk = await asyncio.wait_for(self._q.get(), remaining)
+                except asyncio.TimeoutError:
+                    break
+            else:
+                chunk = self._q.get_nowait()
+            if not chunk:
+                self._eof = True  # hand out what we have; the next read() returns b""
+                break
+            buf += chunk
+        self._maybe_resume()
+        return bytes(buf)
+
+    async def write(self, data: bytes) -> None:
+        view = memoryview(data)
+        deadline = self._loop.time() + 5
+        while view and self.master is not None:
+            try:
+                n = os.write(self.master, view)
+                view = view[n:]
+            except BlockingIOError:
+                if self._loop.time() > deadline:
+                    return  # device not draining: drop the rest of this frame
+                await asyncio.sleep(0.01)
+            except OSError:
+                return  # client already gone; read() reports the end
+
+    def resize(self, cols: int, rows: int) -> None:
+        import fcntl
+        import termios
+        if self.master is None:
+            return
+        try:
+            fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+        except OSError:
+            pass
+
+    def _killpg(self, sig):
+        try:
+            os.killpg(self.proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+    async def close(self) -> None:
+        """SIGTERM the client's process group, SIGKILL after KILL_GRACE, always reap."""
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            proc = self.proc
+            if proc is not None:
+                if proc.returncode is None:
+                    self._killpg(signal.SIGTERM)
+                    try:
+                        await asyncio.wait_for(proc.wait(), KILL_GRACE)
+                    except asyncio.TimeoutError:
+                        self._killpg(signal.SIGKILL)
+                await proc.wait()
+        finally:
+            if self.master is not None:
+                self._stop_reading()
+                os.close(self.master)
+                self.master = None
+
+
+class _Ended(Exception):
+    def __init__(self, code, reason):
+        super().__init__(reason)
+        self.code, self.reason = code, reason
+
+
+async def serve(websocket, port: str) -> None:
+    """The /ws/port/{port} endpoint: auth, then bridge the browser to a console client."""
+    app = websocket.app
+    bridges = app.state.bridges
+    user = auth.ws_user(websocket)
+    if user is None:
+        await websocket.close(code=4401)
+        return
+    if port not in ports.ALL:
+        await websocket.close(code=4404)
+        return
+    if len(bridges) >= MAX_BRIDGES:
+        await websocket.close(code=4429, reason="too many sessions")
+        return
+    token = websocket.cookies.get(auth.COOKIE)
+    start_role = user.role
+    await websocket.accept()
+    bridge = PtyBridge(client_argv(port, user))
+    bridges.add(bridge)
+    started = time.monotonic()
+    loop = asyncio.get_running_loop()
+    send_lock = asyncio.Lock()
+    state = {"last_rx": loop.time(), "last_touch": loop.time()}
+    audit.event("console_open", user.username, port=port, role=start_role.name.lower(),
+                ip=auth.client_ip(websocket))
+
+    async def send(**msg):
+        async with send_lock:
+            await websocket.send(dict(type="websocket.send", **msg))
+
+    def role_now(touch: bool):
+        """Current role (capped at the role the client was started with), or end."""
+        s = auth.live_session(app, token, touch=touch)
+        if s is None:
+            raise _Ended(4401, "session_ended")
+        return min(s.user.role, start_role)
+
+    async def pump_out():
+        while True:
+            data = await bridge.read()
+            if not data:
+                raise _Ended(1000, "console_exited")
+            await send(bytes=data)
+
+    async def pump_in():
+        while True:
+            msg = await websocket.receive()
+            if msg["type"] == "websocket.disconnect":
+                raise _Ended(None, "browser_closed")
+            state["last_rx"] = loop.time()
+            data, text = msg.get("bytes"), msg.get("text")
+            if data is not None:
+                if len(data) > MAX_FRAME:
+                    raise _Ended(1009, "frame_too_large")
+                now = loop.time()
+                touch = now - state["last_touch"] >= TOUCH_EVERY
+                if touch:
+                    state["last_touch"] = now
+                data = filter_input(data, role_now(touch))
+                if data:
+                    await bridge.write(data)
+            elif text is not None:
+                if len(text.encode()) > MAX_FRAME:
+                    raise _Ended(1009, "frame_too_large")
+                ctl = parse_control(text)
+                if ctl is None:
+                    continue
+                if ctl["type"] == "resize":
+                    bridge.resize(ctl["cols"], ctl["rows"])
+                elif ctl["type"] == "tool" and role_now(False) >= Role.OPERATOR:
+                    await bridge.write(TOOLBAR[ctl["name"]])
+
+    async def watch():
+        ping_at = None
+        next_ping = loop.time() + PING_EVERY
+        while True:
+            await asyncio.sleep(CHECK_EVERY)
+            role_now(False)
+            now = loop.time()
+            if ping_at is not None:
+                if state["last_rx"] >= ping_at:
+                    ping_at = None
+                elif now - ping_at >= PONG_TIMEOUT:
+                    raise _Ended(4408, "ping_timeout")
+            if ping_at is None and now >= next_ping:
+                ping_at, next_ping = now, now + PING_EVERY
+                await send(text='{"type":"ping"}')
+
+    code, reason = 1011, "error"
+    tasks = []
+    try:
+        try:
+            await bridge.start()
+        except OSError as e:
+            await send(bytes=b"\r\n[cannot start the console client]\r\n")
+            raise _Ended(1011, f"spawn_failed:{type(e).__name__}") from None
+        tasks = [asyncio.create_task(f()) for f in (pump_out, pump_in, watch)]
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        exc = next(iter(done)).exception()
+        if isinstance(exc, _Ended):
+            code, reason = exc.code, exc.reason
+        elif exc is not None:
+            # A send/receive on a socket the browser already dropped.
+            code, reason = None, f"socket_error:{type(exc).__name__}"
+    except _Ended as e:
+        code, reason = e.code, e.reason
+    finally:
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        try:
+            if code is not None:
+                try:
+                    if reason == "session_ended":
+                        await send(bytes=b"\r\n[session ended]\r\n")
+                    await websocket.close(code=code)
+                except Exception:
+                    pass  # the browser is already gone
+        finally:
+            try:
+                await asyncio.shield(bridge.close())
+            finally:
+                bridges.discard(bridge)
+                audit.event("console_close", user.username, port=port,
+                            role=start_role.name.lower(), reason=reason,
+                            duration=round(time.monotonic() - started))

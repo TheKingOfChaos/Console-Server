@@ -16,3 +16,15 @@ table.kv th { font-weight: 500; color: var(--fg); opacity: .75; }
 td.bad { padding: .3rem .8rem; }
 #power-alert { padding: .6rem 1rem; margin-bottom: 1rem; border-radius: 4px; }
 .muted { opacity: .65; }
+.ok { color: #fff; background: #2e7d32; font-weight: 600; padding: .4rem .8rem; border-radius: 4px; }
+p.bad { padding: .4rem .8rem; border-radius: 4px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .6rem 1rem; margin-bottom: 1rem; }
+form.port-settings label { margin-right: 1rem; }
+table.ports tr.down td { opacity: .6; }
+table.ports tr.board-row td { font-weight: 600; cursor: pointer; }
+body.terminal { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #000; }
+.term-bar { display: flex; align-items: center; gap: .8rem; padding: .3rem .8rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.term-bar .term-tools { display: flex; gap: .4rem; align-items: center; }
+.term-status { margin-left: auto; }
+.term-status.down { color: #c62828; font-weight: 600; }
+#term { flex: 1; min-height: 0; padding: 2px; }

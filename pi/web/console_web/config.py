@@ -34,6 +34,10 @@ class Settings:
         return self.etc_dir / "ports.json"
 
     @property
+    def conserver_log_dir(self) -> Path:
+        return self.root / "var/log/conserver"
+
+    @property
     def snmp_secret(self) -> Path:
         return self.etc_dir / "snmp.secret"
 
