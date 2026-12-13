@@ -112,6 +112,9 @@ lldpd announces the Pi on eth0 (never on the USB serial adapters): hostname, eth
 address and the device description, so the switch lists the console server as a neighbour.
 Settings → LLDP (Admin) turns it on or off (`/etc/console-web/lldp.json`,
 `/etc/lldpd.d/console-web.conf`). A hostname change restarts lldpd so the new name is announced.
+setup.sh turns Wi-Fi off at boot (`dtoverlay=disable-wifi`); remove that line from
+`/boot/firmware/config.txt` and reboot to get it back. lldpd 1.0.18 lists Bridge, Router, Wlan and
+Station as *available* capabilities whatever the hardware; only Station is sent as enabled.
 
 **Device identity.** The model follows the boards present (distinct `b<N>` under `/dev/rs232`):
 1 board `CON0116`, 2 `CON0132`, 3 or more `CON0148`, none: no model. The device description is

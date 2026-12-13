@@ -20,7 +20,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
     python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl lldpd \
     libjs-bootstrap5 fonts-material-design-icons-iconfont
 
-echo "== boot config (UPDI on uart5, software I2C for the ATtiny)"
+echo "== boot config (UPDI on uart5, software I2C for the ATtiny, Wi-Fi off)"
 CFG=/boot/firmware/config.txt
 grep -q '^enable_uart=1' $CFG || echo 'enable_uart=1' >> $CFG
 case "$(tr -d '\0' < /proc/device-tree/model)" in
@@ -31,6 +31,8 @@ grep -q "^$OVL" $CFG || echo "$OVL" >> $CFG
 # Pi 4 I2C controller breaks on the ATtiny's clock stretch (REV-C-NOTES.md); Pi 5 is fine either way.
 grep -q '^dtoverlay=i2c-gpio,bus=1' $CFG || \
     echo 'dtoverlay=i2c-gpio,bus=1,i2c_gpio_sda=2,i2c_gpio_scl=3,i2c_gpio_delay_us=2' >> $CFG
+# No Wi-Fi on a wired console server: one radio less to secure.
+grep -q '^dtoverlay=disable-wifi' $CFG || echo 'dtoverlay=disable-wifi' >> $CFG
 
 echo "== udev names /dev/rs232/bXpYY"
 install -m 644 "$HERE/99-console-server.rules" /etc/udev/rules.d/
