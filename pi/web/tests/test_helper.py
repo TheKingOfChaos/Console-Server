@@ -79,6 +79,57 @@ def test_conserver_apply_writes_and_reloads(helper, settings):
     assert run.call_args.args[0] == ["systemctl", "reload", "conserver-server"]
 
 
+def _legacy_ports(settings, data):
+    settings.ports_json.parent.mkdir(parents=True, exist_ok=True)
+    settings.ports_json.write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_conserver_migrate_rewrites_keys_and_cf(helper, settings):
+    _legacy_ports(settings, {"b1p05": {"label": "sw", "baud": 9600}})
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        out = helper.verb_conserver_migrate({})
+    data = json.loads(settings.ports_json.read_text(encoding="utf-8"))
+    assert data == {"serial5": {"label": "sw", "baud": 9600}}
+    assert out == {"ports": 1, "logs": 0}
+    cf = (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8")
+    assert "console serial5" in cf and "b1p05 {" not in cf
+    assert run.call_args.args[0] == ["systemctl", "restart", "conserver-server"]
+
+
+def test_conserver_migrate_renames_logs(helper, settings):
+    _legacy_ports(settings, {})
+    d = settings.conserver_log_dir
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "b2p01.log").write_text("a", encoding="utf-8")
+    (d / "b2p01.log.1").write_text("b", encoding="utf-8")
+    (d / "b1p02.log").write_text("old", encoding="utf-8")
+    (d / "serial2.log").write_text("new", encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()):
+        out = helper.verb_conserver_migrate({})
+    assert out["logs"] == 2
+    assert (d / "serial17.log").read_text(encoding="utf-8") == "a"
+    assert (d / "serial17.log.1").read_text(encoding="utf-8") == "b"
+    assert not (d / "b2p01.log").exists()
+    assert (d / "serial2.log").read_text(encoding="utf-8") == "new"
+    assert (d / "b1p02.log").read_text(encoding="utf-8") == "old"
+
+
+def test_conserver_migrate_is_idempotent(helper, settings):
+    _legacy_ports(settings, {"b3p16": {"label": "x", "baud": 115200}})
+    d = settings.conserver_log_dir
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "b3p16.log").write_text("a", encoding="utf-8")
+    with mock.patch("subprocess.run", return_value=ok()):
+        first = helper.verb_conserver_migrate({})
+        snap = (settings.ports_json.read_text(encoding="utf-8"),
+                (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8"))
+        second = helper.verb_conserver_migrate({})
+    assert first["logs"] == 1 and second["logs"] == 0
+    assert snap == (settings.ports_json.read_text(encoding="utf-8"),
+                    (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8"))
+    assert (d / "serial48.log").exists()
+
+
 def ldap_payload(**kw):
     cfg = {"enabled": True, "uris": ["ldaps://dc1.example.com"], "security": "ldaps", "verify_cert": True,
            "ca_file": None, "bind_dn": "cn=svc,dc=example,dc=com", "base_dn": "dc=example,dc=com",

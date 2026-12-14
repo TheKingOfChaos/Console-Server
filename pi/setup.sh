@@ -86,6 +86,10 @@ chmod -R u=rwX,go=rX $OPT
 python3 -m compileall -q $OPT/console_web
 install -o root -g root -m 755 "$WEB/helper/console-web-helper" /usr/local/sbin/
 install -o root -g root -m 755 "$WEB/console-web-admin" /usr/local/sbin/
+# Older installs name consoles b1p05: rewrite ports.json, conserver.cf and the log files as serialN.
+if [ -e $ETC/ports.json ] && grep -q '^console b[1-3]p' /etc/conserver/conserver.cf; then
+    echo '{}' | /usr/local/sbin/console-web-helper conserver-migrate >/dev/null
+fi
 SUDOERS=$(mktemp)
 install -m 440 "$WEB/sudoers-console-web" "$SUDOERS"
 visudo -cqf "$SUDOERS" || { rm -f "$SUDOERS"; echo "sudoers file invalid"; exit 1; }
@@ -122,7 +126,7 @@ systemctl restart console-web
 ADMIN_PW=$(/usr/local/sbin/console-web-admin create-admin admin --if-no-admin)
 
 echo
-echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console b1p01"
+echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console serial1"
 echo "A reboot is needed only if config.txt changed."
 echo "Web interface: https://$(hostname).local/  (or https://<address>/)"
 if [ -n "$ADMIN_PW" ]; then

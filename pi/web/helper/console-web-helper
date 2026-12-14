@@ -25,7 +25,7 @@ try:
 except ImportError:
     sys.path.insert(0, "/opt/console-web")
 
-from console_web import identity, render, validate  # noqa: E402
+from console_web import identity, portnames, ports as portsmod, render, validate  # noqa: E402
 from console_web.config import Settings, get_settings  # noqa: E402
 
 CON_NAME = "Wired connection 1"
@@ -337,6 +337,35 @@ def verb_conserver_apply(p):
     write_atomic(settings.root / "etc/conserver/conserver.cf", cf, 0o644)
     run(["systemctl", "reload", "conserver-server"])
     return {"ports": len(clean)}
+
+
+_LEGACY_LOG = re.compile(r"(b[1-3]p(?:0[1-9]|1[0-6]))(\.log(?:\..*)?)")
+
+
+def verb_conserver_migrate(p):
+    """Older installs: b1p05 names become serialN in ports.json, conserver.cf and the log files."""
+    _payload_keys(p, set())
+    settings = _settings()
+    current = portsmod.load_port_settings(settings, strict=True)
+    default = {"label": "", "baud": portsmod.DEFAULT_BAUD}
+    clean = {n: v for n, v in current.items() if v != default}
+    write_atomic(settings.ports_json, json.dumps(clean, indent=2, sort_keys=True) + "\n", 0o644)
+    write_atomic(settings.root / "etc/conserver/conserver.cf", render.conserver_cf(current), 0o644)
+    renamed = 0
+    logdir = settings.conserver_log_dir
+    if logdir.is_dir():
+        for f in sorted(logdir.iterdir()):
+            m = _LEGACY_LOG.fullmatch(f.name)
+            new = portnames.from_legacy(m.group(1)) if m else None
+            if new is None or not f.is_file():
+                continue
+            dest = logdir / (new + m.group(2))
+            if dest.exists() or dest.is_symlink():
+                continue
+            f.rename(dest)
+            renamed += 1
+    run(["systemctl", "restart", "conserver-server"])
+    return {"ports": len(clean), "logs": renamed}
 
 
 def _load_json(path):
@@ -723,6 +752,7 @@ VERBS = {
     "net-status": verb_net_status,
     "snmp-apply": verb_snmp_apply,
     "conserver-apply": verb_conserver_apply,
+    "conserver-migrate": verb_conserver_migrate,
     "cert-selfsigned": verb_cert_selfsigned,
     "cert-install": verb_cert_install,
     "ldap-config": verb_ldap_config,
