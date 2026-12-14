@@ -1180,3 +1180,30 @@ def test_run_decodes_utf8_whatever_the_locale(helper):
         helper.run(["true"], read_only=True)
     assert run.call_args.kwargs["encoding"] == "utf-8"
     assert run.call_args.kwargs["errors"] == "strict"
+
+
+def test_ntp_apply_writes_dropin_and_restarts(helper, settings):
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        out = helper.verb_ntp_apply({"servers": ["a.dk", "10.0.0.1"]})
+    assert out == {"servers": ["a.dk", "10.0.0.1"]}
+    assert settings.ntp_dropin.read_text(encoding="utf-8") == (
+        "# Written by console-web. Edit on the Settings page.\n[Time]\nNTP=a.dk 10.0.0.1\n")
+    assert run.call_args.args[0] == ["systemctl", "restart", "systemd-timesyncd"]
+
+
+def test_ntp_apply_empty_removes_dropin(helper, settings):
+    settings.ntp_dropin.parent.mkdir(parents=True)
+    settings.ntp_dropin.write_text("x")
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert helper.verb_ntp_apply({"servers": []}) == {"servers": []}
+    assert not settings.ntp_dropin.exists()
+    assert run.call_args.args[0] == ["systemctl", "restart", "systemd-timesyncd"]
+
+
+def test_ntp_apply_bad_server_changes_nothing(helper, settings, monkeypatch):
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "ntp-apply", {"servers": ["x;rm"]}, monkeypatch) == 2
+        assert run_main(helper, "ntp-apply", {"servers": "a.dk"}, monkeypatch) == 2
+        assert run_main(helper, "ntp-apply", {}, monkeypatch) == 2
+    run.assert_not_called()
+    assert not settings.ntp_dropin.exists()

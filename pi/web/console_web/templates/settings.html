@@ -191,6 +191,28 @@
       </div>
     </section>
 
+    <section class="card">
+      {{ head("schedule", "Time") }}
+      <div class="card-body">
+        <form method="post" action="/settings/ntp">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="mb-3">
+            <label class="form-label" for="ntp-servers">NTP servers (one per line, at most 5; empty = Debian pool)</label>
+            <textarea class="form-control font-monospace" name="servers" id="ntp-servers" rows="3" spellcheck="false">{{ ntp_servers | join("\n") }}</textarea>
+          </div>
+          <dl class="row mb-3 small">
+            <dt class="col-sm-4">Synced</dt>
+            {% if ntp_status.synced is none %}<dd class="col-sm-8">unknown</dd>
+            {% elif ntp_status.synced %}<dd class="col-sm-8">yes</dd>
+            {% else %}<dd class="col-sm-8 text-danger-emphasis">no</dd>{% endif %}
+            <dt class="col-sm-4">Server</dt><dd class="col-sm-8">{{ ntp_status.server or "-" }}</dd>
+            <dt class="col-sm-4">Offset</dt><dd class="col-sm-8">{{ ntp_status.offset or "-" }}</dd>
+          </dl>
+          <button class="btn btn-primary" type="submit">Save time servers</button>
+        </form>
+      </div>
+    </section>
+
   </div>
   <div class="col-12">
     <section class="card cw-danger-zone">

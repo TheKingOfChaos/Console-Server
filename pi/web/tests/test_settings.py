@@ -515,3 +515,38 @@ def test_snmp_post_without_lldp_warning_has_no_note(client, admin, helper_calls,
 def test_lldp_note_query_shows_only_fixed_text(client, admin, helper_calls):
     r = client.get("/settings?lldp=<script>alert(1)</script>")
     assert LLDP_NOTE not in r.text and "<script>alert(1)" not in r.text
+
+
+# ---- NTP ----
+
+def test_ntp_card_shows_servers_and_status(client, admin, helper_calls, settings, monkeypatch):
+    from console_web import ntp
+    settings.ntp_dropin.parent.mkdir(parents=True)
+    settings.ntp_dropin.write_text(ntp.dropin_text(["a.example.dk", "10.0.0.1"]))
+    monkeypatch.setattr(ntp, "status", lambda *a, **k: {"synced": True, "server": "10.0.0.1", "offset": "+1ms"})
+    r = client.get("/settings")
+    assert 'action="/settings/ntp"' in r.text
+    assert "Time" in r.text and "a.example.dk\n10.0.0.1" in r.text
+    assert "Synced" in r.text and "+1ms" in r.text
+
+
+def test_ntp_card_unsynced_and_unknown(client, admin, helper_calls, monkeypatch):
+    from console_web import ntp
+    monkeypatch.setattr(ntp, "status", lambda *a, **k: {"synced": False})
+    assert "text-danger" in client.get("/settings").text.split('action="/settings/ntp"')[1]
+    monkeypatch.setattr(ntp, "status", lambda *a, **k: {"synced": None})
+    assert client.get("/settings").status_code == 200
+
+
+def test_ntp_post_saves_and_audits(client, admin, helper_calls, caplog):
+    with caplog.at_level(logging.INFO):
+        r = post(client, "/settings/ntp", admin, servers="a.example.dk\n10.0.0.1")
+    assert r.status_code == 303 and r.headers["location"] == "/settings?ok=Time+servers+saved."
+    assert ("ntp-apply", {"servers": ["a.example.dk", "10.0.0.1"]}) in helper_calls
+    assert "action=ntp_saved" in caplog.text and "servers=2" in caplog.text
+
+
+def test_ntp_post_invalid(client, admin, helper_calls):
+    r = post(client, "/settings/ntp", admin, servers="bad;name")
+    assert r.status_code == 400 and "bad;name" in r.text
+    assert not any(v == "ntp-apply" for v, _ in helper_calls)

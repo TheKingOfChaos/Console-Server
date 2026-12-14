@@ -25,7 +25,7 @@ try:
 except ImportError:
     sys.path.insert(0, "/opt/console-web")
 
-from console_web import identity, portnames, ports as portsmod, render, validate  # noqa: E402
+from console_web import identity, ntp, portnames, ports as portsmod, render, validate  # noqa: E402
 from console_web.config import Settings, get_settings  # noqa: E402
 
 CON_NAME = "Wired connection 1"
@@ -706,6 +706,22 @@ def verb_net_confirm(p):
     return {"restart_needed": restart, **out}
 
 
+def verb_ntp_apply(p):
+    _payload_keys(p, {"servers"})
+    servers = p.get("servers")
+    if not isinstance(servers, list) or not all(isinstance(x, str) for x in servers):
+        raise ValueError("servers must be a list of text")
+    servers = ntp.validate_servers(servers)
+    settings = _settings()
+    if servers:
+        write_atomic(settings.ntp_dropin, ntp.dropin_text(servers), 0o644)
+    else:
+        settings.ntp_dropin.unlink(missing_ok=True)
+        _state["changed"] = True
+    run(["systemctl", "restart", "systemd-timesyncd"])
+    return {"servers": servers}
+
+
 def verb_web_restart(p):
     """Restart console-web in a few seconds, from a transient timer outside its cgroup,
     so the reply that asked for it (and its page assets) reach the browser first."""
@@ -754,6 +770,7 @@ VERBS = {
     "cert-install": verb_cert_install,
     "ldap-config": verb_ldap_config,
     "web-restart": verb_web_restart,
+    "ntp-apply": verb_ntp_apply,
     "lldp-apply": verb_lldp_apply,
     "lldp-neighbors": verb_lldp_neighbors,
     "identity-refresh": verb_identity_refresh,

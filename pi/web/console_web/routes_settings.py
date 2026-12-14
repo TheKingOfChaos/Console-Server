@@ -7,7 +7,7 @@ from fastapi import Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from starlette.background import BackgroundTask
 
-from . import audit, auth, helper_client, identity, lldp, netconfirm, validate
+from . import audit, auth, helper_client, identity, lldp, netconfirm, ntp, validate
 from .users import Role, User
 
 MAX_PEM = 64 * 1024
@@ -72,6 +72,8 @@ def register(app, page) -> None:
                        identity.description(stored if isinstance(stored, str) else "", model))
         ctx.setdefault("form", {})
         ctx.setdefault("lldp", lldp.load_config(app.state.settings))
+        ctx.setdefault("ntp_servers", ntp.current_servers(app.state.settings))
+        ctx.setdefault("ntp_status", ntp.status())
         return page(request, "settings.html", status, user=s.user, csrf=s.csrf,
                     hostname=hostname_now(), net=net, net_error=net_error,
                     pending=app.state.pending.pending(), **ctx)
@@ -235,6 +237,19 @@ def register(app, page) -> None:
             app.state.lldp.invalidate()
         audit.event("lldp_apply", s.user.username, enabled=payload["enabled"])
         return RedirectResponse("/settings?ok=LLDP+settings+saved.", status_code=303)
+
+    # ---- time servers ----
+
+    @app.post("/settings/ntp", include_in_schema=False)
+    def set_ntp(request: Request, servers: str = Form(""), s: auth.Session = Depends(admin_csrf)):
+        try:
+            clean = ntp.validate_servers(_lines(servers))
+            helper_client.run("ntp-apply", {"servers": clean}, app.state.settings)
+        except (ValueError, helper_client.HelperError) as e:
+            audit.event("ntp_save_failed", s.user.username, error=str(e))
+            return settings_page(request, s, 400, error=str(e), ntp_servers=_lines(servers))
+        audit.event("ntp_saved", s.user.username, servers=len(clean))
+        return RedirectResponse("/settings?ok=Time+servers+saved.", status_code=303)
 
     # ---- certificate ----
 
