@@ -339,7 +339,6 @@ def verb_conserver_apply(p):
     return {"ports": len(clean)}
 
 
-_LEGACY_LOG = re.compile(r"(b[1-3]p(?:0[1-9]|1[0-6]))(\.log(?:\..*)?)")
 _LEGACY_CONSOLE = re.compile(r"^console b[1-3]p", re.M)
 
 
@@ -361,19 +360,7 @@ def verb_conserver_migrate(p):
     clean = {n: v for n, v in current.items() if v != default}
     write_atomic(settings.ports_json, json.dumps(clean, indent=2, sort_keys=True) + "\n", 0o644)
     write_atomic(cf_path, render.conserver_cf(current), 0o644)
-    renamed = 0
-    logdir = settings.conserver_log_dir
-    if logdir.is_dir():
-        for f in sorted(logdir.iterdir()):
-            m = _LEGACY_LOG.fullmatch(f.name)
-            new = portnames.from_legacy(m.group(1)) if m else None
-            if new is None or not f.is_file():
-                continue
-            dest = logdir / (new + m.group(2))
-            if dest.exists() or dest.is_symlink():
-                continue
-            f.rename(dest)
-            renamed += 1
+    renamed = portnames.rename_legacy_logs(settings.conserver_log_dir)
     run(["systemctl", "restart", "conserver-server"])
     return {"ports": len(clean), "logs": renamed}
 
