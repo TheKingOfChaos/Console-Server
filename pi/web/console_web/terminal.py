@@ -24,6 +24,8 @@ from .users import Role, User
 # else typed goes to the device.
 ESCAPE = b"\xfe\xfd"
 TOOLBAR = {"break": ESCAPE + b"l1", "write": ESCAPE + b"f", "disconnect": ESCAPE + b"."}
+# The client's first line names that private escape, which nobody types: HintFilter hides it.
+CLIENT_HINT = b"[Enter `M-~M-}?' for help]\r\n"
 
 MAX_FRAME = 4096          # bytes per inbound frame; larger -> close 1009
 MAX_BRIDGES = 64          # live terminals on the whole server; more -> close 4429
@@ -49,6 +51,33 @@ class BridgeStuck(Exception):
 def client_argv(port: str, user: User) -> list:
     return (["console", "-e", "M-~M-}", "-l", user.username]
             + (["-s"] if user.role == Role.VIEWER else []) + [port])
+
+
+class HintFilter:
+    """Console output -> what the user sees: CLIENT_HINT is dropped when it is the very first
+    thing the client prints (also when split across reads); everything else passes unchanged."""
+
+    def __init__(self):
+        self._held = b""
+        self._done = False
+
+    def feed(self, data: bytes) -> bytes:
+        if self._done:
+            return data
+        held = self._held + data
+        if held.startswith(CLIENT_HINT):
+            self._done, self._held = True, b""
+            return held[len(CLIENT_HINT):]
+        if CLIENT_HINT.startswith(held):
+            self._held = held  # could still be the hint: wait for more
+            return b""
+        self._done, self._held = True, b""
+        return held
+
+    def flush(self) -> bytes:
+        """What is held back (output ended or the session closes mid-hint)."""
+        out, self._held, self._done = self._held, b"", True
+        return out
 
 
 def filter_input(data: bytes, role: Role) -> bytes:
@@ -298,11 +327,17 @@ async def _run(websocket, app, port, user, bridge) -> None:
         return min(s.user.role, start_role)
 
     async def pump_out():
+        hint = HintFilter()
         while True:
             data = await bridge.read()
             if not data:
+                rest = hint.flush()
+                if rest:
+                    await send(bytes=rest)
                 raise _Ended(1000, "console_exited")
-            await send(bytes=data)
+            data = hint.feed(data)
+            if data:
+                await send(bytes=data)
 
     async def pump_in():
         while True:

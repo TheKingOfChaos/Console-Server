@@ -260,6 +260,19 @@ def test_operator_gets_console(app):
     run(go())
 
 
+def test_console_client_hint_hidden(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, out, bridge = await open_console(conn)
+            bridge.q.put_nowait(terminal.CLIENT_HINT[:9])
+            bridge.q.put_nowait(terminal.CLIENT_HINT[9:] + b"r169 login: ")
+            out += await read_until(proc.stdout, b"login: ")
+            assert b"r169 login: " in out and b"for help" not in out
+    run(go())
+
+
 def test_username_normalised(app):
     app.state.users.create("alice", PW, Role.OPERATOR)
 
