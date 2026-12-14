@@ -2,9 +2,9 @@
 import json
 import subprocess
 
-from . import identity, validate
+from . import identity, portnames, validate
 
-ALL = [f"b{b}p{j:02d}" for b in (1, 2, 3) for j in range(1, 17)]
+ALL = portnames.ALL
 _NAMES = frozenset(ALL)
 DEFAULT_BAUD = 9600
 
@@ -32,8 +32,15 @@ def load_port_settings(settings, strict: bool = False) -> dict:
         if strict:
             raise PortSettingsError("saved port settings are not valid")
         return out
+    # Older files are keyed b1p05; a serialN key wins over the old key for the same port.
+    keyed = {}
     for name, v in raw.items():
-        if name not in _NAMES or not isinstance(v, dict):
+        new = portnames.from_legacy(name)
+        if new is not None and new not in raw:
+            keyed[new] = v
+    keyed.update({n: v for n, v in raw.items() if n in _NAMES})
+    for name, v in keyed.items():
+        if not isinstance(v, dict):
             continue
         try:
             out[name]["label"] = validate.label(v.get("label", ""))
@@ -47,7 +54,7 @@ def load_port_settings(settings, strict: bool = False) -> dict:
 
 
 def parse_console_u(text: str) -> dict:
-    """`console -u` lines (" b1p03   up   admin@localhost") -> {port: {state, users}}."""
+    """`console -u` lines (" serial3   up   admin@localhost") -> {port: {state, users}}."""
     out = {}
     for line in text.splitlines():
         f = line.split(None, 2)
@@ -74,12 +81,12 @@ def port_table(settings, run=None) -> list:
     cfg = load_port_settings(settings)
     rows = []
     for p in ALL:
-        if int(p[1]) not in shown:
+        if portnames.board(p) not in shown:
             continue
         if live is None:
             st = {"state": "unknown", "users": []}
         else:
             st = live.get(p, {"state": "down", "users": []})
-        rows.append({"port": p, "board": int(p[1]), "label": cfg[p]["label"],
+        rows.append({"port": p, "board": portnames.board(p), "label": cfg[p]["label"],
                      "baud": cfg[p]["baud"], "state": st["state"], "users": st["users"]})
     return rows

@@ -44,7 +44,7 @@ def test_unknown_verb_exit_2(helper, monkeypatch, capsys):
 def test_bad_payload_changes_nothing(helper, settings, monkeypatch, capsys):
     with mock.patch("subprocess.run") as run:
         assert run_main(helper, "set-hostname", {"hostname": "bad name;"}, monkeypatch) == 2
-        assert run_main(helper, "conserver-apply", {"ports": {"b1p01": {"label": "x", "baud": 1}}}, monkeypatch) == 2
+        assert run_main(helper, "conserver-apply", {"ports": {"serial1": {"label": "x", "baud": 1}}}, monkeypatch) == 2
         assert run_main(helper, "net-confirm", {"checkpoint": "/etc/passwd"}, monkeypatch) == 2
         assert run_main(helper, "ldap-config", {"config": {}, "secret": "a\nb"}, monkeypatch) == 2
     run.assert_not_called()
@@ -71,9 +71,9 @@ def test_set_hostname_calls_hostnamectl(helper, settings):
 
 def test_conserver_apply_writes_and_reloads(helper, settings):
     with mock.patch("subprocess.run", return_value=ok()) as run:
-        helper.verb_conserver_apply({"ports": {"b1p03": {"label": "Core", "baud": 115200}}})
+        helper.verb_conserver_apply({"ports": {"serial3": {"label": "Core", "baud": 115200}}})
     data = json.loads(settings.ports_json.read_text(encoding="utf-8"))
-    assert data["b1p03"] == {"label": "Core", "baud": 115200}
+    assert data["serial3"] == {"label": "Core", "baud": 115200}
     cf = (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8")
     assert "baud 115200; device /dev/rs232/b1p03" in cf
     assert run.call_args.args[0] == ["systemctl", "reload", "conserver-server"]

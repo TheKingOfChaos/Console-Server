@@ -40,10 +40,10 @@ def test_dns_list():
 
 
 def test_port_and_baud():
-    assert v.port_name("b1p01") == "b1p01"
-    assert v.port_name("b3p16") == "b3p16"
-    for bad in ["b4p01", "b1p00", "b1p17", "b1p1", "b1p01\n", "B1p01"]:
-        with pytest.raises(ValueError):
+    assert v.port_name("serial1") == "serial1"
+    assert v.port_name("serial48") == "serial48"
+    for bad in ["b1p01", "serial0", "serial49", "serial05", "serial1\n", "Serial1"]:
+        with pytest.raises(ValueError, match="Port must be serial1 to serial48"):
             v.port_name(bad)
     assert v.baud(115200) == 115200
     for bad in [300, "9600", True, None, 0]:

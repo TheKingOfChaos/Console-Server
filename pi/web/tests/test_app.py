@@ -64,7 +64,7 @@ def admin_client(settings, monkeypatch):
     return c
 
 
-PAGES = ["/status", "/ports", "/ports?edit=b1p03", "/ports/b1p03", "/housekeeping",
+PAGES = ["/status", "/ports", "/ports?edit=serial3", "/ports/serial3", "/housekeeping",
          "/account", "/settings", "/settings/ldap", "/users"]
 # Ruling C: only what the browser loads (src=, <link href=) must stay on the Pi;
 # an <a href> may point at the Pi's own https address (network confirm link).
@@ -83,7 +83,7 @@ def test_login_has_no_external_urls(client):
     assert not EXTERNAL.search(client.get("/login").text)
 
 
-@pytest.mark.parametrize("path", ["/status", "/ports/b1p03", "/settings"])
+@pytest.mark.parametrize("path", ["/status", "/ports/serial3", "/settings"])
 def test_theme_script_in_head(admin_client, path):
     text = admin_client.get(path).text
     tag = '<script src="/static/theme.js"></script>'

@@ -8,7 +8,7 @@ BAUDS = (1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400)
 _HOST = re.compile(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")
 _IPV4 = re.compile(r"(\d{1,3})(\.\d{1,3}){3}")
 _CIDR = re.compile(r"(\d{1,3})(\.\d{1,3}){3}/\d{1,2}")
-_PORT = re.compile(r"b[1-3]p(0[1-9]|1[0-6])")
+_PORT = re.compile(r"serial([1-9]|[1-3][0-9]|4[0-8])")
 _LABEL = re.compile(r"[A-Za-z0-9 ._/-]*")
 _COMMUNITY = re.compile(r"[A-Za-z0-9._-]{8,32}")
 _V3USER = re.compile(r"[A-Za-z0-9._-]{1,32}")
@@ -64,7 +64,7 @@ def dns_list(items):
 def port_name(s):
     s = _str(s, "Port")
     if not _PORT.fullmatch(s):
-        raise ValueError("Port must be b1p01 to b3p16")
+        raise ValueError("Port must be serial1 to serial48")
     return s
 
 

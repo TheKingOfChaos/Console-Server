@@ -1,9 +1,9 @@
 """Config rendering for conserver, snmpd, lldpd and /etc/hosts. Inputs are re-validated."""
 from dataclasses import dataclass, field
 
-from . import identity, validate
+from . import identity, portnames, validate
 
-_HEAD = '# conserver: one console per RS-232 jack, b<board>p<jack> (see 99-console-server.rules).\n# Default 9600 8N1, no flow control. Change one port with e.g.:  console b1p03 { baud 115200; }\n# Every port is logged to /var/log/conserver/<name>.log all the time.\n\nconfig * {\n\treinitcheck 1;\n}\n\ndefault full {\n\trw *;\n}\n\ndefault * {\n\tmaster localhost;\n\tlogfile /var/log/conserver/&.log;\n\ttimestamp 1hab;\n\tinclude full;\n}\n\ndefault rs232 {\n\ttype device;\n\tbaud 9600;\n\tparity none;\n\tbreak 1;\n}\n\n'
+_HEAD = '# conserver: one console per RS-232 jack, serial1-serial48 (board 1 = serial1-16, see 99-console-server.rules).\n# Default 9600 8N1, no flow control. Change one port with e.g.:  console serial3 { baud 115200; }\n# Every port is logged to /var/log/conserver/<name>.log all the time.\n\nconfig * {\n\treinitcheck 1;\n}\n\ndefault full {\n\trw *;\n}\n\ndefault * {\n\tmaster localhost;\n\tlogfile /var/log/conserver/&.log;\n\ttimestamp 1hab;\n\tinclude full;\n}\n\ndefault rs232 {\n\ttype device;\n\tbaud 9600;\n\tparity none;\n\tbreak 1;\n}\n\n'
 
 _TAIL = '# Only local users (log in to the Pi over SSH, then run `console`). SSH is the gate,\n# so localhost is trusted and needs no conserver password.\naccess * {\n\ttrusted 127.0.0.1;\n}\n'
 
@@ -34,16 +34,14 @@ def conserver_cf(ports):
             raise ValueError("port settings must be an object")
         clean[name] = (validate.label(p.get("label", "")), validate.baud(p.get("baud", 9600)))
     out = [_HEAD]
-    for board in (1, 2, 3):
-        out.append(f"# Board {board}\n")
-        for jack in range(1, 17):
-            name = f"b{board}p{jack:02d}"
-            lab, bd = clean.get(name, ("", 9600))
-            if lab:
-                out.append(f"# {lab}\n")
-            extra = f" baud {bd};" if bd != 9600 else ""
-            out.append(f"console {name} {{ include rs232;{extra} device /dev/rs232/{name}; }}\n")
-        out.append("\n")
+    for name in portnames.ALL:
+        lab, bd = clean.get(name, ("", 9600))
+        out.append(f"# Board {portnames.board(name)}, jack P{portnames.jack(name):02d}\n")
+        if lab:
+            out.append(f"# {lab}\n")
+        extra = f" baud {bd};" if bd != 9600 else ""
+        out.append(f"console {name} {{ include rs232;{extra} device /dev/rs232/{portnames.device(name)}; }}\n")
+    out.append("\n")
     out.append(_TAIL)
     return "".join(out)
 
