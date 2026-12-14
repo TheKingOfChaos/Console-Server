@@ -85,6 +85,10 @@ class Settings:
     def key_file(self) -> Path:
         return self.etc_dir / "key.pem"
 
+    @property
+    def ssh_host_key(self) -> Path:
+        return self.etc_dir / "ssh_host_ed25519_key"
+
 
 def get_settings() -> Settings:
     return Settings(root=Path(os.environ.get("CONSOLE_WEB_ROOT", "/")))

@@ -1,0 +1,290 @@
+"""SSH logins straight onto a serial port: TCP 3000+N lands on serialN.
+
+The same users, passwords, lockout and roles as the web login (auth.authenticate and the
+shared LoginThrottle); the same `console` client and bridge limit as the browser terminal.
+Only password and keyboard-interactive logins, one console session per connection, nothing
+else: no shell or exec of its own, no SFTP or other subsystems, no forwarding."""
+import asyncio
+import contextlib
+import functools
+import logging
+import os
+import time
+import warnings
+from dataclasses import dataclass
+from typing import Callable
+
+try:
+    from cryptography.utils import CryptographyDeprecationWarning
+except ImportError:  # pragma: no cover - asyncssh needs cryptography anyway
+    CryptographyDeprecationWarning = DeprecationWarning
+
+with warnings.catch_warnings():
+    # Newer `cryptography` warns about DSA support when asyncssh is imported.
+    warnings.simplefilter("ignore", CryptographyDeprecationWarning)
+    import asyncssh
+
+from . import audit, auth, portnames, ports, terminal
+from .users import Role
+
+BASE_PORT = 3000          # serialN listens on BASE_PORT + N
+KEEPALIVE = 30            # seconds between SSH keepalive requests ...
+KEEPALIVE_MAX = 3         # ... and how many may go unanswered before the client is dropped
+READ_SIZE = terminal.MAX_FRAME
+
+log = logging.getLogger(__name__)
+
+
+def ssh_input(data: bytes, role: Role) -> bytes:
+    """Keyboard bytes for the console client. Viewers type nothing (so no conserver escape
+    command reaches it either); Operators and Admins pass every byte, 0xFE/0xFD included:
+    SSH sessions use conserver's default Ctrl-E c escape."""
+    if role < Role.OPERATOR:
+        return b""
+    return data
+
+
+def banner(port: str, label: str) -> bytes:
+    label = "".join(c for c in label if c.isprintable()).strip()
+    head = f"{port} {label}" if label else port
+    return f"{head} — Ctrl-E c . to disconnect\r\n".encode()
+
+
+@dataclass
+class SshContext:
+    app: object  # FastAPI app: .state.users/.ldap_login/.throttle/.bridges/.settings
+    bridge_factory: Callable = terminal.PtyBridge
+    check_every: float = terminal.CHECK_EVERY
+
+
+class _Ended(Exception):
+    def __init__(self, reason: str, status: int):
+        super().__init__(reason)
+        self.reason, self.status = reason, status
+
+
+class _Server(asyncssh.SSHServer):
+    """One per connection: the login gate. The authenticated User is kept here."""
+
+    def __init__(self, ctx: SshContext, port: str):
+        self.ctx, self.port = ctx, port
+        self.ip = "unknown"
+        self.user = None
+        self.session_taken = False
+
+    def connection_made(self, conn):
+        peer = conn.get_extra_info("peername")
+        if peer:
+            self.ip = str(peer[0])
+
+    def begin_auth(self, username):
+        return True  # authentication is always required
+
+    def password_auth_supported(self):
+        return True
+
+    def kbdint_auth_supported(self):
+        return True
+
+    def public_key_auth_supported(self):
+        return False
+
+    def host_based_auth_supported(self):
+        return False
+
+    def validate_gss_principal(self, username, user_principal, host_principal):
+        return False
+
+    async def validate_password(self, username, password):
+        return await self._check(username, password)
+
+    def get_kbdint_challenge(self, username, lang, submethods):
+        return ("", "", "en-US", [("Password:", False)])
+
+    async def validate_kbdint_response(self, username, responses):
+        if len(responses) != 1:
+            return False
+        return await self._check(username, responses[0])
+
+    async def _check(self, username: str, password: str) -> bool:
+        """The web login's rule: throttle first, then local account / LDAP."""
+        state = self.ctx.app.state
+        name = auth.clean_name(username)
+        where = dict(ip=self.ip, port=self.port)
+        if state.throttle.blocked(name, self.ip):
+            audit.event("ssh_login_failed", name, reason="blocked", **where)
+            return False
+        try:
+            user = await asyncio.to_thread(auth.authenticate, state.users,
+                                           state.ldap_login, name, password)
+        except Exception as e:
+            audit.event("ssh_login_failed", name, error=type(e).__name__, **where)
+            return False
+        if user is None or not user.enabled:
+            state.throttle.failed(name, self.ip)
+            audit.event("ssh_login_failed", name, **where)
+            return False
+        state.throttle.succeeded(name, self.ip)
+        self.user = user
+        audit.event("ssh_login", user.username, source=user.source, **where)
+        return True
+
+    # No forwarding of any kind.
+    def connection_requested(self, dest_host, dest_port, orig_host, orig_port):
+        return False
+
+    def server_requested(self, listen_host, listen_port):
+        return False
+
+    def unix_connection_requested(self, dest_path):
+        return False
+
+    def unix_server_requested(self, listen_path):
+        return False
+
+
+def _refuse(process, text: str) -> int:
+    process.stderr.write(f"{text}\r\n".encode())
+    return 1
+
+
+def _resize(bridge, cols, rows) -> None:
+    if 1 <= cols <= terminal.MAX_COLS and 1 <= rows <= terminal.MAX_ROWS:
+        bridge.resize(cols, rows)
+
+
+async def _handle(ctx: SshContext, port: str, process) -> None:
+    """asyncssh process_factory: every session channel (shell, exec, subsystem) comes here."""
+    status = 1
+    try:
+        status = await _serve(ctx, port, process)
+    except Exception:
+        log.exception("ssh session on %s failed", port)
+    finally:
+        with contextlib.suppress(OSError):  # the channel may already be gone
+            process.exit(status)
+
+
+async def _serve(ctx: SshContext, port: str, process) -> int:
+    server = process.get_extra_info("connection").get_owner()
+    user = getattr(server, "user", None)
+    if user is None:  # cannot happen: asyncssh opens channels only after auth
+        return 1
+    if server.session_taken:
+        return _refuse(process, "one session per connection")
+    server.session_taken = True
+    if process.subsystem is not None:
+        return _refuse(process, "subsystems are not available")
+    if process.term_type is None:
+        return _refuse(process, "a terminal is required (ssh -t)")
+    bridges = ctx.app.state.bridges
+    if len(bridges) >= terminal.MAX_BRIDGES:
+        return _refuse(process, "too many sessions")
+    # Reserve the slot before any await, so concurrent logins cannot pass the limit.
+    bridge = ctx.bridge_factory(terminal.client_argv(port, user, escape=False))
+    bridges.add(bridge)
+    try:
+        return await _run(ctx, port, server, process, user, bridge)
+    finally:
+        bridges.discard(bridge)
+
+
+async def _run(ctx, port, server, process, user, bridge) -> int:
+    app = ctx.app
+    start_role = user.role
+    started = time.monotonic()
+
+    async def pump_out():
+        while True:
+            data = await bridge.read()
+            if not data:
+                raise _Ended("console_exited", 0)
+            process.stdout.write(data)
+            await process.stdout.drain()
+
+    async def pump_in():
+        while True:
+            try:
+                data = await process.stdin.read(READ_SIZE)
+            except asyncssh.TerminalSizeChanged as e:
+                _resize(bridge, e.width, e.height)
+                continue
+            except (asyncssh.BreakReceived, asyncssh.SignalReceived):
+                continue
+            if not data:
+                raise _Ended("client_closed", 0)
+            data = ssh_input(data, start_role)
+            if data:
+                await bridge.write(data)
+
+    async def watch():
+        while True:
+            await asyncio.sleep(ctx.check_every)
+            now = app.state.users.get(user.username)
+            if now is None or not now.enabled or now.role < start_role:
+                raise _Ended("session_ended", 1)
+
+    reason, status = "error", 1
+    tasks = []
+    opened = False
+    try:
+        label = ports.load_port_settings(app.state.settings)[port]["label"]
+        process.stdout.write(banner(port, label))
+        audit.event("console_open", user.username, port=port, role=start_role.name.lower(),
+                    ip=server.ip, via="ssh")
+        opened = True
+        try:
+            await bridge.start()
+        except OSError as e:
+            process.stdout.write(b"\r\n[cannot start the console client]\r\n")
+            raise _Ended(f"spawn_failed:{type(e).__name__}", 1) from None
+        cols, rows = process.term_size[:2]
+        _resize(bridge, cols, rows)
+        tasks = [asyncio.create_task(f()) for f in (pump_out, pump_in, watch)]
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        exc = next(iter(done)).exception()
+        if isinstance(exc, _Ended):
+            reason, status = exc.reason, exc.status
+        elif exc is not None:
+            # Writing to / reading from a channel the client already dropped.
+            reason = f"channel_error:{type(exc).__name__}"
+    except _Ended as e:
+        reason, status = e.reason, e.status
+    finally:
+        try:
+            for t in tasks:
+                t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            if reason == "session_ended":
+                with contextlib.suppress(OSError):
+                    process.stdout.write(b"\r\n[session ended]\r\n")
+        finally:
+            try:
+                await asyncio.shield(bridge.close())
+            finally:
+                if opened:
+                    audit.event("console_close", user.username, port=port,
+                                role=start_role.name.lower(), reason=reason,
+                                duration=round(time.monotonic() - started), via="ssh")
+    return status
+
+
+async def start_listener(ctx: SshContext, serial: int, host_key, *,
+                         listen_port: int | None = None,
+                         listen_host: str = "0.0.0.0") -> asyncssh.SSHAcceptor:
+    """Listen for serialN on BASE_PORT + N (listen_port overrides it, e.g. 0 in tests)."""
+    port = f"serial{serial}"
+    portnames.number(port)  # ValueError for anything but serial1..serial48
+    return await asyncssh.create_server(
+        lambda: _Server(ctx, port), listen_host,
+        BASE_PORT + serial if listen_port is None else listen_port,
+        reuse_address=os.name == "posix",
+        server_host_keys=[host_key],
+        process_factory=functools.partial(_handle, ctx, port),
+        sftp_factory=None, allow_scp=False,
+        agent_forwarding=False, x11_forwarding=False,
+        public_key_auth=False, host_based_auth=False,
+        gss_host=None, gss_kex=False, gss_auth=False,
+        password_auth=True, kbdint_auth=True,
+        line_editor=False, encoding=None,
+        keepalive_interval=KEEPALIVE, keepalive_count_max=KEEPALIVE_MAX)
