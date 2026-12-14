@@ -63,6 +63,50 @@ def test_throttle_blocks_sixth_try(app, client):
     assert login(client).status_code == 429  # even the right password
 
 
+class Boom(Exception):
+    pass
+
+
+def boom(*a, **k):
+    raise Boom("users.db is locked")
+
+
+def test_try_login_outcomes(app):
+    add(app, "alice")
+    s = app.state
+    assert auth.try_login(s.users, s.ldap_login, s.throttle, "alice", PW, "192.0.2.9")[1] == "ok"
+    assert auth.try_login(s.users, s.ldap_login, s.throttle, "alice", "nope-nope", "192.0.2.9") \
+        == (None, "failed")
+
+
+def test_try_login_error_counts_as_failed_try(app, monkeypatch):
+    """A login check that raises (users.db unreadable, a bug in a directory library, ...)
+    is a failed try: it counts towards the lockout instead of bypassing it."""
+    add(app, "alice")
+    s = app.state
+    monkeypatch.setattr(auth, "authenticate", boom)
+    for _ in range(5):
+        assert auth.try_login(s.users, s.ldap_login, s.throttle, "alice", PW, "192.0.2.9") \
+            == (None, "error:Boom")
+    monkeypatch.undo()
+    assert auth.try_login(s.users, s.ldap_login, s.throttle, "alice", PW, "192.0.2.9") \
+        == (None, "blocked")
+
+
+def test_web_login_error_is_a_failed_try(app, client, monkeypatch, caplog):
+    add(app, "alice")
+    monkeypatch.setattr(app.state.users, "verify", boom)
+    with caplog.at_level(logging.INFO, logger="console_web.audit"):
+        for _ in range(5):
+            r = login(client)
+            assert r.status_code == 401
+            assert "Invalid username or password." in r.text
+    assert "action=login_failed" in caplog.text and "error=Boom" in caplog.text
+    assert PW not in caplog.text
+    monkeypatch.undo()
+    assert login(client).status_code == 429
+
+
 def test_local_login_skips_ldap(app, client):
     def boom(u, p):
         raise AssertionError("ldap consulted")

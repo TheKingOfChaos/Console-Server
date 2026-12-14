@@ -616,6 +616,32 @@ def test_ssh_failures_count_for_web_throttle(app, audit_log):
     assert PW not in audit_log.text
 
 
+def test_ssh_login_error_is_a_failed_try(app, audit_log, monkeypatch):
+    """A login check that raises counts towards the lockout, as a wrong password does."""
+    from console_web import auth
+
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    def boom(*a, **k):
+        raise RuntimeError("users.db is locked")
+
+    async def go():
+        async with listening(app) as port:
+            monkeypatch.setattr(auth, "authenticate", boom)
+            for _ in range(5):
+                with pytest.raises(asyncssh.PermissionDenied):
+                    async with connect(port):
+                        pass
+            monkeypatch.undo()
+            assert app.state.throttle.blocked("alice", "192.0.2.1")
+            with pytest.raises(asyncssh.PermissionDenied):
+                async with connect(port):
+                    pass
+    run(go())
+    assert "error=RuntimeError" in audit_log.text
+    assert PW not in audit_log.text
+
+
 def test_ssh_login_resets_user_failures(app):
     app.state.users.create("alice", PW, Role.OPERATOR)
 

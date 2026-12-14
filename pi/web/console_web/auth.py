@@ -117,6 +117,28 @@ def authenticate(store: UserStore, ldap_login, username: str,
     return ldap_login(username, password)
 
 
+def try_login(store: UserStore, ldap_login, throttle: "LoginThrottle", username: str,
+              password: str, ip: str) -> tuple:
+    """The login rule shared by the web login and SSH: (User, "ok") or (None, reason), reason
+    "blocked", "failed" or "error:<ExceptionType>". `username` is already clean_name()d.
+
+    A blocked name/address is refused before the password is looked at, and a correct
+    password does not unblock it. A login check that raises counts as a failed try, so an
+    error can never be used to get around the lockout."""
+    if throttle.blocked(username, ip):
+        return None, "blocked"
+    try:
+        user = authenticate(store, ldap_login, username, password)
+    except Exception as e:
+        throttle.failed(username, ip)
+        return None, f"error:{type(e).__name__}"
+    if user is None or not user.enabled:
+        throttle.failed(username, ip)
+        return None, "failed"
+    throttle.succeeded(username, ip)
+    return user, "ok"
+
+
 def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 

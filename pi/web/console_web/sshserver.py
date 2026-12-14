@@ -239,20 +239,15 @@ class _Server(asyncssh.SSHServer):
         state = self.ctx.app.state
         name = auth.clean_name(username)
         where = dict(ip=self.ip, port=self.port)
-        if state.throttle.blocked(name, self.ip):
+        user, outcome = await asyncio.to_thread(auth.try_login, state.users, state.ldap_login,
+                                                state.throttle, name, password, self.ip)
+        if outcome == "blocked":
             audit.event("ssh_login_failed", name, reason="blocked", **where)
             return False
-        try:
-            user = await asyncio.to_thread(auth.authenticate, state.users,
-                                           state.ldap_login, name, password)
-        except Exception as e:
-            audit.event("ssh_login_failed", name, error=type(e).__name__, **where)
+        if user is None:
+            err = outcome.partition(":")[2]
+            audit.event("ssh_login_failed", name, **({"error": err} if err else {}), **where)
             return False
-        if user is None or not user.enabled:
-            state.throttle.failed(name, self.ip)
-            audit.event("ssh_login_failed", name, **where)
-            return False
-        state.throttle.succeeded(name, self.ip)
         self.user = user
         audit.event("ssh_login", user.username, source=user.source, **where)
         return True

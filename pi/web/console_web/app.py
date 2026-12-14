@@ -104,19 +104,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def login(request: Request, username: str = Form(""), password: str = Form("")):
         username = auth.clean_name(username)
         ip = auth.client_ip(request)
-        throttle = app.state.throttle
-        if throttle.blocked(username, ip):
+        user, outcome = auth.try_login(app.state.users, app.state.ldap_login,
+                                       app.state.throttle, username, password, ip)
+        if outcome == "blocked":
             audit.event("login_blocked", username, ip=ip)
             return page(request, "login.html", 429,
                         error="Too many failed attempts. Try again later.")
-        user = auth.authenticate(app.state.users, app.state.ldap_login,
-                                 username, password)
-        if user is None or not user.enabled:
-            throttle.failed(username, ip)
-            audit.event("login_failed", username, ip=ip)
+        if user is None:
+            # An error in the login check gets the same answer as a wrong password; the
+            # audit line says which error it was.
+            err = outcome.partition(":")[2]
+            audit.event("login_failed", username, ip=ip, **({"error": err} if err else {}))
             return page(request, "login.html", 401,
                         error="Invalid username or password.")
-        throttle.succeeded(username, ip)
         audit.event("login_ok", user.username, ip=ip, source=user.source)
         resp = RedirectResponse("/", status_code=303)
         start_session(resp, user)
