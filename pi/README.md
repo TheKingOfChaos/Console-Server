@@ -97,6 +97,10 @@ also end the session with `~.` at the start of a line (the SSH client's own esca
 lowered in the web interface applies from the next keystroke; the session itself ends at the
 next 10 s check.
 
+At most 10 connections may be waiting to log in at once over all the serial ports, 4 from any one
+address, and each gets 30 s to log in; further connections are closed straight away (logged once
+as `ssh: too many connections waiting to log in`). Logged-in sessions do not count.
+
 The host key is created by setup.sh in `/etc/console-web/ssh_host_ed25519_key`. setup.sh prints its
 fingerprint on every run as `SSH-PORT-KEY: <fingerprint>`; compare it with what your client shows
 on the first connection. If the key cannot be read the service logs `ssh disabled: <reason>` and

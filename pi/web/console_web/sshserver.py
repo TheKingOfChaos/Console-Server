@@ -16,7 +16,7 @@ import logging
 import os
 import time
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 try:
@@ -127,11 +127,44 @@ def banner(port: str, label: str) -> bytes:
     return f"{head} — Ctrl-E c . to disconnect\r\n".encode()
 
 
+class PreAuthLimiter:
+    """Connections that have not logged in yet, across all serial ports (like OpenSSH's
+    MaxStartups): at most `total`, and at most `per_ip` from one address. A connection holds
+    its place from connect until it logs in or goes away; LOGIN_TIMEOUT bounds how long."""
+
+    def __init__(self, total: int = 10, per_ip: int = 4):
+        self.total, self.per_ip = total, per_ip
+        self._by_ip: dict = {}
+        self._full_logged = False
+
+    def waiting(self) -> int:
+        return sum(self._by_ip.values())
+
+    def admit(self, ip: str) -> bool:
+        if self.waiting() >= self.total or self._by_ip.get(ip, 0) >= self.per_ip:
+            if not self._full_logged:  # once per busy spell, not once per refused connection
+                self._full_logged = True
+                log.warning("ssh: too many connections waiting to log in; refusing new ones "
+                            "(%d in total, %d per address)", self.total, self.per_ip)
+            return False
+        self._by_ip[ip] = self._by_ip.get(ip, 0) + 1
+        return True
+
+    def release(self, ip: str) -> None:
+        n = self._by_ip.get(ip, 0) - 1
+        if n > 0:
+            self._by_ip[ip] = n
+        else:
+            self._by_ip.pop(ip, None)
+        self._full_logged = False
+
+
 @dataclass
 class SshContext:
     app: object  # FastAPI app: .state.users/.ldap_login/.throttle/.bridges/.settings
     bridge_factory: Callable = terminal.PtyBridge
     check_every: float = terminal.CHECK_EVERY
+    preauth: PreAuthLimiter = field(default_factory=PreAuthLimiter)  # shared by all ports
 
 
 class _Ended(Exception):
@@ -148,11 +181,27 @@ class _Server(asyncssh.SSHServer):
         self.ip = "unknown"
         self.user = None
         self.session_taken = False
+        self._waiting = False  # holds a place in ctx.preauth
 
     def connection_made(self, conn):
         peer = conn.get_extra_info("peername")
         if peer:
             self.ip = str(peer[0])
+        if self.ctx.preauth.admit(self.ip):
+            self._waiting = True
+        else:
+            conn.abort()
+
+    def _leave_waiting(self):
+        if self._waiting:
+            self._waiting = False
+            self.ctx.preauth.release(self.ip)
+
+    def auth_completed(self):
+        self._leave_waiting()
+
+    def connection_lost(self, exc):
+        self._leave_waiting()
 
     def begin_auth(self, username):
         return True  # authentication is always required

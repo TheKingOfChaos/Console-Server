@@ -463,6 +463,94 @@ def test_input_recheck_ends_session_for_gone_user(app, audit_log, change):
     assert "reason=session_ended" in audit_log.text
 
 
+def test_preauth_limiter_totals_and_per_ip():
+    lim = sshserver.PreAuthLimiter(total=3, per_ip=2)
+    assert lim.admit("10.0.0.1") and lim.admit("10.0.0.1")
+    assert not lim.admit("10.0.0.1")          # per address
+    assert lim.admit("10.0.0.2")
+    assert not lim.admit("10.0.0.3")          # in total
+    lim.release("10.0.0.1")
+    assert lim.admit("10.0.0.3")
+    assert not lim.admit("10.0.0.1")          # total full again
+
+
+def test_preauth_limiter_defaults_and_logs_once(caplog):
+    lim = sshserver.PreAuthLimiter()
+    assert (lim.total, lim.per_ip) == (10, 4)
+    caplog.set_level(logging.WARNING, logger="console_web.sshserver")
+    for i in range(4):
+        assert lim.admit("10.0.0.9")
+    for _ in range(3):
+        assert not lim.admit("10.0.0.9")
+    assert len([r for r in caplog.records if "waiting to log in" in r.getMessage()]) == 1
+    lim.release("10.0.0.9")                   # back under: the next refusal is logged again
+    assert lim.admit("10.0.0.9")
+    assert not lim.admit("10.0.0.9")
+    assert len([r for r in caplog.records if "waiting to log in" in r.getMessage()]) == 2
+
+
+async def _raw_preauth(port):
+    """A TCP client that reads the server's SSH banner and then just sits there."""
+    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+    line = await asyncio.wait_for(reader.readline(), 5)
+    return reader, writer, line
+
+
+def test_preauth_cap_refuses_extra_connections(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        lim = sshserver.PreAuthLimiter(total=2, per_ip=2)
+        async with listening(app, preauth=lim) as port:
+            held = [await _raw_preauth(port) for _ in range(2)]
+            assert all(line.startswith(b"SSH-2.0-") for _, _, line in held)
+            with pytest.raises((asyncssh.Error, OSError)):
+                async with connect(port):
+                    pass
+            held[0][1].close()                # one waiting client goes away ...
+            assert await until(lambda: lim.waiting() == 1)
+            async with connect(port) as conn:  # ... and a real login fits again
+                await open_console(conn)
+            for _, writer, _ in held[1:]:
+                writer.close()
+            assert await until(lambda: lim.waiting() == 0)
+    run(go())
+
+
+def test_logged_in_sessions_do_not_count(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        lim = sshserver.PreAuthLimiter(total=1, per_ip=1)
+        async with listening(app, preauth=lim) as port:
+            async with connect(port) as a, connect(port) as b:
+                await open_console(a)
+                await open_console(b)
+                assert lim.waiting() == 0
+    run(go())
+
+
+def test_failed_login_frees_its_place(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        lim = sshserver.PreAuthLimiter(total=1, per_ip=1)
+        async with listening(app, preauth=lim) as port:
+            with pytest.raises(asyncssh.PermissionDenied):
+                async with connect(port, password="wrong"):
+                    pass
+            assert await until(lambda: lim.waiting() == 0)
+            async with connect(port) as conn:
+                await open_console(conn)
+    run(go())
+
+
+def test_context_has_a_shared_limiter():
+    a, b = sshserver.SshContext(app=None), sshserver.SshContext(app=None)
+    assert isinstance(a.preauth, sshserver.PreAuthLimiter)
+    assert a.preauth is not b.preauth
+
+
 def test_wrong_password_refused(app, audit_log):
     app.state.users.create("alice", PW, Role.OPERATOR)
 
