@@ -410,27 +410,19 @@ def test_busy_pty_tells_the_user(app, send):
     run(go())
 
 
-class Clock:
-    def __init__(self):
-        self.t = 1000.0
-
-    def __call__(self):
-        return self.t
-
-
-def test_demoted_operator_input_filtered_after_recheck(app):
-    """The watcher (every 10 s here) has not run yet; typing re-reads the role."""
+def test_demoted_operator_filtered_on_next_keystroke(app):
+    """The watcher (every 10 s here) has not run yet; every read re-reads the role, as the
+    browser terminal does for every frame, so a demotion applies to the very next keystroke."""
     app.state.users.create("alice", PW, Role.OPERATOR)
-    clock = Clock()
 
     async def go():
-        async with listening(app, role_every=1.0, clock=clock) as port, connect(port) as conn:
+        async with listening(app) as port, connect(port) as conn:
             proc, _, bridge = await open_console(conn)
-            app.state.users.set_role("alice", Role.VIEWER)
-            proc.stdin.write(b"a")  # within the interval: not re-read yet
+            proc.stdin.write(b"a")
             assert await until(lambda: bridge.writes == [b"a"])
-            clock.t += 1.0
+            app.state.users.set_role("alice", Role.VIEWER)
             proc.stdin.write(b"\x05cfb\x05cl1")
+            proc.send_break(500)
             await asyncio.sleep(0.2)
             assert bridge.writes == [b"a"]
             proc.stdin.write(b"\x05c.")  # still allowed: the Viewer's way out
@@ -440,13 +432,11 @@ def test_demoted_operator_input_filtered_after_recheck(app):
 
 def test_role_never_above_login_role_on_recheck(app):
     app.state.users.create("alice", PW, Role.VIEWER)
-    clock = Clock()
 
     async def go():
-        async with listening(app, role_every=1.0, clock=clock) as port, connect(port) as conn:
+        async with listening(app) as port, connect(port) as conn:
             proc, _, bridge = await open_console(conn)
             app.state.users.set_role("alice", Role.ADMIN)
-            clock.t += 5.0
             proc.stdin.write(b"x\x05cf")
             await asyncio.sleep(0.2)
             assert bridge.writes == []
@@ -456,16 +446,14 @@ def test_role_never_above_login_role_on_recheck(app):
 @pytest.mark.parametrize("change", ["disable", "delete"])
 def test_input_recheck_ends_session_for_gone_user(app, audit_log, change):
     app.state.users.create("alice", PW, Role.OPERATOR)
-    clock = Clock()
 
     async def go():
-        async with listening(app, role_every=1.0, clock=clock) as port, connect(port) as conn:
+        async with listening(app) as port, connect(port) as conn:
             proc, _, bridge = await open_console(conn)
             if change == "disable":
                 app.state.users.set_enabled("alice", False)
             else:
                 app.state.users.delete("alice")
-            clock.t += 1.0
             proc.stdin.write(b"x")
             assert b"[session ended]" in await read_until(proc.stdout, b"[session ended]")
             await asyncio.wait_for(proc.wait_closed(), 5)
@@ -473,12 +461,6 @@ def test_input_recheck_ends_session_for_gone_user(app, audit_log, change):
             assert await until(lambda: bridge.closed and not app.state.bridges)
     run(go())
     assert "reason=session_ended" in audit_log.text
-
-
-def test_context_role_recheck_defaults():
-    ctx = sshserver.SshContext(app=None)
-    assert ctx.role_every == 1.0
-    assert ctx.clock is time.monotonic
 
 
 def test_wrong_password_refused(app, audit_log):

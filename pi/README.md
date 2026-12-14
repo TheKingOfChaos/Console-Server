@@ -94,7 +94,7 @@ Operators and Admins get three conserver commands: `Ctrl-E c .` disconnects, `Ct
 write access, `Ctrl-E c l 1` sends a break (so does the SSH client's `~B`). Any other `Ctrl-E c ...` command is sent to the device
 as plain text. Viewers get only `Ctrl-E c .`; everything else they type is dropped. Anyone can
 also end the session with `~.` at the start of a line (the SSH client's own escape). A role
-lowered in the web interface applies to typing within a second; the session itself ends at the
+lowered in the web interface applies from the next keystroke; the session itself ends at the
 next 10 s check.
 
 The host key is created by setup.sh in `/etc/console-web/ssh_host_ed25519_key`. setup.sh prints its
