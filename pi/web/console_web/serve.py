@@ -14,6 +14,7 @@ import uvicorn
 
 from .config import get_settings
 
+log = logging.getLogger(__name__)
 HTTPS_PORT = 443
 HTTP_PORT = 80
 _LABEL = re.compile(r"^(?!-)[A-Za-z0-9-]{1,63}(?<!-)$")
@@ -80,7 +81,19 @@ class _Server(uvicorn.Server):
         yield
 
 
-async def _run(configs):
+def start_ssh(app, settings):
+    """The per-port SSH ListenerSet, or None (one log line) if it cannot be set up.
+    SSH problems must never stop the web servers."""
+    try:
+        # asyncssh only through sshserver: its import silences cryptography's warnings.
+        from .sshserver import ListenerSet, SshContext, read_host_key
+        return ListenerSet(SshContext(app), read_host_key(settings.ssh_host_key))
+    except Exception as e:
+        log.warning("ssh disabled: %s", e)
+        return None
+
+
+async def _run(configs, app=None, settings=None):
     servers = [_Server(c) for c in configs]
     loop = asyncio.get_running_loop()
 
@@ -91,10 +104,22 @@ async def _run(configs):
     for sig in (signal.SIGTERM, signal.SIGINT):
         loop.add_signal_handler(sig, stop)
     tasks = [asyncio.create_task(s.serve()) for s in servers]
+    listeners = ssh_task = None
+    if app is not None:
+        listeners = start_ssh(app, settings)
+        if listeners is not None:
+            ssh_task = asyncio.create_task(listeners.run())
     # If one server stops (e.g. cannot bind), stop the other too and exit non-zero.
     done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
     stop()
     await asyncio.gather(*tasks, return_exceptions=True)
+    if ssh_task is not None:
+        ssh_task.cancel()
+        await asyncio.gather(ssh_task, return_exceptions=True)
+        try:
+            await listeners.close()
+        except Exception:
+            log.debug("ssh: close failed", exc_info=True)
     return 0 if all(s.should_exit and s.started for s in servers) else 1
 
 
@@ -102,7 +127,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
     from .app import create_app
     settings = get_settings()
-    raise SystemExit(asyncio.run(_run(make_configs(settings, create_app(settings)))))
+    app = create_app(settings)
+    raise SystemExit(asyncio.run(_run(make_configs(settings, app), app, settings)))
 
 
 if __name__ == "__main__":

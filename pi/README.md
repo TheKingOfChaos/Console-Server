@@ -21,13 +21,14 @@ On the first run it prints the web interface's first admin password on a line
 
 | Part | What it does |
 |---|---|
-| Packages | conserver-server/-client, i2c-tools, git, tio, picocom, screen, python3-serial |
+| Packages | conserver-server/-client, i2c-tools, git, tio, picocom, screen, python3-serial, python3-asyncssh |
 | `config.txt` | `enable_uart=1`, UPDI UART (`uart5` on Pi 4, `uart4-pi5` on Pi 5), software I2C on GPIO2/3 (REV-C-NOTES.md) |
-| `99-console-server.rules` | `/dev/rs232/b<board>p<jack>`, e.g. `b1p01` = board 1 jack P01. Keyed on the FT4232H EEPROM serial `HUB<board>-P<cluster>` and channel, so names follow the jack. |
-| `conserver.cf` | 48 consoles `b1p01`…`b3p16`, 9600 8N1, every port logged to `/var/log/conserver/<name>.log`. Ports on boards that are not chained show as `down`; the web Ports page lists only the boards connected (board 1 always). |
+| `99-console-server.rules` | `/dev/rs232/b<board>p<jack>`, e.g. `b1p01` = board 1 jack P01. Keyed on the FT4232H EEPROM serial `HUB<board>-P<cluster>` and channel, so names follow the jack. Conserver and the web interface name the ports `serial1`…`serial48` (`serial5` = `b1p05`). |
+| `conserver.cf` | 48 consoles `serial1`…`serial48`, 9600 8N1, every port logged to `/var/log/conserver/serialN.log`. Ports on boards that are not chained show as `down`; the web Ports page lists only the boards connected (board 1 always). |
 | `console-hk.timer` | every 5 min logs the MCU readings of boards 1–3 (0x30–0x32) to the journal |
 | `hk-status`, `pymcuprog` | on the PATH, in `/usr/local/bin` |
-| `console-web.service` | the web interface on https (443) and a redirect on http (80), user `consoleweb`; code in `/opt/console-web`, config `/etc/console-web`, users `/var/lib/console-web` |
+| `console-web.service` | the web interface on https (443), a redirect on http (80) and [per-port SSH](#per-port-ssh) on 3001–3048, user `consoleweb`; code in `/opt/console-web`, config `/etc/console-web`, users `/var/lib/console-web` |
+| `ssh_host_ed25519_key` | in `/etc/console-web`, host key of the per-port SSH server; created once, private part readable by `consoleweb` only. setup.sh prints its fingerprint as `SSH-PORT-KEY: ...` on every run |
 | `console-web-helper` | `/usr/local/sbin`, the web interface's only root path (sudoers `/etc/sudoers.d/console-web`) |
 | `console-web-admin` | `/usr/local/sbin`, reset a web password or create an admin from the shell |
 | avahi, snmpd | `<hostname>.local` on the LAN; snmpd stays on Debian's localhost-only default until SNMP is set up in the web interface |
@@ -40,8 +41,8 @@ SSH into the Pi, then:
 
 ```
 console -u                 # list ports and who is on them
-console b1p05              # connect to jack P05 on board 1
-console -s b1p05           # watch only (spy)
+console serial5            # connect to jack P05 on board 1 (/dev/rs232/b1p05)
+console -s serial5         # watch only (spy)
 ```
 
 Inside a session: `Ctrl-E c .` disconnects, `Ctrl-E c l 1` sends a break, `Ctrl-E c ?` lists the rest.
@@ -51,7 +52,7 @@ Other baud rates and port labels: set them on the web interface's Ports page (Ad
 `/etc/conserver/conserver.cf` from `/etc/console-web/ports.json` and reloads conserver, e.g.
 
 ```
-console b1p03 { include rs232; device /dev/rs232/b1p03; baud 115200; }
+console serial3 { include rs232; device /dev/rs232/b1p03; baud 115200; }
 ```
 
 Once the web interface is installed, setup.sh no longer copies `pi/conserver.cf` over it, and hand edits
@@ -62,6 +63,47 @@ Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216
 
 Conserver listens for clients from 127.0.0.1 and trusts them, so the gates are SSH and the web
 interface (its own users and roles, below).
+
+## Per-port SSH
+
+Every serial port of a connected board can be reached straight from an SSH client, without a shell
+on the Pi:
+
+```
+ssh -p 3005 alice@<pi>     # serial5 = board 1, jack P05
+```
+
+| Board | Ports | SSH ports |
+|---|---|---|
+| 1 | serial1-serial16 | 3001-3016 |
+| 2 | serial17-serial32 | 3017-3032 |
+| 3 | serial33-serial48 | 3033-3048 |
+
+The SSH port is 3000 + the port number. Only boards that are connected listen; the rest of the
+range stays closed (checked every 10 s).
+
+Log in with a web interface user and its password; LDAP users log in with their directory password
+(same checks and lockout as the web login). There are no key logins, no forwarding and no SFTP.
+
+| Role | Over SSH |
+|---|---|
+| Viewer | watch only; keystrokes are ignored except `Ctrl-E c .` (disconnect) |
+| Operator, Admin | type into the port |
+
+Operators and Admins get three conserver commands: `Ctrl-E c .` disconnects, `Ctrl-E c f` takes
+write access, `Ctrl-E c l 1` sends a break. Any other `Ctrl-E c ...` command is sent to the device
+as plain text. Viewers get only `Ctrl-E c .`; everything else they type is dropped. Anyone can
+also end the session with `~.` at the start of a line (the SSH client's own escape). A role
+lowered in the web interface applies to typing within a second; the session itself ends at the
+next 10 s check.
+
+The host key is created by setup.sh in `/etc/console-web/ssh_host_ed25519_key`. setup.sh prints its
+fingerprint on every run as `SSH-PORT-KEY: <fingerprint>`; compare it with what your client shows
+on the first connection. If the key cannot be read the service logs `ssh disabled: <reason>` and
+the web interface runs without SSH.
+
+Admins who log in to the Pi itself (SSH on port 22) use `console serial5` where older notes say
+`console b1p05`.
 
 ## Web interface
 

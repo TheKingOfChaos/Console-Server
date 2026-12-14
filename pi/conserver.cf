@@ -1,5 +1,5 @@
-# conserver: one console per RS-232 jack, b<board>p<jack> (see 99-console-server.rules).
-# Default 9600 8N1, no flow control. Change one port with e.g.:  console b1p03 { baud 115200; }
+# conserver: one console per RS-232 jack, serial1-serial48 (board 1 = serial1-16, see 99-console-server.rules).
+# Default 9600 8N1, no flow control. Change one port with e.g.:  console serial3 { baud 115200; }
 # Every port is logged to /var/log/conserver/<name>.log all the time.
 
 config * {
@@ -24,59 +24,102 @@ default rs232 {
 	break 1;
 }
 
-# Board 1
-console b1p01 { include rs232; device /dev/rs232/b1p01; }
-console b1p02 { include rs232; device /dev/rs232/b1p02; }
-console b1p03 { include rs232; device /dev/rs232/b1p03; }
-console b1p04 { include rs232; device /dev/rs232/b1p04; }
-console b1p05 { include rs232; device /dev/rs232/b1p05; }
-console b1p06 { include rs232; device /dev/rs232/b1p06; }
-console b1p07 { include rs232; device /dev/rs232/b1p07; }
-console b1p08 { include rs232; device /dev/rs232/b1p08; }
-console b1p09 { include rs232; device /dev/rs232/b1p09; }
-console b1p10 { include rs232; device /dev/rs232/b1p10; }
-console b1p11 { include rs232; device /dev/rs232/b1p11; }
-console b1p12 { include rs232; device /dev/rs232/b1p12; }
-console b1p13 { include rs232; device /dev/rs232/b1p13; }
-console b1p14 { include rs232; device /dev/rs232/b1p14; }
-console b1p15 { include rs232; device /dev/rs232/b1p15; }
-console b1p16 { include rs232; device /dev/rs232/b1p16; }
-
-# Board 2
-console b2p01 { include rs232; device /dev/rs232/b2p01; }
-console b2p02 { include rs232; device /dev/rs232/b2p02; }
-console b2p03 { include rs232; device /dev/rs232/b2p03; }
-console b2p04 { include rs232; device /dev/rs232/b2p04; }
-console b2p05 { include rs232; device /dev/rs232/b2p05; }
-console b2p06 { include rs232; device /dev/rs232/b2p06; }
-console b2p07 { include rs232; device /dev/rs232/b2p07; }
-console b2p08 { include rs232; device /dev/rs232/b2p08; }
-console b2p09 { include rs232; device /dev/rs232/b2p09; }
-console b2p10 { include rs232; device /dev/rs232/b2p10; }
-console b2p11 { include rs232; device /dev/rs232/b2p11; }
-console b2p12 { include rs232; device /dev/rs232/b2p12; }
-console b2p13 { include rs232; device /dev/rs232/b2p13; }
-console b2p14 { include rs232; device /dev/rs232/b2p14; }
-console b2p15 { include rs232; device /dev/rs232/b2p15; }
-console b2p16 { include rs232; device /dev/rs232/b2p16; }
-
-# Board 3
-console b3p01 { include rs232; device /dev/rs232/b3p01; }
-console b3p02 { include rs232; device /dev/rs232/b3p02; }
-console b3p03 { include rs232; device /dev/rs232/b3p03; }
-console b3p04 { include rs232; device /dev/rs232/b3p04; }
-console b3p05 { include rs232; device /dev/rs232/b3p05; }
-console b3p06 { include rs232; device /dev/rs232/b3p06; }
-console b3p07 { include rs232; device /dev/rs232/b3p07; }
-console b3p08 { include rs232; device /dev/rs232/b3p08; }
-console b3p09 { include rs232; device /dev/rs232/b3p09; }
-console b3p10 { include rs232; device /dev/rs232/b3p10; }
-console b3p11 { include rs232; device /dev/rs232/b3p11; }
-console b3p12 { include rs232; device /dev/rs232/b3p12; }
-console b3p13 { include rs232; device /dev/rs232/b3p13; }
-console b3p14 { include rs232; device /dev/rs232/b3p14; }
-console b3p15 { include rs232; device /dev/rs232/b3p15; }
-console b3p16 { include rs232; device /dev/rs232/b3p16; }
+# Board 1, jack P01
+console serial1 { include rs232; device /dev/rs232/b1p01; }
+# Board 1, jack P02
+console serial2 { include rs232; device /dev/rs232/b1p02; }
+# Board 1, jack P03
+console serial3 { include rs232; device /dev/rs232/b1p03; }
+# Board 1, jack P04
+console serial4 { include rs232; device /dev/rs232/b1p04; }
+# Board 1, jack P05
+console serial5 { include rs232; device /dev/rs232/b1p05; }
+# Board 1, jack P06
+console serial6 { include rs232; device /dev/rs232/b1p06; }
+# Board 1, jack P07
+console serial7 { include rs232; device /dev/rs232/b1p07; }
+# Board 1, jack P08
+console serial8 { include rs232; device /dev/rs232/b1p08; }
+# Board 1, jack P09
+console serial9 { include rs232; device /dev/rs232/b1p09; }
+# Board 1, jack P10
+console serial10 { include rs232; device /dev/rs232/b1p10; }
+# Board 1, jack P11
+console serial11 { include rs232; device /dev/rs232/b1p11; }
+# Board 1, jack P12
+console serial12 { include rs232; device /dev/rs232/b1p12; }
+# Board 1, jack P13
+console serial13 { include rs232; device /dev/rs232/b1p13; }
+# Board 1, jack P14
+console serial14 { include rs232; device /dev/rs232/b1p14; }
+# Board 1, jack P15
+console serial15 { include rs232; device /dev/rs232/b1p15; }
+# Board 1, jack P16
+console serial16 { include rs232; device /dev/rs232/b1p16; }
+# Board 2, jack P01
+console serial17 { include rs232; device /dev/rs232/b2p01; }
+# Board 2, jack P02
+console serial18 { include rs232; device /dev/rs232/b2p02; }
+# Board 2, jack P03
+console serial19 { include rs232; device /dev/rs232/b2p03; }
+# Board 2, jack P04
+console serial20 { include rs232; device /dev/rs232/b2p04; }
+# Board 2, jack P05
+console serial21 { include rs232; device /dev/rs232/b2p05; }
+# Board 2, jack P06
+console serial22 { include rs232; device /dev/rs232/b2p06; }
+# Board 2, jack P07
+console serial23 { include rs232; device /dev/rs232/b2p07; }
+# Board 2, jack P08
+console serial24 { include rs232; device /dev/rs232/b2p08; }
+# Board 2, jack P09
+console serial25 { include rs232; device /dev/rs232/b2p09; }
+# Board 2, jack P10
+console serial26 { include rs232; device /dev/rs232/b2p10; }
+# Board 2, jack P11
+console serial27 { include rs232; device /dev/rs232/b2p11; }
+# Board 2, jack P12
+console serial28 { include rs232; device /dev/rs232/b2p12; }
+# Board 2, jack P13
+console serial29 { include rs232; device /dev/rs232/b2p13; }
+# Board 2, jack P14
+console serial30 { include rs232; device /dev/rs232/b2p14; }
+# Board 2, jack P15
+console serial31 { include rs232; device /dev/rs232/b2p15; }
+# Board 2, jack P16
+console serial32 { include rs232; device /dev/rs232/b2p16; }
+# Board 3, jack P01
+console serial33 { include rs232; device /dev/rs232/b3p01; }
+# Board 3, jack P02
+console serial34 { include rs232; device /dev/rs232/b3p02; }
+# Board 3, jack P03
+console serial35 { include rs232; device /dev/rs232/b3p03; }
+# Board 3, jack P04
+console serial36 { include rs232; device /dev/rs232/b3p04; }
+# Board 3, jack P05
+console serial37 { include rs232; device /dev/rs232/b3p05; }
+# Board 3, jack P06
+console serial38 { include rs232; device /dev/rs232/b3p06; }
+# Board 3, jack P07
+console serial39 { include rs232; device /dev/rs232/b3p07; }
+# Board 3, jack P08
+console serial40 { include rs232; device /dev/rs232/b3p08; }
+# Board 3, jack P09
+console serial41 { include rs232; device /dev/rs232/b3p09; }
+# Board 3, jack P10
+console serial42 { include rs232; device /dev/rs232/b3p10; }
+# Board 3, jack P11
+console serial43 { include rs232; device /dev/rs232/b3p11; }
+# Board 3, jack P12
+console serial44 { include rs232; device /dev/rs232/b3p12; }
+# Board 3, jack P13
+console serial45 { include rs232; device /dev/rs232/b3p13; }
+# Board 3, jack P14
+console serial46 { include rs232; device /dev/rs232/b3p14; }
+# Board 3, jack P15
+console serial47 { include rs232; device /dev/rs232/b3p15; }
+# Board 3, jack P16
+console serial48 { include rs232; device /dev/rs232/b3p16; }
 
 # Only local users (log in to the Pi over SSH, then run `console`). SSH is the gate,
 # so localhost is trusted and needs no conserver password.

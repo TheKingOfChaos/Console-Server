@@ -1,4 +1,10 @@
 import asyncio
+import logging
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -67,3 +73,104 @@ def test_configs(settings):
     assert https.proxy_headers is False and http.proxy_headers is False
     assert http.app is serve.redirect_app
     assert https.server_header is False
+
+
+def test_start_ssh_without_key_returns_none(settings, caplog):
+    with caplog.at_level("INFO"):
+        assert serve.start_ssh(object(), settings) is None
+    lines = [r for r in caplog.records if "ssh disabled" in r.getMessage()]
+    assert len(lines) == 1 and lines[0].getMessage().startswith("ssh disabled: ")
+    assert lines[0].levelno == logging.WARNING
+
+
+def test_start_ssh_with_key(settings):
+    import asyncssh
+    from console_web import sshserver
+    key = asyncssh.generate_private_key("ssh-ed25519")
+    settings.ssh_host_key.write_bytes(key.export_private_key())
+    listeners = serve.start_ssh(object(), settings)
+    assert isinstance(listeners, sshserver.ListenerSet)
+    assert listeners.ctx.app is not None
+
+
+def test_start_ssh_reads_key_through_sshserver(settings, monkeypatch):
+    from console_web import sshserver
+    seen = []
+    monkeypatch.setattr(sshserver, "read_host_key", lambda path: seen.append(path) or "KEY")
+    listeners = serve.start_ssh(object(), settings)
+    assert seen == [settings.ssh_host_key] and listeners.host_key == "KEY"
+
+
+_FRESH = """
+import sys, types
+import asyncssh_key_path as k
+from console_web import serve
+st = types.SimpleNamespace(ssh_host_key=k.PATH)
+print(type(serve.start_ssh(object(), st)).__name__)
+"""
+
+
+def test_start_ssh_import_emits_no_cryptography_warnings(tmp_path):
+    """In a fresh interpreter (asyncssh not yet imported) every warning is shown."""
+    import asyncssh
+    key = tmp_path / "key"
+    key.write_bytes(asyncssh.generate_private_key("ssh-ed25519").export_private_key())
+    (tmp_path / "asyncssh_key_path.py").write_text(f"PATH = {str(key)!r}\n", encoding="utf-8")
+    web = Path(serve.__file__).resolve().parents[1]
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(web), str(tmp_path)]))
+    r = subprocess.run([sys.executable, "-W", "always", "-c", _FRESH], env=env,
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip() == "ListenerSet"
+    assert "Warning" not in r.stderr, r.stderr
+
+
+class _FakeServer:
+    started = True
+    should_exit = False
+    served = []
+
+    def __init__(self, c):
+        pass
+
+    async def serve(self):
+        _FakeServer.served.append(self)
+        while not self.should_exit:
+            await asyncio.sleep(0.01)
+
+
+def _run_until_sigterm(settings):
+    if not hasattr(signal, "SIGTERM") or os.name == "nt":
+        pytest.skip("needs POSIX signals")
+
+    async def go():
+        loop = asyncio.get_running_loop()
+        loop.call_later(0.1, lambda: os.kill(os.getpid(), signal.SIGTERM))
+        return await serve._run([object(), object()], object(), settings)
+    return asyncio.run(go())
+
+
+def test_run_closes_ssh_listeners_on_exit(settings, monkeypatch):
+    closed = []
+
+    class Fake:
+        async def run(self):
+            await asyncio.sleep(3600)
+
+        async def close(self):
+            closed.append(True)
+
+    _FakeServer.served = []
+    monkeypatch.setattr(serve, "_Server", _FakeServer)
+    monkeypatch.setattr(serve, "start_ssh", lambda app, st: Fake())
+    assert _run_until_sigterm(settings) == 0
+    assert closed == [True]
+    assert len(_FakeServer.served) == 2
+
+
+def test_run_serves_web_when_ssh_disabled(settings, monkeypatch):
+    _FakeServer.served = []
+    monkeypatch.setattr(serve, "_Server", _FakeServer)
+    monkeypatch.setattr(serve, "start_ssh", lambda app, st: None)
+    assert _run_until_sigterm(settings) == 0
+    assert len(_FakeServer.served) == 2

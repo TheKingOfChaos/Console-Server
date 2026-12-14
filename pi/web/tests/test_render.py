@@ -25,14 +25,16 @@ def test_conserver_cf_defaults_match_repo():
 
 
 def test_conserver_cf_label_and_baud():
-    out = render.conserver_cf({"b1p03": {"label": "Core sw", "baud": 115200},
-                               "b2p01": {"label": "", "baud": 9600}})
-    assert "# Core sw\nconsole b1p03 { include rs232; baud 115200; device /dev/rs232/b1p03; }" in out
-    assert "console b2p01 { include rs232; device /dev/rs232/b2p01; }" in out
+    out = render.conserver_cf({"serial3": {"label": "Core sw", "baud": 115200},
+                               "serial17": {"label": "", "baud": 9600}})
+    assert ("# Board 1, jack P03\n# Core sw\n"
+            "console serial3 { include rs232; baud 115200; device /dev/rs232/b1p03; }") in out
+    assert "console serial17 { include rs232; device /dev/rs232/b2p01; }" in out
+    assert "console b1p" not in out
     with pytest.raises(ValueError):
         render.conserver_cf({"b9p01": {"label": "", "baud": 9600}})
     with pytest.raises(ValueError):
-        render.conserver_cf({"b1p01": {"label": "x\n}", "baud": 9600}})
+        render.conserver_cf({"serial1": {"label": "x\n}", "baud": 9600}})
 
 
 def cfg(**kw):

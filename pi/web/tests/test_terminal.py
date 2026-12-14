@@ -26,12 +26,12 @@ def user(role):
 # ---- pure logic -------------------------------------------------------------
 
 def test_client_argv_viewer_spies():
-    assert terminal.client_argv("b2p05", user(Role.VIEWER)) == \
-        ["console", "-e", "M-~M-}", "-l", "alice", "-s", "b2p05"]
-    assert terminal.client_argv("b1p01", user(Role.OPERATOR)) == \
-        ["console", "-e", "M-~M-}", "-l", "alice", "b1p01"]
-    assert terminal.client_argv("b1p01", user(Role.ADMIN)) == \
-        ["console", "-e", "M-~M-}", "-l", "alice", "b1p01"]
+    assert terminal.client_argv("serial21", user(Role.VIEWER)) == \
+        ["console", "-e", "M-~M-}", "-l", "alice", "-s", "serial21"]
+    assert terminal.client_argv("serial1", user(Role.OPERATOR)) == \
+        ["console", "-e", "M-~M-}", "-l", "alice", "serial1"]
+    assert terminal.client_argv("serial1", user(Role.ADMIN)) == \
+        ["console", "-e", "M-~M-}", "-l", "alice", "serial1"]
 
 
 def test_escape_and_toolbar():
@@ -159,7 +159,7 @@ def close_code(ws):
 
 def test_ws_requires_login(client, fake):
     with pytest.raises(WebSocketDisconnect) as e:
-        with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN):
+        with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN):
             pass
     assert e.value.code == 4401 and not fake.instances
 
@@ -167,7 +167,7 @@ def test_ws_requires_login(client, fake):
 def test_ws_foreign_origin(app, client, fake):
     login(app, client, Role.ADMIN)
     with pytest.raises(WebSocketDisconnect) as e:
-        with client.websocket_connect("wss://testserver/ws/port/b1p01",
+        with client.websocket_connect("wss://testserver/ws/port/serial1",
                                       headers={"origin": "https://evil.example"}):
             pass
     assert e.value.code == 4401 and not fake.instances
@@ -185,7 +185,7 @@ def test_ws_unknown_port(app, client, fake):
 def test_ws_bridge_cap(app, client, fake):
     login(app, client, Role.ADMIN)
     app.state.bridges.update(object() for _ in range(terminal.MAX_BRIDGES))
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         msg = ws.receive()
         assert msg["type"] == "websocket.close" and msg["code"] == 4429
         assert msg.get("reason") == "too many sessions"
@@ -202,7 +202,7 @@ def test_ws_slot_reserved_before_accept(app, client, fake, monkeypatch):
         return await real_accept(self, *a, **k)
     monkeypatch.setattr(WebSocket, "accept", accept)
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         hang_up(app, ws)
     assert seen == [1]
@@ -218,7 +218,7 @@ def test_ws_audit_failure_releases_slot(app, client, fake, monkeypatch):
     monkeypatch.setattr(terminal.audit, "event", event)
     login(app, client, Role.OPERATOR)
     with pytest.raises(Exception):
-        with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+        with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
             ws.receive()
     assert wait_for(lambda: not app.state.bridges)
     assert fake.instances[0].closed
@@ -226,7 +226,7 @@ def test_ws_audit_failure_releases_slot(app, client, fake, monkeypatch):
 
 def test_ws_toolbar_busy(app, client, fake):
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         b = fake.instances[0]
         b.tool_result = "busy"
@@ -238,7 +238,7 @@ def test_ws_toolbar_busy(app, client, fake):
 
 def test_ws_toolbar_stuck_ends_session(app, client, fake):
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         b = fake.instances[0]
         b.tool_result = "stuck"
@@ -306,10 +306,10 @@ def test_write_keyboard_partial_is_dropped(monkeypatch):
 def test_ws_operator_input_and_tools(app, client, fake, caplog):
     login(app, client, Role.OPERATOR)
     with caplog.at_level("INFO", logger="console_web.audit"):
-        with client.websocket_connect("wss://testserver/ws/port/b1p03", headers=ORIGIN) as ws:
+        with client.websocket_connect("wss://testserver/ws/port/serial3", headers=ORIGIN) as ws:
             assert ws.receive_bytes() == b"hello"
             b = fake.instances[0]
-            assert b.argv == ["console", "-e", "M-~M-}", "-l", "u", "b1p03"]
+            assert b.argv == ["console", "-e", "M-~M-}", "-l", "u", "serial3"]
             ws.send_bytes(b"a\xfe\xfdb\x05c|")
             ws.send_text('{"type":"tool","name":"break"}')
             ws.send_text('{"type":"tool","name":"bogus"}')
@@ -323,13 +323,13 @@ def test_ws_operator_input_and_tools(app, client, fake, caplog):
         assert wait_for(lambda: not app.state.bridges)
         assert wait_for(lambda: "console_close" in caplog.text)
     text = caplog.text
-    assert "action=console_open user=u" in text and "port=b1p03" in text
+    assert "action=console_open user=u" in text and "port=serial3" in text
     assert "role=operator" in text and re.search(r"console_close .*duration=", text)
 
 
 def test_ws_viewer_input_dropped(app, client, fake):
     login(app, client, Role.VIEWER)
-    with client.websocket_connect("wss://testserver/ws/port/b2p05", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial21", headers=ORIGIN) as ws:
         assert ws.receive_bytes() == b"hello"
         b = fake.instances[0]
         assert "-s" in b.argv
@@ -343,7 +343,7 @@ def test_ws_viewer_input_dropped(app, client, fake):
 
 def test_ws_demoted_mid_session_input_dropped(app, client, fake):
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         b = fake.instances[0]
         ws.send_bytes(b"x")
@@ -360,7 +360,7 @@ def test_ws_demoted_mid_session_input_dropped(app, client, fake):
 
 def test_ws_frame_too_large(app, client, fake):
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         ws.send_bytes(b"x" * (terminal.MAX_FRAME + 1))
         code, _ = close_code(ws)
@@ -373,7 +373,7 @@ def test_ws_frame_too_large(app, client, fake):
 def test_ws_session_dropped_ends_terminal(app, client, fake, monkeypatch):
     monkeypatch.setattr(terminal, "CHECK_EVERY", 0.05)
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         app.state.sessions.drop_user("u")
         code, out = close_code(ws)
@@ -384,7 +384,7 @@ def test_ws_session_dropped_ends_terminal(app, client, fake, monkeypatch):
 
 def test_ws_input_after_logout_ends_terminal(app, client, fake):
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         app.state.sessions.drop_user("u")
         ws.send_bytes(b"x")
@@ -399,7 +399,7 @@ def test_ws_ping_timeout(app, client, fake, monkeypatch):
     monkeypatch.setattr(terminal, "PING_EVERY", 0.05)
     monkeypatch.setattr(terminal, "PONG_TIMEOUT", 0.1)
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         assert ws.receive_text() == '{"type":"ping"}'
         # No pong: the server gives up.
@@ -419,7 +419,7 @@ def test_ws_pong_keeps_alive(app, client, fake, monkeypatch):
     monkeypatch.setattr(terminal, "PING_EVERY", 0.05)
     monkeypatch.setattr(terminal, "PONG_TIMEOUT", 0.15)
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         for _ in range(5):
             assert ws.receive_text() == '{"type":"ping"}'
@@ -430,7 +430,7 @@ def test_ws_pong_keeps_alive(app, client, fake, monkeypatch):
 
 def test_ws_console_exit_closes_socket(app, client, fake):
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         ws.receive_bytes()
         b = fake.instances[0]
         b.q.put_nowait(b"bye")
@@ -472,9 +472,9 @@ def pid_alive(pid):
 def test_bridge_passes_down_message(app, client, monkeypatch):
     monkeypatch.setattr(terminal, "client_argv", fake_argv("down"))
     login(app, client, Role.VIEWER)
-    with client.websocket_connect("wss://testserver/ws/port/b2p05", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial21", headers=ORIGIN) as ws:
         out = read_until(ws, b"console is down]")
-        assert b"[`b2p05' -- console is down]" in out
+        assert b"[`serial21' -- console is down]" in out
         # Still usable: the socket stays open and resize works.
         ws.send_text('{"type":"resize","cols":100,"rows":30}')
         assert len(app.state.bridges) == 1
@@ -485,7 +485,7 @@ def test_bridge_passes_down_message(app, client, monkeypatch):
 def test_bridge_echo_roundtrip(app, client, monkeypatch):
     monkeypatch.setattr(terminal, "client_argv", fake_argv("echo"))
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         read_until(ws, b"pid=")
         ws.send_bytes(b"hi\xfe\xfd\n")
         assert b"got:hi" in read_until(ws, b"got:hi")
@@ -496,7 +496,7 @@ def test_bridge_echo_roundtrip(app, client, monkeypatch):
 def test_bridge_kills_child_on_disconnect(app, client, monkeypatch):
     monkeypatch.setattr(terminal, "client_argv", fake_argv("down"))
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b2p05", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial21", headers=ORIGIN) as ws:
         out = read_until(ws, b"console is down]")
         pid = int(re.search(rb"pid=(\d+)", out).group(1))
         assert pid_alive(pid)
@@ -510,7 +510,7 @@ def test_bridge_kills_child_on_disconnect(app, client, monkeypatch):
 @linux_only
 def test_bridge_close_kills_stubborn_child():
     async def go():
-        b = terminal.PtyBridge([sys.executable, FAKE, "stubborn", "b1p01"])
+        b = terminal.PtyBridge([sys.executable, FAKE, "stubborn", "serial1"])
         await b.start()
         out = b""
         while b"pid=" not in out or b"\n" not in out.split(b"pid=")[1]:
@@ -530,7 +530,7 @@ def test_bridge_close_kills_stubborn_child():
 def test_bridge_child_has_ctty_and_sees_resize(app, client, monkeypatch):
     monkeypatch.setattr(terminal, "client_argv", fake_argv("winch"))
     login(app, client, Role.OPERATOR)
-    with client.websocket_connect("wss://testserver/ws/port/b1p01", headers=ORIGIN) as ws:
+    with client.websocket_connect("wss://testserver/ws/port/serial1", headers=ORIGIN) as ws:
         read_until(ws, b"ctty=ok")
         ws.send_text('{"type":"resize","cols":101,"rows":33}')
         read_until(ws, b"size=33x101")  # SIGWINCH delivered, TIOCGWINSZ on stdin
@@ -545,7 +545,7 @@ def test_bridge_pty_starts_raw():
     tm = terminal.termios
 
     async def go():
-        b = terminal.PtyBridge([sys.executable, FAKE, "down", "b2p05"])
+        b = terminal.PtyBridge([sys.executable, FAKE, "down", "serial21"])
         await b.start()
         try:
             return tm.tcgetattr(b.master)

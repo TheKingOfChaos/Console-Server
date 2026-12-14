@@ -18,7 +18,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
     conserver-server conserver-client i2c-tools git tio picocom screen python3-serial \
     python3-fastapi python3-uvicorn python3-websockets python3-jinja2 python3-ldap3 \
     python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl lldpd \
-    libjs-bootstrap5 fonts-material-design-icons-iconfont
+    libjs-bootstrap5 fonts-material-design-icons-iconfont python3-asyncssh openssh-client
 
 echo "== boot config (UPDI on uart5, software I2C for the ATtiny, Wi-Fi off)"
 CFG=/boot/firmware/config.txt
@@ -86,6 +86,12 @@ chmod -R u=rwX,go=rX $OPT
 python3 -m compileall -q $OPT/console_web
 install -o root -g root -m 755 "$WEB/helper/console-web-helper" /usr/local/sbin/
 install -o root -g root -m 755 "$WEB/console-web-admin" /usr/local/sbin/
+# Older installs name consoles b1p05: rewrite ports.json, conserver.cf and the log files as serialN.
+# On failure stop here, before console-web is restarted with serialN names while conserver has b1pNN.
+if [ -e $ETC/ports.json ] && grep -q '^console b[1-3]p' /etc/conserver/conserver.cf; then
+    echo '{}' | /usr/local/sbin/console-web-helper conserver-migrate >/dev/null || {
+        echo "conserver-migrate failed: fix $ETC/ports.json and re-run setup"; exit 1; }
+fi
 SUDOERS=$(mktemp)
 install -m 440 "$WEB/sudoers-console-web" "$SUDOERS"
 visudo -cqf "$SUDOERS" || { rm -f "$SUDOERS"; echo "sudoers file invalid"; exit 1; }
@@ -94,6 +100,13 @@ rm -f "$SUDOERS"
 # Config: written only by the root helper; the service can read but not write it.
 install -d -o root -g consoleweb -m 750 $ETC
 install -d -o consoleweb -g consoleweb -m 700 $VAR
+# Host key of the per-port SSH server (ports 3001-3048): private part readable by consoleweb only.
+[ -e $ETC/ssh_host_ed25519_key ] || ssh-keygen -q -t ed25519 -N '' -C console-web -f $ETC/ssh_host_ed25519_key
+[ -e $ETC/ssh_host_ed25519_key.pub ] || ssh-keygen -y -f $ETC/ssh_host_ed25519_key > $ETC/ssh_host_ed25519_key.pub
+chown consoleweb:consoleweb $ETC/ssh_host_ed25519_key
+chmod 600 $ETC/ssh_host_ed25519_key
+chown root:root $ETC/ssh_host_ed25519_key.pub
+chmod 644 $ETC/ssh_host_ed25519_key.pub
 [ -e $ETC/ports.json ] || { printf '{}\n' > $ETC/ports.json.new
     install -o root -g consoleweb -m 640 $ETC/ports.json.new $ETC/ports.json; rm -f $ETC/ports.json.new; }
 [ -e $ETC/snmp.json ] || { printf '{"enabled": false, "v2c_enabled": false, "v3_enabled": false}\n' > $ETC/snmp.json.new
@@ -122,8 +135,9 @@ systemctl restart console-web
 ADMIN_PW=$(/usr/local/sbin/console-web-admin create-admin admin --if-no-admin)
 
 echo
-echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console b1p01"
+echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console serial1"
 echo "A reboot is needed only if config.txt changed."
+echo "SSH-PORT-KEY: $(ssh-keygen -lf $ETC/ssh_host_ed25519_key.pub)"
 echo "Web interface: https://$(hostname).local/  (or https://<address>/)"
 if [ -n "$ADMIN_PW" ]; then
     echo "First login: user admin, password below (shown once; change it under Account)."
