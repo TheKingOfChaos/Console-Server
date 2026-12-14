@@ -3,7 +3,11 @@
 The same users, passwords, lockout and roles as the web login (auth.authenticate and the
 shared LoginThrottle); the same `console` client and bridge limit as the browser terminal.
 Only password and keyboard-interactive logins, one console session per connection, nothing
-else: no shell or exec of its own, no SFTP or other subsystems, no forwarding."""
+else: no shell or exec of its own, no SFTP or other subsystems, no forwarding.
+
+The console client runs with the browser's private escape (-e M-~M-}); of the typed
+Ctrl-E c commands only disconnect, write access and break are translated to it, so no
+other conserver command (such as Ctrl-E c |, which runs a local shell) can be reached."""
 import asyncio
 import contextlib
 import functools
@@ -31,17 +35,74 @@ BASE_PORT = 3000          # serialN listens on BASE_PORT + N
 KEEPALIVE = 30            # seconds between SSH keepalive requests ...
 KEEPALIVE_MAX = 3         # ... and how many may go unanswered before the client is dropped
 READ_SIZE = terminal.MAX_FRAME
+LOGIN_TIMEOUT = 30        # seconds to finish authentication
 
 log = logging.getLogger(__name__)
 
 
 def ssh_input(data: bytes, role: Role) -> bytes:
-    """Keyboard bytes for the console client. Viewers type nothing (so no conserver escape
-    command reaches it either); Operators and Admins pass every byte, 0xFE/0xFD included:
-    SSH sessions use conserver's default Ctrl-E c escape."""
-    if role < Role.OPERATOR:
-        return b""
-    return data
+    """Keyboard bytes for the console client. Viewers type nothing. For Operators and
+    Admins the private escape bytes (0xFE/0xFD) are stripped, as in the browser: only
+    EscapeTranslator may produce a conserver command."""
+    return terminal.filter_input(data, role)
+
+
+_CTRL_E = 0x05
+_COMMANDS = {b"\x05c.": terminal.TOOLBAR["disconnect"],
+             b"\x05cf": terminal.TOOLBAR["write"],
+             b"\x05cl1": terminal.TOOLBAR["break"]}
+_PREFIXES = (b"\x05", b"\x05c", b"\x05cl")
+
+
+class EscapeTranslator:
+    """Ctrl-E c . / Ctrl-E c f / Ctrl-E c l 1 typed over SSH -> the toolbar sequences of the
+    private escape (disconnect, write access, break). Anything else, including every other
+    conserver command (Ctrl-E c | runs a shell, c d, c ;), goes to the device as plain bytes.
+
+    One per session; keeps a partial sequence across reads (dropped at session end)."""
+
+    def __init__(self):
+        self.pending = b""
+
+    def feed(self, data: bytes) -> list:
+        """[(bytes, atomic)]: atomic=True for a toolbar sequence, False for plain bytes."""
+        out = []
+        plain = bytearray()
+
+        def emit_plain(b: bytes):
+            plain.extend(b)
+
+        def flush():
+            if plain:
+                out.append((bytes(plain), False))
+                plain.clear()
+
+        for byte in data:
+            b = bytes([byte])
+            if not self.pending:
+                if byte == _CTRL_E:
+                    self.pending = b
+                else:
+                    emit_plain(b)
+                continue
+            seq = self.pending + b
+            if seq in _COMMANDS:
+                flush()
+                out.append((_COMMANDS[seq], True))
+                self.pending = b""
+            elif seq in _PREFIXES:
+                self.pending = seq
+            elif self.pending == b"\x05":
+                # Ctrl-E not followed by c: it is plain; this byte starts afresh.
+                emit_plain(self.pending)
+                self.pending = b"\x05" if byte == _CTRL_E else b""
+                if byte != _CTRL_E:
+                    emit_plain(b)
+            else:
+                emit_plain(seq)  # not a command: the whole typed sequence, in order
+                self.pending = b""
+        flush()
+        return out
 
 
 def banner(port: str, label: str) -> bytes:
@@ -181,7 +242,7 @@ async def _serve(ctx: SshContext, port: str, process) -> int:
     if len(bridges) >= terminal.MAX_BRIDGES:
         return _refuse(process, "too many sessions")
     # Reserve the slot before any await, so concurrent logins cannot pass the limit.
-    bridge = ctx.bridge_factory(terminal.client_argv(port, user, escape=False))
+    bridge = ctx.bridge_factory(terminal.client_argv(port, user))
     bridges.add(bridge)
     try:
         return await _run(ctx, port, server, process, user, bridge)
@@ -193,6 +254,7 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
     app = ctx.app
     start_role = user.role
     started = time.monotonic()
+    translator = EscapeTranslator()
 
     async def pump_out():
         while True:
@@ -213,9 +275,14 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
                 continue
             if not data:
                 raise _Ended("client_closed", 0)
-            data = ssh_input(data, start_role)
-            if data:
-                await bridge.write(data)
+            for chunk, atomic in translator.feed(ssh_input(data, start_role)):
+                if not atomic:
+                    await bridge.write(chunk)
+                    continue
+                try:
+                    await bridge.write(chunk, atomic=True)
+                except terminal.BridgeStuck:
+                    raise _Ended("pty_stuck", 1) from None
 
     async def watch():
         while True:
@@ -286,5 +353,5 @@ async def start_listener(ctx: SshContext, serial: int, host_key, *,
         public_key_auth=False, host_based_auth=False,
         gss_host=None, gss_kex=False, gss_auth=False,
         password_auth=True, kbdint_auth=True,
-        line_editor=False, encoding=None,
+        line_editor=False, encoding=None, login_timeout=LOGIN_TIMEOUT,
         keepalive_interval=KEEPALIVE, keepalive_count_max=KEEPALIVE_MAX)

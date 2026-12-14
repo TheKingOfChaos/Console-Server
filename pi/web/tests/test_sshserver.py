@@ -30,6 +30,8 @@ class FakeBridge:
     def __init__(self, argv):
         self.argv = argv
         self.writes = []
+        self.atomic = []
+        self.stuck = False
         self.resizes = []
         self.started = False
         self.closed = False
@@ -43,7 +45,10 @@ class FakeBridge:
         return await self.q.get()
 
     async def write(self, data, atomic=False):
+        if atomic and self.stuck:
+            raise terminal.BridgeStuck("partial")
         self.writes.append(data)
+        self.atomic.append(atomic)
         return True
 
     def resize(self, cols, rows):
@@ -134,20 +139,56 @@ async def open_console(conn, **kw):
 
 # ---- pure logic -------------------------------------------------------------
 
-def test_client_argv_without_escape():
-    from console_web.users import User
-    u = User("alice", Role.OPERATOR, "local", True)
-    assert terminal.client_argv("serial5", u, escape=False) == \
-        ["console", "-l", "alice", "serial5"]
-    v = User("alice", Role.VIEWER, "local", True)
-    assert terminal.client_argv("serial5", v, escape=False) == \
-        ["console", "-l", "alice", "-s", "serial5"]
+T = terminal.TOOLBAR
 
 
-def test_ssh_input():
+def translate(*chunks):
+    tr = sshserver.EscapeTranslator()
+    return [seg for c in chunks for seg in tr.feed(c)]
+
+
+def test_ssh_input_viewer_drops_all():
     assert sshserver.ssh_input(b"\x05cf", Role.VIEWER) == b""
-    assert sshserver.ssh_input(b"a\xfe\xfd\x05c.", Role.OPERATOR) == b"a\xfe\xfd\x05c."
-    assert sshserver.ssh_input(b"x", Role.ADMIN) == b"x"
+    assert sshserver.ssh_input(b"x", Role.VIEWER) == b""
+
+
+def test_ssh_input_strips_private_escape_bytes():
+    assert sshserver.ssh_input(b"a\xfe\xfdb", Role.OPERATOR) == b"ab"
+    assert sshserver.ssh_input(b"\xfe.\xfd", Role.ADMIN) == b"."
+
+
+def test_translator_plain_text():
+    assert translate(b"hello\r") == [(b"hello\r", False)]
+    assert translate(b"") == []
+
+
+@pytest.mark.parametrize("typed,tool", [(b"\x05c.", "disconnect"), (b"\x05cf", "write"),
+                                        (b"\x05cl1", "break")])
+def test_translator_commands(typed, tool):
+    assert translate(b"a" + typed + b"b") == [(b"a", False), (T[tool], True), (b"b", False)]
+
+
+@pytest.mark.parametrize("typed", [b"\x05c|", b"\x05cd", b"\x05c;", b"\x05c?",
+                                   b"\x05cl0", b"\x05cla", b"\x05x", b"\x05\r"])
+def test_translator_other_sequences_are_plain(typed):
+    assert translate(typed) == [(typed, False)]
+
+
+def test_translator_split_across_reads():
+    assert translate(b"\x05c", b"l1") == [(T["break"], True)]
+    assert translate(b"\x05", b"c", b"l", b"1") == [(T["break"], True)]
+    assert translate(b"x\x05", b"c|") == [(b"x", False), (b"\x05c|", False)]
+
+
+def test_translator_ctrl_e_twice():
+    # The first Ctrl-E is not followed by c: it goes through; the second starts a command.
+    assert translate(b"\x05\x05c.") == [(b"\x05", False), (T["disconnect"], True)]
+
+
+def test_translator_partial_held_back():
+    tr = sshserver.EscapeTranslator()
+    assert tr.feed(b"ab\x05c") == [(b"ab", False)]
+    assert tr.feed(b"") == []
 
 
 def test_constants():
@@ -167,9 +208,9 @@ def test_operator_gets_console(app):
         async with listening(app) as port, connect(port) as conn:
             proc, out, bridge = await open_console(conn)
             assert out.startswith(BANNER)
-            assert bridge.argv == ["console", "-l", "alice", "serial5"]
-            proc.stdin.write(b"x\x05c.")
-            assert await until(lambda: b"".join(bridge.writes) == b"x\x05c.")
+            assert bridge.argv == ["console", "-e", "M-~M-}", "-l", "alice", "serial5"]
+            proc.stdin.write(b"x\xfey\xfd")
+            assert await until(lambda: b"".join(bridge.writes) == b"xy")
             bridge.q.put_nowait(b"hello")
             assert b"hello" in await read_until(proc.stdout, b"hello")
             bridge.q.put_nowait(b"")  # console client exited
@@ -185,8 +226,60 @@ def test_username_normalised(app):
     async def go():
         async with listening(app) as port, connect(port, username=" Alice ") as conn:
             _, _, bridge = await open_console(conn)
-            assert bridge.argv == ["console", "-l", "alice", "serial5"]
+            assert bridge.argv == ["console", "-e", "M-~M-}", "-l", "alice", "serial5"]
     run(go())
+
+
+def test_conserver_commands_reach_device_as_plain_bytes(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            proc.stdin.write(b"\x05c|")
+            assert await until(lambda: bridge.writes == [b"\x05c|"])
+            proc.stdin.write(b"\x05cd")
+            assert await until(lambda: b"".join(bridge.writes) == b"\x05c|\x05cd")
+            proc.stdin.write(b"\x05c;")
+            assert await until(lambda: b"".join(bridge.writes) == b"\x05c|\x05cd\x05c;")
+            assert all(atomic is False for atomic in bridge.atomic)
+            joined = b"".join(bridge.writes)
+            assert b"\xfe" not in joined and b"\xfd" not in joined
+    run(go())
+
+
+def test_escape_commands_become_toolbar_sequences(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            proc.stdin.write(b"\x05c")
+            await asyncio.sleep(0.1)
+            assert bridge.writes == []  # held until the command is complete
+            proc.stdin.write(b"l1")
+            assert await until(lambda: bridge.writes == [T["break"]])
+            proc.stdin.write(b"\x05cf")
+            assert await until(lambda: bridge.writes == [T["break"], T["write"]])
+            proc.stdin.write(b"\x05c.")
+            assert await until(lambda: bridge.writes == [T["break"], T["write"],
+                                                         T["disconnect"]])
+            assert bridge.atomic == [True, True, True]
+    run(go())
+
+
+def test_stuck_toolbar_write_ends_session(app, audit_log):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            bridge.stuck = True
+            proc.stdin.write(b"\x05c.")
+            await asyncio.wait_for(proc.wait_closed(), 5)
+            assert await until(lambda: bridge.closed and not app.state.bridges)
+    run(go())
+    assert "reason=pty_stuck" in audit_log.text
 
 
 def test_viewer_input_dropped(app):
@@ -195,7 +288,7 @@ def test_viewer_input_dropped(app):
     async def go():
         async with listening(app) as port, connect(port) as conn:
             proc, _, bridge = await open_console(conn)
-            assert "-s" in bridge.argv
+            assert bridge.argv == ["console", "-e", "M-~M-}", "-l", "alice", "-s", "serial5"]
             proc.stdin.write(b"\x05cf")
             await asyncio.sleep(0.2)
             assert b"".join(bridge.writes) == b""
@@ -291,7 +384,7 @@ def test_ldap_user_via_callback(app):
     async def go():
         async with listening(app) as port, connect(port, username="bob") as conn:
             _, _, bridge = await open_console(conn)
-            assert bridge.argv == ["console", "-l", "bob", "serial5"]
+            assert bridge.argv == ["console", "-e", "M-~M-}", "-l", "bob", "serial5"]
     run(go())
     assert calls == ["bob"]
 

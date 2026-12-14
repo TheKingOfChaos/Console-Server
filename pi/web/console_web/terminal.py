@@ -46,9 +46,8 @@ class BridgeStuck(Exception):
     the session must end so no keystroke completes a conserver command."""
 
 
-def client_argv(port: str, user: User, escape: bool = True) -> list:
-    """escape=False keeps conserver's default escape (Ctrl-E c), as SSH users expect."""
-    return (["console"] + (["-e", "M-~M-}"] if escape else []) + ["-l", user.username]
+def client_argv(port: str, user: User) -> list:
+    return (["console", "-e", "M-~M-}", "-l", user.username]
             + (["-s"] if user.role == Role.VIEWER else []) + [port])
 
 
