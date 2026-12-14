@@ -53,6 +53,14 @@ def client_argv(port: str, user: User) -> list:
             + (["-s"] if user.role == Role.VIEWER else []) + [port])
 
 
+def connect_line(port: str, role: Role) -> bytes:
+    """The browser terminal's first line. A port shows nothing until the device sends
+    something (most only answer Enter), so without it an idle port looks like a dead page."""
+    if role < Role.OPERATOR:
+        return f"[watching {port} - read only]\r\n".encode("ascii")
+    return f"[connected to {port} - press Enter if nothing shows]\r\n".encode("ascii")
+
+
 class HintFilter:
     """Console output -> what the user sees: CLIENT_HINT is dropped when it is the very first
     thing the client prints (also when split across reads); everything else passes unchanged."""
@@ -401,6 +409,7 @@ async def _run(websocket, app, port, user, bridge) -> None:
         except OSError as e:
             await send(bytes=b"\r\n[cannot start the console client]\r\n")
             raise _Ended(1011, f"spawn_failed:{type(e).__name__}") from None
+        await send(bytes=connect_line(port, start_role))
         tasks = [asyncio.create_task(f()) for f in (pump_out, pump_in, watch)]
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         exc = next(iter(done)).exception()
