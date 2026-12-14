@@ -88,9 +88,13 @@ install -o root -g root -m 755 "$WEB/helper/console-web-helper" /usr/local/sbin/
 install -o root -g root -m 755 "$WEB/console-web-admin" /usr/local/sbin/
 # Older installs name consoles b1p05: rewrite ports.json, conserver.cf and the log files as serialN.
 # On failure stop here, before console-web is restarted with serialN names while conserver has b1pNN.
+# The helper's one-line reason is shown as it is (a bad ports.json, a failed conserver restart, ...).
 if [ -e $ETC/ports.json ] && grep -q '^console b[1-3]p' /etc/conserver/conserver.cf; then
-    echo '{}' | /usr/local/sbin/console-web-helper conserver-migrate >/dev/null || {
-        echo "conserver-migrate failed: fix $ETC/ports.json and re-run setup"; exit 1; }
+    if ! err=$(echo '{}' | /usr/local/sbin/console-web-helper conserver-migrate 2>&1 >/dev/null); then
+        echo "conserver-migrate failed: ${err:-no reason given}"
+        echo "Fix that and re-run setup. console-web was not restarted."
+        exit 1
+    fi
 fi
 SUDOERS=$(mktemp)
 install -m 440 "$WEB/sudoers-console-web" "$SUDOERS"

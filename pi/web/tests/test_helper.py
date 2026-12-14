@@ -201,12 +201,18 @@ def test_setup_migrates_before_restarting_console_web():
 
 
 @pytest.mark.skipif(not shutil.which("sh"), reason="needs a POSIX sh")
-@pytest.mark.parametrize("helper_exit, legacy, expect_exit", [(1, True, 1), (0, True, 0),
-                                                              (1, False, 0)])
-def test_setup_migrate_block_stops_on_failure(tmp_path, helper_exit, legacy, expect_exit):
-    """The block from setup.sh, run under set -eu with a fake helper and conserver.cf."""
+@pytest.mark.parametrize("helper_exit, legacy, expect_exit, reason", [
+    (1, True, 1, "cannot read the saved port settings (/etc/console-web/ports.json)"),
+    (1, True, 1, "command failed: systemctl restart"),
+    (1, True, 1, ""),
+    (0, True, 0, ""),
+    (1, False, 0, "")])
+def test_setup_migrate_block_stops_on_failure(tmp_path, helper_exit, legacy, expect_exit, reason):
+    """The block from setup.sh, run under set -eu with a fake helper and conserver.cf. On failure
+    it shows the helper's own reason, not a guess about which file is wrong."""
     fake = tmp_path / "helper"
-    fake.write_text(f"#!/bin/sh\ncat >/dev/null\necho 'cannot read the saved port settings' >&2\n"
+    say = f"echo '{reason}' >&2\n" if reason else ""
+    fake.write_text(f"#!/bin/sh\ncat >/dev/null\n{say}"
                     f"echo '{{}}'\nexit {helper_exit}\n", encoding="utf-8", newline="\n")
     cf = tmp_path / "conserver.cf"
     cf.write_text(LEGACY_CF if legacy else "console serial5 { }\n", encoding="utf-8")
@@ -219,8 +225,11 @@ def test_setup_migrate_block_stops_on_failure(tmp_path, helper_exit, legacy, exp
     assert r.returncode == expect_exit, r.stdout + r.stderr
     if expect_exit:
         assert "REACHED-RESTART" not in r.stdout
-        assert "conserver-migrate failed" in r.stdout + r.stderr
-        assert "re-run setup" in r.stdout + r.stderr
+        out = r.stdout + r.stderr
+        assert f"conserver-migrate failed: {reason or 'no reason given'}" in out
+        assert "re-run setup" in out
+        if "ports.json" not in reason:
+            assert "ports.json" not in out  # never blame the port settings for another failure
     else:
         assert "REACHED-RESTART" in r.stdout
 
