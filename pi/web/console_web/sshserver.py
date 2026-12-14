@@ -28,7 +28,7 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore", CryptographyDeprecationWarning)
     import asyncssh
 
-from . import audit, auth, portnames, ports, terminal
+from . import audit, auth, identity, portnames, ports, terminal
 from .users import Role
 
 BASE_PORT = 3000          # serialN listens on BASE_PORT + N
@@ -38,6 +38,8 @@ READ_SIZE = terminal.MAX_FRAME
 LOGIN_TIMEOUT = 30        # seconds to finish authentication
 
 log = logging.getLogger(__name__)
+# asyncssh logs every connection and username at INFO; keep that out of the journal.
+logging.getLogger("asyncssh").setLevel(logging.WARNING)
 
 
 def ssh_input(data: bytes, role: Role) -> bytes:
@@ -355,3 +357,58 @@ async def start_listener(ctx: SshContext, serial: int, host_key, *,
         password_auth=True, kbdint_auth=True,
         line_editor=False, encoding=None, login_timeout=LOGIN_TIMEOUT,
         keepalive_interval=KEEPALIVE, keepalive_count_max=KEEPALIVE_MAX)
+
+
+class ListenerSet:
+    """One SSH listener per serial port of every connected board, kept in step with
+    identity.boards_present. Closing a listener only stops it accepting: sessions already
+    connected through it carry on."""
+
+    def __init__(self, ctx: SshContext, host_key, boards=None, start=start_listener,
+                 every: float = 10.0):
+        self.ctx, self.host_key, self.start, self.every = ctx, host_key, start, every
+        self.boards = boards or (lambda: identity.boards_present(
+            ctx.app.state.settings.rs232_dir))
+        self._listeners: dict[int, object] = {}  # serial number -> acceptor
+        self._failed: set[int] = set()           # serials whose last bind failed (logged once)
+
+    @property
+    def open_ports(self) -> set[int]:
+        return {BASE_PORT + n for n in self._listeners}
+
+    async def reconcile(self) -> None:
+        boards = await asyncio.to_thread(self.boards)
+        want = {(b - 1) * 16 + j for b in boards for j in range(1, 17)}
+        for n in sorted(set(self._listeners) - want):
+            await self._stop(self._listeners.pop(n))
+        self._failed &= want
+        for n in sorted(want - set(self._listeners)):
+            try:
+                self._listeners[n] = await self.start(self.ctx, n, self.host_key)
+            except Exception as e:
+                if n not in self._failed:
+                    self._failed.add(n)
+                    log.error("ssh: cannot listen on %d (serial%d): %s", BASE_PORT + n, n, e)
+            else:
+                self._failed.discard(n)
+
+    @staticmethod
+    async def _stop(listener) -> None:
+        listener.close()  # stops listening only; live connections stay open
+        with contextlib.suppress(Exception):
+            await listener.wait_closed()
+
+    async def run(self) -> None:
+        while True:
+            try:
+                await self.reconcile()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("ssh listener check failed")
+            await asyncio.sleep(self.every)
+
+    async def close(self) -> None:
+        listeners, self._listeners = list(self._listeners.values()), {}
+        for listener in listeners:
+            await self._stop(listener)

@@ -515,3 +515,119 @@ def test_audit_open_close_via_ssh(app, audit_log):
     assert "role=operator" in opened[0] and "ip=127.0.0.1" in opened[0]
     assert "reason=console_exited" in closed[0]
     assert PW not in audit_log.text
+
+
+# --- ListenerSet -------------------------------------------------------------------
+
+class FakeListener:
+    def __init__(self):
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+
+    async def wait_closed(self):
+        pass
+
+
+class FakeStarter:
+    def __init__(self, fail_once=()):
+        self.fail_once, self.started = set(fail_once), []
+
+    async def __call__(self, ctx, serial, host_key):
+        if serial in self.fail_once:
+            self.fail_once.discard(serial)
+            raise OSError("address in use")
+        lst = FakeListener()
+        self.started.append((serial, lst))
+        return lst
+
+
+def make_set(boards, starter=None):
+    from console_web.sshserver import ListenerSet, SshContext
+    state = {"boards": boards}
+    starter = starter or FakeStarter()
+    ls = ListenerSet(SshContext(app=None), None, boards=lambda: state["boards"],
+                     start=starter, every=0.01)
+    return ls, state, starter
+
+
+def ports_of(*boards):
+    return {3000 + (b - 1) * 16 + j for b in boards for j in range(1, 17)}
+
+
+def test_reconcile_opens_board_ports():
+    ls, _, _ = make_set({1})
+    run(ls.reconcile())
+    assert ls.open_ports == set(range(3001, 3017))
+
+
+def test_reconcile_adds_new_board():
+    ls, state, starter = make_set({1})
+    run(ls.reconcile())
+    state["boards"] = {1, 3}
+    run(ls.reconcile())
+    assert ls.open_ports == ports_of(1, 3)
+    assert len(starter.started) == 32  # board 1 was not restarted
+
+
+def test_reconcile_closes_removed_board():
+    ls, state, starter = make_set({1, 3})
+    run(ls.reconcile())
+    state["boards"] = {1}
+    run(ls.reconcile())
+    assert ls.open_ports == ports_of(1)
+    closed = {n for n, lst in starter.started if lst.closed}
+    assert closed == set(range(33, 49))
+
+
+def test_failed_bind_retried(caplog):
+    ls, _, starter = make_set({1}, FakeStarter(fail_once={5}))
+    with caplog.at_level(logging.ERROR, logger="console_web.sshserver"):
+        run(ls.reconcile())
+        assert ls.open_ports == set(range(3001, 3017)) - {3005}
+        run(ls.reconcile())
+    assert ls.open_ports == set(range(3001, 3017))
+    assert len(caplog.records) == 1
+
+
+def test_failed_bind_logged_once_per_streak(caplog):
+    class Always(FakeStarter):
+        async def __call__(self, ctx, serial, host_key):
+            if serial == 5:
+                raise OSError("busy")
+            return await super().__call__(ctx, serial, host_key)
+    ls, _, _ = make_set({1}, Always())
+    with caplog.at_level(logging.ERROR, logger="console_web.sshserver"):
+        for _ in range(3):
+            run(ls.reconcile())
+    assert len(caplog.records) == 1
+
+
+def test_boards_error_does_not_stop_run():
+    from console_web.sshserver import ListenerSet, SshContext
+    calls = []
+
+    def boards():
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("boom")
+        return {1}
+    ls = ListenerSet(SshContext(app=None), None, boards=boards, start=FakeStarter(), every=0.01)
+
+    async def go():
+        task = asyncio.create_task(ls.run())
+        await until(lambda: ls.open_ports)
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+    run(go())
+    assert ls.open_ports == ports_of(1)
+
+
+def test_close_stops_all():
+    ls, _, starter = make_set({1, 2})
+    run(ls.reconcile())
+    run(ls.close())
+    assert ls.open_ports == set()
+    assert all(lst.closed for _, lst in starter.started)
