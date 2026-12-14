@@ -367,8 +367,8 @@ class ListenerSet:
     def __init__(self, ctx: SshContext, host_key, boards=None, start=start_listener,
                  every: float = 10.0):
         self.ctx, self.host_key, self.start, self.every = ctx, host_key, start, every
-        self.boards = boards or (lambda: identity.boards_present(
-            ctx.app.state.settings.rs232_dir))
+        self.boards = boards if boards is not None else (
+            lambda: identity.boards_present(ctx.app.state.settings.rs232_dir))
         self._listeners: dict[int, object] = {}  # serial number -> acceptor
         self._failed: set[int] = set()           # serials whose last bind failed (logged once)
 
@@ -380,7 +380,7 @@ class ListenerSet:
         boards = await asyncio.to_thread(self.boards)
         want = {(b - 1) * 16 + j for b in boards for j in range(1, 17)}
         for n in sorted(set(self._listeners) - want):
-            await self._stop(self._listeners.pop(n))
+            self._stop(self._listeners.pop(n))
         self._failed &= want
         for n in sorted(want - set(self._listeners)):
             try:
@@ -393,10 +393,13 @@ class ListenerSet:
                 self._failed.discard(n)
 
     @staticmethod
-    async def _stop(listener) -> None:
-        listener.close()  # stops listening only; live connections stay open
-        with contextlib.suppress(Exception):
-            await listener.wait_closed()
+    def _stop(listener) -> None:
+        # close() stops listening and frees the port at once; live connections stay open.
+        # wait_closed() is not awaited: on Python 3.12.1+ it waits for every connection to end.
+        try:
+            listener.close()
+        except Exception:
+            log.debug("ssh: closing a listener failed", exc_info=True)
 
     async def run(self) -> None:
         while True:
@@ -411,4 +414,4 @@ class ListenerSet:
     async def close(self) -> None:
         listeners, self._listeners = list(self._listeners.values()), {}
         for listener in listeners:
-            await self._stop(listener)
+            self._stop(listener)

@@ -631,3 +631,31 @@ def test_close_stops_all():
     run(ls.close())
     assert ls.open_ports == set()
     assert all(lst.closed for _, lst in starter.started)
+
+
+class HangingListener(FakeListener):
+    async def wait_closed(self):
+        await asyncio.Event().wait()  # a live session keeps it open forever
+
+
+class HangingStarter(FakeStarter):
+    async def __call__(self, ctx, serial, host_key):
+        lst = HangingListener()
+        self.started.append((serial, lst))
+        return lst
+
+
+def test_reconcile_not_blocked_by_live_sessions():
+    ls, state, starter = make_set({1, 3}, HangingStarter())
+    run(ls.reconcile())
+    state["boards"] = {1}
+    run(asyncio.wait_for(ls.reconcile(), 2))
+    assert ls.open_ports == ports_of(1)
+    assert all(lst.closed for n, lst in starter.started if n > 32)
+
+
+def test_close_not_blocked_by_live_sessions():
+    ls, _, starter = make_set({1}, HangingStarter())
+    run(ls.reconcile())
+    run(asyncio.wait_for(ls.close(), 2))
+    assert all(lst.closed for _, lst in starter.started)
