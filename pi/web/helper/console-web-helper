@@ -6,7 +6,6 @@ Exit 0: JSON object on stdout.  Exit 2: bad verb/payload, nothing changed.
 Exit 1: a system command failed.  Messages are one line on stderr and never
 contain secrets.  Every payload is treated as hostile and re-validated.
 """
-import hashlib
 import ipaddress
 import json
 import logging
@@ -407,13 +406,6 @@ def _san_names(pem):
         return None
 
 
-def _sha256(path):
-    try:
-        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    except OSError:
-        return None
-
-
 def _valid_until(path):
     info = acme.cert_info(path)
     return info["not_after"][:10] if info else "unknown"
@@ -500,7 +492,6 @@ def _acme_run(settings, stored, secrets, force, active, started):
     names = cfg["names"]
     settings.acme_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     crt, key = acme.cert_paths(cfg, settings)
-    before = _sha256(crt)
     print(f"acme-run: lego {mode} for {','.join(names)}")
     try:
         proc = _run_lego(argv, env, secrets)
@@ -509,7 +500,8 @@ def _acme_run(settings, stored, secrets, force, active, started):
     except OSError:
         _acme_fail(settings, started, "lego could not be started.", names)
     if proc.returncode != 0:
-        if cfg["method"] == "acmedns":
+        # acme-dns: before the first certificate a failure is usually the missing CNAME.
+        if cfg["method"] == "acmedns" and not active:
             cnames = acme.acmedns_cnames(settings, names)
             if cnames:
                 _acme_fail(settings, started, "Add these CNAME records, then press Request again.", names,
@@ -517,17 +509,16 @@ def _acme_run(settings, stored, secrets, force, active, started):
         lines = [x.strip() for x in (proc.stdout or "").splitlines() if x.strip()]
         msg = lines[-1] if lines else f"lego failed (exit code {proc.returncode})."
         _acme_fail(settings, started, acme.scrub(msg, secrets), names)
-    after = _sha256(crt)
-    if after is None:
-        _acme_fail(settings, started, "lego finished but wrote no certificate.", names)
-    if after == before:
-        now = _now()
-        write_status(settings, state="ok", started=started, finished=now, checked=now,
-                     message=f"Certificate is valid until {_valid_until(crt)}; nothing to renew.")
-        return {"installed": False}
     cert_pem, key_pem = _read_nofollow(crt), _read_nofollow(key)
     if not cert_pem or not key_pem:
-        _acme_fail(settings, started, "lego's new certificate or key could not be read.", names)
+        _acme_fail(settings, started, "lego finished but its certificate or key could not be read.", names)
+    # Compared with what is served, not with lego's file before the run: after a rolled-back
+    # install lego's folder already holds the newer certificate, and it must still be installed.
+    if _first_der(cert_pem) is not None and _first_der(cert_pem) == _first_der(_read_nofollow(settings.cert_file)):
+        now = _now()
+        write_status(settings, state="ok", started=started, finished=now, checked=now,
+                     message=f"Certificate is valid until {_valid_until(settings.cert_file)}; nothing to renew.")
+        return {"installed": False}
     got = _san_names(cert_pem)
     if got is None or set(got) != set(names):
         _acme_fail(settings, started, "The new certificate's names do not match the requested names; "

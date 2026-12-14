@@ -1470,8 +1470,9 @@ def test_acme_run_first_request_installs(helper, settings, acme_env, monkeypatch
 def test_acme_run_timer_nothing_due(helper, settings, acme_env, monkeypatch):
     acme_setup(helper, settings, marker=True, issued=True)
     lego_writes(helper, settings, acme_env, monkeypatch)
-    helper._run_lego(["x"], {})  # an earlier certificate already in lego's folder
+    helper._run_lego(["x"], {})  # an earlier certificate already in lego's folder, and served
     acme_env["lego"].clear()
+    settings.cert_file.write_text(acme_env["new_cert"], encoding="utf-8")
     lego_writes(helper, settings, acme_env, monkeypatch, write=False)
     before = settings.cert_file.read_bytes()
     assert run_main(helper, "acme-run", {}, monkeypatch) == 0
@@ -1692,3 +1693,52 @@ def test_acme_run_restart_command_fails_restores(helper, settings, acme_env, mon
     assert len(restarts(acme_env)) == 2
     st = acme_status(settings)
     assert st["state"] == "failed" and "previous one was restored" in st["message"]
+
+
+def test_acme_run_after_rollback_next_timer_installs(helper, settings, acme_env, monkeypatch):
+    """A renewal rolled back leaves lego's newer certificate in its folder: the next timer run,
+    where lego renews nothing, must install it rather than report nothing to renew."""
+    acme_setup(helper, settings, marker=True, issued=True)
+    lego_writes(helper, settings, acme_env, monkeypatch, served_new=False)
+    acme_env["served"] = acme_env["old_cert"]
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    assert settings.cert_file.read_text(encoding="utf-8") == acme_env["old_cert"]
+    assert len(restarts(acme_env)) == 2
+    lego_writes(helper, settings, acme_env, monkeypatch, write=False)
+    acme_env["served"] = acme_env["new_cert"]
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    assert acme_env["lego"][-1][0][-4] == "renew"
+    assert settings.cert_file.read_text(encoding="utf-8") == acme_env["new_cert"]
+    assert len(restarts(acme_env)) == 3
+    st = acme_status(settings)
+    assert st["state"] == "ok" and st["message"].startswith("Certificate renewed")
+
+
+def test_acme_run_nothing_due_date_from_served_cert(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True)
+    lego_writes(helper, settings, acme_env, monkeypatch, write=False)
+    d = settings.acme_dir / "certificates"
+    d.mkdir(parents=True)
+    cert, key = make_pair(["pi.example.dk"], days=45)
+    (d / "pi.example.dk.crt").write_text(cert, encoding="utf-8")
+    (d / "pi.example.dk.key").write_text(key, encoding="utf-8")
+    settings.cert_file.write_text(cert, encoding="utf-8")
+    from console_web import acme
+    until = acme.cert_info(settings.cert_file)["not_after"][:10]
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    assert acme_status(settings)["message"] == f"Certificate is valid until {until}; nothing to renew."
+    assert restarts(acme_env) == []
+
+
+def test_acme_run_acmedns_renewal_failure_is_failed(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True, method="acmedns",
+               acmedns_url="https://auth.example.org")
+    settings.acme_dir.mkdir(parents=True, exist_ok=True)
+    (settings.acme_dir / "acme-dns.json").write_text(
+        json.dumps({"pi.example.dk": {"fulldomain": "abc.auth.example.org"}}), encoding="utf-8")
+    lego_writes(helper, settings, acme_env, monkeypatch, rc=1, write=False,
+                output="error: acme-dns server unreachable\n")
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    st = acme_status(settings)
+    assert st["state"] == "failed" and st["message"] == "error: acme-dns server unreachable"
+    assert "cnames" not in st
