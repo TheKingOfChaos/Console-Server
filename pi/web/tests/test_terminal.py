@@ -72,6 +72,34 @@ def test_parse_control(text, want):
 
 # ---- WebSocket route with a fake bridge (runs everywhere) --------------------
 
+HINT = b"[Enter `M-~M-}?' for help]\r\n"
+
+
+def test_client_hint_is_the_console_clients_first_line():
+    assert terminal.CLIENT_HINT == HINT
+
+
+@pytest.mark.parametrize("chunks, want", [
+    ([HINT + b"[spying]\r\n"], b"[spying]\r\n"),               # watch-only: keep [spying]
+    ([HINT], b""),
+    ([HINT[:5], HINT[5:12], HINT[12:] + b"login: "], b"login: "),  # split across reads
+    ([b"login: "], b"login: "),                                   # no hint at all
+    ([b"[Ent", b"ry 5]\r\n"], b"[Entry 5]\r\n"),                 # looked like it, was not
+    ([b"x", HINT], b"x" + HINT),                                  # only at the very start
+    ([HINT, HINT], HINT),                                         # only once
+])
+def test_hint_filter(chunks, want):
+    f = terminal.HintFilter()
+    assert b"".join(f.feed(c) for c in chunks) + f.flush() == want
+
+
+def test_hint_filter_flush_releases_held_prefix():
+    f = terminal.HintFilter()
+    assert f.feed(b"[Ente") == b""
+    assert f.flush() == b"[Ente"
+    assert f.feed(b"r") == b"r"
+
+
 class FakeBridge:
     instances = []
 
@@ -84,9 +112,11 @@ class FakeBridge:
         self.tool_result = "ok"
         FakeBridge.instances.append(self)
 
+    first_output = b"hello"
+
     async def start(self):
         self.q = asyncio.Queue()
-        self.q.put_nowait(b"hello")
+        self.q.put_nowait(self.first_output)
 
     async def read(self):
         return await self.q.get()
@@ -325,6 +355,15 @@ def test_ws_operator_input_and_tools(app, client, fake, caplog):
     text = caplog.text
     assert "action=console_open user=u" in text and "port=serial3" in text
     assert "role=operator" in text and re.search(r"console_close .*duration=", text)
+
+
+def test_ws_hides_console_client_hint(app, client, fake, monkeypatch):
+    """The client's '[Enter `M-~M-}?' for help]' names the private escape nobody types."""
+    monkeypatch.setattr(FakeBridge, "first_output", HINT + b"r169 login: ")
+    login(app, client, Role.OPERATOR)
+    with client.websocket_connect("wss://testserver/ws/port/serial3", headers=ORIGIN) as ws:
+        assert ws.receive_bytes() == b"r169 login: "
+        hang_up(app, ws)
 
 
 def test_ws_viewer_input_dropped(app, client, fake):

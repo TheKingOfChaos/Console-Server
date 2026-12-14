@@ -337,12 +337,16 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
         return min(current_user().role, start_role)
 
     async def pump_out():
+        hint = terminal.HintFilter()
         while True:
             data = await bridge.read()
             if not data:
+                process.stdout.write(hint.flush())
                 raise _Ended("console_exited", 0)
-            process.stdout.write(data)
-            await process.stdout.drain()
+            data = hint.feed(data)
+            if data:
+                process.stdout.write(data)
+                await process.stdout.drain()
 
     async def write_command(seq: bytes) -> None:
         try:

@@ -45,6 +45,14 @@ echo "== conserver"
 if [ -e $ETC/ports.json ]; then
     echo "   conserver.cf is managed by the web interface (Ports page); left as is"
 else
+    # Installed before the web interface, with b1p05 console names: rename their logs to
+    # serialN before conserver restarts below with the serialN consoles (web-managed installs
+    # get this from conserver-migrate further down).
+    if grep -q '^console b[1-3]p' /etc/conserver/conserver.cf; then
+        python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1])
+from console_web.portnames import rename_legacy_logs
+print("   renamed %d log files to serialN" % rename_legacy_logs(sys.argv[2]))' "$WEB" /var/log/conserver
+    fi
     install -m 644 "$HERE/conserver.cf" /etc/conserver/conserver.cf
 fi
 systemctl enable conserver-server

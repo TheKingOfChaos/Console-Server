@@ -27,3 +27,25 @@ def test_from_legacy():
 def test_number_rejects(bad):
     with pytest.raises(ValueError):
         portnames.number(bad)
+
+
+def test_rename_legacy_logs(tmp_path):
+    names = ["b1p05.log", "b1p05.log.1", "b2p01.log.2.gz", "b3p16.log",
+             "serial9.log", "b4p01.log", "b1p17.log", "b1p05.txt", "notes"]
+    for n in names:
+        (tmp_path / n).write_text(n, encoding="utf-8")
+    (tmp_path / "serial48.log").write_text("newer", encoding="utf-8")  # b3p16 must not overwrite
+    (tmp_path / "b1p06.log").mkdir()                                   # not a file: left alone
+    assert portnames.rename_legacy_logs(tmp_path) == 3
+    left = sorted(p.name for p in tmp_path.iterdir())
+    assert left == sorted(["serial5.log", "serial5.log.1", "serial17.log.2.gz", "b3p16.log",
+                           "serial48.log", "serial9.log", "b4p01.log", "b1p17.log", "b1p05.txt",
+                           "notes", "b1p06.log"])
+    assert (tmp_path / "serial5.log").read_text(encoding="utf-8") == "b1p05.log"
+    assert (tmp_path / "serial48.log").read_text(encoding="utf-8") == "newer"
+    assert portnames.rename_legacy_logs(tmp_path) == 0        # safe to run again
+
+
+def test_rename_legacy_logs_missing_dir(tmp_path):
+    assert portnames.rename_legacy_logs(tmp_path / "nope") == 0
+    assert portnames.rename_legacy_logs(str(tmp_path)) == 0   # a str path works too

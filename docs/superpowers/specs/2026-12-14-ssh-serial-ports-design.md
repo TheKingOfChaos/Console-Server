@@ -62,7 +62,11 @@ The owner wants:
   both exist); the next save writes only new keys.
 - Upgrade in setup.sh: if conserver.cf still has `b1p..` consoles, regenerate it from
   `ports.json` through the helper (so labels and baud rates survive), rename existing
-  `/var/log/conserver/b<B>p<JJ>.log*` to `serial<N>.log*`, then restart conserver.
+  `/var/log/conserver/b<B>p<JJ>.log*` to `serial<N>.log*`, then restart conserver. An install
+  from before the web interface (no `ports.json`) gets the shipped serialN conserver.cf, and
+  its logs are renamed the same way just before that file goes in and conserver restarts.
+- The console client's first line, `[Enter `M-~M-}?' for help]`, names the private escape
+  nobody types; the browser terminal and SSH sessions hide it (only as the very first output).
 - Web: the Ports page, terminal URL (`/ws/port/serial5`, `/terminal/serial5`), logs page and
   JavaScript show `serialN`; the board is still shown/grouped as today.
 

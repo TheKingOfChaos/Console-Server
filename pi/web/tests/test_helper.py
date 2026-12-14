@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from unittest import mock
 
@@ -232,6 +233,50 @@ def test_setup_migrate_block_stops_on_failure(tmp_path, helper_exit, legacy, exp
             assert "ports.json" not in out  # never blame the port settings for another failure
     else:
         assert "REACHED-RESTART" in r.stdout
+
+
+def _conserver_block(setup):
+    start = setup.index('echo "== conserver"')
+    end = setup.index("systemctl enable conserver-server", start)
+    return setup[start:end]
+
+
+@pytest.mark.skipif(not shutil.which("sh") or not shutil.which("install"),
+                    reason="needs a POSIX sh and install")
+@pytest.mark.parametrize("web_managed, legacy, renamed", [
+    (False, True, True),    # installed before the web interface: logs renamed by setup here
+    (False, False, False),  # already serialN
+    (True, True, False),    # web-managed: conserver-migrate (the helper) renames them later
+])
+def test_setup_pre_web_install_renames_logs(tmp_path, web_managed, legacy, renamed):
+    """The conserver section of setup.sh, under set -eu, against a temp conserver dir: an
+    install from before the web interface gets its b1pNN logs renamed before conserver
+    restarts with the serialN consoles."""
+    etc = tmp_path / "etc"
+    etc.mkdir()
+    if web_managed:
+        (etc / "ports.json").write_text("{}", encoding="utf-8")
+    cfdir = tmp_path / "conserver"
+    cfdir.mkdir()
+    cf = cfdir / "conserver.cf"
+    cf.write_text(LEGACY_CF if legacy else "console serial5 { }\n", encoding="utf-8")
+    logs = tmp_path / "log"
+    logs.mkdir()
+    (logs / "b1p05.log").write_text("old", encoding="utf-8")
+    pi = Path(__file__).resolve().parents[2]
+    block = _conserver_block(_setup_sh())
+    block = (block.replace("/etc/conserver", cfdir.as_posix())
+                  .replace("/var/log/conserver", logs.as_posix())
+                  .replace("python3 ", f'"{Path(sys.executable).as_posix()}" '))
+    script = (f"set -eu\nETC={etc.as_posix()}\nHERE={pi.as_posix()}\n"
+              f"WEB={(pi / 'web').as_posix()}\n{block}echo REACHED-RESTART\n")
+    r = subprocess.run(["sh", "-c", script], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "REACHED-RESTART" in r.stdout
+    assert (logs / "serial5.log").exists() == renamed
+    assert (logs / "b1p05.log").exists() == (not renamed)
+    if not web_managed:
+        assert "console serial5" in cf.read_text(encoding="utf-8")  # the shipped serialN file
 
 
 def test_setup_regenerates_missing_host_public_key():
