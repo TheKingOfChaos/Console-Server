@@ -81929,7 +81929,7 @@
 		)
 	)
 	(gr_text "USB CONSOLE SERVER  rev C  -  16 x RS-232 (Cisco console, rolled)"
-		(at 105 92 0)
+		(at 105 87.5 0)
 		(layer "B.SilkS")
 		(uuid "5cfc0ac5-d663-4641-92da-f7ff4ce831cf")
 		(effects
