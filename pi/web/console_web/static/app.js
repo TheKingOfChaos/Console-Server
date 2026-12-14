@@ -194,7 +194,7 @@ function escHtml(s) {
     body.innerHTML = l.neighbors.map(function (n) {
       function r(k, v) { return "<tr><th>" + esc(k) + "</th><td>" + esc(v || "-") + "</td></tr>"; }
       return '<table class="table table-sm cw-kv cw-neighbour"><tbody>' + r("Switch", n.system_name) +
-             r("Port", n.port_id + (n.port_descr ? " (" + n.port_descr + ")" : "")) +
+             r("Port", n.port) +
              r("Management IP", n.mgmt_ip) + r("VLAN", n.vlan) + r("Age", n.age) +
              "</tbody></table>";
     }).join("");

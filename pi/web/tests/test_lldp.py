@@ -25,11 +25,12 @@ def test_parse_real_fixture():
     out = lldp.parse_neighbors(raw)
     assert len(out) == 1
     n = out[0]
-    assert set(n) == {"system_name", "port_id", "port_descr", "mgmt_ip", "vlan", "age"}
+    assert set(n) == {"system_name", "port_id", "port_descr", "port", "mgmt_ip", "vlan", "age"}
     assert n["system_name"] == next(iter(raw["lldp"]["interface"]["eth0"]["chassis"]))
     assert n["system_name"] == "r169"
     assert n["port_id"] == raw["lldp"]["interface"]["eth0"]["port"]["id"]["value"] == "524"
     assert n["port_descr"] == "AP: Unassigned"
+    assert n["port"] == "AP: Unassigned"
     assert n["vlan"] == "11"
     assert n["age"].startswith("0 day")
 
@@ -49,10 +50,21 @@ def test_parse_two_neighbors():
     assert [n["mgmt_ip"] for n in out] == ["10.0.0.1", "10.0.0.2"]
 
 
+def test_port_label_like_the_pico():
+    # Junos with a description: port ID is the ifIndex, so the description names the port.
+    assert lldp.port_label("local", "524", "AP: Unassigned") == "AP: Unassigned"
+    assert lldp.port_label("local", "524", "") == "524"
+    # Junos without a description sends the interface name in both fields.
+    assert lldp.port_label("local", "ge-0/0/3", "ge-0/0/3") == "ge-0/0/3"
+    assert lldp.port_label("ifname", "ge-0/0/1", "desc ge-0/0/1") == "ge-0/0/1 (desc ge-0/0/1)"
+    assert lldp.port_label("ifname", "Gi1/0/5", "Gi1/0/5") == "Gi1/0/5"
+    assert lldp.port_label("mac", "aa:bb", "") == "aa:bb"
+
+
 def test_parse_missing_fields():
     raw = {"lldp": {"interface": {"eth0": {"chassis": {"id": {"type": "mac", "value": "aa"}}}}}}
     assert lldp.parse_neighbors(raw) == [{"system_name": "", "port_id": "", "port_descr": "",
-                                         "mgmt_ip": "", "vlan": "", "age": ""}]
+                                         "port": "", "mgmt_ip": "", "vlan": "", "age": ""}]
     junk = {"lldp": {"interface": {"eth0": {"chassis": "x", "port": [], "vlan": 5, "age": None}}}}
     assert lldp.parse_neighbors(junk)[0]["system_name"] == ""
     assert lldp.parse_neighbors({"lldp": "nonsense"}) == []

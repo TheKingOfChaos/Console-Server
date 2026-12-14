@@ -43,6 +43,16 @@ def _vlan(v):
     return _text(pick.get("vlan-id"))
 
 
+def port_label(id_type: str, port_id: str, descr: str) -> str:
+    """The port as a person names it. A locally assigned port ID (Junos sends its
+    ifIndex, e.g. 524) means nothing to a reader, so the description stands in for it."""
+    if id_type == "local" and descr:
+        return descr
+    if descr and descr != port_id:
+        return f"{port_id} ({descr})"
+    return port_id
+
+
 def _one(body):
     name, ch = _chassis(body.get("chassis"))
     mgmt = ch.get("mgmt-ip")
@@ -50,8 +60,9 @@ def _one(body):
         mgmt = mgmt[0] if mgmt else ""
     port = body.get("port") if isinstance(body.get("port"), dict) else {}
     pid = port.get("id") if isinstance(port.get("id"), dict) else {}
-    return {"system_name": name, "port_id": _text(pid.get("value")),
-            "port_descr": _text(port.get("descr")), "mgmt_ip": _text(mgmt),
+    port_id, descr = _text(pid.get("value")), _text(port.get("descr"))
+    return {"system_name": name, "port_id": port_id, "port_descr": descr,
+            "port": port_label(_text(pid.get("type")), port_id, descr), "mgmt_ip": _text(mgmt),
             "vlan": _vlan(body.get("vlan")), "age": _text(body.get("age"))}
 
 
