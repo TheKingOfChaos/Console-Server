@@ -84,10 +84,19 @@ The owner wants:
 - Session: exactly one session channel with a PTY; shell or exec requests both start the console
   (any command text is ignored); subsystems (SFTP), port forwarding, agent and X11 forwarding are
   refused.
-- The console client: `console -l <user> [-s] serialN` with conserver's normal escape
-  (`Ctrl-E c`), so SSH users disconnect with `Ctrl-E c .` (or `~.`). Viewers get `-s` and every
-  byte they type is dropped, so no escape command (including `Ctrl-E c f`) reaches conserver.
+- The console client: `console -e M-~M-} -l <user> [-s] serialN`, with the browser terminal's
+  private escape (0xFE 0xFD), not conserver's normal `Ctrl-E c`. The bytes 0xFE and 0xFD are
+  stripped from everything typed, so only the server can send a conserver command. A per-session
+  translator turns exactly three typed sequences into the private escape: `Ctrl-E c .`
+  (disconnect), `Ctrl-E c f` (write access) and `Ctrl-E c l 1` (break), also when split across
+  reads. Operators and Admins get all three; Viewers (`-s`) get only `Ctrl-E c .`. Every other
+  sequence (such as `Ctrl-E c |`, which would run a local shell) is sent to the device as plain
+  text for Operators and dropped for Viewers, as is everything else a Viewer types. Everyone can
+  also leave with the SSH client's own `~.`.
 - Window size changes are passed to the pty.
+- Typing re-reads the user at most once a second and filters with the lower of the current role
+  and the role at login, so a demoted Operator can no longer type even before the session ends;
+  a missing or disabled user ends the session at once.
 - The role is re-read every 10 s like the browser terminal (never above the role at login): a
   deleted or disabled user, or an LDAP user removed from the groups at next login, ends the
   session with a short message. Lowered from Operator to Viewer → session ends (simpler than
