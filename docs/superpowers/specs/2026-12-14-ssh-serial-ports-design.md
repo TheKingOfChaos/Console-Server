@@ -108,7 +108,8 @@ The owner wants:
 - Connections not yet logged in are capped over all ports, like OpenSSH's MaxStartups: 10 in
   total and 4 per client address; more are closed at once. A connection's place is freed when it
   logs in or goes away, and the 30 s login timeout bounds how long it can hold one.
-- Banner on connect: `serial5 <label> — Ctrl-E c . to disconnect`.
+- Banner on connect: `serial5 <label> - Ctrl-E c . to disconnect`, plain ASCII (non-ASCII and
+  control characters dropped from the label), so it shows right on any terminal.
 - Audit `console_open` / `console_close` with `via=ssh`, as the browser terminal logs them.
 - SSH keepalive every 30 s; a dead client is dropped after 3 missed replies.
 

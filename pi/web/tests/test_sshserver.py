@@ -22,7 +22,7 @@ with warnings.catch_warnings():
     from console_web import sshserver
 
 PW = "correct-horse-battery"
-BANNER = "serial5 core-sw — Ctrl-E c . to disconnect".encode()
+BANNER = b"serial5 core-sw - Ctrl-E c . to disconnect"
 
 
 class FakeBridge:
@@ -155,6 +155,23 @@ def translate(*chunks):
 def ssh_in(role, *chunks):
     tr = sshserver.EscapeTranslator()
     return [seg for c in chunks for seg in sshserver.ssh_input(c, role, tr)]
+
+
+@pytest.mark.parametrize("label, expected", [
+    ("core-sw", b"serial5 core-sw - Ctrl-E c . to disconnect\r\n"),
+    ("", b"serial5 - Ctrl-E c . to disconnect\r\n"),
+    ("  r1 \x1b[2J", b"serial5 r1 [2J - Ctrl-E c . to disconnect\r\n"),
+])
+def test_banner_is_plain_ascii(label, expected):
+    """Plain ASCII, so a terminal in any character set (Latin-1, a serial terminal, ...) shows it
+    right; control characters from a label never reach the user's terminal."""
+    out = sshserver.banner("serial5", label)
+    assert out == expected
+    assert out.isascii()
+
+
+def test_banner_drops_non_ascii_from_label():
+    assert sshserver.banner("serial5", "café—rack").isascii()
 
 
 def test_ssh_input_viewer_keeps_only_disconnect():

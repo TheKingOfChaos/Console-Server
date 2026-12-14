@@ -122,9 +122,11 @@ class EscapeTranslator:
 
 
 def banner(port: str, label: str) -> bytes:
-    label = "".join(c for c in label if c.isprintable()).strip()
+    # Plain printable ASCII only: right on a terminal in any character set, and no control
+    # characters from a label reach the user's terminal.
+    label = "".join(c for c in label if c.isascii() and c.isprintable()).strip()
     head = f"{port} {label}" if label else port
-    return f"{head} — Ctrl-E c . to disconnect\r\n".encode()
+    return f"{head} - Ctrl-E c . to disconnect\r\n".encode("ascii")
 
 
 class PreAuthLimiter:
