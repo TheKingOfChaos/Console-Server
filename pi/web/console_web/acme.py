@@ -70,14 +70,14 @@ def validate_config(raw: dict) -> dict:
         raise ValueError("Unknown certificate authority.")
     names = validate_names(list(raw.get("names") or []), method)
     email = str(raw.get("email") or "").strip()
-    if email and not _EMAIL.fullmatch(email):
-        raise ValueError("The contact e-mail address is not valid.")
+    if not _EMAIL.fullmatch(email):
+        raise ValueError("A valid contact e-mail address is required.")
     custom = str(raw.get("ca_url") or "").strip()
     if ca == "custom":
         custom = _url(custom, "The CA directory URL", https_only=True)
     else:
         custom = ""
-    kid = str(raw.get("eab_kid") or "").strip()
+    kid = str(raw.get("eab_kid") or "").strip() if ca == "custom" else ""
     if kid and not _KID.fullmatch(kid):
         raise ValueError("The EAB key ID is not valid.")
     pdns_url = str(raw.get("pdns_url") or "").strip()
@@ -137,13 +137,13 @@ def lego_command(cfg: dict, secrets: dict, mode: str, settings, lego: str = "/us
     """(argv, extra env) for `lego run` or `lego renew`. Secrets go in the environment, except the
     EAB MAC key, which lego only takes as --hmac."""
     argv = [lego, "--path", str(settings.acme_dir)]
-    if cfg.get("email"):
-        argv += ["--email", cfg["email"]]
-    argv += ["--accept-tos", "--server", ca_url(cfg)]
+    argv += ["--email", cfg["email"], "--accept-tos", "--server", ca_url(cfg)]
     for n in cfg["names"]:
         argv += ["--domains", n]
     if cfg.get("eab_kid"):
-        argv += ["--eab", "--kid", cfg["eab_kid"], "--hmac", secrets.get("eab_hmac", "")]
+        if not secrets.get("eab_hmac"):
+            raise ValueError("The EAB HMAC is not set.")
+        argv += ["--eab", "--kid", cfg["eab_kid"], "--hmac", secrets["eab_hmac"]]
     env = {}
     method = cfg.get("method", "http")
     if method == "http":
@@ -159,7 +159,7 @@ def lego_command(cfg: dict, secrets: dict, mode: str, settings, lego: str = "/us
         argv += ["--dns", "acme-dns"]
         env = {"ACME_DNS_API_BASE": cfg["acmedns_url"],
                "ACME_DNS_STORAGE_PATH": str(settings.acme_dir / "acme-dns.json")}
-    argv += ["run"] if mode == "run" else ["renew", "--days", "30"]
+    argv += ["run"] if mode == "run" else ["renew", "--days", "30", "--no-random-sleep"]
     return argv, env
 
 

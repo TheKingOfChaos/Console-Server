@@ -64,7 +64,7 @@ def test_lego_command_http_and_renew(settings):
     cfg = {**acme.DEFAULTS, "names": ["a.example.dk"], "email": "o@example.dk"}
     argv, env = acme.lego_command(cfg, {}, "renew", settings)
     assert argv[argv.index("--http.webroot") + 1] == str(settings.acme_webroot)
-    assert argv[-3:] == ["renew", "--days", "30"]
+    assert argv[-4:] == ["renew", "--days", "30", "--no-random-sleep"]
 
 
 def test_lego_command_eab_and_acmedns(settings):
@@ -119,3 +119,22 @@ def test_cert_info(tmp_path):
     info = acme.cert_info(p)
     assert info["names"] == ["a.example.dk"] and info["days_left"] in (19, 20)
     assert acme.cert_info(tmp_path / "missing") is None
+
+
+def test_email_required():
+    base = {"names": ["a.example.dk"], "ca": "letsencrypt", "method": "http"}
+    for bad in ("", "  "):
+        with pytest.raises(ValueError):
+            acme.validate_config({**base, "email": bad})
+
+
+def test_eab_kid_only_for_custom_ca():
+    base = {"names": ["a.example.dk"], "email": "o@example.dk", "method": "http", "eab_kid": "kid1"}
+    assert acme.validate_config({**base, "ca": "letsencrypt"})["eab_kid"] == ""
+    assert acme.validate_config({**base, "ca": "custom", "ca_url": "https://ca.example.dk/dir"})["eab_kid"] == "kid1"
+
+
+def test_lego_command_eab_without_hmac_refused(settings):
+    cfg = {**acme.DEFAULTS, "names": ["a.example.dk"], "email": "o@example.dk", "eab_kid": "kid1"}
+    with pytest.raises(ValueError, match="EAB HMAC"):
+        acme.lego_command(cfg, {}, "run", settings)
