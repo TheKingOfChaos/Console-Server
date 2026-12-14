@@ -51,18 +51,14 @@ def test_parse_two_neighbors():
 
 
 def test_port_label_like_the_pico():
-    # Junos with a description: port ID is the ifIndex, so the description names the port.
+    # Junos ifIndex as the port ID: the description names the port.
     assert lldp.port_label("local", "524", "AP: Unassigned") == "AP: Unassigned"
+    assert lldp.port_label("local", "524", "ge-0/0/10.0") == "ge-0/0/10.0"
     assert lldp.port_label("local", "524", "") == "524"
-    # Junos without a description sends the interface name in both fields.
-    assert lldp.port_label("local", "ge-0/0/3", "ge-0/0/3") == "ge-0/0/3"
-    assert lldp.port_label("ifname", "ge-0/0/1", "desc ge-0/0/1") == "ge-0/0/1 (desc ge-0/0/1)"
-    assert lldp.port_label("ifname", "Gi1/0/5", "Gi1/0/5") == "Gi1/0/5"
+    # Any other port ID is shown alone, description or not.
+    assert lldp.port_label("ifname", "ge-0/0/10", "PI-Console02") == "ge-0/0/10"
+    assert lldp.port_label("ifname", "ge-0/0/10", "ge-0/0/10.0") == "ge-0/0/10"
     assert lldp.port_label("mac", "aa:bb", "") == "aa:bb"
-    # Junos with port-id-subtype interface-name and no description.
-    assert lldp.port_label("ifname", "ge-0/0/10", "ge-0/0/10.0") == "ge-0/0/10.0"
-    assert lldp.port_label("ifname", "ge-0/0/10", "AP: Unassigned") == "ge-0/0/10 (AP: Unassigned)"
-    assert lldp.port_label("ifname", "ge-0/0/1", "ge-0/0/10.0") == "ge-0/0/1 (ge-0/0/10.0)"
 
 
 def test_parse_missing_fields():

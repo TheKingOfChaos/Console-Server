@@ -44,15 +44,9 @@ def _vlan(v):
 
 
 def port_label(id_type: str, port_id: str, descr: str) -> str:
-    """The port as a person names it. A locally assigned port ID (Junos sends its
-    ifIndex, e.g. 524) means nothing to a reader, so the description stands in for it."""
-    if id_type == "local" and descr:
-        return descr
-    if not descr or descr == port_id:
-        return port_id
-    if descr.startswith(port_id + "."):
-        return descr  # Junos with no description sends the unit, e.g. ge-0/0/10 and ge-0/0/10.0
-    return f"{port_id} ({descr})"
+    """The port as the Pico monitor shows it: the description when the port ID is
+    locally assigned (Junos sends its ifIndex, e.g. 524), else the port ID."""
+    return descr if id_type == "local" and descr else port_id
 
 
 def _one(body):
