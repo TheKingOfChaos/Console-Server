@@ -4,8 +4,9 @@
     python tools/render_step.py IN.step --out 3d/my-name --width 2400 --height 1350
 
 Writes <out>-iso.png (overall, from the front left), <out>-top.png (straight down) and
-<out>-pi-closeup.png (the Pi and the joint between boards 1 and 2). <out> defaults to the
-STEP's path without "-with-pi5.step". The overall and top views are cropped to the model.
+<out>-pi-closeup.png (the Pi and the joint between boards 1 and 2; --focus and --dist move it).
+The overall and top views zoom out until the whole model is in frame, then crop. <out> defaults to the
+STEP's path without "-with-pi5.step".
 
 Each part is meshed once and placed as often as the assembly uses it, so three boards cost
 no more than one. Colours come from the STEP (per face, else per part).
@@ -179,6 +180,9 @@ def main():
     ap.add_argument('--out', help='output prefix (default: the STEP path without -with-pi5.step)')
     ap.add_argument('--width', type=int, default=2400)
     ap.add_argument('--height', type=int, default=1350)
+    ap.add_argument('--focus', default='%g,%g,%g' % CLOSEUP_FOCUS,
+                    help='close-up focus X,Y,Z in the STEP frame (default: the board 1-2 joint)')
+    ap.add_argument('--dist', type=float, default=330, help='close-up camera distance, mm (default 330)')
     a = ap.parse_args()
     out = a.out or a.step.removesuffix('.step').removesuffix('-with-pi5')
 
@@ -195,6 +199,22 @@ def main():
     b = ren.ComputeVisiblePropBounds()
     centre = np.array([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2])
 
+    def grab():
+        rw.Render()
+        g = vtk.vtkWindowToImageFilter()
+        g.SetInput(rw)
+        g.ReadFrontBufferOff()
+        g.Update()
+        return g
+
+    def clipped(g):
+        """True if the model touches the image border (background is a vertical gradient)."""
+        img = g.GetOutput()
+        w, h, _ = img.GetDimensions()
+        a = ns.vtk_to_numpy(img.GetPointData().GetScalars()).reshape(h, w, -1)[:, :, :3].astype(int)
+        fg = np.abs(a - a[:, :1, :]).sum(2) > 30
+        return fg[:, :3].any() or fg[:, -3:].any() or fg[:3, :].any() or fg[-3:, :].any()
+
     def shot(name, focus, direction, up, angle, dist=None, zoom=None, trim=True):
         cam = ren.GetActiveCamera()
         d = np.array(direction, float)
@@ -206,15 +226,19 @@ def main():
         if zoom:
             ren.ResetCamera()
             cam.Zoom(zoom)
-        ren.ResetCameraClippingRange()
-        rw.Render()
-        grab = vtk.vtkWindowToImageFilter()
-        grab.SetInput(rw)
-        grab.ReadFrontBufferOff()
-        grab.Update()
+            ren.ResetCameraClippingRange()
+            g = grab()
+            while clipped(g) and zoom > 0.6:     # back off until the whole model is in frame
+                cam.Zoom(0.95)
+                zoom *= 0.95
+                ren.ResetCameraClippingRange()
+                g = grab()
+        else:
+            ren.ResetCameraClippingRange()
+            g = grab()
         w = vtk.vtkPNGWriter()
         w.SetFileName(name)
-        w.SetInputConnection(grab.GetOutputPort())
+        w.SetInputConnection(g.GetOutputPort())
         w.Write()
         if trim:
             crop(name)
@@ -222,8 +246,8 @@ def main():
 
     shot(out + '-iso.png', centre, (-0.25, -1.0, 0.85), (0, 0, 1), 25, zoom=1.9)
     shot(out + '-top.png', centre, (0, 0, 1), (0, 1, 0), 25, zoom=1.45)
-    shot(out + '-pi-closeup.png', CLOSEUP_FOCUS, (0.55, -1.0, 0.7), (0, 0, 1), 30,
-         dist=330, trim=False)
+    shot(out + '-pi-closeup.png', [float(v) for v in a.focus.split(',')], (0.55, -1.0, 0.7), (0, 0, 1), 30,
+         dist=a.dist, trim=False)
 
 
 if __name__ == '__main__':
