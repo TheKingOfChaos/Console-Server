@@ -197,6 +197,10 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
   - Its mounting holes land on H5–H8 and GPIO pins 1/40 on J2 pads 1/40 (the script checks this). No Pi part touches a board part; the lowest Pi part over the board is 6.7 mm above our top surface.
   - Simplified for enclosure work: Pi parts under 1.5 mm in every direction (0201/0402 passives) are left out. The PCB, SoC, RAM, connectors, header and jacks are all there.
   - The USB/Ethernet jacks hang past our top edge and reach about 3.6 mm below our board's top surface there.
+- `3d/usb-console-server-2-boards-with-pi5.step.zip`: **two boards chained** with the Pi 5 on board 1 (unzip to get the ~115 MB STEP). Made by `tools/add_chain_model.py`:
+  - Board 2's J4/J9 sockets are pushed fully onto board 1's J3/J8 headers: board 2 sits 150.685 mm to the right, the board edges 0.685 mm apart, the pins about 5.9 mm into the sockets.
+  - Overall about 308.5 × 178.5 × 27 mm (boards 300.7 mm, plus board 2's J3/J8 headers).
+  - Board 2's J10 opens toward board 1 and can't take a wire once chained: feed 24 V into board 1's J10, or into the last board's J3.
 
 ## Ordering from JLCPCB
 
