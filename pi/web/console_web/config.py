@@ -89,6 +89,34 @@ class Settings:
     def ssh_host_key(self) -> Path:
         return self.etc_dir / "ssh_host_ed25519_key"
 
+    @property
+    def acme_json(self) -> Path:
+        return self.etc_dir / "acme.json"
+
+    @property
+    def acme_secret(self) -> Path:
+        return self.etc_dir / "acme-secret.json"
+
+    @property
+    def acme_dir(self) -> Path:
+        return self.etc_dir / "acme"
+
+    @property
+    def acme_marker(self) -> Path:
+        return self.etc_dir / "cert.acme"
+
+    @property
+    def acme_webroot(self) -> Path:
+        return self.data_dir / "acme-webroot"
+
+    @property
+    def acme_status(self) -> Path:
+        return self.data_dir / "acme-status.json"
+
+    @property
+    def ntp_dropin(self) -> Path:
+        return self.root / "etc/systemd/timesyncd.conf.d/console-web.conf"
+
 
 def get_settings() -> Settings:
     return Settings(root=Path(os.environ.get("CONSOLE_WEB_ROOT", "/")))
