@@ -5,6 +5,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import time
 import warnings
 
 import pytest
@@ -103,8 +104,9 @@ async def until(cond, timeout=5.0):
 
 
 @contextlib.asynccontextmanager
-async def listening(app, check_every=10.0):
-    ctx = sshserver.SshContext(app=app, bridge_factory=FakeBridge, check_every=check_every)
+async def listening(app, check_every=10.0, **kw):
+    ctx = sshserver.SshContext(app=app, bridge_factory=FakeBridge, check_every=check_every,
+                               **kw)
     acceptor = await sshserver.start_listener(ctx, 5, host_key(), listen_port=0,
                                               listen_host="127.0.0.1")
     try:
@@ -147,14 +149,32 @@ def translate(*chunks):
     return [seg for c in chunks for seg in tr.feed(c)]
 
 
-def test_ssh_input_viewer_drops_all():
-    assert sshserver.ssh_input(b"\x05cf", Role.VIEWER) == b""
-    assert sshserver.ssh_input(b"x", Role.VIEWER) == b""
+def ssh_in(role, *chunks):
+    tr = sshserver.EscapeTranslator()
+    return [seg for c in chunks for seg in sshserver.ssh_input(c, role, tr)]
+
+
+def test_ssh_input_viewer_keeps_only_disconnect():
+    assert ssh_in(Role.VIEWER, b"x\x05c.y") == [(T["disconnect"], True)]
+    assert ssh_in(Role.VIEWER, b"\x05", b"c", b".") == [(T["disconnect"], True)]
+    assert ssh_in(Role.VIEWER, b"\x05c", b".") == [(T["disconnect"], True)]
+
+
+@pytest.mark.parametrize("typed", [b"\x05cf", b"\x05cl1", b"hello\r", b"\x05c|", b"\x05x",
+                                   T["disconnect"], T["write"], T["break"]])
+def test_ssh_input_viewer_drops_everything_else(typed):
+    assert ssh_in(Role.VIEWER, typed) == []
 
 
 def test_ssh_input_strips_private_escape_bytes():
-    assert sshserver.ssh_input(b"a\xfe\xfdb", Role.OPERATOR) == b"ab"
-    assert sshserver.ssh_input(b"\xfe.\xfd", Role.ADMIN) == b"."
+    assert ssh_in(Role.OPERATOR, b"a\xfe\xfdb") == [(b"ab", False)]
+    assert ssh_in(Role.ADMIN, b"\xfe.\xfd") == [(b".", False)]
+    assert ssh_in(Role.OPERATOR, b"\x05\xfec\xfd.") == [(T["disconnect"], True)]
+
+
+def test_ssh_input_operator_gets_all_commands():
+    assert ssh_in(Role.OPERATOR, b"a\x05cf\x05cl1\x05c.") == [
+        (b"a", False), (T["write"], True), (T["break"], True), (T["disconnect"], True)]
 
 
 def test_translator_plain_text():
@@ -289,10 +309,107 @@ def test_viewer_input_dropped(app):
         async with listening(app) as port, connect(port) as conn:
             proc, _, bridge = await open_console(conn)
             assert bridge.argv == ["console", "-e", "M-~M-}", "-l", "alice", "-s", "serial5"]
-            proc.stdin.write(b"\x05cf")
+            for typed in (b"\x05cf", b"\x05cl1", b"hello\r", b"\x05c|", T["write"]):
+                proc.stdin.write(typed)
             await asyncio.sleep(0.2)
-            assert b"".join(bridge.writes) == b""
+            assert bridge.writes == []
     run(go())
+
+
+def test_viewer_can_disconnect(app):
+    app.state.users.create("alice", PW, Role.VIEWER)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            proc.stdin.write(b"abc\x05c.")
+            assert await until(lambda: bridge.writes == [T["disconnect"]])
+            assert bridge.atomic == [True]
+    run(go())
+
+
+def test_viewer_can_disconnect_split_across_reads(app):
+    app.state.users.create("alice", PW, Role.VIEWER)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            for part in (b"\x05", b"c", b"."):
+                proc.stdin.write(part)
+                await asyncio.sleep(0.05)
+            assert await until(lambda: bridge.writes == [T["disconnect"]])
+    run(go())
+
+
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def test_demoted_operator_input_filtered_after_recheck(app):
+    """The watcher (every 10 s here) has not run yet; typing re-reads the role."""
+    app.state.users.create("alice", PW, Role.OPERATOR)
+    clock = Clock()
+
+    async def go():
+        async with listening(app, role_every=1.0, clock=clock) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            app.state.users.set_role("alice", Role.VIEWER)
+            proc.stdin.write(b"a")  # within the interval: not re-read yet
+            assert await until(lambda: bridge.writes == [b"a"])
+            clock.t += 1.0
+            proc.stdin.write(b"\x05cfb\x05cl1")
+            await asyncio.sleep(0.2)
+            assert bridge.writes == [b"a"]
+            proc.stdin.write(b"\x05c.")  # still allowed: the Viewer's way out
+            assert await until(lambda: bridge.writes == [b"a", T["disconnect"]])
+    run(go())
+
+
+def test_role_never_above_login_role_on_recheck(app):
+    app.state.users.create("alice", PW, Role.VIEWER)
+    clock = Clock()
+
+    async def go():
+        async with listening(app, role_every=1.0, clock=clock) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            app.state.users.set_role("alice", Role.ADMIN)
+            clock.t += 5.0
+            proc.stdin.write(b"x\x05cf")
+            await asyncio.sleep(0.2)
+            assert bridge.writes == []
+    run(go())
+
+
+@pytest.mark.parametrize("change", ["disable", "delete"])
+def test_input_recheck_ends_session_for_gone_user(app, audit_log, change):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+    clock = Clock()
+
+    async def go():
+        async with listening(app, role_every=1.0, clock=clock) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            if change == "disable":
+                app.state.users.set_enabled("alice", False)
+            else:
+                app.state.users.delete("alice")
+            clock.t += 1.0
+            proc.stdin.write(b"x")
+            assert b"[session ended]" in await read_until(proc.stdout, b"[session ended]")
+            await asyncio.wait_for(proc.wait_closed(), 5)
+            assert bridge.writes == []
+            assert await until(lambda: bridge.closed and not app.state.bridges)
+    run(go())
+    assert "reason=session_ended" in audit_log.text
+
+
+def test_context_role_recheck_defaults():
+    ctx = sshserver.SshContext(app=None)
+    assert ctx.role_every == 1.0
+    assert ctx.clock is time.monotonic
 
 
 def test_wrong_password_refused(app, audit_log):

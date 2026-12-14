@@ -6,8 +6,9 @@ Only password and keyboard-interactive logins, one console session per connectio
 else: no shell or exec of its own, no SFTP or other subsystems, no forwarding.
 
 The console client runs with the browser's private escape (-e M-~M-}); of the typed
-Ctrl-E c commands only disconnect, write access and break are translated to it, so no
-other conserver command (such as Ctrl-E c |, which runs a local shell) can be reached."""
+Ctrl-E c commands only disconnect, write access and break are translated to it (Viewers:
+disconnect only), so no other conserver command (such as Ctrl-E c |, which runs a local
+shell) can be reached."""
 import asyncio
 import contextlib
 import functools
@@ -42,14 +43,20 @@ log = logging.getLogger(__name__)
 logging.getLogger("asyncssh").setLevel(logging.WARNING)
 
 
-def ssh_input(data: bytes, role: Role) -> bytes:
-    """Keyboard bytes for the console client. Viewers type nothing. For Operators and
-    Admins the private escape bytes (0xFE/0xFD) are stripped, as in the browser: only
-    EscapeTranslator may produce a conserver command."""
-    return terminal.filter_input(data, role)
+def ssh_input(data: bytes, role: Role, translator: "EscapeTranslator") -> list:
+    """Typed bytes -> [(bytes, atomic)] for the console client.
+
+    The private escape bytes (0xFE/0xFD) are stripped first, so only EscapeTranslator can
+    produce a conserver command. Operators and Admins get everything it returns; below
+    Operator only the disconnect sequence is kept: no plain bytes, no write access, no break."""
+    segments = translator.feed(data.replace(b"\xfe", b"").replace(b"\xfd", b""))
+    if role >= Role.OPERATOR:
+        return segments
+    return [seg for seg in segments if seg == (_DISCONNECT, True)]
 
 
 _CTRL_E = 0x05
+_DISCONNECT = terminal.TOOLBAR["disconnect"]
 _COMMANDS = {b"\x05c.": terminal.TOOLBAR["disconnect"],
              b"\x05cf": terminal.TOOLBAR["write"],
              b"\x05cl1": terminal.TOOLBAR["break"]}
@@ -118,6 +125,8 @@ class SshContext:
     app: object  # FastAPI app: .state.users/.ldap_login/.throttle/.bridges/.settings
     bridge_factory: Callable = terminal.PtyBridge
     check_every: float = terminal.CHECK_EVERY
+    role_every: float = 1.0                      # typing re-reads the user at most this often
+    clock: Callable[[], float] = time.monotonic
 
 
 class _Ended(Exception):
@@ -257,6 +266,23 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
     start_role = user.role
     started = time.monotonic()
     translator = EscapeTranslator()
+    # The role that filters input: re-read while typing (at most every ctx.role_every s),
+    # never above the role at login. The watcher below re-checks on its own schedule.
+    live = {"role": start_role, "at": ctx.clock()}
+
+    def current_user():
+        """The stored user, or _Ended if it is gone or disabled."""
+        now = app.state.users.get(user.username)
+        if now is None or not now.enabled:
+            raise _Ended("session_ended", 1)
+        return now
+
+    def input_role() -> Role:
+        t = ctx.clock()
+        if t - live["at"] >= ctx.role_every:
+            live["at"] = t
+            live["role"] = min(current_user().role, start_role)
+        return live["role"]
 
     async def pump_out():
         while True:
@@ -277,7 +303,7 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
                 continue
             if not data:
                 raise _Ended("client_closed", 0)
-            for chunk, atomic in translator.feed(ssh_input(data, start_role)):
+            for chunk, atomic in ssh_input(data, input_role(), translator):
                 if not atomic:
                     await bridge.write(chunk)
                     continue
@@ -289,8 +315,7 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
     async def watch():
         while True:
             await asyncio.sleep(ctx.check_every)
-            now = app.state.users.get(user.username)
-            if now is None or not now.enabled or now.role < start_role:
+            if current_user().role < start_role:
                 raise _Ended("session_ended", 1)
 
     reason, status = "error", 1
