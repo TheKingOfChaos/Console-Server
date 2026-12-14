@@ -96,7 +96,8 @@ The owner wants:
 - An SSH break request (OpenSSH `~B`) sends the same serial break as `Ctrl-E c l 1`, for
   Operators and Admins only (role re-read as for typing); Viewers' breaks are ignored.
 - Window size changes are passed to the pty.
-- Typing re-reads the user at most once a second and filters with the lower of the current role
+- Every read of typed input (and every `~B`) re-reads the user, as the browser terminal does per
+  frame, and filters with the lower of the current role
   and the role at login, so a demoted Operator can no longer type even before the session ends;
   a missing or disabled user ends the session at once.
 - The role is re-read every 10 s like the browser terminal (never above the role at login): a

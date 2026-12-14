@@ -132,8 +132,6 @@ class SshContext:
     app: object  # FastAPI app: .state.users/.ldap_login/.throttle/.bridges/.settings
     bridge_factory: Callable = terminal.PtyBridge
     check_every: float = terminal.CHECK_EVERY
-    role_every: float = 1.0                      # typing re-reads the user at most this often
-    clock: Callable[[], float] = time.monotonic
 
 
 class _Ended(Exception):
@@ -273,9 +271,9 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
     start_role = user.role
     started = time.monotonic()
     translator = EscapeTranslator()
-    # The role that filters input: re-read while typing (at most every ctx.role_every s),
-    # never above the role at login. The watcher below re-checks on its own schedule.
-    live = {"role": start_role, "at": ctx.clock()}
+    # The role that filters input is re-read from the store for every read from the client, as
+    # the browser terminal does for every frame, and is never above the role at login. The
+    # watcher below also ends idle sessions of removed users on its own schedule.
 
     def current_user():
         """The stored user, or _Ended if it is gone or disabled."""
@@ -285,11 +283,7 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
         return now
 
     def input_role() -> Role:
-        t = ctx.clock()
-        if t - live["at"] >= ctx.role_every:
-            live["at"] = t
-            live["role"] = min(current_user().role, start_role)
-        return live["role"]
+        return min(current_user().role, start_role)
 
     async def pump_out():
         while True:
