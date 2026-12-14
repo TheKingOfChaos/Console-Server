@@ -21,4 +21,4 @@ firmware/housekeeping/bin/*.elf
 
 # board + Pi 5 STEP (~115 MB) is over GitHub's 100 MB limit: the .step.zip next to it is committed
 3d/usb-console-server-with-pi5.step
-3d/usb-console-server-2-boards-with-pi5.step
+3d/usb-console-server-*-boards-with-pi5.step
