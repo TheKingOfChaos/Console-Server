@@ -201,7 +201,7 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
   - Board 2's J4/J9 sockets are pushed fully onto board 1's J3/J8 headers: board 2 sits 150.685 mm to the right, the board edges 0.685 mm apart, the pins about 5.9 mm into the sockets.
   - Overall about 308.5 × 178.5 × 27 mm for two boards (boards 300.7 mm, plus the last board's J3/J8 headers), 459 × 178.5 × 27 mm for three (boards 451.4 mm).
   - The J10 of every board after the first opens toward the board before it and can't take a wire once chained: feed 24 V into board 1's J10, or into the last board's J3.
-- Renders of the three-board STEP: `3d/usb-console-server-3-boards-iso.png` (overall), `3d/usb-console-server-3-boards-pi-closeup.png` (the Pi and the board 1–2 joint), `3d/usb-console-server-3-boards-top.png` (top view). Boards 2 and 3 show an empty J2 because every board is the same model.
+- Renders of the three-board STEP: `3d/usb-console-server-3-boards-iso.png` (overall), `3d/usb-console-server-3-boards-pi-closeup.png` (the Pi and the board 1–2 joint), `3d/usb-console-server-3-boards-top.png` (top view), made with `python tools/render_step.py 3d/usb-console-server-3-boards-with-pi5.step` (offscreen VTK in the OCP venv, no KiCad or display needed). Boards 2 and 3 show an empty J2 because every board is the same model.
 
   ![Three boards chained with a Raspberry Pi 5](3d/usb-console-server-3-boards-iso.png)
 
