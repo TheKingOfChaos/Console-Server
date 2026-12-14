@@ -48,9 +48,11 @@ def port_label(id_type: str, port_id: str, descr: str) -> str:
     ifIndex, e.g. 524) means nothing to a reader, so the description stands in for it."""
     if id_type == "local" and descr:
         return descr
-    if descr and descr != port_id:
-        return f"{port_id} ({descr})"
-    return port_id
+    if not descr or descr == port_id:
+        return port_id
+    if descr.startswith(port_id + "."):
+        return descr  # Junos with no description sends the unit, e.g. ge-0/0/10 and ge-0/0/10.0
+    return f"{port_id} ({descr})"
 
 
 def _one(body):

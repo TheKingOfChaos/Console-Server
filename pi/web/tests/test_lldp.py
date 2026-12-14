@@ -59,6 +59,10 @@ def test_port_label_like_the_pico():
     assert lldp.port_label("ifname", "ge-0/0/1", "desc ge-0/0/1") == "ge-0/0/1 (desc ge-0/0/1)"
     assert lldp.port_label("ifname", "Gi1/0/5", "Gi1/0/5") == "Gi1/0/5"
     assert lldp.port_label("mac", "aa:bb", "") == "aa:bb"
+    # Junos with port-id-subtype interface-name and no description.
+    assert lldp.port_label("ifname", "ge-0/0/10", "ge-0/0/10.0") == "ge-0/0/10.0"
+    assert lldp.port_label("ifname", "ge-0/0/10", "AP: Unassigned") == "ge-0/0/10 (AP: Unassigned)"
+    assert lldp.port_label("ifname", "ge-0/0/1", "ge-0/0/10.0") == "ge-0/0/1 (ge-0/0/10.0)"
 
 
 def test_parse_missing_fields():
