@@ -1321,3 +1321,374 @@ def test_net_confirm_keeps_acme_cert(helper, settings):
         out = helper.verb_net_confirm({"checkpoint": CP7})
     gen.assert_not_called()
     assert out == {"restart_needed": False}
+
+
+# ---------------------------------------------------------------- acme-run
+
+ACME_SECRET = "S3cretKey99"
+
+
+def make_pair(names, days=90):
+    """(cert PEM, key PEM) for a self-signed EC certificate with these SAN DNS names."""
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, names[0])])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now - datetime.timedelta(days=1))
+            .not_valid_after(now + datetime.timedelta(days=days))
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName(n) for n in names]), False)
+            .sign(key, hashes.SHA256()))
+    key_pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                serialization.NoEncryption()).decode()
+    return cert.public_bytes(serialization.Encoding.PEM).decode(), key_pem
+
+
+@pytest.fixture
+def acme_env(helper, settings, monkeypatch):
+    """Inside the unit, an existing served pair, fast clock, no real restarts."""
+    monkeypatch.setattr(helper, "_in_acme_unit", lambda: True)
+    clock = [1000.0]
+    monkeypatch.setattr(helper, "_clock", lambda: clock[0])
+    monkeypatch.setattr(helper, "_sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(helper, "_cert_matches_key", lambda c, k: True)
+    old_cert, old_key = make_pair(["console.local"])
+    settings.cert_file.write_text(old_cert, encoding="utf-8")
+    settings.key_file.write_text(old_key, encoding="utf-8")
+    env = {"old_cert": old_cert, "old_key": old_key, "calls": [], "lego": [], "served": None}
+
+    def fake_run(argv, **kw):
+        env["calls"].append(argv)
+        return ok()
+    monkeypatch.setattr("subprocess.run", fake_run)
+    monkeypatch.setattr(helper, "_served_cert_pem", lambda port=443, timeout=30: env["served"])
+    return env
+
+
+def acme_setup(helper, settings, marker=False, issued=False, **kw):
+    helper.verb_acme_config({"config": acme_cfg(**kw), "secrets": {"pdns_api_key": ACME_SECRET}})
+    if issued:
+        from console_web import acme
+        pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+        pub["issued_fingerprint"] = acme.fingerprint(acme.validate_config(pub))
+        settings.acme_json.write_text(json.dumps(pub), encoding="utf-8")
+    if marker:
+        settings.acme_marker.write_text("", encoding="utf-8")
+
+
+def lego_writes(helper, settings, env, monkeypatch, names=("pi.example.dk",), rc=0, output="ok\n",
+                write=True, served_new=True):
+    """Fake lego: writes a new pair into the lego certificates folder (unless write=False)."""
+    d = settings.acme_dir / "certificates"
+
+    def fake(argv, e, secrets=None):
+        env["lego"].append((argv, e))
+        if write:
+            d.mkdir(parents=True, exist_ok=True)
+            cert, key = make_pair(list(names))
+            (d / "pi.example.dk.crt").write_text(cert, encoding="utf-8")
+            (d / "pi.example.dk.key").write_text(key, encoding="utf-8")
+            env["new_cert"] = cert
+            if served_new:
+                env["served"] = cert
+        return subprocess.CompletedProcess(argv, rc, stdout=output, stderr="")
+    monkeypatch.setattr(helper, "_run_lego", fake)
+
+
+def acme_status(settings):
+    return json.loads(settings.acme_status.read_text(encoding="utf-8"))
+
+
+def restarts(env):
+    return [c for c in env["calls"] if c[0] == "systemd-run"]
+
+
+def request(helper, settings, force=False):
+    helper.write_status(settings, state="running", started="2026-12-15T10:00:00+00:00")
+    settings.acme_request.write_text(json.dumps({"force": force}), encoding="utf-8")
+
+
+def test_acme_run_outside_unit_exit_2(helper, settings, monkeypatch, capsys):
+    acme_setup(helper, settings)
+    request(helper, settings)
+    monkeypatch.setattr(helper, "_in_acme_unit", lambda: False)
+    with mock.patch.object(helper, "_run_lego") as lego, mock.patch("subprocess.run") as run:
+        assert run_main(helper, "acme-run", {}, monkeypatch) == 2
+    lego.assert_not_called()
+    run.assert_not_called()
+    assert "console-web-acme.service" in capsys.readouterr().err
+    assert settings.acme_request.exists()
+
+
+def test_in_acme_unit(helper, tmp_path, monkeypatch):
+    cg = tmp_path / "cgroup"
+    cg.write_text("0::/system.slice/console-web-acme.service\n", encoding="utf-8")
+    monkeypatch.setattr(helper, "_CGROUP", str(cg))
+    monkeypatch.delenv("INVOCATION_ID", raising=False)
+    assert helper._in_acme_unit() is False
+    monkeypatch.setenv("INVOCATION_ID", "abc")
+    assert helper._in_acme_unit() is True
+    cg.write_text("0::/system.slice/console-web.service\n", encoding="utf-8")
+    assert helper._in_acme_unit() is False
+    monkeypatch.setattr(helper, "_CGROUP", str(tmp_path / "missing"))
+    assert helper._in_acme_unit() is False
+
+
+def test_acme_run_first_request_installs(helper, settings, acme_env, monkeypatch, capsys):
+    from console_web import acme
+    acme_setup(helper, settings)
+    (settings.etc_dir / "cert.uploaded").write_text("", encoding="utf-8")
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    argv, env = acme_env["lego"][0]
+    assert argv[-1] == "run" and env["PDNS_API_KEY"] == ACME_SECRET
+    assert ACME_SECRET not in argv
+    assert settings.cert_file.read_text(encoding="utf-8") == acme_env["new_cert"]
+    assert (settings.etc_dir / "cert.pem.prev").read_text(encoding="utf-8") == acme_env["old_cert"]
+    assert (settings.etc_dir / "key.pem.prev").read_text(encoding="utf-8") == acme_env["old_key"]
+    assert settings.acme_marker.exists() and not (settings.etc_dir / "cert.uploaded").exists()
+    pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+    assert pub["issued_fingerprint"] == acme.fingerprint(acme.validate_config(pub))
+    assert pub["secrets_set"]["pdns_api_key"] is True
+    assert len(restarts(acme_env)) == 1
+    st = acme_status(settings)
+    assert st["state"] == "ok" and st["started"] == "2026-12-15T10:00:00+00:00" and st["finished"]
+    assert st["message"].startswith("Certificate issued, valid until 20")
+    assert not settings.acme_request.exists()
+    out = capsys.readouterr().out
+    assert "action=acme_issued" in out and ACME_SECRET not in out
+    if POSIX:
+        assert settings.cert_file.stat().st_mode & 0o777 == 0o644
+        assert settings.key_file.stat().st_mode & 0o777 == 0o640
+
+
+def test_acme_run_timer_nothing_due(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    helper._run_lego(["x"], {})  # an earlier certificate already in lego's folder
+    acme_env["lego"].clear()
+    lego_writes(helper, settings, acme_env, monkeypatch, write=False)
+    before = settings.cert_file.read_bytes()
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    argv, _ = acme_env["lego"][0]
+    assert argv[-4:] == ["renew", "--days", "30", "--no-random-sleep"]
+    assert settings.cert_file.read_bytes() == before
+    assert restarts(acme_env) == []
+    st = acme_status(settings)
+    assert st["state"] == "ok" and "nothing to renew" in st["message"] and st["checked"]
+    assert st["message"].startswith("Certificate is valid until 20")
+
+
+def test_acme_run_timer_renews(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    assert acme_env["lego"][0][0][-4] == "renew"
+    assert settings.cert_file.read_text(encoding="utf-8") == acme_env["new_cert"]
+    assert acme_status(settings)["message"].startswith("Certificate renewed, valid until ")
+
+
+def test_acme_run_timer_without_marker_skips(helper, settings, acme_env, monkeypatch, capsys):
+    acme_setup(helper, settings)
+    helper.write_status(settings, state="failed", message="old")
+    before = settings.acme_status.read_bytes()
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    assert helper.verb_acme_run({}) == {"skipped": True}
+    assert acme_env["lego"] == []
+    assert settings.acme_status.read_bytes() == before
+
+
+def test_acme_run_request_force_runs_and_deletes_request(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True)
+    request(helper, settings, force=True)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    assert acme_env["lego"][0][0][-1] == "run"
+    assert not settings.acme_request.exists()
+
+
+def test_acme_run_request_without_force_renews(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True)
+    request(helper, settings, force=False)
+    lego_writes(helper, settings, acme_env, monkeypatch, write=False)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1  # renew with no lego cert: no file
+    assert acme_env["lego"][0][0][-4] == "renew"
+    assert not settings.acme_request.exists()
+
+
+def test_acme_run_changed_names_runs(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, marker=True, issued=True)
+    helper.verb_acme_config({"config": acme_cfg(names=["pi.example.dk", "con.example.dk"])})
+    lego_writes(helper, settings, acme_env, monkeypatch, names=("pi.example.dk", "con.example.dk"))
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    assert acme_env["lego"][0][0][-1] == "run"
+    assert acme_status(settings)["message"].startswith("Certificate issued")
+
+
+def test_acme_run_lego_failure_scrubs_secret(helper, settings, acme_env, monkeypatch, capsys):
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch, rc=1, write=False,
+                output=f"working\nerror: PDNS rejected key {ACME_SECRET}\n\n")
+    before = settings.cert_file.read_bytes()
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    st = acme_status(settings)
+    assert st["state"] == "failed" and "***" in st["message"] and ACME_SECRET not in st["message"]
+    assert st["message"].startswith("error: PDNS rejected key")
+    assert st["started"] == "2026-12-15T10:00:00+00:00" and st["finished"]
+    assert settings.cert_file.read_bytes() == before
+    assert not settings.acme_marker.exists() and restarts(acme_env) == []
+    cap = capsys.readouterr()
+    assert "action=acme_failed" in cap.out and ACME_SECRET not in cap.out + cap.err
+
+
+def test_acme_run_acmedns_first_run_action_required(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings, method="acmedns", acmedns_url="https://auth.example.org")
+    request(helper, settings)
+
+    def fake(argv, e, secrets=None):
+        settings.acme_dir.mkdir(parents=True, exist_ok=True)
+        (settings.acme_dir / "acme-dns.json").write_text(
+            json.dumps({"pi.example.dk": {"fulldomain": "abc.auth.example.org"}}), encoding="utf-8")
+        return subprocess.CompletedProcess(argv, 1, stdout="error: CNAME missing\n", stderr="")
+    monkeypatch.setattr(helper, "_run_lego", fake)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    st = acme_status(settings)
+    assert st["state"] == "action_required"
+    assert st["cnames"] == [{"name": "_acme-challenge.pi.example.dk", "target": "abc.auth.example.org"}]
+    assert st["message"] == "Add these CNAME records, then press Request again."
+
+
+def test_acme_run_names_mismatch_installs_nothing(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch, names=("pi.example.dk", "evil.example.dk"))
+    before = settings.cert_file.read_bytes()
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    assert acme_status(settings)["state"] == "failed"
+    assert settings.cert_file.read_bytes() == before and not settings.acme_marker.exists()
+    assert restarts(acme_env) == [] and not (settings.etc_dir / "cert.pem.prev").exists()
+
+
+def test_acme_run_key_mismatch_installs_nothing(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    monkeypatch.setattr(helper, "_cert_matches_key", lambda c, k: False)
+    before = settings.cert_file.read_bytes()
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    assert acme_status(settings)["state"] == "failed"
+    assert settings.cert_file.read_bytes() == before and restarts(acme_env) == []
+
+
+def test_acme_run_restart_check_fails_restores(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch, served_new=False)
+    acme_env["served"] = acme_env["old_cert"]
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    assert settings.cert_file.read_text(encoding="utf-8") == acme_env["old_cert"]
+    assert settings.key_file.read_text(encoding="utf-8") == acme_env["old_key"]
+    assert len(restarts(acme_env)) == 2
+    st = acme_status(settings)
+    assert st["state"] == "failed"
+    assert st["message"] == "console-web did not start with the new certificate; the previous one was restored."
+    assert not settings.acme_marker.exists()
+    assert json.loads(settings.acme_json.read_text(encoding="utf-8"))["issued_fingerprint"] == ""
+
+
+def test_acme_run_waits_for_new_cert(helper, settings, acme_env, monkeypatch):
+    """The old process may still answer for a few seconds after the restart was scheduled."""
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch, served_new=False)
+    seq = [None, acme_env["old_cert"]]
+    monkeypatch.setattr(helper, "_served_cert_pem",
+                        lambda port=443, timeout=30: seq.pop(0) if seq else acme_env["new_cert"])
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    assert acme_status(settings)["state"] == "ok" and len(restarts(acme_env)) == 1
+
+
+def test_acme_run_bad_stored_config_fails_cleanly(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings)
+    pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+    pub["names"] = ["not a name"]
+    settings.acme_json.write_text(json.dumps(pub), encoding="utf-8")
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    assert acme_env["lego"] == [] and acme_status(settings)["state"] == "failed"
+
+
+def test_acme_run_rejects_payload(helper, settings, acme_env, monkeypatch):
+    assert run_main(helper, "acme-run", {"force": True}, monkeypatch) == 2
+
+
+def test_run_lego_env_and_scrubbed_output(helper, monkeypatch, capsys):
+    seen = {}
+
+    def fake(argv, **kw):
+        seen.update(kw)
+        return subprocess.CompletedProcess(argv, 0, stdout=f"line {ACME_SECRET}\n", stderr="")
+    monkeypatch.setattr("subprocess.run", fake)
+    res = helper._run_lego(["/usr/bin/lego", "run"], {"PDNS_API_KEY": ACME_SECRET},
+                           secrets={"pdns_api_key": ACME_SECRET})
+    assert seen["env"] == {"PATH": "/usr/bin:/bin", "HOME": "/root", "PDNS_API_KEY": ACME_SECRET}
+    assert seen["timeout"] == 600
+    assert res.returncode == 0
+    out = capsys.readouterr().out
+    assert "line ***" in out and ACME_SECRET not in out
+
+
+@pytest.mark.skipif(not shutil.which("openssl"), reason="needs openssl")
+def test_cert_matches_key_real_openssl(helper):
+    cert, key = make_pair(["a.example.dk"])
+    _, other = make_pair(["a.example.dk"])
+    assert helper._cert_matches_key(cert, key) is True
+    assert helper._cert_matches_key(cert, other) is False
+    assert helper._cert_matches_key("garbage", key) is False
+
+
+def test_served_cert_pem_polls_until_answer(helper, monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(helper, "_clock", lambda: clock[0])
+    monkeypatch.setattr(helper, "_sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    answers = [OSError("refused"), OSError("refused"), "PEM"]
+
+    def fake(addr, **kw):
+        assert addr == ("127.0.0.1", 443)
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    monkeypatch.setattr(helper.ssl, "get_server_certificate", fake)
+    assert helper._served_cert_pem() == "PEM"
+    monkeypatch.setattr(helper.ssl, "get_server_certificate",
+                        lambda addr, **kw: (_ for _ in ()).throw(OSError("down")))
+    clock[0] = 0.0
+    assert helper._served_cert_pem(timeout=30) is None and clock[0] >= 30
+
+
+def test_acme_run_restart_command_fails_restores(helper, settings, acme_env, monkeypatch):
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    n = [0]
+
+    def fake_run(argv, **kw):
+        acme_env["calls"].append(argv)
+        n[0] += 1
+        if n[0] == 1:
+            raise subprocess.CalledProcessError(1, argv)
+        return ok()
+    monkeypatch.setattr("subprocess.run", fake_run)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 1
+    assert settings.cert_file.read_text(encoding="utf-8") == acme_env["old_cert"]
+    assert len(restarts(acme_env)) == 2
+    st = acme_status(settings)
+    assert st["state"] == "failed" and "previous one was restored" in st["message"]

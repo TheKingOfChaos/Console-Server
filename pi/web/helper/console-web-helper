@@ -6,13 +6,16 @@ Exit 0: JSON object on stdout.  Exit 2: bad verb/payload, nothing changed.
 Exit 1: a system command failed.  Messages are one line on stderr and never
 contain secrets.  Every payload is treated as hostile and re-validated.
 """
+import hashlib
 import ipaddress
 import json
+import logging
 import os
 import re
 import secrets
 import shutil
 import socket
+import ssl
 import stat
 import subprocess
 import sys
@@ -26,7 +29,7 @@ try:
 except ImportError:
     sys.path.insert(0, "/opt/console-web")
 
-from console_web import acme, identity, ntp, portnames, ports as portsmod, render, validate  # noqa: E402
+from console_web import acme, audit, identity, ntp, portnames, ports as portsmod, render, validate  # noqa: E402
 from console_web.config import Settings, get_settings  # noqa: E402
 
 CON_NAME = "Wired connection 1"
@@ -225,6 +228,17 @@ def _pem(s, what, marker):
     return s + "\n"
 
 
+def _cert_matches_key(cert, key):
+    """True if the (first) certificate's public key is the private key's. openssl failing to
+    read either counts as no match."""
+    try:
+        pub_cert = run(["openssl", "x509", "-noout", "-pubkey"], input=cert, read_only=True).stdout
+        pub_key = run(["openssl", "pkey", "-pubout", "-passin", "pass:"], input=key, read_only=True).stdout
+    except HelperError:
+        return False
+    return bool(pub_cert.strip()) and pub_cert.strip() == pub_key.strip()
+
+
 def verb_cert_install(p):
     _payload_keys(p, {"cert_pem", "key_pem"})
     cert = _pem(p.get("cert_pem"), "Certificate", "CERTIFICATE")
@@ -235,9 +249,7 @@ def verb_cert_install(p):
         raise ValueError("encrypted private keys are not supported")
     m = re.match(r"\s*-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----", kp)
     key = _pem(kp, "Private key", m.group(1))
-    pub_cert = run(["openssl", "x509", "-noout", "-pubkey"], input=cert, read_only=True).stdout
-    pub_key = run(["openssl", "pkey", "-pubout", "-passin", "pass:"], input=key, read_only=True).stdout
-    if not pub_cert.strip() or pub_cert.strip() != pub_key.strip():
+    if not _cert_matches_key(cert, key):
         raise ValueError("The certificate and private key do not match")
     settings = _settings()
     write_atomic(settings.key_file, key, 0o640, GROUP)
@@ -305,6 +317,269 @@ def verb_acme_request(p):
     write_atomic(settings.acme_request, json.dumps({"force": force}) + "\n", 0o644)
     run(["systemctl", "start", "--no-block", "console-web-acme.service"])
     return {"started": True}
+
+
+ACME_UNIT = "console-web-acme.service"
+LEGO_TIMEOUT = 600
+_CGROUP = "/proc/self/cgroup"
+# Patched in tests so the restart check does not really wait.
+_clock = time.monotonic
+_sleep = time.sleep
+_FIRST_CERT = re.compile(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----", re.S)
+
+
+def _in_acme_unit():
+    """True only inside console-web-acme.service: systemd sets INVOCATION_ID, and the unit is
+    a component of our cgroup path. sudo (env_reset) from console-web.service has neither."""
+    if not os.environ.get("INVOCATION_ID"):
+        return False
+    try:
+        text = Path(_CGROUP).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return any(ACME_UNIT in line.rstrip("\n").split(":", 2)[-1].split("/") for line in text.splitlines())
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _audit(action, **fields):
+    """An audit line (console_web.audit format) on stdout, i.e. the unit's journal."""
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter("%(message)s"))
+    level = audit.log.level
+    audit.log.addHandler(handler)
+    audit.log.setLevel(logging.INFO)
+    try:
+        audit.event(action, None, **fields)
+    finally:
+        audit.log.removeHandler(handler)
+        audit.log.setLevel(level)
+        handler.flush()
+
+
+def _run_lego(argv, env, secrets=None):
+    """Run lego with a minimal environment (secrets only through it); its output goes to the
+    journal, scrubbed of every stored secret. Raises OSError / TimeoutExpired."""
+    proc = subprocess.run(argv, env={"PATH": "/usr/bin:/bin", "HOME": "/root", **env},
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding="utf-8", errors="replace", timeout=LEGO_TIMEOUT)
+    for line in (proc.stdout or "").splitlines():
+        print(acme.scrub(line, secrets or {}))
+    sys.stdout.flush()
+    return proc
+
+
+def _served_cert_pem(port=443, timeout=30):
+    """The certificate console-web serves on 127.0.0.1:port, polling until it answers or
+    `timeout` seconds pass (then None). Not verified: only compared with the new one."""
+    deadline = _clock() + timeout
+    while True:
+        try:
+            return ssl.get_server_certificate(("127.0.0.1", port), timeout=5)
+        except (OSError, ssl.SSLError, ValueError):
+            pass
+        if _clock() >= deadline:
+            return None
+        _sleep(1)
+
+
+def _first_der(pem):
+    """DER of the first certificate in a PEM text (the leaf of a chain), or None."""
+    m = _FIRST_CERT.search(pem or "")
+    if not m:
+        return None
+    try:
+        return ssl.PEM_cert_to_DER_cert(m.group(0))
+    except ValueError:
+        return None
+
+
+def _san_names(pem):
+    """The certificate's SAN DNS names, or None if it cannot be read."""
+    try:
+        from cryptography import x509
+        cert = x509.load_pem_x509_certificate(pem.encode())
+        san = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+        return [str(n) for n in san.get_values_for_type(x509.DNSName)]
+    except Exception:
+        return None
+
+
+def _sha256(path):
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def _valid_until(path):
+    info = acme.cert_info(path)
+    return info["not_after"][:10] if info else "unknown"
+
+
+def _wait_for_cert(der, timeout=30):
+    """True once 127.0.0.1:443 serves the certificate `der`, within `timeout` seconds. The old
+    process may still answer for a few seconds (the restart is delayed, shutdown is graceful)."""
+    deadline = _clock() + timeout
+    while True:
+        pem = _served_cert_pem(timeout=max(0, deadline - _clock()))
+        if pem and _first_der(pem) == der:
+            return True
+        if _clock() >= deadline:
+            return False
+        _sleep(1)
+
+
+class _RunFailed(Exception):
+    """acme-run failed after the status was written (exit 1)."""
+
+
+def _acme_fail(settings, started, message, names, state="failed", **extra):
+    write_status(settings, state=state, started=started, finished=_now(), message=message, **extra)
+    _audit("acme_failed", names=",".join(names), error=message)
+    raise _RunFailed(message)
+
+
+def _restore_pair(settings, prev_cert, prev_key):
+    if prev_cert is None or prev_key is None:
+        return
+    write_atomic(settings.key_file, prev_key, 0o640, GROUP)
+    write_atomic(settings.cert_file, prev_cert, 0o644)
+
+
+def _restart_quietly():
+    try:
+        verb_web_restart({})
+    except HelperError:
+        print("acme-run: console-web restart could not be scheduled")
+
+
+def verb_acme_run(p):
+    """ExecStart of console-web-acme.service: issue (lego run) or renew (lego renew) the ACME
+    certificate, install it and check that console-web serves it, else roll back."""
+    _payload_keys(p, set())
+    if not _in_acme_unit():
+        raise ValueError(f"acme-run only runs inside {ACME_UNIT}")
+    settings = _settings()
+    is_request = os.path.lexists(settings.acme_request)
+    active = os.path.lexists(settings.acme_marker)
+    if not is_request and not active:
+        return {"skipped": True}
+    force = False
+    started = _now()
+    if is_request:
+        force = _load_json(settings.acme_request).get("force") is True
+        settings.acme_request.unlink(missing_ok=True)
+        st = acme.read_status(settings)
+        if st.get("state") == "running" and isinstance(st.get("started"), str):
+            started = st["started"]
+    stored = acme.load_config(settings)
+    secrets = _read_secrets(settings)
+    names = [str(n) for n in stored["names"]][:10] if isinstance(stored.get("names"), list) else []
+    try:
+        try:
+            return _acme_run(settings, stored, secrets, force, active, started)
+        except _RunFailed:
+            raise
+        except ValueError as e:
+            _acme_fail(settings, started, acme.scrub(str(e).splitlines()[0] if str(e) else "Invalid settings.",
+                                                     secrets), names)
+        except Exception as e:  # never leave the status at "running"
+            _acme_fail(settings, started, f"Unexpected error: {type(e).__name__}", names)
+    except _RunFailed as e:
+        raise HelperError(str(e)) from None
+
+
+def _acme_run(settings, stored, secrets, force, active, started):
+    cfg = acme.validate_config(stored)
+    fp = acme.fingerprint(cfg)
+    mode = "run" if force or not active or fp != stored.get("issued_fingerprint") else "renew"
+    argv, env = acme.lego_command(cfg, secrets, mode, settings)
+    names = cfg["names"]
+    settings.acme_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    crt, key = acme.cert_paths(cfg, settings)
+    before = _sha256(crt)
+    print(f"acme-run: lego {mode} for {','.join(names)}")
+    try:
+        proc = _run_lego(argv, env, secrets)
+    except subprocess.TimeoutExpired:
+        _acme_fail(settings, started, f"lego did not finish within {LEGO_TIMEOUT // 60} minutes.", names)
+    except OSError:
+        _acme_fail(settings, started, "lego could not be started.", names)
+    if proc.returncode != 0:
+        if cfg["method"] == "acmedns":
+            cnames = acme.acmedns_cnames(settings, names)
+            if cnames:
+                _acme_fail(settings, started, "Add these CNAME records, then press Request again.", names,
+                           state="action_required", cnames=[{"name": n, "target": t} for n, t in cnames])
+        lines = [x.strip() for x in (proc.stdout or "").splitlines() if x.strip()]
+        msg = lines[-1] if lines else f"lego failed (exit code {proc.returncode})."
+        _acme_fail(settings, started, acme.scrub(msg, secrets), names)
+    after = _sha256(crt)
+    if after is None:
+        _acme_fail(settings, started, "lego finished but wrote no certificate.", names)
+    if after == before:
+        now = _now()
+        write_status(settings, state="ok", started=started, finished=now, checked=now,
+                     message=f"Certificate is valid until {_valid_until(crt)}; nothing to renew.")
+        return {"installed": False}
+    cert_pem, key_pem = _read_nofollow(crt), _read_nofollow(key)
+    if not cert_pem or not key_pem:
+        _acme_fail(settings, started, "lego's new certificate or key could not be read.", names)
+    got = _san_names(cert_pem)
+    if got is None or set(got) != set(names):
+        _acme_fail(settings, started, "The new certificate's names do not match the requested names; "
+                                      "it was not installed.", names)
+    if not _cert_matches_key(cert_pem, key_pem):
+        _acme_fail(settings, started, "The new certificate and its key do not match; it was not installed.", names)
+    new_der = _first_der(cert_pem)
+    if new_der is None:
+        _acme_fail(settings, started, "The new certificate could not be read.", names)
+    _install_and_check(settings, cert_pem, key_pem, new_der, names, started)
+    # Served and checked: now it is the ACME certificate.
+    write_atomic(settings.acme_marker, "", 0o644)
+    (settings.etc_dir / "cert.uploaded").unlink(missing_ok=True)
+    write_atomic(settings.acme_json, json.dumps({**stored, "issued_fingerprint": fp}, indent=2) + "\n", 0o644)
+    until = _valid_until(settings.cert_file)
+    now = _now()
+    verb = "issued" if mode == "run" else "renewed"
+    write_status(settings, state="ok", started=started, finished=now, checked=now,
+                 message=f"Certificate {verb}, valid until {until}.")
+    _audit(f"acme_{verb}", names=",".join(names), not_after=until)
+    return {"installed": True}
+
+
+def _install_and_check(settings, cert_pem, key_pem, new_der, names, started):
+    """Keep the served pair as .prev, write the new one, restart console-web and check it serves
+    the new certificate; otherwise put the previous pair back and restart again."""
+    prev_cert_path = settings.cert_file.with_name(settings.cert_file.name + ".prev")
+    prev_key_path = settings.key_file.with_name(settings.key_file.name + ".prev")
+    prev_cert, prev_key = _read_nofollow(settings.cert_file), _read_nofollow(settings.key_file)
+    if prev_cert is not None and prev_key is not None:
+        write_atomic(prev_key_path, prev_key, 0o640, GROUP)
+        write_atomic(prev_cert_path, prev_cert, 0o644)
+    else:
+        prev_cert = prev_key = None
+    try:
+        write_atomic(settings.key_file, key_pem, 0o640, GROUP)
+        write_atomic(settings.cert_file, cert_pem, 0o644)
+        verb_web_restart({})
+        _sleep(5)
+        served = _wait_for_cert(new_der)
+    except HelperError:
+        served = False  # could not write or restart: same rollback as a failed check
+    except BaseException:
+        _restore_pair(settings, prev_cert, prev_key)
+        _restart_quietly()
+        raise
+    if served:
+        return
+    _restore_pair(settings, prev_cert, prev_key)
+    _restart_quietly()
+    _acme_fail(settings, started,
+               "console-web did not start with the new certificate; the previous one was restored.", names)
 
 
 _URI_RE = re.compile(r"ldaps?://[A-Za-z0-9._\[\]:-]{1,253}")
@@ -833,6 +1108,7 @@ VERBS = {
     "cert-install": verb_cert_install,
     "acme-config": verb_acme_config,
     "acme-request": verb_acme_request,
+    "acme-run": verb_acme_run,
     "ldap-config": verb_ldap_config,
     "web-restart": verb_web_restart,
     "ntp-apply": verb_ntp_apply,
