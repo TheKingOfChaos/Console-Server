@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Raspberry Pi interface")
-		(date "2026-10-10")
-		(rev "A")
+		(date "2026-12-14")
+		(rev "C")
 		(company "USB Console Server")
 		(comment 1 "48-port RS-232 console server, 16 ports per board")
 		(comment 2 "Generated from the design record by tools/design.py")
@@ -6628,7 +6628,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "002da356-ce4b-59b1-a0ce-175da8899c80")
-		(property "Reference" "#PWR0137"
+		(property "Reference" "#PWR0139"
 			(at 229.87 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -6688,7 +6688,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0137")
+					(reference "#PWR0139")
 					(unit 1)
 				)
 			)
@@ -6705,7 +6705,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "034e2997-7435-5a95-acfe-2373f5088a3d")
-		(property "Reference" "#PWR0132"
+		(property "Reference" "#PWR0134"
 			(at 270.51 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -6765,7 +6765,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0132")
+					(reference "#PWR0134")
 					(unit 1)
 				)
 			)
@@ -6782,7 +6782,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "03614b38-7964-5ac0-bf34-213837629cbb")
-		(property "Reference" "#PWR0126"
+		(property "Reference" "#PWR0128"
 			(at 180.34 149.86 90)
 			(hide yes)
 			(show_name no)
@@ -6842,7 +6842,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0126")
+					(reference "#PWR0128")
 					(unit 1)
 				)
 			)
@@ -6859,7 +6859,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "07cdf07d-8320-54eb-988e-4487626a3acf")
-		(property "Reference" "#PWR0145"
+		(property "Reference" "#PWR0147"
 			(at 110.49 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -6919,7 +6919,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0145")
+					(reference "#PWR0147")
 					(unit 1)
 				)
 			)
@@ -7045,7 +7045,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "09d8237d-b65c-526d-89a1-963d03d945df")
-		(property "Reference" "#PWR0133"
+		(property "Reference" "#PWR0135"
 			(at 270.51 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -7105,7 +7105,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0133")
+					(reference "#PWR0135")
 					(unit 1)
 				)
 			)
@@ -7223,7 +7223,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0b3a0a4a-faf4-5fc7-b4df-d784350bcab4")
-		(property "Reference" "#PWR0139"
+		(property "Reference" "#PWR0141"
 			(at 320.04 217.17 0)
 			(hide yes)
 			(show_name no)
@@ -7283,7 +7283,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0139")
+					(reference "#PWR0141")
 					(unit 1)
 				)
 			)
@@ -7300,7 +7300,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0ed708a6-d79f-5dc9-8c7e-57b2f3fbd4c0")
-		(property "Reference" "#PWR0105"
+		(property "Reference" "#PWR0107"
 			(at 35.56 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -7360,7 +7360,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0105")
+					(reference "#PWR0107")
 					(unit 1)
 				)
 			)
@@ -7377,7 +7377,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0f53ad6c-2b95-5d52-afcd-4181203db6c4")
-		(property "Reference" "#PWR0127"
+		(property "Reference" "#PWR0129"
 			(at 199.39 166.37 0)
 			(hide yes)
 			(show_name no)
@@ -7437,7 +7437,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0127")
+					(reference "#PWR0129")
 					(unit 1)
 				)
 			)
@@ -7454,7 +7454,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0f9bf73c-f621-598d-820b-1a93fb534874")
-		(property "Reference" "#PWR0135"
+		(property "Reference" "#PWR0137"
 			(at 200.66 247.65 90)
 			(hide yes)
 			(show_name no)
@@ -7514,7 +7514,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0135")
+					(reference "#PWR0137")
 					(unit 1)
 				)
 			)
@@ -7531,7 +7531,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1085edad-3cc4-5b52-a0e5-99f5b2cf970b")
-		(property "Reference" "#PWR0130"
+		(property "Reference" "#PWR0132"
 			(at 250.19 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -7591,7 +7591,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0130")
+					(reference "#PWR0132")
 					(unit 1)
 				)
 			)
@@ -7709,7 +7709,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "12bc7751-b9ee-5e3d-9ec2-cda98e8f097e")
-		(property "Reference" "#PWR0097"
+		(property "Reference" "#PWR0099"
 			(at 73.66 107.95 90)
 			(hide yes)
 			(show_name no)
@@ -7769,7 +7769,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0097")
+					(reference "#PWR0099")
 					(unit 1)
 				)
 			)
@@ -7863,7 +7863,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "166f82aa-a74a-5fe9-92f7-469cf826ce46")
-		(property "Reference" "#PWR0096"
+		(property "Reference" "#PWR0098"
 			(at 99.06 102.87 90)
 			(hide yes)
 			(show_name no)
@@ -7923,7 +7923,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0096")
+					(reference "#PWR0098")
 					(unit 1)
 				)
 			)
@@ -7940,7 +7940,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "167476d5-0eb5-58f3-b871-197ab245c937")
-		(property "Reference" "#PWR0119"
+		(property "Reference" "#PWR0121"
 			(at 325.12 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -8000,7 +8000,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0119")
+					(reference "#PWR0121")
 					(unit 1)
 				)
 			)
@@ -8093,7 +8093,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1d4c2743-e8eb-5e7a-9bd9-4b11d0460305")
-		(property "Reference" "#PWR0100"
+		(property "Reference" "#PWR0102"
 			(at 99.06 123.19 90)
 			(hide yes)
 			(show_name no)
@@ -8153,7 +8153,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0100")
+					(reference "#PWR0102")
 					(unit 1)
 				)
 			)
@@ -8271,7 +8271,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2577947c-aa56-5586-ac19-a8d39db08075")
-		(property "Reference" "#PWR0110"
+		(property "Reference" "#PWR0112"
 			(at 237.49 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -8331,7 +8331,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0110")
+					(reference "#PWR0112")
 					(unit 1)
 				)
 			)
@@ -8536,7 +8536,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "28face1e-299d-5286-b3f3-08f346f9c0c1")
-		(property "Reference" "#PWR0098"
+		(property "Reference" "#PWR0100"
 			(at 99.06 110.49 90)
 			(hide yes)
 			(show_name no)
@@ -8596,7 +8596,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0098")
+					(reference "#PWR0100")
 					(unit 1)
 				)
 			)
@@ -8613,7 +8613,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2cba1899-d71a-547d-ab3e-9e8fc2294f61")
-		(property "Reference" "#PWR0095"
+		(property "Reference" "#PWR0097"
 			(at 63.5 97.79 90)
 			(hide yes)
 			(show_name no)
@@ -8673,7 +8673,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0095")
+					(reference "#PWR0097")
 					(unit 1)
 				)
 			)
@@ -8690,7 +8690,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2fa980fe-1e4d-51d0-93e9-25be37f612dc")
-		(property "Reference" "#PWR0129"
+		(property "Reference" "#PWR0131"
 			(at 240.03 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -8750,7 +8750,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0129")
+					(reference "#PWR0131")
 					(unit 1)
 				)
 			)
@@ -8868,7 +8868,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3933e9bc-80c9-5534-9d6a-13b1fe3a78cb")
-		(property "Reference" "#PWR0134"
+		(property "Reference" "#PWR0136"
 			(at 303.53 149.86 90)
 			(hide yes)
 			(show_name no)
@@ -8928,7 +8928,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0134")
+					(reference "#PWR0136")
 					(unit 1)
 				)
 			)
@@ -9438,7 +9438,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "50aa8d58-884b-5944-b098-80bdadf07cd6")
-		(property "Reference" "#PWR0144"
+		(property "Reference" "#PWR0146"
 			(at 38.1 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -9498,7 +9498,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0144")
+					(reference "#PWR0146")
 					(unit 1)
 				)
 			)
@@ -9617,7 +9617,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5728052b-16e3-592c-b042-db0a9dbf8f6b")
-		(property "Reference" "#PWR0111"
+		(property "Reference" "#PWR0113"
 			(at 222.25 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -9677,7 +9677,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0111")
+					(reference "#PWR0113")
 					(unit 1)
 				)
 			)
@@ -9694,7 +9694,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "57774ce0-1dde-5ade-ad15-378deeb032dc")
-		(property "Reference" "#PWR0112"
+		(property "Reference" "#PWR0114"
 			(at 260.35 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -9754,7 +9754,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0112")
+					(reference "#PWR0114")
 					(unit 1)
 				)
 			)
@@ -9973,7 +9973,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "59379969-00ef-5354-ba6f-b6c7c5b1a885")
-		(property "Reference" "#PWR0123"
+		(property "Reference" "#PWR0125"
 			(at 359.41 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -10033,7 +10033,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0123")
+					(reference "#PWR0125")
 					(unit 1)
 				)
 			)
@@ -10126,7 +10126,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5efcf1ab-5118-54eb-b25d-2017e54dd3bc")
-		(property "Reference" "#PWR0128"
+		(property "Reference" "#PWR0130"
 			(at 199.39 143.51 0)
 			(hide yes)
 			(show_name no)
@@ -10186,7 +10186,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0128")
+					(reference "#PWR0130")
 					(unit 1)
 				)
 			)
@@ -10516,7 +10516,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6804f778-e8cf-5637-815d-2f298d3c729f")
-		(property "Reference" "#PWR0141"
+		(property "Reference" "#PWR0143"
 			(at 330.2 242.57 0)
 			(hide yes)
 			(show_name no)
@@ -10576,7 +10576,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0141")
+					(reference "#PWR0143")
 					(unit 1)
 				)
 			)
@@ -10593,7 +10593,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "68699010-5962-50e3-95c2-80aa28b52d08")
-		(property "Reference" "#PWR0131"
+		(property "Reference" "#PWR0133"
 			(at 260.35 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -10653,7 +10653,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0131")
+					(reference "#PWR0133")
 					(unit 1)
 				)
 			)
@@ -10670,7 +10670,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6c1d79a1-7e49-5538-b0aa-3e2437ed2b83")
-		(property "Reference" "#PWR0094"
+		(property "Reference" "#PWR0096"
 			(at 99.06 92.71 90)
 			(hide yes)
 			(show_name no)
@@ -10730,7 +10730,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0094")
+					(reference "#PWR0096")
 					(unit 1)
 				)
 			)
@@ -10960,7 +10960,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7d4e615f-bf52-58b6-93fe-cad7d99fc22b")
-		(property "Reference" "#PWR0108"
+		(property "Reference" "#PWR0110"
 			(at 229.87 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -11020,7 +11020,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0108")
+					(reference "#PWR0110")
 					(unit 1)
 				)
 			)
@@ -11037,7 +11037,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7d5f05fc-93c1-5b28-a064-21bc32819ac1")
-		(property "Reference" "#PWR0116"
+		(property "Reference" "#PWR0118"
 			(at 299.72 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -11097,7 +11097,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0116")
+					(reference "#PWR0118")
 					(unit 1)
 				)
 			)
@@ -11215,7 +11215,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "80b859ae-9afc-561f-895a-afa4c42ac398")
-		(property "Reference" "#PWR0120"
+		(property "Reference" "#PWR0122"
 			(at 325.12 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -11275,7 +11275,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0120")
+					(reference "#PWR0122")
 					(unit 1)
 				)
 			)
@@ -11292,7 +11292,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "833355cd-ef94-5d37-8500-6f455f07adaf")
-		(property "Reference" "#PWR0121"
+		(property "Reference" "#PWR0123"
 			(at 335.28 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -11352,7 +11352,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0121")
+					(reference "#PWR0123")
 					(unit 1)
 				)
 			)
@@ -11445,7 +11445,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "89f0b7f4-44cf-5a26-8e5b-1d892665bc71")
-		(property "Reference" "#PWR0138"
+		(property "Reference" "#PWR0140"
 			(at 309.88 242.57 0)
 			(hide yes)
 			(show_name no)
@@ -11505,7 +11505,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0138")
+					(reference "#PWR0140")
 					(unit 1)
 				)
 			)
@@ -11522,7 +11522,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8e0eb1da-a683-5f74-9b5f-6c930c4b79d7")
-		(property "Reference" "#PWR0122"
+		(property "Reference" "#PWR0124"
 			(at 335.28 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -11582,7 +11582,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0122")
+					(reference "#PWR0124")
 					(unit 1)
 				)
 			)
@@ -11751,7 +11751,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9b1ff0b9-2556-5141-ac8c-e8beaea9bfe2")
-		(property "Reference" "#PWR0106"
+		(property "Reference" "#PWR0108"
 			(at 232.41 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -11811,7 +11811,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0106")
+					(reference "#PWR0108")
 					(unit 1)
 				)
 			)
@@ -11828,7 +11828,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9b7cb0b4-a155-5739-95b6-b506c53bc61d")
-		(property "Reference" "#PWR0093"
+		(property "Reference" "#PWR0095"
 			(at 88.9 90.17 90)
 			(hide yes)
 			(show_name no)
@@ -11888,7 +11888,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0093")
+					(reference "#PWR0095")
 					(unit 1)
 				)
 			)
@@ -11905,7 +11905,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9ebeeea9-bcca-5927-8140-dfb112b20c86")
-		(property "Reference" "#PWR0136"
+		(property "Reference" "#PWR0138"
 			(at 229.87 279.4 0)
 			(hide yes)
 			(show_name no)
@@ -11965,7 +11965,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0136")
+					(reference "#PWR0138")
 					(unit 1)
 				)
 			)
@@ -11982,7 +11982,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a2c26a5e-9990-5db7-b72a-0af1cbddc0a0")
-		(property "Reference" "#PWR0113"
+		(property "Reference" "#PWR0115"
 			(at 270.51 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -12042,7 +12042,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0113")
+					(reference "#PWR0115")
 					(unit 1)
 				)
 			)
@@ -12059,7 +12059,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a4b5591f-332d-54ca-bc98-2f2f93b81ff6")
-		(property "Reference" "#PWR0099"
+		(property "Reference" "#PWR0101"
 			(at 63.5 118.11 90)
 			(hide yes)
 			(show_name no)
@@ -12119,7 +12119,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0099")
+					(reference "#PWR0101")
 					(unit 1)
 				)
 			)
@@ -12136,7 +12136,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a7915a91-e1b8-59e6-89f9-ef1663a40baf")
-		(property "Reference" "#PWR0092"
+		(property "Reference" "#PWR0094"
 			(at 73.66 87.63 90)
 			(hide yes)
 			(show_name no)
@@ -12196,7 +12196,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0092")
+					(reference "#PWR0094")
 					(unit 1)
 				)
 			)
@@ -12213,7 +12213,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a7f8758d-16d4-5f66-b2fa-03730aa48222")
-		(property "Reference" "#PWR0107"
+		(property "Reference" "#PWR0109"
 			(at 232.41 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -12273,7 +12273,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0107")
+					(reference "#PWR0109")
 					(unit 1)
 				)
 			)
@@ -12290,7 +12290,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ae2cfad8-ea03-51cd-9600-93cbc9065d03")
-		(property "Reference" "#PWR0124"
+		(property "Reference" "#PWR0126"
 			(at 369.57 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -12350,7 +12350,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0124")
+					(reference "#PWR0126")
 					(unit 1)
 				)
 			)
@@ -12367,7 +12367,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b22fa182-8914-5068-bf40-318403076482")
-		(property "Reference" "#PWR0104"
+		(property "Reference" "#PWR0106"
 			(at 25.4 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12427,7 +12427,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0104")
+					(reference "#PWR0106")
 					(unit 1)
 				)
 			)
@@ -12444,7 +12444,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b3ac8315-ae91-51a5-8ec9-63df0352a9de")
-		(property "Reference" "#PWR0140"
+		(property "Reference" "#PWR0142"
 			(at 330.2 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -12504,7 +12504,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0140")
+					(reference "#PWR0142")
 					(unit 1)
 				)
 			)
@@ -12521,7 +12521,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b455f48c-27fd-5257-966d-0504f8d29bfb")
-		(property "Reference" "#PWR0101"
+		(property "Reference" "#PWR0103"
 			(at 99.06 128.27 90)
 			(hide yes)
 			(show_name no)
@@ -12581,7 +12581,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0101")
+					(reference "#PWR0103")
 					(unit 1)
 				)
 			)
@@ -12598,7 +12598,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b5146df9-f892-577e-bafa-89005c09ab52")
-		(property "Reference" "#PWR0142"
+		(property "Reference" "#PWR0144"
 			(at 383.54 240.03 90)
 			(hide yes)
 			(show_name no)
@@ -12658,7 +12658,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0142")
+					(reference "#PWR0144")
 					(unit 1)
 				)
 			)
@@ -12675,7 +12675,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b7ea473b-c85d-5d07-9504-20e3c82d3d6e")
-		(property "Reference" "#PWR0109"
+		(property "Reference" "#PWR0111"
 			(at 218.44 95.25 90)
 			(hide yes)
 			(show_name no)
@@ -12735,7 +12735,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0109")
+					(reference "#PWR0111")
 					(unit 1)
 				)
 			)
@@ -12752,7 +12752,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b93aae78-4a8d-52a8-9987-a632549c791a")
-		(property "Reference" "#PWR0125"
+		(property "Reference" "#PWR0127"
 			(at 377.19 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -12812,7 +12812,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0125")
+					(reference "#PWR0127")
 					(unit 1)
 				)
 			)
@@ -12930,7 +12930,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ca8ee51a-4d21-5ca2-bb85-adb2cc41058a")
-		(property "Reference" "#PWR0118"
+		(property "Reference" "#PWR0120"
 			(at 314.96 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -12990,7 +12990,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0118")
+					(reference "#PWR0120")
 					(unit 1)
 				)
 			)
@@ -13336,7 +13336,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d9aba03d-e6f4-56d7-a429-bb434c867f09")
-		(property "Reference" "#PWR0115"
+		(property "Reference" "#PWR0117"
 			(at 299.72 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -13396,7 +13396,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0115")
+					(reference "#PWR0117")
 					(unit 1)
 				)
 			)
@@ -13413,7 +13413,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dd8a65d2-2487-5060-b557-021e806812d9")
-		(property "Reference" "#PWR0103"
+		(property "Reference" "#PWR0105"
 			(at 39.37 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -13473,7 +13473,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0103")
+					(reference "#PWR0105")
 					(unit 1)
 				)
 			)
@@ -13490,7 +13490,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "de8f59aa-1b4e-50d8-a5a3-d3782a9a0a01")
-		(property "Reference" "#PWR0102"
+		(property "Reference" "#PWR0104"
 			(at 63.5 135.89 90)
 			(hide yes)
 			(show_name no)
@@ -13550,7 +13550,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0102")
+					(reference "#PWR0104")
 					(unit 1)
 				)
 			)
@@ -13567,7 +13567,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e544f9b1-7fa3-5fd7-849c-0e75943d2117")
-		(property "Reference" "#PWR0143"
+		(property "Reference" "#PWR0145"
 			(at 25.4 269.24 0)
 			(hide yes)
 			(show_name no)
@@ -13627,7 +13627,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0143")
+					(reference "#PWR0145")
 					(unit 1)
 				)
 			)
@@ -14029,7 +14029,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f11be48a-90f0-53c9-b2ce-9c2eb1faabfe")
-		(property "Reference" "#PWR0117"
+		(property "Reference" "#PWR0119"
 			(at 314.96 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -14089,7 +14089,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0117")
+					(reference "#PWR0119")
 					(unit 1)
 				)
 			)
@@ -14409,7 +14409,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fb2a5d41-2420-56b7-9764-6c311222449b")
-		(property "Reference" "#PWR0146"
+		(property "Reference" "#PWR0148"
 			(at 123.19 237.49 0)
 			(hide yes)
 			(show_name no)
@@ -14469,7 +14469,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0146")
+					(reference "#PWR0148")
 					(unit 1)
 				)
 			)
@@ -14486,7 +14486,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fcb2c844-509b-5521-845f-5043efdd87df")
-		(property "Reference" "#PWR0114"
+		(property "Reference" "#PWR0116"
 			(at 270.51 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -14546,7 +14546,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/f3f52a01-333f-526f-9d49-668139dd696e"
-					(reference "#PWR0114")
+					(reference "#PWR0116")
 					(unit 1)
 				)
 			)

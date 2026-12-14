@@ -7,7 +7,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git
 |---|---|
 | Schematic | Complete, 7 sheets (FT4232H cluster reused 4×). ERC: **0 violations** at all severities. |
 | Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 263 nets, 0 mismatches. |
-| PCB | **150 × 155 mm**, 4 layers, all 369 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
+| PCB | **150 × 155 mm**, 4 layers, all 373 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
 | PCB DRC | **0 errors, 0 unconnected**, 0 schematic-parity issues. Warnings: silkscreen overlaps only. |
 | BOM | `bom/usb-console-server_bom.csv`. Every line has an LCSC number. |
 
@@ -32,6 +32,15 @@ From bringing up Rev B board 1 (see `REV-C-NOTES.md`). The Rev B board was updat
   - **Test points TP37–TP40 below the Pi** (Q1 and U19 are under it), silkscreen GATE, VCAP, 5V, GND, in a 2×2 block left of TP8. With the Pi running, GATE and VCAP should both read about 10 V above 5V, and 5V minus TP7 (PI5V) under 50 mV.
   - Still to find on board 1: whether the DFN (solder on its source and gate pads) or U19's charge pump was at fault. Measure across C24 (VCAP to +5V): about 10 V or more means U19 is fine.
 - **Firmware 0x02** reads U35 (INA237, or INA228 if fitted) at 0x42: registers STATUS2 0x16, INA24_ID 0x17, V24IN_MV 0x1A, I24_MA 0x1C, P24_10MW 0x1E (`firmware/housekeeping/README.md`). **Firmware 0x03** adds the board revision in the MCU's USERROW (`make rev-b` / `make rev-c`, served in HW_REV 0x19): a board marked Rev B never probes U35, so it no longer reports INA24_FAIL.
+- **I2C expansion and a fan header** (`tools/revc_io.py`, placed and maze-routed in place like the rest of Rev C):
+  - **J20**, a 4-pin 2.54 mm header beside the RJ45 block at the front left, for a 4-pin OLED or other I2C module: GND – 3V3 – SCL – SDA, the usual OLED order. Some modules swap GND and VCC: check yours.
+  - **J21** (same pinout) and **J22**, a Qwiic / STEMMA QT socket (JST SH 1.0 mm: GND – 3V3 – SDA – SCL), in the right-edge strip below J19, outside the Pi. J22's opening faces into the board, because the next board in the chain sits past the right edge.
+  - All three sit on the Pi's I2C bus (`i2c-1`, PI_SDA/PI_SCL), the bus the housekeeping MCUs answer on at 0x30–0x32. Keep modules off those addresses; an SSD1306/SH1106 OLED is at 0x3C/0x3D. They are powered from the board's **+3.3V**, so they work on every board in the chain, not only the one with the Pi.
+  - No pull-ups on the board for them: the Pi's 1.8k and R17/R18 already pull the bus up, and most modules add their own. With several modules, remove theirs.
+  - **J23**, a JST XH 2-pin fan header on the top edge at the left: pin 1 GND, pin 2 +24V (marked − / +). Always on, from +24V after F2, the reverse block and R68, so U35 counts the fan in the input current. For a 24 V fan up to about 0.3 A.
+  - J20, J21 and J23 are hand-soldered through-hole parts; JLCPCB places J22 (LCSC C160404). Check J22's rotation in JLC's placement preview.
+- **Edge-connector pin labels on the bottom silkscreen** (`python3 tools/revc_io.py silk`): every pin of J3/J4 (24 V chain), J8/J9 (link) and J10 (24 V in) is named beside its pad on the back, readable with the board turned over, so you can probe and wire the chain without the schematic: `1 GND, 2 SDA, 3 SCL, 4 GND, 5 ALERT, 6 RESET, 7 GND, 8 SPARE1, 9 SPARE2` on the link and `1 24V, 2 GND, 3 GND, 4 24V` on the chain.
+- The board and schematics are marked **Rev C**: the back-side title reads "rev C", and the schematic and PCB title blocks say revision C.
 
 ## What changed in Rev B
 
@@ -212,15 +221,15 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
 | File | Upload as |
 |---|---|
 | `usb-console-server_gerbers.zip` | the PCB: 4 layers, 150 × 155 mm, 1.6 mm, impedance control with stackup **JLC04161H-3313** |
-| `usb-console-server_bom_jlc.csv` | assembly BOM: 66 lines, every one with an LCSC number (SMD only) |
-| `usb-console-server_cpl_jlc.csv` | pick-and-place: 297 parts, all on the top side |
+| `usb-console-server_bom_jlc.csv` | assembly BOM: 67 lines, every one with an LCSC number (SMD only) |
+| `usb-console-server_cpl_jlc.csv` | pick-and-place: 298 parts, all on the top side |
 | `usb-console-server_hand_solder.csv` | not uploaded: the through-hole connectors you solder yourself, with LCSC numbers to buy them |
 | `usb-console-server_lcsc_order_3boards.csv` | LCSC BOM Tool upload: **every** part for a full set of 3 boards (to build them all yourself) |
 | `usb-console-server_lcsc_order_3boards_through_hole_only.csv` | LCSC BOM Tool upload: only the hand-soldered connectors and jumper caps, when JLCPCB assembles the SMD parts |
 | `..._5boards.csv`, `..._5boards_through_hole_only.csv` | the same for 5 boards |
 
 - Other board counts: `python3 tools/lcsc_order.py <boards>`. LCSC rounds each line up to its minimum order quantity.
-- **Not assembled by JLC:** test points, mounting holes and DNP parts, and every through-hole part (J2 Pi socket, J3/J4 power chain, J5 RJ45 block, J8/J9 link, J6/J7/J19 debug headers, J10 terminal, J11–J17 bring-up headers) plus the 7 jumper caps. These are soldered by hand; see `usb-console-server_hand_solder.csv`.
+- **Not assembled by JLC:** test points, mounting holes and DNP parts, and every through-hole part (J2 Pi socket, J3/J4 power chain, J5 RJ45 block, J8/J9 link, J6/J7/J19 debug headers, J10 terminal, J11–J17 bring-up headers, J20/J21 I2C headers, J23 fan header) plus the 7 jumper caps. These are soldered by hand; see `usb-console-server_hand_solder.csv`.
 - **Check every part's rotation in JLC's placement preview.** KiCad and JLC disagree on the zero orientation of some packages (often SOT-223, SOT-23-6, SOIC, the LQFP/QFN ICs, diodes, electrolytics, crystals). Fix any that look wrong in their editor before paying.
 - Stock and "extended part" fees change daily; JLC flags missing parts when you upload the BOM.
 

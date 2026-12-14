@@ -26,7 +26,8 @@ OUT = os.path.join(ROOT, 'jlcpcb')
 # soldered by hand: the through-hole connectors (Pi socket, power chain, RJ45 block, link)
 # and the 3-pin debug headers (Pi console, UPDI)
 HAND_SOLDER = {'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8', 'J9',
-               'J10', 'J11', 'J12', 'J13', 'J14', 'J15', 'J16', 'J17', 'J19'}   # Rev B: terminal + bring-up/UART headers
+               'J10', 'J11', 'J12', 'J13', 'J14', 'J15', 'J16', 'J17', 'J19',   # Rev B: terminal + bring-up/UART headers
+               'J20', 'J21', 'J23'}   # Rev C: I2C headers, fan header (the Qwiic socket J22 is SMD: JLC places it)
 # loose parts with no footprint: one jumper cap per bring-up header (J11-J17)
 EXTRA = [('C100114', 7, '2.54 mm jumper cap', 'one per bring-up header J11-J17')]
 # schematic LCSC number -> JLCPCB Basic part with the same spec. The schematic carries parts that LCSC

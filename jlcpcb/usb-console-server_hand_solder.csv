@@ -7,4 +7,6 @@ C49257,10,PI_CONSOLE,PinHeader_1x03_P2.54mm_Vertical,"J6,J7,J11,J12,J13,J14,J15,
 C492417,1,LINK,PinHeader_1x09_P2.54mm_Horizontal,J8
 C2897391,1,LINK,PinSocket_1x09_P2.54mm_Horizontal,J9
 C8465,1,24V IN,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",J10
+C124378,2,I2C,PinHeader_1x04_P2.54mm_Vertical,"J20,J21"
+C158012,1,FAN 24V,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,J23
 C100114,7,2.54 mm jumper cap,-,one per bring-up header J11-J17

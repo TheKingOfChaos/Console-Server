@@ -723,7 +723,7 @@ def main():
     outline(bd)
     for layer in (pcbnew.In1_Cu,):
         gnd_plane(bd, layer)
-    silk(bd, 'USB CONSOLE SERVER  rev B  -  16 x RS-232 (Cisco console, rolled)', W / 2, 62, 1.5, pcbnew.B_SilkS)
+    silk(bd, 'USB CONSOLE SERVER  rev C  -  16 x RS-232 (Cisco console, rolled)', W / 2, 62, 1.5, pcbnew.B_SilkS)
     silk(bd, 'BOARD ID: [ ] 1  [ ] 2  [ ] 3   (ID straps on MCU sheet; I2C 0x30/0x31/0x32)', W / 2, 66, 1.2, pcbnew.B_SilkS)
     silk(bd, 'BRING-UP HEADERS: 1 = supply  2 = section  3 = GND.  Jumper 1-2 = on', W / 2, 70, 1.2, pcbnew.B_SilkS)
     out = os.path.join(PROJ, NAME + '.kicad_pcb')

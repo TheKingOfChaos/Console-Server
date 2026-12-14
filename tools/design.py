@@ -627,6 +627,25 @@ for i, (ref, n, big) in enumerate((('TP37', 'Q1_GATE', True), ('TP38', 'LM_VCAP'
                                     ('TP40', 'GND', True))):
     pi.add('Connector:TestPoint', (85 + i * 12.7, 228), ref, n, {'1': n}, fp=TP_BIG if big else TP_SMALL, in_bom=False)
 
+# Rev C: I2C expansion on the Pi's bus (PI_SDA/PI_SCL, the same bus the MCUs answer on at 0x30-0x32).
+# Powered from the board's +3.3V so the headers work on every board in the chain, not only the Pi board.
+mc.text('I2C EXPANSION (Rev C): J20 next to the RJ45 block (front, e.g. a 4-pin OLED), J21 + J22 Qwiic at the top edge.\n'
+        'J20/J21 = GND - 3V3 - SCL - SDA (the usual 4-pin OLED order). J22 = Qwiic/STEMMA QT: GND - 3V3 - SDA - SCL.\n'
+        'No pull-ups here: the Pi (1.8k) and R17/R18 already pull the bus up; modules often add their own.\n'
+        'Keep clear of 0x30-0x32 (the housekeeping MCUs). An SSD1306/SH1106 OLED is at 0x3C/0x3D.', (300, 120), 1.27)
+for i, ref in enumerate(('J20', 'J21')):
+    mc.add('Connector_Generic:Conn_01x04', (320 + i * 30, 150), ref, 'I2C', {'1': 'GND', '2': '+3.3V', '3': 'PI_SCL',
+           '4': 'PI_SDA'}, fp='Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', fields=flds('J:1x04_hdr_v'),
+           rot=180)
+mc.add('Connector_Generic_MountingPin:Conn_01x04_MountingPin', (390, 150), 'J22', 'QWIIC',
+       {'1': 'GND', '2': '+3.3V', '3': 'PI_SDA', '4': 'PI_SCL', 'MP': 'GND'},
+       fp='Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal', fields=flds('J:SH4_qwiic'), rot=180)
+
+# Rev C: 24 V fan header from the protected, measured +24V (after F2, the reverse block and R68).
+pw.text('FAN (Rev C): J23 = GND - +24V, always on, for a 24 V fan up to ~0.3 A.\nFed from +24V after R68, so U35 counts the fan in the input current.', (300, 230), 1.27)
+pw.add('Connector_Generic:Conn_01x02', (320, 255), 'J23', 'FAN 24V', {'1': 'GND', '2': '+24V'},
+       fp='Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', fields=flds('J:XH2'), rot=180)
+
 # =====================================================================
 # Root sheet
 # =====================================================================

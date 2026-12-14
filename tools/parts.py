@@ -25,6 +25,8 @@ LCSC = {
     'U:INA237': 'C2864837',
     # --- Rev C: ideal-diode FET in SOIC-8 (JLCPCB stock 6983 on 2026-12-13; 30 V, 7.5 mOhm at 10 V, Vth 1.4 V)
     'Q:AO4430': 'C5224297',
+    # --- Rev C: I2C expansion headers, Qwiic socket, 24 V fan header (JLCPCB stock checked 2026-12-14)
+    'J:1x04_hdr_v': 'C124378', 'J:SH4_qwiic': 'C160404', 'J:XH2': 'C158012',
     # --- passives (basic unless noted)
     'C:100nF': 'C14663', 'C:100nF50': 'C14663', 'C:1uF': 'C29936', 'C:1uF50': 'C91185', 'C:10uF': 'C15850',
     'C:4.7uF': 'C1779', 'C:22uF': 'C77091', 'C:2.2uF100': 'C153036', 'C:33pF': 'C1663', 'C:15pF': 'C1644',
@@ -44,6 +46,7 @@ SPEC = {
     'C:100uF63': '63V electrolytic 10x10.5', 'C:470uF10': '10V electrolytic 6.3x7.7',
     'C:220uF10': '10V electrolytic 6.3x5.4', 'R:12k': '1%', 'R:0': 'jumper',
     'R:5m2512': '5 mOhm 1% 3W 2512 shunt', 'R:10m1206': '10 mOhm 1% 1W 1206 shunt',
+    'J:SH4_qwiic': 'JST SH 1.0 mm, Qwiic / STEMMA QT', 'J:XH2': 'JST XH 2.5 mm, polarised',
 }
 
 

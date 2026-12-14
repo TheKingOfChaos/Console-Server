@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Housekeeping MCU and inter-board link")
-		(date "2026-10-10")
-		(rev "A")
+		(date "2026-12-14")
+		(rev "C")
 		(company "USB Console Server")
 		(comment 1 "48-port RS-232 console server, 16 ports per board")
 		(comment 2 "Generated from the design record by tools/design.py")
@@ -313,6 +313,222 @@
 						)
 					)
 					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x04"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x04"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x04_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -674,6 +890,261 @@
 						)
 					)
 					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic_MountingPin:Conn_01x04_MountingPin"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x04_MountingPin"
+				(at 1.27 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connectable mounting pin connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??-1MP*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x04_MountingPin_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.016 -7.112) (xy 1.016 -7.112)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(text "Mounting"
+					(at 0 -6.731 0)
+					(effects
+						(font
+							(size 0.381 0.381)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -10.16 90)
+					(length 3.048)
+					(name "MountPin"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "MP"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2575,6 +3046,17 @@
 		)
 		(uuid "27c8a6f9-a368-535b-8154-e22a9f178310")
 	)
+	(text "I2C EXPANSION (Rev C): J20 next to the RJ45 block (front, e.g. a 4-pin OLED), J21 + J22 Qwiic at the top edge.\nJ20/J21 = GND - 3V3 - SCL - SDA (the usual 4-pin OLED order). J22 = Qwiic/STEMMA QT: GND - 3V3 - SDA - SCL.\nNo pull-ups here: the Pi (1.8k) and R17/R18 already pull the bus up; modules often add their own.\nKeep clear of 0x30-0x32 (the housekeeping MCUs). An SSD1306/SH1106 OLED is at 0x3C/0x3D."
+		(exclude_from_sim no)
+		(at 300 120 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "34233088-703f-5d5c-aa29-9df63dfd68f7")
+	)
 	(text "INTER-BOARD SIGNAL LINK, 9-way (power is a separate 4-way: different pin counts cannot be swapped).\nJ8 header (right edge) mates J9 socket (left edge) of the next board directly - no cable.\nThe invariant is physical position, not pin number. SPARE1/SPARE2 sit on USART0 (PB2/PB3) for an\nRS-485 migration if the single-ended link misbehaves. ~100 pF vs Pi 1.8k = ~150 ns rise (1 us limit)."
 		(exclude_from_sim no)
 		(at 170 190 0)
@@ -2773,6 +3255,16 @@
 	)
 	(wire
 		(pts
+			(xy 325.12 149.86) (xy 327.66 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23b76516-ae29-5ef6-a267-9903ebb113ae")
+	)
+	(wire
+		(pts
 			(xy 90.17 152.4) (xy 90.17 157.48)
 		)
 		(stroke
@@ -2780,6 +3272,26 @@
 			(type default)
 		)
 		(uuid "25606d2e-d4ff-5591-9b0a-73631f1828b4")
+	)
+	(wire
+		(pts
+			(xy 325.12 144.78) (xy 327.66 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "278eaedb-2843-56cc-845b-b85252402b7d")
+	)
+	(wire
+		(pts
+			(xy 394.97 152.4) (xy 397.51 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "27e2f67e-f96d-59fb-a76f-36b72b29306d")
 	)
 	(wire
 		(pts
@@ -2853,6 +3365,16 @@
 	)
 	(wire
 		(pts
+			(xy 394.97 144.78) (xy 397.51 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "414bba82-91ab-5420-aff4-e074fa371699")
+	)
+	(wire
+		(pts
 			(xy 231.14 143.51) (xy 231.14 146.05)
 		)
 		(stroke
@@ -2880,6 +3402,16 @@
 			(type default)
 		)
 		(uuid "495de644-5c4a-5d60-8800-eca0106dd33f")
+	)
+	(wire
+		(pts
+			(xy 394.97 149.86) (xy 397.51 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b7c49b9-b0cd-530c-a5c9-38d1a5424c45")
 	)
 	(wire
 		(pts
@@ -3063,6 +3595,16 @@
 	)
 	(wire
 		(pts
+			(xy 389.89 139.7) (xy 389.89 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70bbcabd-9afb-5582-bd65-3155b75370a5")
+	)
+	(wire
+		(pts
 			(xy 40.64 181.61) (xy 40.64 179.07)
 		)
 		(stroke
@@ -3100,6 +3642,26 @@
 			(type default)
 		)
 		(uuid "7409fd8a-fcbb-5ef2-ae9d-d030389a9a6f")
+	)
+	(wire
+		(pts
+			(xy 325.12 152.4) (xy 327.66 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7424e680-8f34-547b-9a5c-c6597ec0171d")
+	)
+	(wire
+		(pts
+			(xy 355.6 152.4) (xy 358.14 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "747f3d95-1b1f-54f4-abd4-79ba84dc0f14")
 	)
 	(wire
 		(pts
@@ -3193,6 +3755,16 @@
 	)
 	(wire
 		(pts
+			(xy 325.12 147.32) (xy 327.66 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8dfd5b31-94fe-59d7-b9f1-d475ba5b6b6a")
+	)
+	(wire
+		(pts
 			(xy 287.02 146.05) (xy 287.02 143.51)
 		)
 		(stroke
@@ -3220,6 +3792,16 @@
 			(type default)
 		)
 		(uuid "9311e000-be3f-5dbb-811b-42dea4df5030")
+	)
+	(wire
+		(pts
+			(xy 394.97 147.32) (xy 397.51 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "935f1d78-f0ea-5eec-8c5b-cc94a359e4db")
 	)
 	(wire
 		(pts
@@ -3253,6 +3835,16 @@
 	)
 	(wire
 		(pts
+			(xy 355.6 149.86) (xy 358.14 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a07bae3b-c7fc-5ea1-925b-70f9a4153e52")
+	)
+	(wire
+		(pts
 			(xy 180.34 135.89) (xy 180.34 133.35)
 		)
 		(stroke
@@ -3280,6 +3872,16 @@
 			(type default)
 		)
 		(uuid "a98ade7c-a7a2-5dc0-8762-b16ea7d42105")
+	)
+	(wire
+		(pts
+			(xy 355.6 147.32) (xy 358.14 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0391245-188d-5734-a645-47cbceed29c0")
 	)
 	(wire
 		(pts
@@ -3510,6 +4112,16 @@
 			(type default)
 		)
 		(uuid "fbfba120-65dc-5f1a-bba2-ac5e5daa1a1b")
+	)
+	(wire
+		(pts
+			(xy 355.6 144.78) (xy 358.14 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcb8fabb-e498-571b-b41b-0f600c858646")
 	)
 	(label "MCU_PA7"
 		(at 110.49 129.54 0)
@@ -4021,6 +4633,75 @@
 			)
 		)
 	)
+	(global_label "PI_SCL"
+		(shape bidirectional)
+		(at 358.14 147.32 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3a728091-bea5-56b1-a862-1203c2e6607d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 358.14 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PI_SCL"
+		(shape bidirectional)
+		(at 397.51 144.78 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "46ca227c-0cbc-5f99-8dd6-9a2c290984c4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 397.51 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PI_SDA"
+		(shape bidirectional)
+		(at 358.14 144.78 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4a1ac137-37db-5e50-8380-1c00e471493f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 358.14 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "ALERT"
 		(shape bidirectional)
 		(at 110.49 116.84 0)
@@ -4113,6 +4794,29 @@
 			)
 		)
 	)
+	(global_label "PI_SCL"
+		(shape bidirectional)
+		(at 327.66 147.32 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6ea0ced5-2f57-5577-94bc-a2ed0e066ea5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 327.66 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "RESET_REQ"
 		(shape bidirectional)
 		(at 237.49 247.65 0)
@@ -4126,6 +4830,29 @@
 		(uuid "795323f5-25ee-5212-aa74-183db3cdb611")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 237.49 247.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PI_SDA"
+		(shape bidirectional)
+		(at 327.66 144.78 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7aedbce7-f1f1-55ef-9643-9c950f213cca")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 327.66 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4356,6 +5083,29 @@
 		(uuid "cbe0a44e-bced-523b-9c16-887051ee3e7f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 69.85 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "PI_SDA"
+		(shape bidirectional)
+		(at 397.51 147.32 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d964f779-c71c-5a25-8642-b5cd77c6ee80")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 397.51 147.32 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4686,7 +5436,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0bdb74c5-d21b-5aa2-a881-277fcffbd1c2")
-		(property "Reference" "#PWR0208"
+		(property "Reference" "#PWR0210"
 			(at 313.69 260.35 90)
 			(hide yes)
 			(show_name no)
@@ -4746,7 +5496,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0208")
+					(reference "#PWR0210")
 					(unit 1)
 				)
 			)
@@ -4864,7 +5614,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "109cd222-d437-5bea-bf7d-25bde25a5c24")
-		(property "Reference" "#PWR0188"
+		(property "Reference" "#PWR0190"
 			(at 53.34 74.93 90)
 			(hide yes)
 			(show_name no)
@@ -4924,7 +5674,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0188")
+					(reference "#PWR0190")
 					(unit 1)
 				)
 			)
@@ -5042,7 +5792,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1d0f17b8-36e0-560f-83ef-750630804b07")
-		(property "Reference" "#PWR0206"
+		(property "Reference" "#PWR0208"
 			(at 243.84 252.73 90)
 			(hide yes)
 			(show_name no)
@@ -5102,7 +5852,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0206")
+					(reference "#PWR0208")
 					(unit 1)
 				)
 			)
@@ -5230,7 +5980,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2072c529-b0ea-58a3-a92b-f99d93b87118")
-		(property "Reference" "#PWR0207"
+		(property "Reference" "#PWR0209"
 			(at 243.84 245.11 90)
 			(hide yes)
 			(show_name no)
@@ -5290,7 +6040,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0207")
+					(reference "#PWR0209")
 					(unit 1)
 				)
 			)
@@ -5307,7 +6057,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2525a1bd-9806-5a4f-b261-ccf5dd3fdcdf")
-		(property "Reference" "#PWR0196"
+		(property "Reference" "#PWR0198"
 			(at 180.34 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -5367,7 +6117,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0196")
+					(reference "#PWR0198")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 327.66 149.86 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "26da1260-e394-5531-a75d-f0a042266b80")
+		(property "Reference" "#PWR0214"
+			(at 323.85 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 334.41 149.86 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 327.66 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 327.66 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 327.66 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "85cf39fb-0700-5dd2-8988-85f411b2e355")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0214")
 					(unit 1)
 				)
 			)
@@ -5384,7 +6211,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "27419807-b33e-51ba-92d7-01f3de197d4a")
-		(property "Reference" "#PWR0191"
+		(property "Reference" "#PWR0193"
 			(at 185.42 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -5444,7 +6271,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0191")
+					(reference "#PWR0193")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 389.89 137.16 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "29263d81-42e5-53c7-a55b-bd370f9aa6cc")
+		(property "Reference" "#PWR0219"
+			(at 389.89 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 389.89 133.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 389.89 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 389.89 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 389.89 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "29af21e0-e3bd-5ac0-9d6f-db5ad299aec6")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0219")
 					(unit 1)
 				)
 			)
@@ -5461,7 +6365,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2ac35e23-ae7f-58ab-83de-1e1db9ae0fb9")
-		(property "Reference" "#PWR0194"
+		(property "Reference" "#PWR0196"
 			(at 226.06 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -5521,7 +6425,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0194")
+					(reference "#PWR0196")
 					(unit 1)
 				)
 			)
@@ -5538,7 +6442,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2c4c8d7a-8521-51dc-a1d1-abc56b2cd0d0")
-		(property "Reference" "#PWR0197"
+		(property "Reference" "#PWR0199"
 			(at 190.5 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -5598,7 +6502,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0197")
+					(reference "#PWR0199")
 					(unit 1)
 				)
 			)
@@ -5716,7 +6620,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3da4f69b-3932-5ce0-899b-a4667a9fb288")
-		(property "Reference" "#PWR0195"
+		(property "Reference" "#PWR0197"
 			(at 236.22 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -5776,7 +6680,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0195")
+					(reference "#PWR0197")
 					(unit 1)
 				)
 			)
@@ -5904,7 +6808,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4491aa42-7af3-5a4d-902e-c30fc66321b4")
-		(property "Reference" "#PWR0190"
+		(property "Reference" "#PWR0192"
 			(at 175.26 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -5964,7 +6868,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0190")
+					(reference "#PWR0192")
 					(unit 1)
 				)
 			)
@@ -5981,7 +6885,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4dbff2f0-d89c-5a78-ae25-8cefeb02c0b1")
-		(property "Reference" "#PWR0193"
+		(property "Reference" "#PWR0195"
 			(at 205.74 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -6041,7 +6945,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0193")
+					(reference "#PWR0195")
 					(unit 1)
 				)
 			)
@@ -6252,7 +7156,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "51a72e01-49b9-5c44-80b1-364e6e6a88b1")
-		(property "Reference" "#PWR0199"
+		(property "Reference" "#PWR0201"
 			(at 210.82 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -6312,7 +7216,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0199")
+					(reference "#PWR0201")
 					(unit 1)
 				)
 			)
@@ -6430,7 +7334,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "52d96d92-22c0-5f76-a434-a414ffbec0c1")
-		(property "Reference" "#PWR0205"
+		(property "Reference" "#PWR0207"
 			(at 243.84 260.35 90)
 			(hide yes)
 			(show_name no)
@@ -6490,7 +7394,103 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0205")
+					(reference "#PWR0207")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 350.52 149.86 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5856eb6f-15a4-5c36-bc0f-9bed2cfe7539")
+		(property "Reference" "J21"
+			(at 353.06 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "I2C"
+			(at 353.06 157.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 350.52 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.52 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 350.52 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C124378"
+			(at 350.52 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f847240-e7bc-58d1-8fd3-415114ea5c91")
+		)
+		(pin "2"
+			(uuid "c7cc3cc0-5c5d-534a-ac1d-1f1082fc4b15")
+		)
+		(pin "3"
+			(uuid "865f84e6-fa83-5e3b-9c4e-9f741a9e76e6")
+		)
+		(pin "4"
+			(uuid "47d1f87b-a777-54a8-88b2-28a2302e233b")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "J21")
 					(unit 1)
 				)
 			)
@@ -6583,7 +7583,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "61939e13-a447-5f6a-9012-d4d6cecfa983")
-		(property "Reference" "#PWR0185"
+		(property "Reference" "#PWR0187"
 			(at 30.48 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -6643,7 +7643,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0185")
+					(reference "#PWR0187")
 					(unit 1)
 				)
 			)
@@ -6660,7 +7660,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6586890a-e215-5f89-809f-0810e56878b4")
-		(property "Reference" "#PWR0200"
+		(property "Reference" "#PWR0202"
 			(at 231.14 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -6720,7 +7720,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0200")
+					(reference "#PWR0202")
 					(unit 1)
 				)
 			)
@@ -6939,7 +7939,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "688e2b19-56a7-5def-86c6-eb4a035e0e49")
-		(property "Reference" "#PWR0202"
+		(property "Reference" "#PWR0204"
 			(at 251.46 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -6999,7 +7999,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0202")
+					(reference "#PWR0204")
 					(unit 1)
 				)
 			)
@@ -7117,7 +8117,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "71422fed-162a-5302-9934-93df79b9d4e1")
-		(property "Reference" "#PWR0186"
+		(property "Reference" "#PWR0188"
 			(at 40.64 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -7177,7 +8177,84 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0186")
+					(reference "#PWR0188")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 397.51 152.4 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7aaad4a1-2183-5cc6-abb6-f28596067e44")
+		(property "Reference" "#PWR0217"
+			(at 403.86 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 402.76 152.4 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 397.51 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 397.51 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 397.51 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ef0c3c13-b4c1-5457-9ee1-fbfad7c06589")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0217")
 					(unit 1)
 				)
 			)
@@ -7396,7 +8473,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "81bccb85-fb62-5e98-8b5b-5919087038b0")
-		(property "Reference" "#PWR0201"
+		(property "Reference" "#PWR0203"
 			(at 241.3 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -7456,7 +8533,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0201")
+					(reference "#PWR0203")
 					(unit 1)
 				)
 			)
@@ -7650,7 +8727,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8ceca059-1e54-551a-b9af-da3434ec8d5e")
-		(property "Reference" "#PWR0182"
+		(property "Reference" "#PWR0184"
 			(at 90.17 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -7710,7 +8787,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0182")
+					(reference "#PWR0184")
 					(unit 1)
 				)
 			)
@@ -7727,7 +8804,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8d76aa9e-cb6c-53c9-908f-f0d04bd32926")
-		(property "Reference" "#PWR0187"
+		(property "Reference" "#PWR0189"
 			(at 40.64 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -7787,7 +8864,117 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0187")
+					(reference "#PWR0189")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic_MountingPin:Conn_01x04_MountingPin")
+		(at 389.89 149.86 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9963535a-acb3-504c-aa21-a95dfde9e8f5")
+		(property "Reference" "J22"
+			(at 392.43 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "QWIIC"
+			(at 392.43 157.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+			(at 389.89 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 389.89 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connectable mounting pin connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 389.89 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C160404"
+			(at 389.89 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "JST SH 1.0 mm, Qwiic / STEMMA QT"
+			(at 389.89 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "92830ee4-88f8-5022-a7ec-2f6404185ac5")
+		)
+		(pin "2"
+			(uuid "d0683309-c3c4-5ffe-808f-80e355d58352")
+		)
+		(pin "3"
+			(uuid "379ed568-7db7-538c-9d7f-98a72d39fee4")
+		)
+		(pin "4"
+			(uuid "bd2c56bb-4de6-5d31-ba87-9c70c2108fd6")
+		)
+		(pin "MP"
+			(uuid "fa531505-3b06-54f8-9666-2b17ce3d2b82")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "J22")
 					(unit 1)
 				)
 			)
@@ -8102,7 +9289,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a6632448-0345-57cd-bc89-af31c194fe83")
-		(property "Reference" "#PWR0203"
+		(property "Reference" "#PWR0205"
 			(at 287.02 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -8162,7 +9349,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0203")
+					(reference "#PWR0205")
 					(unit 1)
 				)
 			)
@@ -8179,7 +9366,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b0dc4567-1f0e-537b-a3d6-44412a06f3fd")
-		(property "Reference" "#PWR0198"
+		(property "Reference" "#PWR0200"
 			(at 200.66 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -8239,7 +9426,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0198")
+					(reference "#PWR0200")
 					(unit 1)
 				)
 			)
@@ -8316,6 +9503,83 @@
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
 					(reference "TP21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 397.51 149.86 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bdc40392-5adc-5a43-a28c-7a77be62b1e3")
+		(property "Reference" "#PWR0218"
+			(at 393.7 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 404.26 149.86 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 397.51 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 397.51 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 397.51 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4abe5633-9e0d-5d4d-bbfa-d0702e2cfddb")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0218")
 					(unit 1)
 				)
 			)
@@ -8425,7 +9689,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c5519a9e-1490-50af-9329-1267a7695b46")
-		(property "Reference" "#PWR0189"
+		(property "Reference" "#PWR0191"
 			(at 43.18 72.39 90)
 			(hide yes)
 			(show_name no)
@@ -8485,7 +9749,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0189")
+					(reference "#PWR0191")
 					(unit 1)
 				)
 			)
@@ -8604,6 +9868,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+3.3V")
+		(at 358.14 149.86 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c9ba9581-0c25-53bc-9827-c833b602b42a")
+		(property "Reference" "#PWR0216"
+			(at 354.33 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 364.89 149.86 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 358.14 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 358.14 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 358.14 149.86 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a41b8403-e3ef-56a2-a6e3-67fe004c6bbf")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0216")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 195.58 60.96 0)
 		(unit 1)
@@ -8614,7 +9955,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cf13aa6e-aa8a-572f-9940-00ea8ff20284")
-		(property "Reference" "#PWR0192"
+		(property "Reference" "#PWR0194"
 			(at 195.58 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -8674,7 +10015,103 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0192")
+					(reference "#PWR0194")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x04")
+		(at 320.04 149.86 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d29cc89b-a7fb-5118-80e9-04b43bb1fd87")
+		(property "Reference" "J20"
+			(at 322.58 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "I2C"
+			(at 322.58 157.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+			(at 320.04 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 320.04 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 320.04 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C124378"
+			(at 320.04 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "103e45b2-a56c-58bd-b4b6-76ce5d849f0d")
+		)
+		(pin "2"
+			(uuid "6b0083db-31e7-5265-8f29-274b10cd39be")
+		)
+		(pin "3"
+			(uuid "b7f4b0e2-1c32-5693-a2a8-70f42a83ec48")
+		)
+		(pin "4"
+			(uuid "01c77108-dedc-5c60-8658-ed6461ae0796")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "J20")
 					(unit 1)
 				)
 			)
@@ -8883,6 +10320,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 358.14 152.4 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d6885929-c89c-5d8a-a2c5-03844c6d5747")
+		(property "Reference" "#PWR0215"
+			(at 364.49 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 363.39 152.4 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 358.14 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 358.14 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 358.14 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3326eb6c-458e-5512-bcf9-4c63bc15f65b")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0215")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 236.22 54.61 0)
 		(unit 1)
@@ -8994,7 +10508,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "daac850c-3f2a-543e-b111-f6a0d1780674")
-		(property "Reference" "#PWR0184"
+		(property "Reference" "#PWR0186"
 			(at 30.48 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -9054,7 +10568,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0184")
+					(reference "#PWR0186")
 					(unit 1)
 				)
 			)
@@ -9071,7 +10585,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dfb078a7-9350-5e0b-96fa-04de3968cf31")
-		(property "Reference" "#PWR0204"
+		(property "Reference" "#PWR0206"
 			(at 53.34 228.6 90)
 			(hide yes)
 			(show_name no)
@@ -9131,7 +10645,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0204")
+					(reference "#PWR0206")
 					(unit 1)
 				)
 			)
@@ -9148,7 +10662,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e8629700-7471-5422-b206-9b0b84d7c8c5")
-		(property "Reference" "#PWR0210"
+		(property "Reference" "#PWR0212"
 			(at 313.69 245.11 90)
 			(hide yes)
 			(show_name no)
@@ -9208,7 +10722,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0210")
+					(reference "#PWR0212")
 					(unit 1)
 				)
 			)
@@ -9225,7 +10739,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e95dae2f-30c6-5174-8cb3-f71360d8e985")
-		(property "Reference" "#PWR0209"
+		(property "Reference" "#PWR0211"
 			(at 313.69 252.73 90)
 			(hide yes)
 			(show_name no)
@@ -9285,7 +10799,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0209")
+					(reference "#PWR0211")
 					(unit 1)
 				)
 			)
@@ -9481,6 +10995,83 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 327.66 152.4 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f665a6af-7044-5614-a2c4-906d829f3e0c")
+		(property "Reference" "#PWR0213"
+			(at 334.01 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 332.91 152.4 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 327.66 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 327.66 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 327.66 152.4 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "36312c03-f5d0-5932-a832-11ace7d8828c")
+		)
+		(instances
+			(project "usb-console-server"
+				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
+					(reference "#PWR0213")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 90.17 157.48 0)
 		(unit 1)
 		(body_style 1)
@@ -9490,7 +11081,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fbdbaee9-5d8b-559c-8d1d-59de0993d850")
-		(property "Reference" "#PWR0183"
+		(property "Reference" "#PWR0185"
 			(at 90.17 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -9550,7 +11141,7 @@
 		(instances
 			(project "usb-console-server"
 				(path "/8d9f1518-1774-5eec-b4af-2ec6180e5f61/0c9097a7-f937-5261-88d8-91dc8d9ff3fa"
-					(reference "#PWR0183")
+					(reference "#PWR0185")
 					(unit 1)
 				)
 			)
