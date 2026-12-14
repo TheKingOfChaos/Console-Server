@@ -93,6 +93,8 @@ The owner wants:
   sequence (such as `Ctrl-E c |`, which would run a local shell) is sent to the device as plain
   text for Operators and dropped for Viewers, as is everything else a Viewer types. Everyone can
   also leave with the SSH client's own `~.`.
+- An SSH break request (OpenSSH `~B`) sends the same serial break as `Ctrl-E c l 1`, for
+  Operators and Admins only (role re-read as for typing); Viewers' breaks are ignored.
 - Window size changes are passed to the pty.
 - Typing re-reads the user at most once a second and filters with the lower of the current role
   and the role at login, so a demoted Operator can no longer type even before the session ends;

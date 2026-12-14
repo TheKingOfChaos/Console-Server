@@ -297,6 +297,12 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
             process.stdout.write(data)
             await process.stdout.drain()
 
+    async def write_command(seq: bytes) -> None:
+        try:
+            await bridge.write(seq, atomic=True)
+        except terminal.BridgeStuck:
+            raise _Ended("pty_stuck", 1) from None
+
     async def pump_in():
         while True:
             try:
@@ -304,18 +310,21 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
             except asyncssh.TerminalSizeChanged as e:
                 _resize(bridge, e.width, e.height)
                 continue
-            except (asyncssh.BreakReceived, asyncssh.SignalReceived):
+            except asyncssh.BreakReceived:
+                # An SSH break request (OpenSSH: ~B) is a serial break, like Ctrl-E c l 1:
+                # Operators and Admins only.
+                if input_role() >= Role.OPERATOR:
+                    await write_command(terminal.TOOLBAR["break"])
+                continue
+            except asyncssh.SignalReceived:
                 continue
             if not data:
                 raise _Ended("client_closed", 0)
             for chunk, atomic in ssh_input(data, input_role(), translator):
-                if not atomic:
+                if atomic:
+                    await write_command(chunk)
+                else:
                     await bridge.write(chunk)
-                    continue
-                try:
-                    await bridge.write(chunk, atomic=True)
-                except terminal.BridgeStuck:
-                    raise _Ended("pty_stuck", 1) from None
 
     async def watch():
         while True:

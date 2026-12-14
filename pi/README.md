@@ -91,7 +91,7 @@ Log in with a web interface user and its password; LDAP users log in with their 
 | Operator, Admin | type into the port |
 
 Operators and Admins get three conserver commands: `Ctrl-E c .` disconnects, `Ctrl-E c f` takes
-write access, `Ctrl-E c l 1` sends a break. Any other `Ctrl-E c ...` command is sent to the device
+write access, `Ctrl-E c l 1` sends a break (so does the SSH client's `~B`). Any other `Ctrl-E c ...` command is sent to the device
 as plain text. Viewers get only `Ctrl-E c .`; everything else they type is dropped. Anyone can
 also end the session with `~.` at the start of a line (the SSH client's own escape). A role
 lowered in the web interface applies to typing within a second; the session itself ends at the

@@ -341,6 +341,47 @@ def test_viewer_can_disconnect_split_across_reads(app):
     run(go())
 
 
+def test_operator_ssh_break_sends_serial_break(app):
+    """OpenSSH's ~B (an SSH break request) sends a serial break, like Ctrl-E c l 1."""
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            proc.send_break(500)
+            assert await until(lambda: bridge.writes == [T["break"]])
+            assert bridge.atomic == [True]
+            proc.stdin.write(b"x")  # the session goes on afterwards
+            assert await until(lambda: bridge.writes == [T["break"], b"x"])
+    run(go())
+
+
+def test_viewer_ssh_break_ignored(app):
+    app.state.users.create("alice", PW, Role.VIEWER)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            proc.send_break(500)
+            proc.stdin.write(b"\x05c.")  # something that does reach the bridge, after the break
+            assert await until(lambda: bridge.writes == [T["disconnect"]])
+    run(go())
+
+
+def test_ssh_break_on_stuck_pty_ends_session(app):
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            bridge.stuck = True
+            proc.send_break(500)
+            await asyncio.wait_for(proc.wait_closed(), 5)
+            assert proc.exit_status == 1
+            assert bridge.writes == []
+    run(go())
+
+
 class Clock:
     def __init__(self):
         self.t = 1000.0
