@@ -43,6 +43,11 @@ log = logging.getLogger(__name__)
 logging.getLogger("asyncssh").setLevel(logging.WARNING)
 
 
+def read_host_key(path):
+    """The server's private host key (asyncssh raises on a missing or unreadable file)."""
+    return asyncssh.read_private_key(str(path))
+
+
 def ssh_input(data: bytes, role: Role, translator: "EscapeTranslator") -> list:
     """Typed bytes -> [(bytes, atomic)] for the console client.
 

@@ -85,12 +85,11 @@ def start_ssh(app, settings):
     """The per-port SSH ListenerSet, or None (one log line) if it cannot be set up.
     SSH problems must never stop the web servers."""
     try:
-        import asyncssh
-        from .sshserver import ListenerSet, SshContext
-        host_key = asyncssh.read_private_key(str(settings.ssh_host_key))
-        return ListenerSet(SshContext(app), host_key)
+        # asyncssh only through sshserver: its import silences cryptography's warnings.
+        from .sshserver import ListenerSet, SshContext, read_host_key
+        return ListenerSet(SshContext(app), read_host_key(settings.ssh_host_key))
     except Exception as e:
-        log.info("ssh disabled: %s", e)
+        log.warning("ssh disabled: %s", e)
         return None
 
 
