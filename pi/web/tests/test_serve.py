@@ -67,3 +67,55 @@ def test_configs(settings):
     assert https.proxy_headers is False and http.proxy_headers is False
     assert http.app is serve.redirect_app
     assert https.server_header is False
+
+
+def test_start_ssh_without_key_returns_none(settings, caplog):
+    with caplog.at_level("INFO"):
+        assert serve.start_ssh(object(), settings) is None
+    lines = [r.getMessage() for r in caplog.records if "ssh disabled" in r.getMessage()]
+    assert len(lines) == 1 and lines[0].startswith("ssh disabled: ")
+
+
+def test_start_ssh_with_key(settings):
+    import asyncssh
+    from console_web import sshserver
+    key = asyncssh.generate_private_key("ssh-ed25519")
+    settings.ssh_host_key.write_bytes(key.export_private_key())
+    listeners = serve.start_ssh(object(), settings)
+    assert isinstance(listeners, sshserver.ListenerSet)
+    assert listeners.ctx.app is not None
+
+
+def test_run_survives_ssh_failure_and_closes_listeners(settings, monkeypatch):
+    closed = []
+
+    class Fake:
+        async def run(self):
+            await asyncio.sleep(3600)
+
+        async def close(self):
+            closed.append(True)
+
+    class S:
+        started = True
+        should_exit = False
+
+        def __init__(self, c):
+            pass
+
+        async def serve(self):
+            while not self.should_exit:
+                await asyncio.sleep(0.01)
+
+    monkeypatch.setattr(serve, "_Server", S)
+    monkeypatch.setattr(serve, "start_ssh", lambda app, st: Fake())
+
+    async def go():
+        loop = asyncio.get_running_loop()
+        loop.call_later(0.1, lambda: __import__("os").kill(__import__("os").getpid(), __import__("signal").SIGTERM))
+        return await serve._run([object()], object(), settings)
+
+    if not hasattr(__import__("signal"), "SIGTERM") or __import__("os").name == "nt":
+        pytest.skip("needs POSIX signals")
+    assert asyncio.run(go()) == 0
+    assert closed == [True]
