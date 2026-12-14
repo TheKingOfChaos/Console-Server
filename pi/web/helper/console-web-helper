@@ -340,17 +340,27 @@ def verb_conserver_apply(p):
 
 
 _LEGACY_LOG = re.compile(r"(b[1-3]p(?:0[1-9]|1[0-6]))(\.log(?:\..*)?)")
+_LEGACY_CONSOLE = re.compile(r"^console b[1-3]p", re.M)
 
 
 def verb_conserver_migrate(p):
-    """Older installs: b1p05 names become serialN in ports.json, conserver.cf and the log files."""
+    """Older installs: b1p05 names become serialN in ports.json, conserver.cf and the log files.
+
+    Only while conserver.cf still has b1pNN consoles (setup.sh's upgrade case); otherwise it
+    refuses, so it cannot be used to restart conserver at will."""
     _payload_keys(p, set())
     settings = _settings()
-    current = portsmod.load_port_settings(settings, strict=True)
+    cf_path = settings.root / "etc/conserver/conserver.cf"
+    if not _LEGACY_CONSOLE.search(_read_nofollow(cf_path) or ""):
+        raise HelperError("conserver.cf has no b1pNN consoles: nothing to migrate")
+    try:
+        current = portsmod.load_port_settings(settings, strict=True)
+    except portsmod.PortSettingsError as e:
+        raise HelperError(f"{e} ({settings.ports_json})") from None
     default = {"label": "", "baud": portsmod.DEFAULT_BAUD}
     clean = {n: v for n, v in current.items() if v != default}
     write_atomic(settings.ports_json, json.dumps(clean, indent=2, sort_keys=True) + "\n", 0o644)
-    write_atomic(settings.root / "etc/conserver/conserver.cf", render.conserver_cf(current), 0o644)
+    write_atomic(cf_path, render.conserver_cf(current), 0o644)
     renamed = 0
     logdir = settings.conserver_log_dir
     if logdir.is_dir():

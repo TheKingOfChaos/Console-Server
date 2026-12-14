@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from unittest import mock
@@ -79,9 +80,20 @@ def test_conserver_apply_writes_and_reloads(helper, settings):
     assert run.call_args.args[0] == ["systemctl", "reload", "conserver-server"]
 
 
+LEGACY_CF = "console b1p05 { include rs232; device /dev/rs232/b1p05; }\n"
+
+
+def _conserver_cf(settings, text):
+    cf = settings.root / "etc/conserver/conserver.cf"
+    cf.parent.mkdir(parents=True, exist_ok=True)
+    cf.write_text(text, encoding="utf-8")
+    return cf
+
+
 def _legacy_ports(settings, data):
     settings.ports_json.parent.mkdir(parents=True, exist_ok=True)
     settings.ports_json.write_text(json.dumps(data), encoding="utf-8")
+    _conserver_cf(settings, LEGACY_CF)
 
 
 def test_conserver_migrate_rewrites_keys_and_cf(helper, settings):
@@ -114,7 +126,7 @@ def test_conserver_migrate_renames_logs(helper, settings):
     assert (d / "b1p02.log").read_text(encoding="utf-8") == "old"
 
 
-def test_conserver_migrate_is_idempotent(helper, settings):
+def test_conserver_migrate_second_run_refused(helper, settings):
     _legacy_ports(settings, {"b3p16": {"label": "x", "baud": 115200}})
     d = settings.conserver_log_dir
     d.mkdir(parents=True, exist_ok=True)
@@ -123,11 +135,104 @@ def test_conserver_migrate_is_idempotent(helper, settings):
         first = helper.verb_conserver_migrate({})
         snap = (settings.ports_json.read_text(encoding="utf-8"),
                 (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8"))
-        second = helper.verb_conserver_migrate({})
-    assert first["logs"] == 1 and second["logs"] == 0
+    with mock.patch("subprocess.run") as run, \
+            pytest.raises(helper.HelperError):  # already migrated: refused, no restart
+        helper.verb_conserver_migrate({})
+    run.assert_not_called()
+    assert first["logs"] == 1
     assert snap == (settings.ports_json.read_text(encoding="utf-8"),
                     (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8"))
     assert (d / "serial48.log").exists()
+
+
+@pytest.mark.parametrize("cf", [None, "", "# console b1p05 {\n",
+                                "console serial5 { include rs232; device /dev/rs232/b1p05; }\n"])
+def test_conserver_migrate_refused_without_legacy_consoles(helper, settings, monkeypatch,
+                                                           capsys, cf):
+    """Only setup.sh's upgrade case: the web process cannot use it to restart conserver."""
+    settings.ports_json.parent.mkdir(parents=True, exist_ok=True)
+    settings.ports_json.write_text('{"serial5": {"label": "x", "baud": 9600}}', encoding="utf-8")
+    if cf is not None:
+        _conserver_cf(settings, cf)
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "conserver-migrate", {}, monkeypatch) == 1
+    run.assert_not_called()
+    err = capsys.readouterr().err
+    assert len(err.strip().splitlines()) == 1 and "Traceback" not in err
+    assert "nothing to migrate" in err
+    assert settings.ports_json.read_text(encoding="utf-8") == \
+        '{"serial5": {"label": "x", "baud": 9600}}'
+    if cf is not None:
+        assert (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8") == cf
+
+
+@pytest.mark.parametrize("content", [b"{not json", b"[1, 2]", b"\xff\xfe"])
+def test_conserver_migrate_bad_ports_json_one_line_error(helper, settings, monkeypatch,
+                                                        capsys, content):
+    _legacy_ports(settings, {})
+    settings.ports_json.write_bytes(content)
+    with mock.patch("subprocess.run") as run:
+        assert run_main(helper, "conserver-migrate", {}, monkeypatch) == 1
+    run.assert_not_called()
+    err = capsys.readouterr().err
+    assert len(err.strip().splitlines()) == 1 and "Traceback" not in err
+    assert "port settings" in err
+    assert settings.ports_json.read_bytes() == content
+    assert (settings.root / "etc/conserver/conserver.cf").read_text(encoding="utf-8") == LEGACY_CF
+
+
+def _setup_sh():
+    return (Path(__file__).resolve().parents[2] / "setup.sh").read_text(encoding="utf-8")
+
+
+def _migrate_block(setup):
+    start = setup.index("# Older installs name consoles b1p05")
+    end = setup.index("\nfi\n", start) + len("\nfi\n")
+    return setup[start:end]
+
+
+def test_setup_migrates_before_restarting_console_web():
+    setup = _setup_sh()
+    block = _migrate_block(setup)
+    assert "conserver-migrate" in block and "exit 1" in block
+    assert "re-run setup" in block
+    assert setup.index(block) + len(block) < setup.index("systemctl restart console-web")
+    assert setup.count("systemctl restart console-web") == 1
+
+
+@pytest.mark.skipif(not shutil.which("sh"), reason="needs a POSIX sh")
+@pytest.mark.parametrize("helper_exit, legacy, expect_exit", [(1, True, 1), (0, True, 0),
+                                                              (1, False, 0)])
+def test_setup_migrate_block_stops_on_failure(tmp_path, helper_exit, legacy, expect_exit):
+    """The block from setup.sh, run under set -eu with a fake helper and conserver.cf."""
+    fake = tmp_path / "helper"
+    fake.write_text(f"#!/bin/sh\ncat >/dev/null\necho 'cannot read the saved port settings' >&2\n"
+                    f"echo '{{}}'\nexit {helper_exit}\n", encoding="utf-8", newline="\n")
+    cf = tmp_path / "conserver.cf"
+    cf.write_text(LEGACY_CF if legacy else "console serial5 { }\n", encoding="utf-8")
+    (tmp_path / "ports.json").write_text("{}", encoding="utf-8")
+    block = _migrate_block(_setup_sh())
+    block = block.replace("/usr/local/sbin/console-web-helper", f"sh {fake.as_posix()}")
+    block = block.replace("/etc/conserver/conserver.cf", cf.as_posix())
+    script = f"set -eu\nETC={tmp_path.as_posix()}\n{block}echo REACHED-RESTART\n"
+    r = subprocess.run(["sh", "-c", script], capture_output=True, text=True, timeout=30)
+    assert r.returncode == expect_exit, r.stdout + r.stderr
+    if expect_exit:
+        assert "REACHED-RESTART" not in r.stdout
+        assert "conserver-migrate failed" in r.stdout + r.stderr
+        assert "re-run setup" in r.stdout + r.stderr
+    else:
+        assert "REACHED-RESTART" in r.stdout
+
+
+def test_setup_regenerates_missing_host_public_key():
+    setup = _setup_sh()
+    regen = setup.index("ssh-keygen -y -f $ETC/ssh_host_ed25519_key > $ETC/ssh_host_ed25519_key.pub")
+    assert setup.index("ssh-keygen -q -t ed25519") < regen
+    assert regen < setup.index("chown root:root $ETC/ssh_host_ed25519_key.pub")
+    assert regen < setup.index("ssh-keygen -lf $ETC/ssh_host_ed25519_key.pub")
+    line = setup[setup.rindex("\n", 0, regen) + 1:setup.index("\n", regen)]
+    assert line.startswith("[ -e $ETC/ssh_host_ed25519_key.pub ] ||")
 
 
 def ldap_payload(**kw):
