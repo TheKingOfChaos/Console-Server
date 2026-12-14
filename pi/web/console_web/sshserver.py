@@ -37,6 +37,8 @@ KEEPALIVE = 30            # seconds between SSH keepalive requests ...
 KEEPALIVE_MAX = 3         # ... and how many may go unanswered before the client is dropped
 READ_SIZE = terminal.MAX_FRAME
 LOGIN_TIMEOUT = 30        # seconds to finish authentication
+# Same words as the browser terminal's status line when a toolbar command could not be sent.
+BUSY_NOTICE = b"\r\n[port busy: command not sent, try again]\r\n"
 
 log = logging.getLogger(__name__)
 # asyncssh logs every connection and username at INFO; keep that out of the journal.
@@ -299,9 +301,11 @@ async def _run(ctx, port, server, process, user, bridge) -> int:
 
     async def write_command(seq: bytes) -> None:
         try:
-            await bridge.write(seq, atomic=True)
+            sent = await bridge.write(seq, atomic=True)
         except terminal.BridgeStuck:
             raise _Ended("pty_stuck", 1) from None
+        if not sent:  # the pty is not draining: nothing went in, so say so (as the browser does)
+            process.stdout.write(BUSY_NOTICE)
 
     async def pump_in():
         while True:

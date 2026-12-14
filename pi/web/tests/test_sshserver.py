@@ -33,6 +33,7 @@ class FakeBridge:
         self.writes = []
         self.atomic = []
         self.stuck = False
+        self.busy = False  # atomic writes return False: the pty is not draining
         self.resizes = []
         self.started = False
         self.closed = False
@@ -48,6 +49,8 @@ class FakeBridge:
     async def write(self, data, atomic=False):
         if atomic and self.stuck:
             raise terminal.BridgeStuck("partial")
+        if atomic and self.busy:
+            return False
         self.writes.append(data)
         self.atomic.append(atomic)
         return True
@@ -379,6 +382,31 @@ def test_ssh_break_on_stuck_pty_ends_session(app):
             await asyncio.wait_for(proc.wait_closed(), 5)
             assert proc.exit_status == 1
             assert bridge.writes == []
+    run(go())
+
+
+BUSY = b"\r\n[port busy: command not sent, try again]\r\n"
+
+
+@pytest.mark.parametrize("send", ["typed", "ssh_break"])
+def test_busy_pty_tells_the_user(app, send):
+    """A command the pty cannot take is not dropped silently: the SSH user is told, as the
+    browser is, and the session goes on."""
+    app.state.users.create("alice", PW, Role.OPERATOR)
+
+    async def go():
+        async with listening(app) as port, connect(port) as conn:
+            proc, _, bridge = await open_console(conn)
+            bridge.busy = True
+            if send == "typed":
+                proc.stdin.write(b"\x05cf")
+            else:
+                proc.send_break(500)
+            assert BUSY in await read_until(proc.stdout, BUSY)
+            assert bridge.writes == []
+            bridge.busy = False
+            proc.stdin.write(b"\x05cf")  # a retry works
+            assert await until(lambda: bridge.writes == [T["write"]])
     run(go())
 
 
