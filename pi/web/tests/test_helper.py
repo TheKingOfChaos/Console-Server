@@ -1207,3 +1207,117 @@ def test_ntp_apply_bad_server_changes_nothing(helper, settings, monkeypatch):
         assert run_main(helper, "ntp-apply", {}, monkeypatch) == 2
     run.assert_not_called()
     assert not settings.ntp_dropin.exists()
+
+
+def acme_cfg(**kw):
+    cfg = {"names": ["pi.example.dk"], "email": "a@example.dk", "ca": "letsencrypt", "method": "pdns",
+           "pdns_url": "http://127.0.0.1:8081"}
+    cfg.update(kw)
+    return cfg
+
+
+def test_acme_config_writes_files_and_flags(helper, settings):
+    out = helper.verb_acme_config({"config": acme_cfg(), "secrets": {"pdns_api_key": "K1"}})
+    assert out == {"secrets_set": {"pdns_api_key": True, "cloudflare_token": False, "eab_hmac": False}}
+    assert json.loads(settings.acme_secret.read_text(encoding="utf-8")) == {"pdns_api_key": "K1"}
+    pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+    assert pub["names"] == ["pi.example.dk"] and pub["secrets_set"]["pdns_api_key"] is True
+    assert "K1" not in json.dumps(pub)
+    if POSIX:
+        assert settings.acme_secret.stat().st_mode & 0o777 == 0o600
+        assert settings.acme_json.stat().st_mode & 0o777 == 0o644
+
+
+def test_acme_config_empty_keeps_and_clear_removes(helper, settings):
+    helper.verb_acme_config({"config": acme_cfg(), "secrets": {"pdns_api_key": "K1"}})
+    out = helper.verb_acme_config({"config": acme_cfg(), "secrets": {"pdns_api_key": ""}})
+    assert out["secrets_set"]["pdns_api_key"] is True
+    assert json.loads(settings.acme_secret.read_text(encoding="utf-8")) == {"pdns_api_key": "K1"}
+    out = helper.verb_acme_config({"config": acme_cfg(), "clear": ["pdns_api_key"]})
+    assert out["secrets_set"]["pdns_api_key"] is False
+    assert json.loads(settings.acme_secret.read_text(encoding="utf-8")) == {}
+
+
+def test_acme_config_keeps_issued_fingerprint(helper, settings):
+    helper.verb_acme_config({"config": acme_cfg()})
+    pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+    pub["issued_fingerprint"] = "abc"
+    settings.acme_json.write_text(json.dumps(pub), encoding="utf-8")
+    helper.verb_acme_config({"config": acme_cfg()})
+    assert json.loads(settings.acme_json.read_text(encoding="utf-8"))["issued_fingerprint"] == "abc"
+
+
+def test_acme_config_bad_secret_writes_nothing(helper, settings, monkeypatch, capsys):
+    assert run_main(helper, "acme-config",
+                    {"config": acme_cfg(), "secrets": {"pdns_api_key": "a\nb"}}, monkeypatch) == 2
+    assert "a\nb" not in capsys.readouterr().err
+    assert not settings.acme_secret.exists() and not settings.acme_json.exists()
+
+
+def test_acme_config_bad_clear_or_config_writes_nothing(helper, settings, monkeypatch):
+    assert run_main(helper, "acme-config", {"config": acme_cfg(), "clear": ["nope"]}, monkeypatch) == 2
+    assert run_main(helper, "acme-config", {"config": acme_cfg(email="")}, monkeypatch) == 2
+    assert run_main(helper, "acme-config", {"config": acme_cfg(), "secrets": {"x": "y"}}, monkeypatch) == 2
+    assert not settings.acme_secret.exists() and not settings.acme_json.exists()
+
+
+def test_acme_request_refuses_while_running(helper, settings, monkeypatch, capsys):
+    helper.verb_acme_config({"config": acme_cfg()})
+    with mock.patch("subprocess.run", return_value=ok()) as run:
+        assert run_main(helper, "acme-request", {"force": False}, monkeypatch) == 1
+    assert "already running" in capsys.readouterr().err
+    assert all(c.args[0][1] != "start" for c in run.call_args_list)
+    assert not settings.acme_request.exists()
+
+
+def test_acme_request_without_names_exit_2(helper, settings, monkeypatch):
+    with mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(3, "x")) as run:
+        assert run_main(helper, "acme-request", {"force": False}, monkeypatch) == 2
+    assert all(c.args[0][1] != "start" for c in run.call_args_list)
+
+
+def test_acme_request_starts_unit(helper, settings):
+    helper.verb_acme_config({"config": acme_cfg()})
+    calls = []
+
+    def fake(argv, **kw):
+        calls.append(argv)
+        if argv[1] == "is-active":
+            raise subprocess.CalledProcessError(3, argv)
+        return ok()
+    with mock.patch("subprocess.run", side_effect=fake):
+        assert helper.verb_acme_request({"force": False}) == {"started": True}
+    assert ["systemctl", "start", "--no-block", "console-web-acme.service"] in calls
+    st = json.loads(settings.acme_status.read_text(encoding="utf-8"))
+    assert st["state"] == "running" and st["started"]
+    assert json.loads(settings.acme_request.read_text(encoding="utf-8")) == {"force": False}
+
+
+def test_acme_request_force_must_be_bool(helper, settings):
+    helper.verb_acme_config({"config": acme_cfg()})
+    with mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(3, "x")):
+        with pytest.raises(ValueError):
+            helper.verb_acme_request({"force": "yes"})
+
+
+def test_cert_selfsigned_removes_acme_marker(helper, settings):
+    settings.acme_marker.write_text("", encoding="utf-8")
+
+    def fake(argv, **kw):
+        if argv[0] == "openssl":
+            Path(argv[argv.index("-out") + 1]).write_text("CERT", encoding="utf-8")
+            Path(argv[argv.index("-keyout") + 1]).write_text("KEY", encoding="utf-8")
+        return ok()
+    with mock.patch("subprocess.run", side_effect=fake):
+        helper.verb_cert_selfsigned({})
+    assert not settings.acme_marker.exists()
+
+
+def test_net_confirm_keeps_acme_cert(helper, settings):
+    apply_manual(helper)
+    settings.acme_marker.write_text("", encoding="utf-8")
+    fake, calls = nm_run()
+    with mock.patch("subprocess.run", side_effect=fake), mock.patch.object(helper, "generate_cert") as gen:
+        out = helper.verb_net_confirm({"checkpoint": CP7})
+    gen.assert_not_called()
+    assert out == {"restart_needed": False}

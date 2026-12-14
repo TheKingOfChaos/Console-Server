@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -25,7 +26,7 @@ try:
 except ImportError:
     sys.path.insert(0, "/opt/console-web")
 
-from console_web import identity, ntp, portnames, ports as portsmod, render, validate  # noqa: E402
+from console_web import acme, identity, ntp, portnames, ports as portsmod, render, validate  # noqa: E402
 from console_web.config import Settings, get_settings  # noqa: E402
 
 CON_NAME = "Wired connection 1"
@@ -209,6 +210,7 @@ def verb_cert_selfsigned(p):
     settings = _settings()
     generate_cert(settings)
     (settings.etc_dir / "cert.uploaded").unlink(missing_ok=True)
+    settings.acme_marker.unlink(missing_ok=True)
     return {"restart_needed": True}
 
 
@@ -241,7 +243,68 @@ def verb_cert_install(p):
     write_atomic(settings.key_file, key, 0o640, GROUP)
     write_atomic(settings.cert_file, cert, 0o644)
     write_atomic(settings.etc_dir / "cert.uploaded", "", 0o644)
+    settings.acme_marker.unlink(missing_ok=True)
     return {"restart_needed": True}
+
+
+def write_status(settings, **fields):
+    """Replace the ACME status file (atomic, 0644). Callers never pass secrets."""
+    write_atomic(settings.acme_status, json.dumps(fields) + "\n", 0o644)
+
+
+def _read_secrets(settings):
+    try:
+        data = json.loads(settings.acme_secret.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: data[k] for k in acme.SECRET_KEYS if isinstance(data, dict) and isinstance(data.get(k), str) and data[k]}
+
+
+def verb_acme_config(p):
+    _payload_keys(p, {"config", "secrets", "clear"})
+    raw = p.get("config")
+    if not isinstance(raw, dict):
+        raise ValueError("bad payload")
+    cfg = acme.validate_config(raw)
+    new = p.get("secrets") or {}
+    clear = p.get("clear") or []
+    if not isinstance(new, dict) or not isinstance(clear, list):
+        raise ValueError("bad payload")
+    if set(new) - set(acme.SECRET_KEYS) or any(k not in acme.SECRET_KEYS for k in clear):
+        raise ValueError("unknown secret name")
+    checked = {k: acme.validate_secret(v, "secret") for k, v in new.items() if v not in ("", None)}
+    settings = _settings()
+    stored = _read_secrets(settings)
+    stored.update(checked)
+    for k in clear:
+        stored.pop(k, None)
+    flags = {k: k in stored for k in acme.SECRET_KEYS}
+    old = acme.load_config(settings)
+    write_atomic(settings.acme_secret, json.dumps(stored) + "\n", 0o600)
+    write_atomic(settings.acme_json, json.dumps({**cfg, "secrets_set": flags,
+                                                 "issued_fingerprint": old.get("issued_fingerprint", "")},
+                                                indent=2) + "\n", 0o644)
+    return {"secrets_set": flags}
+
+
+def verb_acme_request(p):
+    _payload_keys(p, {"force"})
+    force = p.get("force", False)
+    if not isinstance(force, bool):
+        raise ValueError("bad payload")
+    settings = _settings()
+    if not acme.load_config(settings)["names"]:
+        raise ValueError("Save the certificate settings first.")
+    try:
+        run(["systemctl", "is-active", "--quiet", "console-web-acme.service"], read_only=True)
+    except HelperError:
+        pass
+    else:
+        raise HelperError("A certificate request is already running.")
+    write_status(settings, state="running", started=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    write_atomic(settings.acme_request, json.dumps({"force": force}) + "\n", 0o644)
+    run(["systemctl", "start", "--no-block", "console-web-acme.service"])
+    return {"started": True}
 
 
 _URI_RE = re.compile(r"ldaps?://[A-Za-z0-9._\[\]:-]{1,253}")
@@ -696,7 +759,7 @@ def verb_net_confirm(p):
     pf.unlink(missing_ok=True)
     restart = False
     out = {}
-    if not os.path.lexists(settings.etc_dir / "cert.uploaded"):
+    if not (os.path.lexists(settings.etc_dir / "cert.uploaded") or os.path.lexists(settings.acme_marker)):
         try:
             generate_cert(settings, new_ips)
             restart = True
@@ -768,6 +831,8 @@ VERBS = {
     "conserver-migrate": verb_conserver_migrate,
     "cert-selfsigned": verb_cert_selfsigned,
     "cert-install": verb_cert_install,
+    "acme-config": verb_acme_config,
+    "acme-request": verb_acme_request,
     "ldap-config": verb_ldap_config,
     "web-restart": verb_web_restart,
     "ntp-apply": verb_ntp_apply,

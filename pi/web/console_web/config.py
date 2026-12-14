@@ -110,6 +110,10 @@ class Settings:
         return self.data_dir / "acme-webroot"
 
     @property
+    def acme_request(self) -> Path:
+        return self.data_dir / "acme-request.json"
+
+    @property
     def acme_status(self) -> Path:
         return self.data_dir / "acme-status.json"
 
