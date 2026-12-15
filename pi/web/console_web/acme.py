@@ -220,3 +220,11 @@ def cert_info(path: Path):
         return {"names": list(names), "issuer": str(issuer), "not_after": after.isoformat(), "days_left": days}
     except Exception:
         return None
+
+
+def cert_kind(settings) -> str:
+    if settings.acme_marker.exists():
+        return "acme"
+    if (settings.etc_dir / "cert.uploaded").exists():
+        return "uploaded"
+    return "selfsigned"

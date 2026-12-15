@@ -232,3 +232,34 @@ def test_api_status_has_board_firmware_cached(app, client, monkeypatch):
 def helper_client_mod():
     from console_web import helper_client
     return helper_client
+
+
+def _write_cert(path, days):
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "a.example.dk")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(1).not_valid_before(now - datetime.timedelta(days=30))
+            .not_valid_after(now + datetime.timedelta(days=days)).sign(key, hashes.SHA256()))
+    path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+
+
+def test_api_status_has_certificate(app, client, monkeypatch, settings):
+    monkeypatch.setattr(status, "collect", lambda: {"hostname": "x"})
+    _write_cert(settings.cert_file, 10)
+    settings.acme_marker.write_text("", encoding="utf-8")
+    login(app, client, Role.VIEWER)
+    c = client.get("/api/status").json()["cert"]
+    assert c["kind"] == "acme" and c["days_left"] in (9, 10) and c["not_after"][:4].isdigit()
+
+
+def test_api_status_certificate_missing(app, client, monkeypatch):
+    monkeypatch.setattr(status, "collect", lambda: {"hostname": "x"})
+    login(app, client, Role.VIEWER)
+    c = client.get("/api/status").json()["cert"]
+    assert c == {"kind": "selfsigned", "not_after": None, "days_left": None}

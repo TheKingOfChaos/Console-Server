@@ -7,7 +7,7 @@ from fastapi import Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from starlette.background import BackgroundTask
 
-from . import audit, auth, helper_client, identity, lldp, netconfirm, ntp, validate
+from . import acme, audit, auth, helper_client, identity, lldp, netconfirm, ntp, validate
 from .users import Role, User
 
 MAX_PEM = 64 * 1024
@@ -74,6 +74,12 @@ def register(app, page) -> None:
         ctx.setdefault("lldp", lldp.load_config(app.state.settings))
         ctx.setdefault("ntp_servers", ntp.current_servers(app.state.settings))
         ctx.setdefault("ntp_status", ntp.status())
+        cfg = acme.load_config(app.state.settings)
+        ctx.setdefault("acme_form", cfg)
+        ctx["acme_secrets_set"] = cfg["secrets_set"]  # always the stored flags, never from the form
+        ctx.setdefault("acme_status", acme.read_status(app.state.settings))
+        ctx.setdefault("acme_cert", acme.cert_info(app.state.settings.cert_file))
+        ctx.setdefault("acme_kind", acme.cert_kind(app.state.settings))
         return page(request, "settings.html", status, user=s.user, csrf=s.csrf,
                     hostname=hostname_now(), net=net, net_error=net_error,
                     pending=app.state.pending.pending(), **ctx)
@@ -282,3 +288,51 @@ def register(app, page) -> None:
             audit.event("cert_upload_failed", s.user.username, error=str(e))
             return settings_page(request, s, 400, error=str(e))
         return cert_done(request, s, res, "cert_uploaded")
+
+    # ---- ACME ----
+
+    @app.get("/api/acme/status", include_in_schema=False)
+    def acme_status(user: User = Depends(auth.require_poll(Role.ADMIN))):
+        return {**acme.read_status(app.state.settings),
+                "cert": acme.cert_info(app.state.settings.cert_file),
+                "kind": acme.cert_kind(app.state.settings)}
+
+    @app.post("/settings/acme", include_in_schema=False)
+    def set_acme(request: Request, action: str = Form("save"), names: str = Form(""),
+                 email: str = Form(""), ca: str = Form("letsencrypt"), ca_url: str = Form(""),
+                 eab_kid: str = Form(""), eab_hmac: str = Form(""), method: str = Form("http"),
+                 pdns_url: str = Form(""), pdns_server: str = Form(""), pdns_api_key: str = Form(""),
+                 cloudflare_token: str = Form(""), acmedns_url: str = Form(""),
+                 clear: list[str] = Form(default=[]), force: str = Form(""),
+                 s: auth.Session = Depends(admin_csrf)):
+        config = {"names": _lines(names), "email": email.strip(), "ca": ca, "ca_url": ca_url.strip(),
+                  "eab_kid": eab_kid.strip(), "method": method, "pdns_url": pdns_url.strip(),
+                  "pdns_server": pdns_server.strip(), "acmedns_url": acmedns_url.strip()}
+        secrets = {"pdns_api_key": pdns_api_key, "cloudflare_token": cloudflare_token,
+                   "eab_hmac": eab_hmac}
+        clear_keys = [k for k in acme.SECRET_KEYS if k in clear]
+        changed = [k for k in acme.SECRET_KEYS if secrets[k]]
+
+        def fail(e: Exception):
+            msg = str(e)
+            audit.event("acme_failed", s.user.username, mode=action, error=msg[:200])
+            code = 502 if msg.startswith(("helper", "sudo")) else 400
+            # typed non-secret fields stay; the secrets are never sent back
+            return settings_page(request, s, code, error=msg, acme_form={**config, "secrets_set": {}})
+
+        try:
+            helper_client.run("acme-config", {"config": config, "secrets": secrets, "clear": clear_keys},
+                              app.state.settings)
+        except helper_client.HelperError as e:
+            return fail(e)
+        audit.event("acme_settings_saved", s.user.username, names=config["names"], method=method, ca=ca,
+                    secrets_changed=changed + [f"clear:{k}" for k in clear_keys])
+        if action not in ("request", "force"):
+            return RedirectResponse("/settings?ok=Certificate+settings+saved.#acme", status_code=303)
+        force = bool(force) or action == "force"
+        try:
+            helper_client.run("acme-request", {"force": force}, app.state.settings)
+        except helper_client.HelperError as e:
+            return fail(e)
+        audit.event("acme_requested", s.user.username, force=force)
+        return RedirectResponse("/settings?ok=Certificate+request+started.#acme", status_code=303)

@@ -147,6 +147,10 @@ function escHtml(s) {
     row("OS", val(d.os)); row("Kernel", val(d.kernel));
     row("Uptime", val(d.uptime_s, dur));
     row("Load (1/5/15)", val(d.load, function (l) { return l.join(" "); }));
+    if (d.cert && d.cert.not_after) {
+      row("Certificate", d.cert.kind + ", valid until " + d.cert.not_after.slice(0, 10),
+          d.cert.days_left < 0 ? "bad" : (d.cert.kind === "acme" && d.cert.days_left < 14 ? "warn" : ""));
+    } else { row("Certificate", "n/a"); }
     cards.push(card("System", "dns", take()));
     row("CPU temperature", val(d.cpu_temp_c, function (v) { return v + " \u00b0C"; }));
     row("CPU clock", val(d.cpu_mhz, function (v) { return v + " MHz"; }));
@@ -426,4 +430,46 @@ function escHtml(s) {
   }
   var timer = setInterval(tick, 1000);
   tick();
+})();
+
+// Settings page, ACME section: show the fields of the chosen method/CA, and while a certificate
+// request is running poll its status every 3 s until it finishes.
+(function () {
+  var card = document.getElementById("acme-card");
+  if (!card) { return; }
+  function toggle(selectId, attr) {
+    var sel = document.getElementById(selectId);
+    function apply() {
+      Array.prototype.forEach.call(document.querySelectorAll("[" + attr + "]"), function (el) {
+        el.hidden = el.getAttribute(attr) !== sel.value;
+      });
+    }
+    sel.addEventListener("change", apply);
+    apply();
+  }
+  toggle("acme-method", "data-acme-method");
+  toggle("acme-ca", "data-acme-ca");
+  var stateEl = document.getElementById("acme-state");
+  var msgEl = document.getElementById("acme-message");
+  var listEl = document.getElementById("acme-cnames");
+  function show(d) {
+    stateEl.textContent = d.state;
+    msgEl.textContent = d.message ? ": " + d.message : "";
+    listEl.textContent = "";
+    (d.cnames || []).forEach(function (c) {
+      var li = document.createElement("li");
+      li.textContent = c.name + " CNAME " + c.target;
+      listEl.appendChild(li);
+    });
+  }
+  function poll() {
+    fetch("/api/acme/status", {credentials: "same-origin"}).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      if (!d) { return; }
+      show(d);
+      if (d.state === "running") { setTimeout(poll, 3000); }
+    }).catch(function () { setTimeout(poll, 3000); });
+  }
+  if (card.dataset.acmeState === "running") { setTimeout(poll, 3000); }
 })();

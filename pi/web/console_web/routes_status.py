@@ -1,7 +1,7 @@
 """Status page (Viewer+), polled by static/app.js."""
 from fastapi import Depends, Request
 
-from . import auth, helper_client, housekeeping, lldp, status
+from . import acme, auth, helper_client, housekeeping, lldp, status
 from .ttlcache import TtlCache
 from .users import Role, User
 
@@ -35,4 +35,8 @@ def register(app, page) -> None:
 
     @app.get("/api/status", include_in_schema=False)
     def status_api(user: User = Depends(auth.require_poll(Role.VIEWER))):
-        return {**status.collect(), "firmware": app.state.firmware.get(), "lldp": app.state.lldp.get()}
+        info = acme.cert_info(app.state.settings.cert_file) or {}
+        cert = {"kind": acme.cert_kind(app.state.settings), "not_after": info.get("not_after"),
+                "days_left": info.get("days_left")}
+        return {**status.collect(), "firmware": app.state.firmware.get(), "lldp": app.state.lldp.get(),
+                "cert": cert}

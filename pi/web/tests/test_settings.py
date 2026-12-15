@@ -550,3 +550,101 @@ def test_ntp_post_invalid(client, admin, helper_calls):
     r = post(client, "/settings/ntp", admin, servers="bad;name")
     assert r.status_code == 400 and "bad;name" in r.text
     assert not any(v == "ntp-apply" for v, _ in helper_calls)
+
+
+# ---- ACME ----
+
+ACME_FORM = {"names": " PI.Example.DK. \n\nb.example.dk\n", "email": "o@example.dk", "ca": "letsencrypt",
+             "method": "pdns", "pdns_url": "https://dns.example.dk:8081", "pdns_server": "localhost",
+             "pdns_api_key": "K1"}
+
+
+def acme_calls(calls):
+    return [c for c in calls if c[0].startswith("acme-")]
+
+
+def test_acme_save_sends_config_and_secret_to_helper_only(client, admin, helper_calls, caplog):
+    caplog.set_level(logging.INFO)
+    r = post(client, "/settings/acme", admin, action="save", **ACME_FORM)
+    assert r.status_code == 303 and r.headers["location"].endswith("#acme")
+    assert r.headers["location"].startswith("/settings?ok=")
+    assert acme_calls(helper_calls) == [("acme-config", {
+        "config": {"names": ["PI.Example.DK.", "b.example.dk"], "email": "o@example.dk", "ca": "letsencrypt",
+                   "ca_url": "", "eab_kid": "", "method": "pdns", "pdns_url": "https://dns.example.dk:8081",
+                   "pdns_server": "localhost", "acmedns_url": ""},
+        "secrets": {"pdns_api_key": "K1", "cloudflare_token": "", "eab_hmac": ""}, "clear": []})]
+    assert "acme_settings_saved" in caplog.text and "K1" not in caplog.text
+
+
+def test_acme_request_runs_config_then_request(client, admin, helper_calls, caplog):
+    caplog.set_level(logging.INFO)
+    r = post(client, "/settings/acme", admin, action="request", force="on", clear=["eab_hmac"], **ACME_FORM)
+    assert r.status_code == 303
+    calls = acme_calls(helper_calls)
+    assert [c[0] for c in calls] == ["acme-config", "acme-request"]
+    assert calls[0][1]["clear"] == ["eab_hmac"]
+    assert calls[1][1] == {"force": True}
+    assert "acme_requested" in caplog.text and "K1" not in caplog.text
+
+
+def test_acme_save_does_not_request(client, admin, helper_calls):
+    post(client, "/settings/acme", admin, action="save", **ACME_FORM)
+    assert [c[0] for c in acme_calls(helper_calls)] == ["acme-config"]
+
+
+def test_acme_validation_error_rerenders_400_keeping_names_without_secret(client, admin, monkeypatch, helper_calls):
+    def fake(verb, payload, settings):
+        if verb == "acme-config":
+            raise helper_client.HelperError("'bad_name' is not a valid fully qualified host name.")
+        return {}
+    monkeypatch.setattr(helper_client, "run", fake)
+    r = post(client, "/settings/acme", admin, action="save", **{**ACME_FORM, "names": "bad_name\nb.example.dk"})
+    assert r.status_code == 400
+    assert "not a valid fully qualified host name" in r.text
+    assert "bad_name" in r.text and "b.example.dk" in r.text
+    assert "K1" not in r.text
+
+
+def test_acme_already_running_error(client, admin, monkeypatch, helper_calls):
+    def fake(verb, payload, settings):
+        if verb == "acme-request":
+            raise helper_client.HelperError("A certificate request is already running.")
+        return {}
+    monkeypatch.setattr(helper_client, "run", fake)
+    r = post(client, "/settings/acme", admin, action="request", **ACME_FORM)
+    assert r.status_code == 400 and "already running" in r.text
+
+
+def test_acme_form_shows_stored_flags_and_status(client, admin, helper_calls, settings):
+    settings.acme_json.write_text(
+        '{"names": ["a.example.dk"], "email": "o@example.dk", "method": "pdns", '
+        '"secrets_set": {"pdns_api_key": true}}', encoding="utf-8")
+    settings.acme_status.write_text(
+        '{"state": "action_required", "message": "Create these records.", '
+        '"cnames": [{"name": "_acme-challenge.a.example.dk", "target": "abc.auth.example.org"}]}',
+        encoding="utf-8")
+    t = client.get("/settings").text
+    assert "a.example.dk" in t and "PowerDNS API key: stored" in t
+    assert "Cloudflare token: not set" in t
+    assert 'data-acme-state="action_required"' in t
+    assert "_acme-challenge.a.example.dk CNAME abc.auth.example.org" in t
+
+
+def test_acme_operator_403(app, client, helper_calls):
+    app.state.users.create("olive", PW, Role.OPERATOR)
+    login(client, "olive")
+    csrf = app.state.sessions.get(client.cookies.get("cw_session")).csrf
+    assert post(client, "/settings/acme", csrf, action="save", **ACME_FORM).status_code == 403
+    assert client.get("/api/acme/status").status_code == 403
+    assert not helper_calls
+
+
+def test_acme_status_api_admin(client, admin, settings):
+    settings.acme_status.write_text('{"state": "running"}', encoding="utf-8")
+    d = client.get("/api/acme/status").json()
+    assert d["state"] == "running" and d["kind"] == "selfsigned" and d["cert"] is None
+    settings.acme_marker.write_text("", encoding="utf-8")
+    assert client.get("/api/acme/status").json()["kind"] == "acme"
+    (settings.etc_dir / "cert.uploaded").write_text("", encoding="utf-8")
+    settings.acme_marker.unlink()
+    assert client.get("/api/acme/status").json()["kind"] == "uploaded"

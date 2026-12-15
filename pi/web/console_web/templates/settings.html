@@ -236,6 +236,94 @@
           </div>
           <button class="btn btn-primary" type="submit"><span class="material-icons" aria-hidden="true">upload_file</span> Install certificate</button>
         </form>
+        <form class="mt-3 pt-3 border-top" id="acme" method="post" action="/settings/acme">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <h3 class="h6">ACME (Let's Encrypt)</h3>
+          {% set af = acme_form %}
+          {% set ss = acme_secrets_set %}
+          <div class="row g-2 mb-3">
+            <div class="col-lg-6">
+              <label class="form-label" for="acme-names">Host names (one per line, at most 10)</label>
+              <textarea class="form-control font-monospace" id="acme-names" name="names" rows="3" spellcheck="false">{{ af.names | join("\n") }}</textarea>
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label" for="acme-email">Contact e-mail</label>
+              <input class="form-control" id="acme-email" name="email" type="email" value="{{ af.email }}" maxlength="320">
+            </div>
+            <div class="col-lg-4">
+              <label class="form-label" for="acme-ca">Certificate authority</label>
+              <select class="form-select" id="acme-ca" name="ca">
+                <option value="letsencrypt"{% if af.ca == "letsencrypt" %} selected{% endif %}>Let's Encrypt</option>
+                <option value="staging"{% if af.ca == "staging" %} selected{% endif %}>Let's Encrypt staging (test)</option>
+                <option value="custom"{% if af.ca == "custom" %} selected{% endif %}>Other CA</option>
+              </select>
+            </div>
+            <div class="col-lg-8" data-acme-ca="custom">
+              <label class="form-label" for="acme-ca-url">CA directory URL (https)</label>
+              <input class="form-control" id="acme-ca-url" name="ca_url" value="{{ af.ca_url }}" maxlength="256">
+            </div>
+            <div class="col-lg-6" data-acme-ca="custom">
+              <label class="form-label" for="acme-eab-kid">EAB key ID (optional)</label>
+              <input class="form-control" id="acme-eab-kid" name="eab_kid" value="{{ af.eab_kid }}" maxlength="256" autocomplete="off">
+            </div>
+            <div class="col-lg-6" data-acme-ca="custom">
+              <label class="form-label" for="acme-eab-hmac">New EAB HMAC key (empty = keep)</label>
+              <input class="form-control" id="acme-eab-hmac" name="eab_hmac" type="password" autocomplete="new-password" maxlength="512" aria-describedby="acme-eab-help">
+              <div class="form-text" id="acme-eab-help">EAB HMAC key: {{ "stored" if ss.eab_hmac else "not set" }}
+                <span class="form-check form-check-inline ms-2"><input class="form-check-input" type="checkbox" id="acme-clear-eab" name="clear" value="eab_hmac"><label class="form-check-label" for="acme-clear-eab">Clear</label></span></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="acme-method">Validation method</label>
+              <select class="form-select" id="acme-method" name="method">
+                <option value="http"{% if af.method == "http" %} selected{% endif %}>HTTP-01 (port 80)</option>
+                <option value="pdns"{% if af.method == "pdns" %} selected{% endif %}>DNS-01 with PowerDNS</option>
+                <option value="cloudflare"{% if af.method == "cloudflare" %} selected{% endif %}>DNS-01 with Cloudflare</option>
+                <option value="acmedns"{% if af.method == "acmedns" %} selected{% endif %}>DNS-01 with acme-dns (CNAME)</option>
+              </select>
+              <div class="form-text" data-acme-method="http">Let's Encrypt must reach this console server on port 80 from the internet under these names.</div>
+            </div>
+            <div class="col-lg-6" data-acme-method="pdns">
+              <label class="form-label" for="acme-pdns-url">PowerDNS API URL</label>
+              <input class="form-control" id="acme-pdns-url" name="pdns_url" value="{{ af.pdns_url }}" maxlength="256">
+            </div>
+            <div class="col-lg-6" data-acme-method="pdns">
+              <label class="form-label" for="acme-pdns-server">PowerDNS server name</label>
+              <input class="form-control" id="acme-pdns-server" name="pdns_server" value="{{ af.pdns_server }}" maxlength="64">
+            </div>
+            <div class="col-lg-6" data-acme-method="pdns">
+              <label class="form-label" for="acme-pdns-key">New PowerDNS API key (empty = keep)</label>
+              <input class="form-control" id="acme-pdns-key" name="pdns_api_key" type="password" autocomplete="new-password" maxlength="512" aria-describedby="acme-pdns-help">
+              <div class="form-text" id="acme-pdns-help">PowerDNS API key: {{ "stored" if ss.pdns_api_key else "not set" }}
+                <span class="form-check form-check-inline ms-2"><input class="form-check-input" type="checkbox" id="acme-clear-pdns" name="clear" value="pdns_api_key"><label class="form-check-label" for="acme-clear-pdns">Clear</label></span></div>
+            </div>
+            <div class="col-lg-6" data-acme-method="cloudflare">
+              <label class="form-label" for="acme-cf-token">New Cloudflare API token (empty = keep)</label>
+              <input class="form-control" id="acme-cf-token" name="cloudflare_token" type="password" autocomplete="new-password" maxlength="512" aria-describedby="acme-cf-help">
+              <div class="form-text" id="acme-cf-help">Cloudflare token: {{ "stored" if ss.cloudflare_token else "not set" }}
+                <span class="form-check form-check-inline ms-2"><input class="form-check-input" type="checkbox" id="acme-clear-cf" name="clear" value="cloudflare_token"><label class="form-check-label" for="acme-clear-cf">Clear</label></span></div>
+            </div>
+            <div class="col-lg-6" data-acme-method="acmedns">
+              <label class="form-label" for="acme-acmedns-url">acme-dns URL</label>
+              <input class="form-control" id="acme-acmedns-url" name="acmedns_url" value="{{ af.acmedns_url }}" maxlength="256">
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button class="btn btn-primary" type="submit" name="action" value="save">Save</button>
+            <button class="btn btn-primary" type="submit" name="action" value="request">Save and request certificate</button>
+            <button class="btn btn-outline-danger" type="submit" name="action" value="force">Force new certificate</button>
+          </div>
+          <dl class="row mb-0 small" id="acme-card" data-acme-state="{{ acme_status.state }}">
+            <dt class="col-sm-3">Current certificate</dt>
+            <dd class="col-sm-9">{{ {"acme": "ACME", "uploaded": "uploaded", "selfsigned": "self-signed"}[acme_kind] }}{% if acme_cert %}, valid until {{ acme_cert.not_after[:10] }}{% endif %}</dd>
+            {% if acme_cert %}
+            <dt class="col-sm-3">Names</dt><dd class="col-sm-9">{{ acme_cert.names | join(", ") }}</dd>
+            <dt class="col-sm-3">Issuer</dt><dd class="col-sm-9">{{ acme_cert.issuer }}</dd>
+            {% endif %}
+            <dt class="col-sm-3">Last result</dt>
+            <dd class="col-sm-9"><span id="acme-state">{{ acme_status.state }}</span><span id="acme-message">{% if acme_status.message %}: {{ acme_status.message }}{% endif %}</span>
+              <ul class="mb-0 font-monospace" id="acme-cnames">{% for c in acme_status.cnames or [] %}<li>{{ c.name }} CNAME {{ c.target }}</li>{% endfor %}</ul></dd>
+          </dl>
+        </form>
       </div>
     </section>
   </div>

@@ -39,3 +39,9 @@ def test_app_js_board_identity_and_sensor_fault():
     # fw 0x03 boards show their USERROW revision and U35 state; STATUS2 alone is a sensor fault
     assert 'row("Hardware"' in src and 'b.u35 === "missing"' in src
     assert '"sensor fault"' in src
+
+
+def test_app_js_certificate_row_and_acme_polling():
+    src = (Path(__file__).resolve().parents[1] / "console_web/static/app.js").read_text(encoding="utf-8")
+    assert 'row("Certificate"' in src and "days_left < 14" in src and "days_left < 0" in src
+    assert "/api/acme/status" in src and "3000" in src
