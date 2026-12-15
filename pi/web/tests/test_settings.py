@@ -628,6 +628,20 @@ def test_acme_form_shows_stored_flags_and_status(client, admin, helper_calls, se
     assert "Cloudflare token: not set" in t
     assert 'data-acme-state="action_required"' in t
     assert "_acme-challenge.a.example.dk CNAME abc.auth.example.org" in t
+    assert '<span id="acme-state">Action needed</span>' in t
+
+
+def test_acme_card_shows_result_time_and_state_words(client, admin, helper_calls, settings):
+    settings.acme_status.write_text(
+        '{"state": "ok", "finished": "2026-12-15T10:01:02+00:00", "checked": "2026-12-16T03:04:05+00:00", '
+        '"message": "fine"}', encoding="utf-8")
+    t = client.get("/settings").text
+    assert '<span id="acme-state">OK</span>' in t and "(2026-12-16 03:04 UTC)" in t
+    settings.acme_status.write_text('{"state": "failed", "finished": "2026-12-15T10:01:02+00:00"}', encoding="utf-8")
+    t = client.get("/settings").text
+    assert '<span id="acme-state">Failed</span>' in t and "(2026-12-15 10:01 UTC)" in t
+    settings.acme_status.unlink()
+    assert '<span id="acme-state">No request yet</span>' in client.get("/settings").text
 
 
 def test_acme_operator_403(app, client, helper_calls):
