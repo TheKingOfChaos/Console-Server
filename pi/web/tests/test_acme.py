@@ -64,6 +64,7 @@ def test_lego_command_http_and_renew(settings):
     cfg = {**acme.DEFAULTS, "names": ["a.example.dk"], "email": "o@example.dk"}
     argv, env = acme.lego_command(cfg, {}, "renew", settings)
     assert argv[argv.index("--http.webroot") + 1] == str(settings.acme_webroot)
+    assert settings.acme_webroot == settings.etc_dir / "acme-webroot"
     assert argv[-4:] == ["renew", "--days", "30", "--no-random-sleep"]
 
 

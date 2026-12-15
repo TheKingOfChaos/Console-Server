@@ -22,7 +22,7 @@
   - `/etc/console-web/acme-secret.json` (0600 root)
   - `/etc/console-web/acme/` (0700 root, lego `--path`; acme-dns storage `acme-dns.json` inside it)
   - `/etc/console-web/cert.acme` (marker, 0644)
-  - `/var/lib/console-web/acme-webroot/` (0755 root; lego writes, consoleweb reads)
+  - `/etc/console-web/acme-webroot/` (0755 root; lego writes, consoleweb reads via the group on /etc/console-web)
   - `/var/lib/console-web/acme-status.json` (0644)
   - `/etc/systemd/timesyncd.conf.d/console-web.conf` (0644)
 - CA URLs: Let's Encrypt `https://acme-v02.api.letsencrypt.org/directory`; staging `https://acme-staging-v02.api.letsencrypt.org/directory`.
@@ -67,7 +67,7 @@
 - Test: `pi/web/tests/test_acme.py`
 
 **Interfaces:**
-- Produces (config.py `Settings` properties): `acme_json`, `acme_secret`, `acme_dir`, `acme_marker` (= `etc_dir/"cert.acme"`), `acme_webroot` (= `data_dir/"acme-webroot"`), `acme_status` (= `data_dir/"acme-status.json"`), `ntp_dropin` (= `root/"etc/systemd/timesyncd.conf.d/console-web.conf"`).
+- Produces (config.py `Settings` properties): `acme_json`, `acme_secret`, `acme_dir`, `acme_marker` (= `etc_dir/"cert.acme"`), `acme_webroot` (= `etc_dir/"acme-webroot"`), `acme_status` (= `data_dir/"acme-status.json"`), `ntp_dropin` (= `root/"etc/systemd/timesyncd.conf.d/console-web.conf"`).
 - Produces (acme.py):
   - `CA_URLS: dict[str, str]` keys `letsencrypt`, `staging`.
   - `METHODS = ("http", "pdns", "cloudflare", "acmedns")`
@@ -339,7 +339,7 @@ The card (inside the existing Certificate card, as a third section "ACME (Let's 
 **Interfaces:**
 - `console-web-acme.service`: `Type=oneshot`, `User=root`, `ExecStart=/usr/local/sbin/console-web-helper acme-run`, `StandardInputText={}`, `TimeoutStartSec=15min`, `PrivateTmp=yes`. The same unit serves the button and the timer (Task 4 tells them apart by the request file).
 - Timer: `OnCalendar=daily`, `RandomizedDelaySec=12h`, `Persistent=true`, `Unit=console-web-acme.service`.
-- setup.sh: add `lego` to the apt install line; `install -d -m 700 /etc/console-web/acme`; `install -d -m 755 /var/lib/console-web/acme-webroot`; install both units; `systemctl daemon-reload`; `systemctl enable --now console-web-acme-renew.timer`.
+- setup.sh: add `lego` to the apt install line; `install -d -m 700 /etc/console-web/acme`; `install -d -m 755 /etc/console-web/acme-webroot` (and remove the old `/var/lib/console-web/acme-webroot`); install both units; `systemctl daemon-reload`; `systemctl enable --now console-web-acme-renew.timer`.
 - README: a "Certificates (ACME)" and a "Time (NTP)" section: methods, what each DNS provider needs (PowerDNS API URL/key/server ID; Cloudflare token scope Zone→DNS→Edit; acme-dns CNAME step), HTTP needs port 80 from the internet, staging for tests, renewal timer and `journalctl -u console-web-acme`.
 
 - [ ] **Step 1: Write the units and setup lines; test** that the setup block creates the folders with the modes (existing setup-block test style) and that the unit files contain the `ExecStart` and timer lines above.

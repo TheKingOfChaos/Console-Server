@@ -221,6 +221,9 @@ switch to production once staging ends in `issued`.
 Pointing the name at the Pi (the A record) is your job. A timer (`console-web-acme-renew.timer`)
 checks once a day, at a random time within 12 hours, and renews when the certificate is near expiry.
 Details and errors: `sudo journalctl -u console-web-acme`; the Settings card shows the last result.
+The timer does nothing until a certificate has been issued from the page. The ACME job's audit lines
+(issued, renewed) are in `journalctl -t console-web-acme`; the web interface's own audit lines stay
+under `-t console-web`.
 
 ### Time (NTP)
 

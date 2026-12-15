@@ -156,7 +156,7 @@ lego is called with `--path /etc/console-web/acme`, `--email`, `--accept-tos`,
 one `--domains` per name, `--server` for the CA, `--eab --kid --hmac` when set
 (HMAC through the environment if lego 4.9.1 supports `LEGO_EAB_HMAC`,
 otherwise see *Left to the builder*), and either `--http --http.webroot
-/var/lib/console-web/acme-webroot` or `--dns pdns|cloudflare|acme-dns`.
+/etc/console-web/acme-webroot` or `--dns pdns|cloudflare|acme-dns`.
 Key type: lego's default (EC P-256).
 
 On success `acme-run` checks that the new certificate and key match (as
@@ -183,7 +183,7 @@ renewal off (ACME settings are kept, so it can be turned on again).
 ### HTTP-01 challenge on port 80
 
 `redirect_app` answers `GET /.well-known/acme-challenge/<token>` from
-`/var/lib/console-web/acme-webroot/.well-known/acme-challenge/<token>`
+`/etc/console-web/acme-webroot/.well-known/acme-challenge/<token>`
 (token: `[A-Za-z0-9_-]{1,128}`, no other paths, plain text, no redirect, any
 Host header). Every other request keeps today's behaviour. The folder is
 written by lego (root) and readable by `consoleweb`.

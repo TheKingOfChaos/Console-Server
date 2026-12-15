@@ -314,7 +314,15 @@ def verb_acme_request(p):
         raise HelperError("A certificate request is already running.")
     write_status(settings, state="running", started=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     write_atomic(settings.acme_request, json.dumps({"force": force}) + "\n", 0o644)
-    run(["systemctl", "start", "--no-block", "console-web-acme.service"])
+    try:
+        run(["systemctl", "start", "--no-block", "console-web-acme.service"])
+    except HelperError as e:
+        # Leave neither a "running" status nor a request file the next timer run would act on.
+        settings.acme_request.unlink(missing_ok=True)
+        reason = acme.scrub(str(e).splitlines()[0] if str(e) else "unknown reason", _read_secrets(settings))
+        write_status(settings, state="failed", message=f"Could not start the certificate job: {reason}",
+                     finished=_now())
+        raise
     return {"started": True}
 
 
@@ -532,7 +540,10 @@ def _acme_run(settings, stored, secrets, force, active, started):
     # Served and checked: now it is the ACME certificate.
     write_atomic(settings.acme_marker, "", 0o644)
     (settings.etc_dir / "cert.uploaded").unlink(missing_ok=True)
-    write_atomic(settings.acme_json, json.dumps({**stored, "issued_fingerprint": fp}, indent=2) + "\n", 0o644)
+    # Settings may have been saved while lego ran: keep them, change only the fingerprint (that of
+    # the config the certificate was issued with, so a newer config is issued by the next run).
+    fresh = acme.load_config(settings)
+    write_atomic(settings.acme_json, json.dumps({**fresh, "issued_fingerprint": fp}, indent=2) + "\n", 0o644)
     until = _valid_until(settings.cert_file)
     now = _now()
     verb = "issued" if mode == "run" else "renewed"

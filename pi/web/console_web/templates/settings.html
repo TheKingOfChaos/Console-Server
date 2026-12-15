@@ -320,7 +320,7 @@
             <dt class="col-sm-3">Issuer</dt><dd class="col-sm-9">{{ acme_cert.issuer }}</dd>
             {% endif %}
             <dt class="col-sm-3">Last result</dt>
-            <dd class="col-sm-9"><span id="acme-state">{{ acme_status.state }}</span><span id="acme-message">{% if acme_status.message %}: {{ acme_status.message }}{% endif %}</span>
+            <dd class="col-sm-9"><span id="acme-state">{{ {"running": "Requesting…", "ok": "OK", "failed": "Failed", "action_required": "Action needed", "idle": "No request yet"}.get(acme_status.state, acme_status.state) }}</span>{% set acme_when = acme_status.checked or acme_status.finished %}<span id="acme-when">{% if acme_when %} ({{ acme_when[:16] | replace("T", " ") }} UTC){% endif %}</span><span id="acme-message">{% if acme_status.message %}: {{ acme_status.message }}{% endif %}</span>
               <ul class="mb-0 font-monospace" id="acme-cnames">{% for c in acme_status.cnames or [] %}<li>{{ c.name }} CNAME {{ c.target }}</li>{% endfor %}</ul></dd>
           </dl>
         </form>

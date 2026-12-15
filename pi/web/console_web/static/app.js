@@ -451,9 +451,14 @@ function escHtml(s) {
   toggle("acme-ca", "data-acme-ca");
   var stateEl = document.getElementById("acme-state");
   var msgEl = document.getElementById("acme-message");
+  var whenEl = document.getElementById("acme-when");
+  var WORDS = {running: "Requesting\u2026", ok: "OK", failed: "Failed", action_required: "Action needed",
+               idle: "No request yet"};
   var listEl = document.getElementById("acme-cnames");
   function show(d) {
-    stateEl.textContent = d.state;
+    stateEl.textContent = WORDS[d.state] || d.state;
+    var when = d.checked || d.finished;
+    whenEl.textContent = typeof when === "string" && when ? " (" + when.slice(0, 16).replace("T", " ") + " UTC)" : "";
     msgEl.textContent = d.message ? ": " + d.message : "";
     listEl.textContent = "";
     (d.cnames || []).forEach(function (c) {
@@ -462,14 +467,24 @@ function escHtml(s) {
       listEl.appendChild(li);
     });
   }
+  var failures = 0;
   function poll() {
     fetch("/api/acme/status", {credentials: "same-origin"}).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (d) {
-      if (!d) { return; }
-      show(d);
-      if (d.state === "running") { setTimeout(poll, 3000); }
-    }).catch(function () { setTimeout(poll, 3000); });
+      if (!d) { throw new Error("no status"); }
+      failures = 0;
+      if (d.state === "running") { show(d); setTimeout(poll, 3000); return; }
+      // Finished: reload once so the current-certificate rows show the new certificate too.
+      window.location.reload();
+    }).catch(function () {
+      failures += 1;
+      if (failures >= 5) {
+        msgEl.textContent = ": Lost contact while the web service restarted \u2014 reload the page.";
+        return;
+      }
+      setTimeout(poll, 3000);
+    });
   }
   if (card.dataset.acmeState === "running") { setTimeout(poll, 3000); }
 })();

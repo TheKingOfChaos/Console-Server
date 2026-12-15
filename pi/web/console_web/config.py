@@ -107,7 +107,7 @@ class Settings:
 
     @property
     def acme_webroot(self) -> Path:
-        return self.data_dir / "acme-webroot"
+        return self.etc_dir / "acme-webroot"
 
     @property
     def acme_request(self) -> Path:

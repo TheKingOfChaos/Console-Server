@@ -1293,6 +1293,22 @@ def test_acme_request_starts_unit(helper, settings):
     assert json.loads(settings.acme_request.read_text(encoding="utf-8")) == {"force": False}
 
 
+def test_acme_request_start_failure_clears_request_and_status(helper, settings):
+    helper.verb_acme_config({"config": acme_cfg()})
+
+    def fake(argv, **kw):
+        if argv[1] == "is-active":
+            raise subprocess.CalledProcessError(3, argv)
+        raise subprocess.CalledProcessError(1, argv, stderr="Failed to start: unit masked")
+    with mock.patch("subprocess.run", side_effect=fake):
+        with pytest.raises(helper.HelperError):
+            helper.verb_acme_request({"force": True})
+    assert not settings.acme_request.exists()
+    st = json.loads(settings.acme_status.read_text(encoding="utf-8"))
+    assert st["state"] == "failed" and st["finished"]
+    assert st["message"].startswith("Could not start the certificate job: ")
+
+
 def test_acme_request_force_must_be_bool(helper, settings):
     helper.verb_acme_config({"config": acme_cfg()})
     with mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(3, "x")):
@@ -1465,6 +1481,29 @@ def test_acme_run_first_request_installs(helper, settings, acme_env, monkeypatch
     if POSIX:
         assert settings.cert_file.stat().st_mode & 0o777 == 0o644
         assert settings.key_file.stat().st_mode & 0o777 == 0o640
+
+
+def test_acme_run_keeps_settings_saved_while_running(helper, settings, acme_env, monkeypatch):
+    from console_web import acme
+    acme_setup(helper, settings)
+    request(helper, settings)
+    lego_writes(helper, settings, acme_env, monkeypatch)
+    inner = helper._run_lego
+    started_cfg = acme.validate_config(acme.load_config(settings))
+
+    def lego_and_save(argv, e, secrets=None):
+        res = inner(argv, e, secrets)
+        pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+        pub["names"] = ["other.example.dk"]
+        pub["secrets_set"]["cloudflare_token"] = True
+        settings.acme_json.write_text(json.dumps(pub), encoding="utf-8")
+        return res
+    monkeypatch.setattr(helper, "_run_lego", lego_and_save)
+    assert run_main(helper, "acme-run", {}, monkeypatch) == 0
+    pub = json.loads(settings.acme_json.read_text(encoding="utf-8"))
+    assert pub["names"] == ["other.example.dk"] and pub["secrets_set"]["cloudflare_token"] is True
+    assert pub["issued_fingerprint"] == acme.fingerprint(started_cfg)
+    assert pub["issued_fingerprint"] != acme.fingerprint(acme.validate_config(pub))
 
 
 def test_acme_run_timer_nothing_due(helper, settings, acme_env, monkeypatch):
@@ -1765,8 +1804,9 @@ def test_setup_installs_lego_acme_folders_units_and_timer():
     pkg = setup[setup.index("apt-get install"):setup.index("echo \"== boot config")]
     assert " lego" in pkg
     assert "install -d -o root -g root -m 700 $ETC/acme\n" in setup
-    assert "install -d -o root -g root -m 755 $VAR/acme-webroot\n" in setup
-    assert setup.index("$VAR/acme-webroot") > setup.index("install -d -o consoleweb -g consoleweb -m 700 $VAR")
+    assert "install -d -o root -g root -m 755 $ETC/acme-webroot\n" in setup
+    assert setup.index("$ETC/acme-webroot") > setup.index("install -d -o root -g consoleweb -m 750 $ETC")
+    assert "rm -rf $VAR/acme-webroot\n" in setup
     units = setup.index('"$WEB/console-web-acme.service"')
     assert '"$WEB/console-web-acme-renew.timer"' in setup
     reload_ = setup.index("systemctl daemon-reload", units)

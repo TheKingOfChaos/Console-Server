@@ -113,9 +113,11 @@ rm -f "$SUDOERS"
 install -d -o root -g consoleweb -m 750 $ETC
 install -d -o consoleweb -g consoleweb -m 700 $VAR
 # ACME: lego's account and certificate folder (root only) and the HTTP-01 webroot lego writes and
-# console-web serves on port 80 (world-readable; $VAR itself is consoleweb's, root passes it anyway).
+# console-web serves on port 80. The webroot is root-owned so the service cannot plant files that
+# lego or root would act on; consoleweb reaches it through $ETC's group.
 install -d -o root -g root -m 700 $ETC/acme
-install -d -o root -g root -m 755 $VAR/acme-webroot
+install -d -o root -g root -m 755 $ETC/acme-webroot
+rm -rf $VAR/acme-webroot
 # Host key of the per-port SSH server (ports 3001-3048): private part readable by consoleweb only.
 [ -e $ETC/ssh_host_ed25519_key ] || ssh-keygen -q -t ed25519 -N '' -C console-web -f $ETC/ssh_host_ed25519_key
 [ -e $ETC/ssh_host_ed25519_key.pub ] || ssh-keygen -y -f $ETC/ssh_host_ed25519_key > $ETC/ssh_host_ed25519_key.pub
