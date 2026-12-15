@@ -1758,3 +1758,29 @@ def test_helper_client_run_sets_returncode_on_failure():
             helper_client.run("v", {}, settings)
     assert ei.value.returncode is None
     assert helper_client.HelperError("x").returncode is None
+
+
+def test_setup_installs_lego_acme_folders_units_and_timer():
+    setup = _setup_sh()
+    pkg = setup[setup.index("apt-get install"):setup.index("echo \"== boot config")]
+    assert " lego" in pkg
+    assert "install -d -o root -g root -m 700 $ETC/acme\n" in setup
+    assert "install -d -o root -g root -m 755 $VAR/acme-webroot\n" in setup
+    assert setup.index("$VAR/acme-webroot") > setup.index("install -d -o consoleweb -g consoleweb -m 700 $VAR")
+    units = setup.index('"$WEB/console-web-acme.service"')
+    assert '"$WEB/console-web-acme-renew.timer"' in setup
+    reload_ = setup.index("systemctl daemon-reload", units)
+    assert reload_ < setup.index("systemctl enable --now console-web-acme-renew.timer") < setup.index("systemctl restart console-web")
+
+
+def test_acme_unit_files():
+    web = Path(__file__).resolve().parents[1]
+    svc = (web / "console-web-acme.service").read_text(encoding="utf-8").splitlines()
+    for line in ("Type=oneshot", "User=root", "ExecStart=/usr/local/sbin/console-web-helper acme-run",
+                 "StandardInputText={}", "TimeoutStartSec=15min", "PrivateTmp=yes"):
+        assert line in svc
+    assert "[Install]" not in svc
+    timer = (web / "console-web-acme-renew.timer").read_text(encoding="utf-8").splitlines()
+    for line in ("OnCalendar=daily", "RandomizedDelaySec=12h", "Persistent=true",
+                 "Unit=console-web-acme.service", "WantedBy=timers.target"):
+        assert line in timer

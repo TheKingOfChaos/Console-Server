@@ -203,3 +203,26 @@ sudo console-web-admin create-admin <name>       # if the admin account is gone
 
 A reset does not end sessions that are already logged in; `sudo systemctl restart console-web` does.
 Logs: `journalctl -t console-web` (logins and admin changes; no passwords, tokens or communities).
+
+### Certificates (ACME)
+
+Settings, **Certificate (ACME)** gets and renews a Let's Encrypt (or other ACME) certificate for the
+web interface with `lego`. Pick the method, enter the names, and press **Request**. For a first try
+use the **staging** CA: it has no rate limits and its certificates are not trusted by browsers, so
+switch to production once staging ends in `issued`.
+
+- **HTTP**: Let's Encrypt must reach port 80 of the Pi from the internet under every name. The Pi
+  answers the challenge itself; no credentials are needed.
+- **PowerDNS**: the API URL, the API key and the server ID (usually `localhost`).
+- **Cloudflare**: an API token with Zone, DNS, Edit permission for the zone.
+- **acme-dns**: the acme-dns server URL. Add the CNAME record the page shows, then press **Request**
+  again.
+
+Pointing the name at the Pi (the A record) is your job. A timer (`console-web-acme-renew.timer`)
+checks once a day, at a random time within 12 hours, and renews when the certificate is near expiry.
+Details and errors: `sudo journalctl -u console-web-acme`; the Settings card shows the last result.
+
+### Time (NTP)
+
+Settings, **Time** takes up to 5 NTP servers. Empty means the Debian pool. The Status page shows
+whether the clock is NTP synced. Certificates and logins depend on a correct clock.

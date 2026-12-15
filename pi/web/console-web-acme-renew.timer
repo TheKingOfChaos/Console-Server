@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily check for an ACME certificate renewal
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=12h
+Persistent=true
+Unit=console-web-acme.service
+
+[Install]
+WantedBy=timers.target

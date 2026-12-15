@@ -1,0 +1,16 @@
+[Unit]
+Description=Console server ACME certificate request and renewal (lego)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+# The helper reads its request from stdin; the same unit serves the web button (request file present)
+# and the renewal timer (no request file).
+StandardInputText={}
+ExecStart=/usr/local/sbin/console-web-helper acme-run
+# lego up to 600 s, then the restart check up to ~35 s.
+TimeoutStartSec=15min
+PrivateTmp=yes
+SyslogIdentifier=console-web-acme

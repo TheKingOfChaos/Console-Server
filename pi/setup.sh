@@ -18,7 +18,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
     conserver-server conserver-client i2c-tools git tio picocom screen python3-serial \
     python3-fastapi python3-uvicorn python3-websockets python3-jinja2 python3-ldap3 \
     python3-argon2 python3-python-multipart snmpd libjs-xterm avahi-daemon openssl lldpd \
-    libjs-bootstrap5 fonts-material-design-icons-iconfont python3-asyncssh openssh-client
+    libjs-bootstrap5 fonts-material-design-icons-iconfont python3-asyncssh openssh-client lego
 
 echo "== boot config (UPDI on uart5, software I2C for the ATtiny, Wi-Fi off)"
 CFG=/boot/firmware/config.txt
@@ -112,6 +112,10 @@ rm -f "$SUDOERS"
 # Config: written only by the root helper; the service can read but not write it.
 install -d -o root -g consoleweb -m 750 $ETC
 install -d -o consoleweb -g consoleweb -m 700 $VAR
+# ACME: lego's account and certificate folder (root only) and the HTTP-01 webroot lego writes and
+# console-web serves on port 80 (world-readable; $VAR itself is consoleweb's, root passes it anyway).
+install -d -o root -g root -m 700 $ETC/acme
+install -d -o root -g root -m 755 $VAR/acme-webroot
 # Host key of the per-port SSH server (ports 3001-3048): private part readable by consoleweb only.
 [ -e $ETC/ssh_host_ed25519_key ] || ssh-keygen -q -t ed25519 -N '' -C console-web -f $ETC/ssh_host_ed25519_key
 [ -e $ETC/ssh_host_ed25519_key.pub ] || ssh-keygen -y -f $ETC/ssh_host_ed25519_key > $ETC/ssh_host_ed25519_key.pub
@@ -139,8 +143,10 @@ systemctl enable console-web-identity.service
 systemctl enable --now console-web-identity.path
 /usr/local/sbin/console-web-helper identity-refresh < /dev/null >/dev/null
 [ -s $ETC/cert.pem ] && [ -s $ETC/key.pem ] || echo '{}' | /usr/local/sbin/console-web-helper cert-selfsigned >/dev/null
-install -m 644 "$WEB/console-web.service" /etc/systemd/system/
+install -m 644 "$WEB/console-web.service" "$WEB/console-web-acme.service" \
+    "$WEB/console-web-acme-renew.timer" /etc/systemd/system/
 systemctl daemon-reload
+systemctl enable --now console-web-acme-renew.timer
 systemctl enable --now avahi-daemon
 systemctl enable console-web
 systemctl restart console-web
