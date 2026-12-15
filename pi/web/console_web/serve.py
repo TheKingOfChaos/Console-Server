@@ -7,8 +7,10 @@ import asyncio
 import contextlib
 import ipaddress
 import logging
+import os
 import re
 import signal
+import stat
 
 import uvicorn
 
@@ -61,12 +63,66 @@ async def redirect_app(scope, receive, send):
     await send({"type": "http.response.body", "body": b""})
 
 
+_CHALLENGE_PREFIX = b"/.well-known/acme-challenge/"
+_TOKEN = re.compile(rb"[A-Za-z0-9_-]{1,128}")
+_MAX_CHALLENGE = 4096
+
+
+def _read_challenge(directory, token):
+    """Contents of a regular, non-symlink file of at most 4 KiB, else None."""
+    path = os.path.join(directory, token)
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    try:
+        if not nofollow and stat.S_ISLNK(os.lstat(path).st_mode):
+            return None
+        fd = os.open(path, os.O_RDONLY | nofollow)
+    except OSError:
+        return None
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None
+        data = os.read(fd, _MAX_CHALLENGE + 1)
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
+    return data if len(data) <= _MAX_CHALLENGE else None
+
+
+def make_redirect_app(webroot):
+    """Port-80 app: ACME HTTP-01 challenge files from webroot, everything else redirect_app."""
+    directory = os.path.join(str(webroot), ".well-known", "acme-challenge")
+
+    async def app(scope, receive, send):
+        if scope["type"] != "http":
+            await redirect_app(scope, receive, send)
+            return
+        raw = scope.get("raw_path")
+        if raw is None:
+            raw = scope["path"].encode("utf-8", "surrogateescape")
+        if not raw.startswith(_CHALLENGE_PREFIX):
+            await redirect_app(scope, receive, send)
+            return
+        method = scope["method"]
+        token = raw[len(_CHALLENGE_PREFIX):]
+        data = None
+        if method in ("GET", "HEAD") and _TOKEN.fullmatch(token):
+            data = _read_challenge(directory, token.decode("ascii"))
+        status, body = (200, data) if data is not None else (404, b"Not found\n")
+        await send({"type": "http.response.start", "status": status,
+                    "headers": [(b"content-type", b"text/plain"),
+                                (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": b"" if method == "HEAD" else body})
+
+    return app
+
+
 def make_configs(settings, app):
     common = dict(host="0.0.0.0", access_log=False, proxy_headers=False, server_header=False,
                   use_colors=False, timeout_graceful_shutdown=5)
     https = uvicorn.Config(app, port=HTTPS_PORT, ssl_certfile=str(settings.cert_file),
                            ssl_keyfile=str(settings.key_file), **common)
-    http = uvicorn.Config(redirect_app, port=HTTP_PORT, lifespan="off", **common)
+    http = uvicorn.Config(make_redirect_app(settings.acme_webroot), port=HTTP_PORT, lifespan="off", **common)
     return https, http
 
 

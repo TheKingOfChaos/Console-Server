@@ -64,6 +64,109 @@ def test_redirect_app_missing_host_is_400():
     assert status == 400
 
 
+def call_full(app, path, method="GET", headers=(), raw_path=None):
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(msg):
+        sent.append(msg)
+
+    scope = {"type": "http", "method": method, "path": path, "query_string": b"",
+             "headers": [(k.encode(), v.encode()) for k, v in headers]}
+    scope["raw_path"] = path.encode() if raw_path is None else raw_path
+    asyncio.run(app(scope, receive, send))
+    start = sent[0]
+    body = b"".join(m.get("body", b"") for m in sent[1:])
+    return start["status"], {k.decode(): v.decode() for k, v in start["headers"]}, body
+
+
+@pytest.fixture
+def webroot(tmp_path):
+    d = tmp_path / "webroot" / ".well-known" / "acme-challenge"
+    d.mkdir(parents=True)
+    return tmp_path / "webroot"
+
+
+CH = "/.well-known/acme-challenge/"
+
+
+def test_challenge_served_without_host(webroot):
+    (webroot / ".well-known/acme-challenge/tok_en-1").write_bytes(b"tok.thumb")
+    app = serve.make_redirect_app(webroot)
+    status, headers, body = call_full(app, CH + "tok_en-1")
+    assert status == 200 and body == b"tok.thumb"
+    assert headers["content-type"] == "text/plain"
+    assert headers["content-length"] == "9"
+
+
+def test_challenge_head_has_no_body(webroot):
+    (webroot / ".well-known/acme-challenge/tok").write_bytes(b"abc")
+    status, headers, body = call_full(serve.make_redirect_app(webroot), CH + "tok", method="HEAD")
+    assert status == 200 and body == b"" and headers["content-length"] == "3"
+
+
+def test_challenge_other_method_404(webroot):
+    (webroot / ".well-known/acme-challenge/tok").write_bytes(b"abc")
+    status, _, _ = call_full(serve.make_redirect_app(webroot), CH + "tok", method="POST")
+    assert status == 404
+
+
+def test_challenge_missing_404(webroot):
+    status, headers, body = call_full(serve.make_redirect_app(webroot), CH + "nope")
+    assert status == 404 and body == b"Not found\n"
+    assert headers["content-type"] == "text/plain"
+
+
+@pytest.mark.parametrize("path", [
+    CH + "../../etc/passwd", CH + "%2e%2e%2fx", CH + "a/b", CH + "a" * 129, CH, CH + "a.b",
+])
+def test_challenge_bad_tokens_404(webroot, path):
+    (webroot / ".well-known/acme-challenge/a").write_bytes(b"x")
+    status, _, _ = call_full(serve.make_redirect_app(webroot), path)
+    assert status == 404
+
+
+def test_challenge_uses_raw_path(webroot):
+    (webroot / ".well-known/acme-challenge/tok").write_bytes(b"x")
+    app = serve.make_redirect_app(webroot)
+    status, _, _ = call_full(app, CH + "tok", raw_path=(CH + "%74ok").encode())
+    assert status == 404
+
+
+def test_challenge_symlink_404(webroot, tmp_path):
+    target = tmp_path / "secret"
+    target.write_bytes(b"secret")
+    try:
+        (webroot / ".well-known/acme-challenge/link").symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks not permitted here")
+    status, _, body = call_full(serve.make_redirect_app(webroot), CH + "link")
+    assert status == 404 and body == b"Not found\n"
+
+
+def test_challenge_size_limit(webroot):
+    d = webroot / ".well-known/acme-challenge"
+    (d / "ok").write_bytes(b"a" * 4096)
+    (d / "big").write_bytes(b"a" * 4097)
+    app = serve.make_redirect_app(webroot)
+    assert call_full(app, CH + "ok")[0] == 200
+    assert call_full(app, CH + "big")[0] == 404
+
+
+def test_challenge_directory_404(webroot):
+    (webroot / ".well-known/acme-challenge/adir").mkdir()
+    assert call_full(serve.make_redirect_app(webroot), CH + "adir")[0] == 404
+
+
+def test_new_app_still_redirects_other_paths(webroot):
+    app = serve.make_redirect_app(webroot)
+    status, headers, _ = call_full(app, "/", headers=[("host", "10.0.0.1")])
+    assert status == 301 and headers["location"] == "https://10.0.0.1/"
+    assert call_full(app, "/x")[0] == 400
+
+
 def test_configs(settings):
     https, http = serve.make_configs(settings, app=object())
     assert https.port == 443 and http.port == 80
@@ -71,7 +174,7 @@ def test_configs(settings):
     assert https.ssl_keyfile == str(settings.key_file)
     assert https.access_log is False and http.access_log is False
     assert https.proxy_headers is False and http.proxy_headers is False
-    assert http.app is serve.redirect_app
+    assert http.app is not serve.redirect_app and callable(http.app)
     assert https.server_header is False
 
 
