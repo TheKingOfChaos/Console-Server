@@ -313,10 +313,10 @@ def register(app, page) -> None:
         clear_keys = [k for k in acme.SECRET_KEYS if k in clear]
         changed = [k for k in acme.SECRET_KEYS if secrets[k]]
 
-        def fail(e: Exception):
+        def fail(e: helper_client.HelperError):
             msg = str(e)
             audit.event("acme_failed", s.user.username, mode=action, error=msg[:200])
-            code = 502 if msg.startswith(("helper", "sudo")) else 400
+            code = 400 if e.returncode == 2 else 502  # 2 = the helper refused the input
             # typed non-secret fields stay; the secrets are never sent back
             return settings_page(request, s, code, error=msg, acme_form={**config, "secrets_set": {}})
 

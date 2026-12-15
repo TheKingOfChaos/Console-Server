@@ -1742,3 +1742,19 @@ def test_acme_run_acmedns_renewal_failure_is_failed(helper, settings, acme_env, 
     st = acme_status(settings)
     assert st["state"] == "failed" and st["message"] == "error: acme-dns server unreachable"
     assert "cnames" not in st
+
+
+def test_helper_client_run_sets_returncode_on_failure():
+    from types import SimpleNamespace
+    from console_web import helper_client
+    settings = SimpleNamespace(helper="/x")
+    bad = SimpleNamespace(returncode=2, stderr="oops\nBad name", stdout="")
+    with mock.patch("subprocess.run", return_value=bad):
+        with pytest.raises(helper_client.HelperError) as ei:
+            helper_client.run("v", {}, settings)
+    assert ei.value.returncode == 2 and str(ei.value) == "Bad name"
+    with mock.patch("subprocess.run", side_effect=OSError):
+        with pytest.raises(helper_client.HelperError) as ei:
+            helper_client.run("v", {}, settings)
+    assert ei.value.returncode is None
+    assert helper_client.HelperError("x").returncode is None

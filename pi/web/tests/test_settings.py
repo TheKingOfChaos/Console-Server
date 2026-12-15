@@ -595,7 +595,7 @@ def test_acme_save_does_not_request(client, admin, helper_calls):
 def test_acme_validation_error_rerenders_400_keeping_names_without_secret(client, admin, monkeypatch, helper_calls):
     def fake(verb, payload, settings):
         if verb == "acme-config":
-            raise helper_client.HelperError("'bad_name' is not a valid fully qualified host name.")
+            raise helper_client.HelperError("'bad_name' is not a valid fully qualified host name.", returncode=2)
         return {}
     monkeypatch.setattr(helper_client, "run", fake)
     r = post(client, "/settings/acme", admin, action="save", **{**ACME_FORM, "names": "bad_name\nb.example.dk"})
@@ -608,7 +608,7 @@ def test_acme_validation_error_rerenders_400_keeping_names_without_secret(client
 def test_acme_already_running_error(client, admin, monkeypatch, helper_calls):
     def fake(verb, payload, settings):
         if verb == "acme-request":
-            raise helper_client.HelperError("A certificate request is already running.")
+            raise helper_client.HelperError("A certificate request is already running.", returncode=2)
         return {}
     monkeypatch.setattr(helper_client, "run", fake)
     r = post(client, "/settings/acme", admin, action="request", **ACME_FORM)
@@ -648,3 +648,23 @@ def test_acme_status_api_admin(client, admin, settings):
     (settings.etc_dir / "cert.uploaded").write_text("", encoding="utf-8")
     settings.acme_marker.unlink()
     assert client.get("/api/acme/status").json()["kind"] == "uploaded"
+
+
+def test_acme_helper_failure_is_502_and_keeps_names(client, admin, monkeypatch, helper_calls):
+    def fake(verb, payload, settings):
+        if verb == "acme-config":
+            raise helper_client.HelperError("lego exploded", returncode=1)
+        return {}
+    monkeypatch.setattr(helper_client, "run", fake)
+    r = post(client, "/settings/acme", admin, action="save", **ACME_FORM)
+    assert r.status_code == 502 and "lego exploded" in r.text and "PI.Example.DK." in r.text
+    assert "K1" not in r.text
+
+
+def test_acme_unrunnable_helper_is_502(client, admin, monkeypatch, helper_calls):
+    def fake(verb, payload, settings):
+        if verb == "acme-config":
+            raise helper_client.HelperError("helper could not run: OSError")
+        return {}
+    monkeypatch.setattr(helper_client, "run", fake)
+    assert post(client, "/settings/acme", admin, action="save", **ACME_FORM).status_code == 502

@@ -4,7 +4,11 @@ import subprocess
 
 
 class HelperError(Exception):
-    pass
+    """returncode: the helper's exit status (2 = bad input), None if it never ran or replied badly."""
+
+    def __init__(self, message="", returncode=None):
+        super().__init__(message)
+        self.returncode = returncode
 
 
 def run(verb, payload, settings):
@@ -15,7 +19,8 @@ def run(verb, payload, settings):
         raise HelperError(f"helper could not run: {type(e).__name__}") from None
     if proc.returncode != 0:
         lines = proc.stderr.strip().splitlines()
-        raise HelperError(lines[-1] if lines else f"helper failed ({proc.returncode})")
+        raise HelperError(lines[-1] if lines else f"helper failed ({proc.returncode})",
+                          returncode=proc.returncode)
     try:
         out = json.loads(proc.stdout or "{}")
     except ValueError:
