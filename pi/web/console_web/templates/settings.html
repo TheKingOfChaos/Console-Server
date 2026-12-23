@@ -135,8 +135,8 @@
           <div class="row g-2 mb-3">
             <div class="col-md-6">
               <label class="form-label" for="snmp-community">New community (empty = keep)</label>
-              <input class="form-control" id="snmp-community" name="community" type="password" autocomplete="new-password" maxlength="32" aria-describedby="snmp-community-help">
-              <div class="form-text" id="snmp-community-help">Community: {{ "set" if snmp.community_set else "not set" }}</div>
+              <input class="form-control" id="snmp-community" name="community" type="password" autocomplete="new-password" minlength="6" maxlength="32" pattern="[A-Za-z0-9._-]{6,32}" aria-describedby="snmp-community-help">
+              <div class="form-text" id="snmp-community-help">Community: {{ "set" if snmp.community_set else "not set" }}. 6-32 characters: letters, digits and . _ -</div>
             </div>
             <div class="col-12">
               <label class="form-label" for="snmp-sources">Allowed source networks (one per line)</label>

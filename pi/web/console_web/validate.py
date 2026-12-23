@@ -10,7 +10,7 @@ _IPV4 = re.compile(r"(\d{1,3})(\.\d{1,3}){3}")
 _CIDR = re.compile(r"(\d{1,3})(\.\d{1,3}){3}/\d{1,2}")
 _PORT = re.compile(r"serial([1-9]|[1-3][0-9]|4[0-8])")
 _LABEL = re.compile(r"[A-Za-z0-9 ._/-]*")
-_COMMUNITY = re.compile(r"[A-Za-z0-9._-]{8,32}")
+_COMMUNITY = re.compile(r"[A-Za-z0-9._-]{6,32}")
 _V3USER = re.compile(r"[A-Za-z0-9._-]{1,32}")
 _V3PASS = re.compile(r"[A-Za-z0-9._~!@%^*+=:,/-]{8,64}")
 _SNMP_BAD = set('"') | set(chr(92)) | set(';{}')
@@ -91,7 +91,7 @@ def snmp_text(s):
 def community(s):
     s = _str(s, "Community")
     if not _COMMUNITY.fullmatch(s):
-        raise ValueError("Community: 8-32 characters, letters, digits and . _ -")
+        raise ValueError("Community: 6-32 characters, letters, digits and . _ -")
     return s
 
 

@@ -63,6 +63,8 @@ def test_label_and_text():
 
 def test_snmp_credentials():
     assert v.community("public-ro_1") == "public-ro_1"
+    assert v.community("get2PIT") == "get2PIT"
+    assert v.community("x" * 6) == "x" * 6
     for bad in ["short", "x" * 33, "bad space1"]:
         with pytest.raises(ValueError):
             v.community(bad)
