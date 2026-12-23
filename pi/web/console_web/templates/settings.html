@@ -306,6 +306,11 @@
               <label class="form-label" for="acme-acmedns-url">acme-dns URL</label>
               <input class="form-control" id="acme-acmedns-url" name="acmedns_url" value="{{ af.acmedns_url }}" maxlength="256">
             </div>
+            <div class="col-12" data-acme-method="pdns cloudflare acmedns">
+              <label class="form-label" for="acme-dns-resolvers">DNS resolvers (optional)</label>
+              <input class="form-control" id="acme-dns-resolvers" name="dns_resolvers" value="{{ (af.dns_resolvers or []) | join(" ") }}" maxlength="300" aria-describedby="acme-dns-resolvers-help">
+              <div class="form-text" id="acme-dns-resolvers-help">Up to 3, separated by spaces, e.g. <code>1.1.1.1 8.8.8.8</code> (port 53 unless given as <code>host:port</code>). lego asks these to find each name's DNS zone. Set them when the local DNS has its own version of the zone (split horizon); empty = the system resolvers.</div>
+            </div>
           </div>
           <div class="d-flex flex-wrap gap-2 mb-3">
             <button class="btn btn-primary" type="submit" name="action" value="save">Save</button>

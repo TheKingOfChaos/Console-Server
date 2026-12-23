@@ -302,12 +302,13 @@ def register(app, page) -> None:
                  email: str = Form(""), ca: str = Form("letsencrypt"), ca_url: str = Form(""),
                  eab_kid: str = Form(""), eab_hmac: str = Form(""), method: str = Form("http"),
                  pdns_url: str = Form(""), pdns_server: str = Form(""), pdns_api_key: str = Form(""),
-                 cloudflare_token: str = Form(""), acmedns_url: str = Form(""),
+                 cloudflare_token: str = Form(""), acmedns_url: str = Form(""), dns_resolvers: str = Form(""),
                  clear: list[str] = Form(default=[]), force: str = Form(""),
                  s: auth.Session = Depends(admin_csrf)):
         config = {"names": _lines(names), "email": email.strip(), "ca": ca, "ca_url": ca_url.strip(),
                   "eab_kid": eab_kid.strip(), "method": method, "pdns_url": pdns_url.strip(),
-                  "pdns_server": pdns_server.strip(), "acmedns_url": acmedns_url.strip()}
+                  "pdns_server": pdns_server.strip(), "acmedns_url": acmedns_url.strip(),
+                  "dns_resolvers": dns_resolvers.replace(",", " ").split()}
         secrets = {"pdns_api_key": pdns_api_key, "cloudflare_token": cloudflare_token,
                    "eab_hmac": eab_hmac}
         clear_keys = [k for k in acme.SECRET_KEYS if k in clear]

@@ -571,7 +571,7 @@ def test_acme_save_sends_config_and_secret_to_helper_only(client, admin, helper_
     assert acme_calls(helper_calls) == [("acme-config", {
         "config": {"names": ["PI.Example.DK.", "b.example.dk"], "email": "o@example.dk", "ca": "letsencrypt",
                    "ca_url": "", "eab_kid": "", "method": "pdns", "pdns_url": "https://dns.example.dk:8081",
-                   "pdns_server": "localhost", "acmedns_url": ""},
+                   "pdns_server": "localhost", "acmedns_url": "", "dns_resolvers": []},
         "secrets": {"pdns_api_key": "K1", "cloudflare_token": "", "eab_hmac": ""}, "clear": []})]
     assert "acme_settings_saved" in caplog.text and "K1" not in caplog.text
 
@@ -613,6 +613,20 @@ def test_acme_already_running_error(client, admin, monkeypatch, helper_calls):
     monkeypatch.setattr(helper_client, "run", fake)
     r = post(client, "/settings/acme", admin, action="request", **ACME_FORM)
     assert r.status_code == 400 and "already running" in r.text
+
+
+def test_acme_save_splits_dns_resolvers(client, admin, helper_calls):
+    r = post(client, "/settings/acme", admin, action="save", **ACME_FORM, dns_resolvers=" 1.1.1.1, 8.8.8.8:53\n")
+    assert r.status_code == 303
+    assert acme_calls(helper_calls)[0][1]["config"]["dns_resolvers"] == ["1.1.1.1", "8.8.8.8:53"]
+
+
+def test_acme_form_shows_dns_resolvers(client, admin, helper_calls, settings):
+    settings.acme_json.write_text(
+        '{"names": ["a.example.dk"], "email": "o@example.dk", "method": "pdns", '
+        '"dns_resolvers": ["1.1.1.1:53", "8.8.8.8:53"]}', encoding="utf-8")
+    t = client.get("/settings").text
+    assert 'name="dns_resolvers" value="1.1.1.1:53 8.8.8.8:53"' in t
 
 
 def test_acme_form_shows_stored_flags_and_status(client, admin, helper_calls, settings):

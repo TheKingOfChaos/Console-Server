@@ -33,6 +33,37 @@ def test_config_requires_provider_fields():
         acme.validate_config({**base, "email": "not-an-email", "pdns_url": "https://d.dk"})
 
 
+def test_dns_resolvers_normalised():
+    assert acme.validate_resolvers([" 1.1.1.1 ", "", "dns.example.dk:5353", "1.1.1.1:53"]) == \
+        ["1.1.1.1:53", "dns.example.dk:5353"]
+    assert acme.validate_resolvers([]) == []
+    for bad in (["1.1.1.1:0"], ["1.1.1.1:70000"], ["a b"], ["-x.dk"], ["1.1.1.1;rm"], ["::1"],
+                ["1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4"], ["1.1.1.1:"]):
+        with pytest.raises(ValueError):
+            acme.validate_resolvers(bad)
+
+
+def test_config_keeps_dns_resolvers():
+    base = {"names": ["a.example.dk"], "email": "ops@example.dk", "ca": "letsencrypt", "method": "pdns",
+            "pdns_url": "https://dns.example.dk:8081"}
+    assert acme.validate_config(base)["dns_resolvers"] == []
+    assert acme.validate_config({**base, "dns_resolvers": ["9.9.9.9"]})["dns_resolvers"] == ["9.9.9.9:53"]
+    with pytest.raises(ValueError, match="resolver"):
+        acme.validate_config({**base, "dns_resolvers": ["bad;name"]})
+
+
+def test_lego_command_dns_resolvers_only_for_dns_methods(settings):
+    cfg = {**acme.DEFAULTS, "names": ["a.example.dk"], "email": "o@example.dk", "method": "pdns",
+           "pdns_url": "https://dns.example.dk:8081", "dns_resolvers": ["1.1.1.1:53", "8.8.8.8:53"]}
+    argv, _ = acme.lego_command(cfg, {"pdns_api_key": "K"}, "run", settings)
+    assert [argv[i + 1] for i, a in enumerate(argv) if a == "--dns.resolvers"] == ["1.1.1.1:53", "8.8.8.8:53"]
+    assert argv.index("--dns.resolvers") < argv.index("run")          # a global option, before the command
+    argv, _ = acme.lego_command({**cfg, "method": "http"}, {}, "run", settings)
+    assert "--dns.resolvers" not in argv
+    argv, _ = acme.lego_command({**cfg, "dns_resolvers": []}, {"pdns_api_key": "K"}, "run", settings)
+    assert "--dns.resolvers" not in argv
+
+
 def test_secret_rejected_without_echo():
     for bad in ("a\nb", "x" * 10_000, "has space", "æøå"):
         with pytest.raises(ValueError) as e:

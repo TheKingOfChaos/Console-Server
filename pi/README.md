@@ -218,6 +218,12 @@ switch to production once staging ends in `issued`.
 - **acme-dns**: the acme-dns server URL. Add the CNAME record the page shows, then press **Request**
   again.
 
+**DNS resolvers** (DNS methods, optional): lego asks DNS which zone each name belongs to. If the
+local DNS has its own version of the zone (split horizon, e.g. an internal `mgmt.example.dk` under a
+public `example.dk`), lego picks the internal zone and the provider answers 404 for it. Enter up to
+3 resolvers that see the public view, e.g. `1.1.1.1 8.8.8.8` (port 53 unless `host:port`); the Pi
+must be allowed to reach them. Empty uses the system resolvers.
+
 Pointing the name at the Pi (the A record) is your job. A timer (`console-web-acme-renew.timer`)
 checks once a day, at a random time within 12 hours, and renews when the certificate is near expiry.
 Details and errors: `sudo journalctl -u console-web-acme`; the Settings card shows the last result.

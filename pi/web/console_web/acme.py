@@ -5,6 +5,7 @@ variable for the EAB MAC key, so `--hmac` goes on the command line (the process 
 and short-lived); every other secret travels in the environment."""
 import datetime
 import hashlib
+import ipaddress
 import json
 import re
 from pathlib import Path
@@ -17,7 +18,7 @@ METHODS = ("http", "pdns", "cloudflare", "acmedns")
 SECRET_KEYS = ("pdns_api_key", "cloudflare_token", "eab_hmac")
 DEFAULTS = {
     "names": [], "email": "", "ca": "letsencrypt", "ca_url": "", "eab_kid": "", "method": "http",
-    "pdns_url": "", "pdns_server": "localhost", "acmedns_url": "",
+    "pdns_url": "", "pdns_server": "localhost", "acmedns_url": "", "dns_resolvers": [],
     "secrets_set": {k: False for k in SECRET_KEYS}, "issued_fingerprint": "",
 }
 
@@ -27,6 +28,7 @@ _PRINTABLE = re.compile(r"[\x21-\x7e]+")
 _SERVER_NAME = re.compile(r"[A-Za-z0-9._-]{1,64}")
 _KID = re.compile(r"[\x21-\x7e]{1,256}")
 MAX_NAMES = 10
+MAX_RESOLVERS = 3
 
 
 def validate_names(lines: list[str], method: str) -> list[str]:
@@ -51,6 +53,35 @@ def validate_names(lines: list[str], method: str) -> list[str]:
     if len(names) > MAX_NAMES:
         raise ValueError(f"At most {MAX_NAMES} names are allowed.")
     return names
+
+
+def validate_resolvers(items: list[str]) -> list[str]:
+    """DNS resolvers lego uses to find each name's zone (--dns.resolvers), as host:port.
+    Needed where the local DNS has its own view of a zone (split horizon)."""
+    out = []
+    for item in items:
+        v = str(item).strip().lower().rstrip(".")
+        if not v:
+            continue
+        host, sep, port = v.rpartition(":") if v.count(":") == 1 else (v, "", "")
+        if not sep:
+            host, port = v, "53"
+        ok = port.isdigit() and 1 <= int(port) <= 65535 and len(host) <= 253
+        if ok:
+            try:
+                ok = ipaddress.ip_address(host).version == 4
+            except ValueError:
+                labels = host.split(".")
+                ok = all(_LABEL.fullmatch(x) for x in labels) and not labels[-1].isdigit()
+        if not ok:
+            raise ValueError(f"'{str(item).strip()[:64]}' is not a valid DNS resolver "
+                             "(an IPv4 address or host name, optionally with :port).")
+        entry = f"{host}:{int(port)}"
+        if entry not in out:
+            out.append(entry)
+    if len(out) > MAX_RESOLVERS:
+        raise ValueError(f"At most {MAX_RESOLVERS} DNS resolvers are allowed.")
+    return out
 
 
 def _url(value, what: str, https_only: bool = False) -> str:
@@ -93,8 +124,12 @@ def validate_config(raw: dict) -> dict:
         acmedns_url = _url(acmedns_url, "The acme-dns URL")
     elif acmedns_url:
         acmedns_url = _url(acmedns_url, "The acme-dns URL")
+    resolvers = raw.get("dns_resolvers") or []
+    if not isinstance(resolvers, list):
+        raise ValueError("The DNS resolvers are not valid.")
     return {"names": names, "email": email, "ca": ca, "ca_url": custom, "eab_kid": kid, "method": method,
-            "pdns_url": pdns_url, "pdns_server": pdns_server, "acmedns_url": acmedns_url}
+            "pdns_url": pdns_url, "pdns_server": pdns_server, "acmedns_url": acmedns_url,
+            "dns_resolvers": validate_resolvers(resolvers)}
 
 
 def validate_secret(value: str, what: str) -> str:
@@ -159,6 +194,9 @@ def lego_command(cfg: dict, secrets: dict, mode: str, settings, lego: str = "/us
         argv += ["--dns", "acme-dns"]
         env = {"ACME_DNS_API_BASE": cfg["acmedns_url"],
                "ACME_DNS_STORAGE_PATH": str(settings.acme_dir / "acme-dns.json")}
+    if method != "http":
+        for r in cfg.get("dns_resolvers") or []:
+            argv += ["--dns.resolvers", r]
     argv += ["run"] if mode == "run" else ["renew", "--days", "30", "--no-random-sleep"]
     return argv, env
 

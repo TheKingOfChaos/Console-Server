@@ -441,7 +441,7 @@ function escHtml(s) {
     var sel = document.getElementById(selectId);
     function apply() {
       Array.prototype.forEach.call(document.querySelectorAll("[" + attr + "]"), function (el) {
-        el.hidden = el.getAttribute(attr) !== sel.value;
+        el.hidden = el.getAttribute(attr).split(" ").indexOf(sel.value) < 0;  // one value or a list
       });
     }
     sel.addEventListener("change", apply);
