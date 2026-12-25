@@ -13,7 +13,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git
 
 ## Rev D draft: dual 24 V input
 
-Branch `rev-d` adds a second, redundant 24 V feed on J10 (A+ / GND / B+), each with its own fuse and diode. The chain pinout is unchanged, so Rev B, C and D boards mix. Wiring, open points and what is still Rev C (order files, 3D models): [`REV-D-NOTES.md`](REV-D-NOTES.md).
+Branch `rev-d` adds a second, redundant 24 V feed on J10 (A+ / GND / B+), each with its own fuse and diode. The chain pinout is unchanged, so Rev B, C and D boards mix. The order files in `jlcpcb/` on that branch are Rev D. Wiring, open points and what is still Rev C (3D models): [`REV-D-NOTES.md`](REV-D-NOTES.md).
 
 ## What changed in Rev C
 

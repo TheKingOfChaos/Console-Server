@@ -1,7 +1,7 @@
 # Rev D notes: dual 24 V input
 
-**Status (2026-12-25): draft on branch `rev-d`. Not ordered, not built.** The order files in `jlcpcb/`, the STEP
-models in `3d/` and `bom/usb-console-server_bom_complete.csv` are still Rev C. Do not order Rev D from them.
+**Status (2026-12-25): draft on branch `rev-d`. Not ordered, not built.** The order files in `jlcpcb/` and both BOMs
+are Rev D. The models and pictures in `3d/` are still Rev C.
 
 ## What changed
 
@@ -63,10 +63,16 @@ It is in the same place as on Rev C1.
 
 ## Before ordering
 
-- Confirm the C72334 drawing against the MKDS-1,5-3-5.08 footprint (pin size, body depth, wire side).
 - Measure the total 24 V current of a full chain: F3, F4, D17 and D18 each carry all of it when one feed is down.
 - Measure D17/D18 temperature at that current in the cabinet.
-- Regenerate the order files and the 3D models.
+- In JLCPCB's placement preview, check the new parts: D17/D18 (cathode band up, towards F2), D19/D20, F3/F4 and J10
+  (wire side to the board edge).
+
+Checked on 2026-12-25:
+
+- C72334 against its drawing: pitch 5.08 mm, pins 0.9 x 0.8 mm (1.2 mm across) in 1.3 mm holes, body 10 mm deep. The
+  drawing suggests 1.5 mm holes, so the fit is snug. The tab on its end leaves about 1.1 mm to J9.
+- Live JLCPCB stock covers 5 boards for every part. Lowest: J5 43, U20 48, U6 52.
 
 ## Bench test
 
