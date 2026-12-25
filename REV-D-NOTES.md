@@ -56,6 +56,11 @@ It does not drive the ALERT line.
 
 Tested on a PC only (`make test`), not on a real board.
 
+## Logo
+
+The TKOC Computer And Design logo (25 mm) is on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
+It is in the same place as on Rev C1.
+
 ## Before ordering
 
 - Confirm the C72334 drawing against the MKDS-1,5-3-5.08 footprint (pin size, body depth, wire side).
