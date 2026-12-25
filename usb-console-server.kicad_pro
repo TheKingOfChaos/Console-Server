@@ -402,6 +402,14 @@
         "pattern": "+24V_RAW"
       },
       {
+        "netclass": "Chain24V",
+        "pattern": "*/FEED_A*"
+      },
+      {
+        "netclass": "Chain24V",
+        "pattern": "*/FEED_B*"
+      },
+      {
         "netclass": "HV_24V",
         "pattern": "+24V"
       },

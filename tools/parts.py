@@ -27,6 +27,8 @@ LCSC = {
     'Q:AO4430': 'C5224297',
     # --- Rev C: I2C expansion headers, Qwiic socket, 24 V fan header (JLCPCB stock checked 2026-12-14)
     'J:1x04_hdr_v': 'C124378', 'J:SH4_qwiic': 'C160404', 'J:XH2': 'C158012',
+    # --- Rev D: dual 24 V feed (JLCPCB stock checked 2026-12-25)
+    'J:TB3_508': 'C72334', 'F:0440005': 'C1972666', 'D:SS510C': 'C3014037',
     # --- passives (basic unless noted)
     'C:100nF': 'C14663', 'C:100nF50': 'C14663', 'C:1uF': 'C29936', 'C:1uF50': 'C91185', 'C:10uF': 'C15850',
     'C:4.7uF': 'C1779', 'C:22uF': 'C77091', 'C:2.2uF100': 'C153036', 'C:33pF': 'C1663', 'C:15pF': 'C1644',

@@ -1,15 +1,25 @@
 # USB Console Server — KiCad 10 project
 
 48 RS-232 console ports on one Raspberry Pi: three identical boards, 16 ports each.
-Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Rev C plus a board ID resistor; git tag `rev-A` is the first design, never built; Rev B, the board brought up in December 2026, is kept whole in [`rev-B/`](rev-B/) and opens on its own in KiCad). Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
+Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev D** (git tag `rev-A` is the first design, never built). Older revisions are kept whole and open on their own in KiCad: [`rev-B/`](rev-B/), the board brought up in December 2026, and [`rev-C1/`](rev-C1/), the single-supply board. Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
 | | State |
 |---|---|
 | Schematic | Complete, 7 sheets (FT4232H cluster reused 4×). ERC: **0 violations** at all severities. |
-| Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 263 nets, 0 mismatches. |
-| PCB | **150 × 155 mm**, 4 layers, all 374 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
+| Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 269 nets, 0 mismatches. |
+| PCB | **150 × 155 mm**, 4 layers, all 386 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
 | PCB DRC | **0 errors, 0 unconnected**, 0 schematic-parity issues. Warnings: silkscreen overlaps only. |
 | BOM | `bom/usb-console-server_bom.csv`. Every line has an LCSC number. |
+
+## What changed in Rev D
+
+**Rev D has not been built yet.** For a single 24 V supply, order Rev C1 from [`rev-C1/`](rev-C1/).
+
+- **Dual 24 V input.** J10 is a 3-way terminal, A+ / GND / B+, for two redundant supplies. Each has its own 5 A fuse (F3, F4) and Schottky diode (D17, D18), so either one runs the whole chain. LEDs D19/D20 show which are on.
+- **Supply monitoring** on the ATtiny's PA7: `hk-status`, the web page and the log show a lost supply. R74 (2.2k) doubles as the board ID.
+- The chain pinout is unchanged, so Rev B, C1 and D boards mix.
+- C46 moved next to J23 and TP1 below F2. The logo and pin 1 marks are the same as on Rev C1.
+- Wiring, checks to do before ordering and the bench test: [`REV-D-NOTES.md`](REV-D-NOTES.md). The order files in `jlcpcb/`, the BOMs and the models and pictures in `3d/` are Rev D.
 
 ## What changed in Rev C1
 
@@ -17,7 +27,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Re
 - The board title and title blocks say C1. Apart from the logo below, nothing else changed: same parts, copper, connectors and pinouts as Rev C, which was never built.
 - **TKOC Computer And Design logo** (25 mm) on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
 - **Clear pin 1 marks:** a printed "1" at every pin header, socket and small connector, and a dot at the crystals and U22 (`tools/pin1_marks.py`). The other parts already had a triangle, cathode bar or plus sign.
-- R74 was added in place by `tools/revc1_board.py`. The BOM, the `jlcpcb/` files and the models and pictures in `3d/` are Rev C1.
+- The whole Rev C1 project, with its order files and 3D models, is in [`rev-C1/`](rev-C1/).
 
 ## What changed in Rev C
 
@@ -67,7 +77,7 @@ From bringing up Rev B board 1 (see `REV-C-NOTES.md`). The Rev B board was updat
   - The Pi needs no header: it is simply not plugged in for early bring-up.
 - **Power LEDs** (green, ~1 mA) on +24V, +5V, +3.3V, +3V3_MCU (a labelled column on the left edge), PI_5V and the MCU heartbeat (right of the Pi), the hub (by J13) and each cluster (by its header).
 - **Current and voltage sense:** an INA219 behind a shunt on each buck output, 5 mΩ on +5V (U23, I²C 0x40) and 10 mΩ on +3.3V (U24, 0x41). They sit on the MCU's own I²C bus (PA5/PA6, bit-banged, powered from +3V3_MCU), which replaces the old 5 V / 3.3 V ADC dividers. The buck feedback is taken before the shunt.
-- **24 V screw terminal J10** (5.08 mm, 2-pin, 18 A) on the left edge, wired to +24V_RAW like the chain connectors: wire up one board, and the chain feeds the rest.
+- **24 V screw terminal J10** (5.08 mm, 2-pin, 18 A; 3-pin with fuses and diodes since Rev D) on the left edge, wired to +24V_RAW like the chain connectors: wire up one board, and the chain feeds the rest.
 - **MCU UART header J19** (TX PB2 – GND – RX PB3). It shares the SPARE lines of the link, so debug one board at a time.
 - **Test points** for each cluster's VCC3 and the INA bus (36 in total).
 - **Layout:** the board grew to 150 × 155 mm. The hub moved to the top middle, so the four USB pairs drop straight down to their clusters, all on F.Cu with no vias. Each buck's power stage (inductor, catch diode, output caps, shunt, INA219) is now placed by hand: in Rev A the autoplacer had put the output caps 70 mm from the inductors.
@@ -230,8 +240,8 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
 | File | Upload as |
 |---|---|
 | `usb-console-server_gerbers.zip` | the PCB: 4 layers, 150 × 155 mm, 1.6 mm, impedance control with stackup **JLC04161H-3313** |
-| `usb-console-server_bom_jlc.csv` | assembly BOM: 67 lines, every one with an LCSC number (SMD only) |
-| `usb-console-server_cpl_jlc.csv` | pick-and-place: 298 parts, all on the top side |
+| `usb-console-server_bom_jlc.csv` | assembly BOM: 69 lines, every one with an LCSC number (SMD only) |
+| `usb-console-server_cpl_jlc.csv` | pick-and-place: 310 parts, all on the top side |
 | `usb-console-server_hand_solder.csv` | not uploaded: the through-hole connectors you solder yourself, with LCSC numbers to buy them |
 | `usb-console-server_lcsc_order_3boards.csv` | LCSC BOM Tool upload: **every** part for a full set of 3 boards (to build them all yourself) |
 | `usb-console-server_lcsc_order_3boards_through_hole_only.csv` | LCSC BOM Tool upload: only the hand-soldered connectors and jumper caps, when JLCPCB assembles the SMD parts |
