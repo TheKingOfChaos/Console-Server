@@ -96,7 +96,12 @@ Each section gets its power through a 3-pin header. **Jumper on pins 1–2 = nor
 
 ## Test points
 
-All of them can be reached with the Pi fitted.
+There are 40, all on the top side, and all of them can be reached with the Pi fitted. Measure against a GND point close by.
+
+![Test points on Rev D](img/rev-d-testpoints.svg)
+
+Rev C1 is the same except for **TP1**: it is right of J10 there, and below F2 on Rev D. See the
+[Rev C1 map](img/rev-c1-testpoints.svg).
 
 | Test point | Signal | Expect |
 |---|---|---|
@@ -108,17 +113,17 @@ All of them can be reached with the Pi fitted.
 | TP7 | PI_5V, after Q1 | within 50 mV of TP39 |
 | TP8 | PI3.3, from the Pi | 3.3 V |
 | TP37, TP38 | GATE and VCAP of the Pi's 5 V switch | about 10 V above TP39 |
-| TP9, TP10 | I²C to the Pi: SDA, SCL | |
-| TP11, TP12 | Pi serial console, TX and RX, 3.3 V | |
+| TP9, TP10 | I²C to the Pi: SDA, SCL | 3.3 V with a Pi fitted, short pulses to 0 V when it reads the boards |
+| TP11, TP12 | Pi serial console, TX and RX | 3.3 V when nothing is sent, with the Pi running |
 | TP13 | VBUS_UP, 5 V from the Pi's USB port | 5 V |
 | TP14, TP21 | HUB_MR_N, FTDI_RST_N | 3.3 V, low during a reset |
-| TP15, TP16 | HUB_SDA, HUB_SCL (hub EEPROM) | |
-| TP18 | PA7, board ID (Rev D: supply sense too) | Rev D at 24 V: A 0.49 V, B 1.05 V, both 1.55 V |
+| TP15, TP16 | HUB_SDA, HUB_SCL (hub EEPROM) | 3.3 V with J13 fitted |
+| TP18 | PA7, board ID (Rev D: supply sense too) | Rev D at 24 V: A 0.49 V, B 1.05 V, both 1.55 V, none 0 V. Rev C1: 0 V |
 | TP19, TP20 | ALERT, RESET_REQ | 3.3 V and 0 V with a Pi fitted |
-| TP22, TP23 | INA_SDA, INA_SCL (current sensors) | |
+| TP22, TP23 | INA_SDA, INA_SCL (current sensors) | 3.28 V, short pulses to 0 V ten times a second |
 | TP25, TP28, TP31, TP34 | 1.8 V core of FT1–FT4 | 1.8 V |
 | TP26, TP29, TP32, TP35 | 3.3 V of FT1–FT4 | 3.33 V |
-| TP6, TP17, TP24, TP27, TP30, TP33, TP36, TP40 | GND | |
+| TP6, TP17, TP24, TP27, TP30, TP33, TP36, TP40 | GND | 0 V |
 
 ## Bus addresses
 
