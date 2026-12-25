@@ -1,7 +1,7 @@
 # Rev D notes: dual 24 V input
 
-**Status (2026-12-25): draft on branch `rev-d`. Not ordered, not built.** The order files in `jlcpcb/` and both BOMs
-are Rev D. The models and pictures in `3d/` are still Rev C.
+**Status (2026-12-25): draft on branch `rev-d`. Not ordered, not built.** The order files in `jlcpcb/`, both BOMs and
+the models and pictures in `3d/` are Rev D.
 
 ## What changed
 

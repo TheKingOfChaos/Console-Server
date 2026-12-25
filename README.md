@@ -13,7 +13,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git
 
 ## Rev D draft: dual 24 V input
 
-Branch `rev-d` adds a second, redundant 24 V feed on J10 (A+ / GND / B+), each with its own fuse and diode. The chain pinout is unchanged, so Rev B, C and D boards mix. The order files in `jlcpcb/` on that branch are Rev D. Wiring, open points and what is still Rev C (3D models): [`REV-D-NOTES.md`](REV-D-NOTES.md).
+Branch `rev-d` adds a second, redundant 24 V feed on J10 (A+ / GND / B+), each with its own fuse and diode. The chain pinout is unchanged, so Rev B, C and D boards mix. The order files in `jlcpcb/` and the models and pictures in `3d/` on that branch are Rev D. Wiring and open points: [`REV-D-NOTES.md`](REV-D-NOTES.md).
 
 ## What changed in Rev C
 
@@ -200,17 +200,17 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
 
 ## 3D model
 
-- `3d/usb-console-server.step`: the whole board with every part (16 MB), for enclosure design in any CAD tool. `3d/preview.png` is a quick render.
-- Rebuild it in KiCad (File > Export > STEP) or with `kicad-cli pcb export step --subst-models usb-console-server.kicad_pcb`; KiCad's standard 3D library must be installed.
+- `3d/usb-console-server.step`: the whole board with every part and the silkscreen (35 MB), for enclosure design in any CAD tool. `3d/preview.png` is a quick render.
+- Rebuild it in KiCad (File > Export > STEP) or with `kicad-cli pcb export step --subst-models --include-silkscreen usb-console-server.kicad_pcb`; KiCad's standard 3D library must be installed.
 - Models that are not in KiCad's library are in `lib/console_server.3dshapes`:
   - **J5, the 16-port RJ45 block, is a simplified envelope** (`tools/rj45_model.py`): no vendor 3D model exists. Its size comes from the [LCSC datasheet drawing](https://www.lcsc.com/datasheet/C46261623.pdf): 114.98 × 28.20 × **25.25 mm** (±0.25), port pitch 13.97 mm. The port openings are approximate.
   - L2 (SRP7028A) and J1 (HRO TYPE-C-31-M-12 USB-C) use the EasyEDA models for their LCSC parts.
   - `tools/fix_3d_models.py` points L2, J1, U8 and U9 at these files (KiCad 10 renamed or lacks the stock ones).
-- `3d/usb-console-server-with-pi5.step.zip`: the same board **with a Raspberry Pi 5** fitted, face down on J2 on the 11 mm standoffs (unzip it to get `usb-console-server-with-pi5.step`, ~115 MB). Made by `tools/add_pi5_model.py` from Raspberry Pi Ltd's official Pi 5 model (MIT licence, `3d/RaspberryPi5-LICENSE.txt`):
+- `3d/usb-console-server-with-pi5.step.zip`: the same board **with a Raspberry Pi 5** fitted, face down on J2 on the 11 mm standoffs (unzip it to get `usb-console-server-with-pi5.step`, ~159 MB). Made by `tools/add_pi5_model.py` from Raspberry Pi Ltd's official Pi 5 model (MIT licence, `3d/RaspberryPi5-LICENSE.txt`):
   - Its mounting holes land on H5–H8 and GPIO pins 1/40 on J2 pads 1/40 (the script checks this). No Pi part touches a board part; the lowest Pi part over the board is 6.7 mm above our top surface.
   - Simplified for enclosure work: Pi parts under 1.5 mm in every direction (0201/0402 passives) are left out. The PCB, SoC, RAM, connectors, header and jacks are all there.
   - The USB/Ethernet jacks hang past our top edge and reach about 3.6 mm below our board's top surface there.
-- `3d/usb-console-server-2-boards-with-pi5.step.zip` and `3d/usb-console-server-3-boards-with-pi5.step.zip`: **two or three boards chained** with the Pi 5 on board 1 (unzip to get the ~115 MB STEP). Made by `tools/add_chain_model.py --boards N` (2 by default):
+- `3d/usb-console-server-2-boards-with-pi5.step.zip` and `3d/usb-console-server-3-boards-with-pi5.step.zip`: **two or three boards chained** with the Pi 5 on board 1 (unzip to get the ~159 MB STEP). Made by `tools/add_chain_model.py --boards N` (2 by default):
   - Board 2's J4/J9 sockets are pushed fully onto board 1's J3/J8 headers: board 2 sits 150.685 mm to the right, the board edges 0.685 mm apart, the pins about 5.9 mm into the sockets.
   - Overall about 308.5 × 178.5 × 27 mm for two boards (boards 300.7 mm, plus the last board's J3/J8 headers), 459 × 178.5 × 27 mm for three (boards 451.4 mm).
   - The J10 of every board after the first opens toward the board before it and can't take a wire once chained: feed 24 V into board 1's J10, or into the last board's J3.
