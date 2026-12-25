@@ -11,6 +11,10 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git
 | PCB DRC | **0 errors, 0 unconnected**, 0 schematic-parity issues. Warnings: silkscreen overlaps only. |
 | BOM | `bom/usb-console-server_bom.csv`. Every line has an LCSC number. |
 
+## Rev D draft: dual 24 V input
+
+Branch `rev-d` adds a second, redundant 24 V feed on J10 (A+ / GND / B+), each with its own fuse and diode. The chain pinout is unchanged, so Rev B, C and D boards mix. Wiring, open points and what is still Rev C (order files, 3D models): [`REV-D-NOTES.md`](REV-D-NOTES.md).
+
 ## What changed in Rev C
 
 From bringing up Rev B board 1 (see `REV-C-NOTES.md`). The Rev B board was updated in place, not regenerated: every Rev B part keeps its place and routing (`tools/revc_board.py`, `tools/revc_route.py`).

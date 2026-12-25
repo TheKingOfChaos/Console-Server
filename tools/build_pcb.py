@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 from sexp import parse, find, first  # noqa: E402
 
 NAME = 'usb-console-server'
-STOCK_FP = '/usr/share/kicad/footprints'
+STOCK_FP = os.environ.get('KICAD_FOOTPRINTS', '/usr/share/kicad/footprints')
 OX, OY = 30.0, 30.0          # board origin on the page
 W, H = 150.0, 155.0          # board size, mm (Rev B: room for bring-up headers, current sense, terminal)
 PI_X0 = W - 10.0             # Pi footprint right edge; a 10 mm strip right of it carries the tall headers

@@ -94,10 +94,11 @@ for i, (ref, mpn, fp) in enumerate((
            fields=flds('J:1x04_hdr' if i == 0 else 'J:1x04_skt', Note=mpn), rot=180)
 pw.text('J3 (header, right edge) / J4 (socket, left edge):\n'
         'daisy chain, mate board-to-board. Symmetric pinout:\nreversal maps 24 V to 24 V, GND to GND.', (20, 88), 1.27)
-pw.add('Connector:Screw_Terminal_01x02', (35, 110), 'J10', '24V IN', {'1': '+24V_RAW', '2': 'GND'},
-       fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal',
-       fields=flds('J:TB2_508', Note='5.08 mm screw terminal, 18 A; same node as the chain connectors'))
-pw.text('J10: 24 V screw terminal (Rev B). Feeds +24V_RAW like J3/J4:\nwire one board, the chain carries the rest.', (50, 108), 1.27)
+pw.add('Connector:Screw_Terminal_01x03', (35, 110), 'J10', '24V IN A/B', {'1': 'FEED_A', '2': 'GND', '3': 'FEED_B'},
+       fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal',
+       fields=flds('J:TB3_508', Note='A+ / common GND / B+, 5.08 mm screw terminal, 18 A'))
+pw.text('J10: two redundant 24 V supplies, A+ / GND / B+ (Rev D). Combined by F3/F4 and D17/D18 (bottom of\n'
+        'the sheet) into +24V_RAW, which the chain carries. The two supplies share their 0 V here.', (50, 108), 1.27)
 flag(pw, '+24V_RAW', 100, 60)
 flag(pw, 'GND', 110, 60)
 # fuse, FET, gate clamp
@@ -507,7 +508,7 @@ mc.text('ATtiny3216 at 10 MHz (internal 20 MHz / 2; 20 MHz needs 4.5 V). I2C tar
         'ALERT is open-drain in firmware; pull-up to PI3.3 so it exists only with a Pi (no back-power).\n'
         'Do not fuse PA0 to RESET: recovering UPDI needs a 12 V pulse.', (20, 22))
 mc.add('MCU_Microchip_ATtiny:ATtiny3216-S', (90, 130), 'U6', 'ATtiny3216-SF',
-       {'1': '+3V3_MCU', '2': 'SENSE_24V', '3': 'INA_SDA', '4': 'INA_SCL', '5': 'MCU_PA7', '6': 'ID1', '7': 'ID0',
+       {'1': '+3V3_MCU', '2': 'SENSE_24V', '3': 'INA_SDA', '4': 'INA_SCL', '5': 'FEED_SENSE', '6': 'ID1', '7': 'ID0',
         '8': 'SPARE2', '9': 'SPARE1', '10': 'PI_SDA', '11': 'PI_SCL', '12': 'HUB_MR_N', '13': 'FTDI_RST_N',
         '14': 'HUB_SDA', '15': 'HUB_SCL', '16': 'UPDI', '17': 'LED_STATUS', '18': 'ALERT', '19': 'RESET_REQ',
         '20': 'GND'},
@@ -515,7 +516,7 @@ mc.add('MCU_Microchip_ATtiny:ATtiny3216-S', (90, 130), 'U6', 'ATtiny3216-SF',
 r = Row(mc, 30, 185)
 r.C('100nF', '+3V3_MCU', 'GND')
 r.C('1uF', '+3V3_MCU', 'GND', key='C:1uF')
-mc.add('Connector:TestPoint', (60, 175), 'TP', 'PA7', {'1': 'MCU_PA7'}, fp='TestPoint:TestPoint_Pad_D1.5mm',
+mc.add('Connector:TestPoint', (60, 175), 'TP', 'PA7', {'1': 'FEED_SENSE'}, fp='TestPoint:TestPoint_Pad_D1.5mm',
        in_bom=False)
 mc.add('Connector_Generic:Conn_01x03', (40, 75), 'J7', 'UPDI', {'1': 'UPDI', '2': 'GND', '3': '+3V3_MCU'},
        fp='Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical', fields=flds('J:1x03_hdr'), rot=180)
@@ -645,6 +646,37 @@ mc.add('Connector_Generic_MountingPin:Conn_01x04_MountingPin', (390, 150), 'J22'
 pw.text('FAN (Rev C): J23 = GND - +24V, always on, for a 24 V fan up to ~0.3 A.\nFed from +24V after R68, so U35 counts the fan in the input current.', (300, 230), 1.27)
 pw.add('Connector_Generic:Conn_01x02', (320, 255), 'J23', 'FAN 24V', {'1': 'GND', '2': '+24V'},
        fp='Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', fields=flds('J:XH2'), rot=180)
+
+# =====================================================================
+# Rev D additions (appended, like Rev C's, to keep the older symbols' UUIDs).
+# Two 24 V feeds, each fused and diode-isolated, joined on +24V_RAW. J3/J4 keep the Rev B/C pinout
+# (24V-GND-GND-24V, pins 1 and 4 the same net), so Rev B, C and D boards mix in one chain.
+# =====================================================================
+pw.text('DUAL 24 V FEED (Rev D): either supply runs the chain.\n'
+        'Diodes isolate the feeds and block a reversed one.\n'
+        'Old boards fit anywhere in the chain: leave their J10 empty.\n'
+        'LEDs also bleed the diode leakage of a dead feed.\n'
+        'FEED_SENSE at 24 V: A 0.49, B 1.05, both 1.55, none 0 V.', (182, 227), 1.27)
+r = Row(pw, 188, 250, dx=17)
+for ref, f in (('F3', 'A'), ('F4', 'B')):
+    r._put('Device:Fuse', 'F', '0440005.WRA', f'FEED_{f}', f'FEED_{f}_F', 'Fuse:Fuse_1206_3216Metric', 'F:0440005',
+           ref=ref, extra={'Note': '5 A 63 V DC fast; carries the whole chain'})
+for ref, f in (('D17', 'A'), ('D18', 'B')):
+    pw.add('Device:D_Schottky', (r.x, 250), ref, 'SS510C', {'1': '+24V_RAW', '2': f'FEED_{f}_F'}, rot=270,
+           fp='Diode_SMD:D_SMC', fields=flds('D:SS510C', Note='100 V 5 A, feed isolation'))
+    r.gap()
+r = Row(pw, 250, 250)
+for ref, f in (('R70', 'A'), ('R71', 'B')):
+    r.R('22k', f'FEED_{f}_F', f'LEDA_FEED_{f}', ref=ref)
+r.R('100k', 'FEED_A_F', 'FEED_SENSE', ref='R72', extra={'Note': 'feed A weight'})
+r.R('47k', 'FEED_B_F', 'FEED_SENSE', ref='R73', extra={'Note': 'feed B weight'})
+r.R('2.2k', 'FEED_SENSE', 'GND', ref='R74')
+for i, (ref, f) in enumerate((('D19', 'A'), ('D20', 'B'))):
+    pw.add('Device:LED', (242 + 13 * i, 276), ref, 'green', {'2': f'LEDA_FEED_{f}', '1': 'GND'}, rot=90, fp=FP['LED'],
+           fields=flds('D:LED_G', Note=f'feed {f} present'))
+r = Row(mc, 75, 185)
+r.C('100nF', 'FEED_SENSE', 'GND', ref='C176')
+mc.text('FEED_SENSE (Rev D): which 24 V feeds are alive, weighted sum on PA7 (AIN7).', (72, 200), 1.27)
 
 # =====================================================================
 # Root sheet
