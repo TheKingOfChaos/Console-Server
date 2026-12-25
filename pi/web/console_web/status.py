@@ -10,7 +10,6 @@ from pathlib import Path
 from . import identity
 
 SERVICES = ["conserver-server", "snmpd", "console-web", "console-hk.timer"]
-BYID = "/dev/serial/by-id"
 RS232 = "/dev/rs232"
 BOARDS = (1, 2, 3)
 _NOW = {0: "under-voltage", 1: "arm freq capped", 2: "throttled", 3: "soft temp limit"}
@@ -24,13 +23,13 @@ def decode_throttled(value: int) -> dict:
 
 
 def usb_boards(names) -> dict:
-    """Distinct HUB<b>-P<n> clusters per board (4 on a fully working board). Boards with none are
-    left out, except board 1, so a missing first board still shows as 0 of 4."""
+    """FT4232H clusters per board (4 on a fully working board), from the b<board>p<jack> names: four jacks
+    each. Boards with none are left out, except board 1, so a missing first board still shows as 0 of 4."""
     found = {b: set() for b in BOARDS}
     for name in names:
-        m = re.search(r"HUB(\d+)-P(\d+)", name)
+        m = re.fullmatch(r"b(\d+)p(\d+)", name)
         if m and int(m.group(1)) in found:
-            found[int(m.group(1))].add(int(m.group(2)))
+            found[int(m.group(1))].add((int(m.group(2)) - 1) // 4)
     return {b: len(s) for b, s in found.items() if s or b == 1}
 
 
@@ -115,5 +114,5 @@ def collect(run=subprocess.run, read=Path.read_text, listdir=os.listdir) -> dict
         "ntp_synced": _safe(lambda: cmd("timedatectl", "show", "-p", "NTPSynchronized")
                             .strip().split("=")[1] == "yes"),
         "services": _safe(services),
-        "usb": _safe(lambda: {"boards": usb_boards(listdir(BYID))}),
+        "usb": _safe(lambda: {"boards": usb_boards(listdir(RS232))}),
     }

@@ -13,7 +13,7 @@ PORT ?= /dev/ttyUSB0
 
 all: $(BIN)/$(TARGET).hex
 
-$(BIN)/$(TARGET).elf: $(SRC) src/feeds.h
+$(BIN)/$(TARGET).elf: $(SRC) src/feeds.h src/hub.h
 	mkdir -p $(BIN)
 	avr-gcc $(CFLAGS) $(LDFLAGS) -o $@ $<
 	avr-size $@
@@ -36,17 +36,29 @@ rev-c:
 rev-d:
 	$(UPDI) write -m user_row -o 0 -l 0x44 0x03
 	$(UPDI) reset
+# board number (USERROW byte 2). Easier from the Pi: hk-status set-board
+board-1 board-2 board-3:
+	$(UPDI) write -m user_row -o 2 -l $(@:board-%=%)
+	$(UPDI) reset
 userrow:
-	$(UPDI) read -m user_row -o 0 -b 2
+	$(UPDI) read -m user_row -o 0 -b 3
 
-# feed and revision logic, on this machine (needs only gcc)
+# the logic without registers, on this machine (needs only gcc)
 test:
 	mkdir -p $(BIN)
 	$(CC) -std=gnu11 -Wall -Wextra -o $(BIN)/test_feeds test/test_feeds.c
 	$(BIN)/test_feeds
+	$(CC) -std=gnu11 -Wall -Wextra -o $(BIN)/test_hub test/test_hub.c
+	$(BIN)/test_hub ../hub-eeprom
+
+# the hub EEPROM images, for an external programmer (the firmware writes the same bytes by itself)
+hub-files:
+	mkdir -p $(BIN) ../hub-eeprom
+	$(CC) -std=gnu11 -Wall -Wextra -o $(BIN)/test_hub test/test_hub.c
+	$(BIN)/test_hub ../hub-eeprom write
 
 clean:
-	rm -f $(BIN)/test_feeds
+	rm -f $(BIN)/test_feeds $(BIN)/test_hub
 	rm -f $(BIN)/$(TARGET).elf $(BIN)/$(TARGET).hex
 
-.PHONY: all flash rev-b rev-c rev-d userrow test clean
+.PHONY: all flash rev-b rev-c rev-d board-1 board-2 board-3 userrow test hub-files clean

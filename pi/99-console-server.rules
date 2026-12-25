@@ -1,9 +1,38 @@
 # Console Server: stable names for the RS-232 ports, by physical jack.
-# /dev/rs232/b<board>p<jack>, e.g. /dev/rs232/b1p01 = board 1, jack P01.
-# Keyed on the FT4232H EEPROM serial (HUB<board>-P<cluster>, set at bring-up) and the
-# channel (USB interface 00-03 = A-D, from 60-serial.rules), so names follow the jack whatever USB socket is used.
+# /dev/rs232/b<board>p<jack>, e.g. /dev/rs232/b1p01 = board 1, jack P01, whatever USB socket is used.
 # Cluster k channel j -> jack 4(k-1)+j+1 (tools/design.py). Generated; edit with care.
 
+SUBSYSTEM!="tty", GOTO="console_server_end"
+ENV{ID_USB_VENDOR_ID}!="0403", GOTO="console_server_end"
+
+# Firmware 0x06+ writes the board number into the USB hub (firmware/housekeeping/src/hub.h). The board is the
+# hub's serial number, the jack is the hub port (cluster 1-4) and the FT4232H's interface (channel 0-3).
+SUBSYSTEMS=="usb", ATTRS{manufacturer}=="TKOC Computer And Design", ATTRS{product}=="USB Console Server", ATTRS{serial}=="HUB1", ENV{CONSOLE_BOARD}="1"
+SUBSYSTEMS=="usb", ATTRS{manufacturer}=="TKOC Computer And Design", ATTRS{product}=="USB Console Server", ATTRS{serial}=="HUB2", ENV{CONSOLE_BOARD}="2"
+SUBSYSTEMS=="usb", ATTRS{manufacturer}=="TKOC Computer And Design", ATTRS{product}=="USB Console Server", ATTRS{serial}=="HUB3", ENV{CONSOLE_BOARD}="3"
+ENV{CONSOLE_BOARD}!="?*", GOTO="console_server_serial"
+SUBSYSTEMS=="usb", KERNELS=="*.1:1.0", ENV{CONSOLE_JACK}="01"
+SUBSYSTEMS=="usb", KERNELS=="*.1:1.1", ENV{CONSOLE_JACK}="02"
+SUBSYSTEMS=="usb", KERNELS=="*.1:1.2", ENV{CONSOLE_JACK}="03"
+SUBSYSTEMS=="usb", KERNELS=="*.1:1.3", ENV{CONSOLE_JACK}="04"
+SUBSYSTEMS=="usb", KERNELS=="*.2:1.0", ENV{CONSOLE_JACK}="05"
+SUBSYSTEMS=="usb", KERNELS=="*.2:1.1", ENV{CONSOLE_JACK}="06"
+SUBSYSTEMS=="usb", KERNELS=="*.2:1.2", ENV{CONSOLE_JACK}="07"
+SUBSYSTEMS=="usb", KERNELS=="*.2:1.3", ENV{CONSOLE_JACK}="08"
+SUBSYSTEMS=="usb", KERNELS=="*.3:1.0", ENV{CONSOLE_JACK}="09"
+SUBSYSTEMS=="usb", KERNELS=="*.3:1.1", ENV{CONSOLE_JACK}="10"
+SUBSYSTEMS=="usb", KERNELS=="*.3:1.2", ENV{CONSOLE_JACK}="11"
+SUBSYSTEMS=="usb", KERNELS=="*.3:1.3", ENV{CONSOLE_JACK}="12"
+SUBSYSTEMS=="usb", KERNELS=="*.4:1.0", ENV{CONSOLE_JACK}="13"
+SUBSYSTEMS=="usb", KERNELS=="*.4:1.1", ENV{CONSOLE_JACK}="14"
+SUBSYSTEMS=="usb", KERNELS=="*.4:1.2", ENV{CONSOLE_JACK}="15"
+SUBSYSTEMS=="usb", KERNELS=="*.4:1.3", ENV{CONSOLE_JACK}="16"
+ENV{CONSOLE_JACK}=="?*", SYMLINK+="rs232/b$env{CONSOLE_BOARD}p$env{CONSOLE_JACK}", GROUP="dialout", MODE="0660"
+GOTO="console_server_end"
+
+# Boards whose hub does not carry the board number: the FT4232H EEPROM serial (HUB<board>-P<cluster>) and the
+# channel (USB interface 00-03 = A-D, from 60-serial.rules).
+LABEL="console_server_serial"
 SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB1-P1", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="rs232/b1p01", GROUP="dialout", MODE="0660"
 SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB1-P1", ENV{ID_USB_INTERFACE_NUM}=="01", SYMLINK+="rs232/b1p02", GROUP="dialout", MODE="0660"
 SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB1-P1", ENV{ID_USB_INTERFACE_NUM}=="02", SYMLINK+="rs232/b1p03", GROUP="dialout", MODE="0660"
@@ -54,3 +83,5 @@ SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB3
 SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB3-P4", ENV{ID_USB_INTERFACE_NUM}=="01", SYMLINK+="rs232/b3p14", GROUP="dialout", MODE="0660"
 SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB3-P4", ENV{ID_USB_INTERFACE_NUM}=="02", SYMLINK+="rs232/b3p15", GROUP="dialout", MODE="0660"
 SUBSYSTEM=="tty", ENV{ID_USB_VENDOR_ID}=="0403", ENV{ID_USB_SERIAL_SHORT}=="HUB3-P4", ENV{ID_USB_INTERFACE_NUM}=="03", SYMLINK+="rs232/b3p16", GROUP="dialout", MODE="0660"
+
+LABEL="console_server_end"

@@ -5,15 +5,29 @@
   python3 tools/hk_status.py --json     # one JSON object instead of text (for the web UI)
   python3 tools/hk_status.py 0x30 reset # reset the hub and all FT4232H on that board
 
+Board numbers (firmware 0x06+), also while two new boards share a number:
+
+  hk-status list                        # every board, with the id of its ATtiny
+  hk-status blink 3fa2                  # flash the MCU LED of that board for 20 s
+  hk-status set-board 3fa2 2            # make it board 2 (or "hk-status set-board 1 2" by number)
+  hk-status swap-boards 1 2
+  hk-status set-board 3fa2 auto         # forget the number, use the ID straps again
+
 Uses only i2ctransfer from i2c-tools (no Python packages). Register map: firmware/housekeeping/README.md.
 """
+import hashlib
 import json
 import subprocess
 import sys
+import time
 
 ST = ['V24_LOW', 'V24_HIGH', 'V5_BAD', 'V33_BAD', 'INA5_FAIL', 'INA33_FAIL', 'RESET_REQ', 'ALERT']
 ST2 = ['INA24_FAIL', 'PWR_IMPLAUSIBLE', 'FEED_LOST']
-CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'clear-alert': 0x10}
+CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'clear-alert': 0x10, 'write-hub': 0x20}
+HUB = ['not checked (no power on the hub, J13?)', 'ok', 'foreign (not written by this firmware)', 'error']
+ADDRS = (0x30, 0x31, 0x32, 0x33)
+REG_UID, REG_SELECT = 0x26, 0x40
+SEL_BOARD, SEL_BLINK, SEL_QUIET = 1, 2, 3
 
 
 class HkError(Exception):
@@ -32,8 +46,148 @@ def read_regs(addr):
     if r[0] != 0xC5:
         raise HkError(f'0x{addr:02x} answers but WHO_AM_I is 0x{r[0]:02x}, not 0xC5')
     if r[1] >= 0x04:                                         # fw 0x04+: 4 more registers
-        r += xfer(addr, f'w1@0x{addr:02x}', '0x20', 'r4')
+        r += xfer(addr, f'w1@0x{addr:02x}', '0x20', 'r16' if r[1] >= 0x06 else 'r4')
     return r
+
+
+# ---- board numbers. Two boards with the same number answer together; I2C arbitration then lets one of them
+# through undamaged, so its serial number can be read. SELECT frames carry that serial number and only the
+# board it belongs to obeys.
+def board_id(uid):
+    return hashlib.sha1(bytes(uid)).hexdigest()[:4]
+
+
+def select(addr, uid, action, value):
+    frame = [REG_SELECT, *uid, action, value, value ^ 0xFF]
+    xfer(addr, f'w{len(frame)}@0x{addr:02x}', *(f'0x{b:02x}' for b in frame))
+
+
+def scan():
+    """Every board on the bus: [{addr, fw, uid, id, set, hub}]. Boards found are kept quiet for a moment, so
+    that a second one at the same address shows. Firmware before 0x06 has no serial number (uid None)."""
+    found = []
+    for addr in ADDRS:
+        for _ in range(3 * len(ADDRS)):
+            try:                                             # one transfer: all 48 bytes from the same board
+                r = xfer(addr, f'w1@0x{addr:02x}', '0x00', 'r48')
+            except HkError:
+                break
+            if r[0] != 0xC5:
+                break
+            uid = r[REG_UID:REG_UID + 10] if r[1] >= 0x06 else None
+            if uid and any(b['uid'] == uid for b in found):  # it was busy and is not quiet yet
+                select(addr, uid, SEL_QUIET, 100)
+                time.sleep(0.1)
+                continue
+            found.append({'addr': addr, 'fw': r[1], 'uid': uid, 'id': board_id(uid) if uid else '-',
+                          'set': bool(uid and r[0x24]), 'hub': HUB[min(r[0x25], 3)] if uid else '-',
+                          'rev': hw_rev(r)})
+            if not uid:
+                break
+            select(addr, uid, SEL_QUIET, 100)                # 1 s
+            time.sleep(0.05)
+    time.sleep(1.1)                                          # until all of them answer again
+    return found
+
+
+def pick(boards, name):
+    """The board called name: an id from `list`, or a board number if only one board has it."""
+    hits = [b for b in boards if b['id'] == name.lower()]
+    if not hits and name in ('1', '2', '3', '4'):
+        hits = [b for b in boards if b['addr'] == 0x2F + int(name)]
+        if len(hits) > 1:
+            raise HkError(f'{len(hits)} boards are board {name}: use the id ({", ".join(b["id"] for b in hits)}). '
+                          'Not sure which is which? hk-status blink <id>')
+    if not hits:
+        raise HkError(f'no board {name}: see hk-status list')
+    if not hits[0]['uid']:
+        raise HkError(f'board {name} has firmware 0x{hits[0]["fw"]:02x}: this needs 0x06 or later')
+    return hits[0]
+
+
+def set_board(b, number):
+    """number 1..3, or 0 for the ID straps. Returns the address it answers on afterwards."""
+    select(b['addr'], b['uid'], SEL_BOARD, number)
+    time.sleep(0.4)
+    new = next((x for x in scan() if x['uid'] == b['uid']), None)
+    if not new or new['set'] != bool(number) or (number and new['addr'] != 0x2F + number):
+        raise HkError(f'board {b["id"]} did not take the number. Try again.')
+    return new['addr']
+
+
+def wait_hub(addr):
+    """The board checks and, if needed, rewrites the hub's memory about a second later."""
+    for _ in range(10):
+        time.sleep(0.5)
+        try:
+            r = read_regs(addr)
+        except HkError:
+            continue
+        if r[0x25]:
+            return r[0x25]
+    return 0
+
+
+def report_hub(addr):
+    h = wait_hub(addr)
+    print(f'  USB hub memory: {HUB[min(h, 3)]}')
+    if h == 2:
+        print(f'  The USB port names still follow the old contents. To replace them: hk-status 0x{addr:02x} write-hub')
+
+
+def cmd_list(args):
+    boards = scan()
+    if not boards:
+        raise HkError('no board answers')
+    print('board  id    address  revision  firmware  number from  USB hub memory')
+    for b in boards:
+        src = ('set' if b['set'] else 'straps') if b['uid'] else '-'
+        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {b["rev"] or "?":<8}  0x{b["fw"]:02x}      {src:<11}  {b["hub"]}')
+    for a in sorted({b['addr'] for b in boards}):
+        same = [b['id'] for b in boards if b['addr'] == a]
+        if len(same) > 1:
+            print(f'\n{len(same)} boards are board {a - 0x2F}. Give one another number, for example: '
+                  f'hk-status set-board {same[-1]} 2')
+
+
+def cmd_blink(args):
+    b = pick(scan(), args[0])
+    select(b['addr'], b['uid'], SEL_BLINK, 20)
+    print(f'board {b["addr"] - 0x2F} ({b["id"]}): the MCU LED flashes fast for 20 s')
+
+
+def cmd_set_board(args):
+    boards = scan()
+    b = pick(boards, args[0])
+    if args[1] not in ('1', '2', '3', 'auto'):
+        raise HkError('the board number is 1, 2, 3 or auto')
+    n = 0 if args[1] == 'auto' else int(args[1])
+    other = [x for x in boards if n and x['addr'] == 0x2F + n and x is not b]
+    if other and b['addr'] != other[0]['addr']:
+        raise HkError(f'there already is a board {n} ({other[0]["id"]}). To exchange them: '
+                      f'hk-status swap-boards {b["id"]} {other[0]["id"]}')
+    addr = set_board(b, n)
+    print(f'{b["id"]} is now board {addr - 0x2F}, at 0x{addr:02x}')
+    report_hub(addr)
+
+
+def cmd_swap_boards(args):
+    boards = scan()
+    a, b = pick(boards, args[0]), pick(boards, args[1])
+    if a['addr'] == b['addr']:
+        raise HkError('these two have the same number: use set-board')
+    if 0x33 in (a['addr'], b['addr']):
+        raise HkError('board 4 is not possible: use set-board')
+    na, nb = a['addr'] - 0x2F, b['addr'] - 0x2F
+    set_board(a, nb)                                         # both are nb for a moment: the ids keep them apart
+    set_board(b, na)
+    for x, n in ((a, nb), (b, na)):
+        print(f'{x["id"]} is now board {n}, at 0x{0x2F + n:02x}')
+        report_hub(0x2F + n)
+
+
+BOARD_CMDS = {'list': (cmd_list, 0), 'blink': (cmd_blink, 1), 'set-board': (cmd_set_board, 2),
+              'swap-boards': (cmd_swap_boards, 2)}
 
 
 def u16(r, i):
@@ -107,6 +261,10 @@ def decode(r, addr):
     if r[1] >= 0x04:
         d['hw_rev_from'], d['hw_mismatch'] = hw_info(r)
         d['feeds'] = feeds(r)
+    if r[1] >= 0x06:
+        d['id'] = board_id(r[REG_UID:REG_UID + 10])
+        d['board_set'] = bool(r[0x24])
+        d['hub'] = ('unchecked', 'ok', 'foreign', 'error')[min(r[0x25], 3)]
     return d
 
 
@@ -114,6 +272,15 @@ def main():
     args = sys.argv[1:]
     as_json = '--json' in args
     args = [a for a in args if a != '--json']
+    if args and args[0] in BOARD_CMDS:
+        fn, n = BOARD_CMDS[args[0]]
+        if len(args) != n + 1:
+            sys.exit(__doc__)
+        try:
+            fn(args[1:])
+        except HkError as e:
+            sys.exit(str(e))
+        return
     addr = int(args[0], 0) if args else 0x30
     if as_json:
         try:
@@ -126,6 +293,9 @@ def main():
         if len(args) > 1:
             xfer(addr, f'w2@0x{addr:02x}', '0x18', hex(CMDS[args[1]]))
             print(f'0x{addr:02x}: sent {args[1]}')
+            if args[1] == 'write-hub':
+                time.sleep(1)
+                report_hub(addr)
             return
         r = read_regs(addr)
     except HkError as e:
@@ -140,6 +310,9 @@ def main():
         src, wrong = hw_info(r) if r[1] >= 0x04 else (None, False)
         print(f'  hardware: Rev {hw_rev(r) or "? (USERROW not set)"}' + (' (detected, not marked)' if src == 'detected' else '')
               + ('  WARNING: the mark does not match the board' if wrong else ''))
+    if r[1] >= 0x06:
+        print(f'  board number: {"set" if r[0x24] else "from the ID straps"} (id {board_id(r[REG_UID:REG_UID + 10])})'
+              f'   USB hub memory: {HUB[min(r[0x25], 3)]}')
     if feeds(r):
         f = feeds(r)
         print(f'  24V feeds: A {"on" if f["a"] else "off"}  B {"on" if f["b"] else "off"}  (sense {f["sense_mv"]} mV)')

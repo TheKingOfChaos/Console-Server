@@ -1,8 +1,8 @@
 /*
  * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B, C, C1 and D.
  *
- * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30 + board index from the ID straps
- *   (board 1 = 0x30, board 2 = 0x31, board 3 = 0x32). 100 kHz. Every read is served from a
+ * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30 + board index (board 1 = 0x30,
+ *   board 2 = 0x31, board 3 = 0x32), from the USERROW when set, otherwise from the ID straps. 100 kHz. Every read is served from a
  *   pre-computed register snapshot, so the Pi's BSC (which mishandles clock stretching) never
  *   waits on a calculation.
  * - Rail monitoring: +24V on PA4 (ADC, 2.5 V reference, 47k/4.3k divider); +5V and +3.3V voltage
@@ -16,6 +16,7 @@
  *     byte 1: fitted options, bit 0 = U35 fitted. Cleared on Rev B: U35 is then never probed,
  *             STATUS2 stays clear and the 24 V input registers read 0.
  *             bit 1 = dual 24 V feed fitted (Rev D).
+ *     byte 2: board number 1..3, set from the Pi (`hk-status set-board`); anything else: ID straps.
  *   A board without a mark is recognised by its hardware: the resistor from PA7 to GND (none Rev B,
  *   22k Rev C1, 2.2k Rev D, see feeds.h). HW_INFO (0x21) says whether the letter was marked
  *   or detected, whether mark and hardware disagree, and whether this is a Rev C1.
@@ -24,7 +25,10 @@
  * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
  * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the four FT4232H.
  *   HUB_MR_N (PC0) and FTDI_RST_N (PC1) are open-drain (pulled up on the rails they reset).
- * - PC2/PC3 (the hub's EEPROM bus) are never driven: the MCU outlives +3.3V by design.
+ * - PC2/PC3 are the hub's EEPROM bus (hub.h). One second after the hub's rail comes up the EEPROM is read;
+ *   a blank one, or our own for another board number, is written with the hub held in reset. An EEPROM
+ *   with other contents is left alone (CMD_WRITE_HUB overwrites it). The pins are open-drain and only
+ *   used while the rail is up: the MCU outlives +3.3V by design.
  * - Heartbeat on the status LED (PA1); debug UART on J19 (TX PB2, RX PB3, 115200 8N1, open-drain
  *   because the SPARE lines are shared over the board link): a banner at boot, 's' prints status.
  *
@@ -38,15 +42,16 @@
 #include <stdint.h>
 #include <string.h>
 #include "feeds.h"
+#include "hub.h"
 
-#define FW_VERSION      0x05
+#define FW_VERSION      0x06
 #define WHO_AM_I        0xC5
 
 /* ---- register map (16-bit values little-endian) ---- */
 enum {
     REG_WHO_AM_I    = 0x00,  /* 0xC5 */
     REG_FW_VERSION  = 0x01,
-    REG_BOARD       = 0x02,  /* bits 1:0 board index from straps (0 = board 1) */
+    REG_BOARD       = 0x02,  /* bits 1:0 board index (0 = board 1) */
     REG_STATUS      = 0x03,  /* live status bits, see ST_* */
     REG_ALERT_LATCH = 0x04,  /* status bits (masked) latched since the last clear */
     REG_ALERT_MASK  = 0x05,  /* R/W: which status bits drive ALERT; default ST_V24_LOW */
@@ -68,7 +73,11 @@ enum {
     REG_FEEDS       = 0x20,  /* FEED_A/FEED_B live in bits 0/1, seen in bits 4/5, bit 7 = monitor fitted (fw 0x04) */
     REG_HW_INFO     = 0x21,  /* see HWI_* (fw 0x04) */
     REG_FEED_MV     = 0x22,  /* u16, FEED_SENSE voltage at PA7 (fw 0x04) */
-    REG_COUNT       = 0x24
+    REG_BOARD_SRC   = 0x24,  /* 1 = board number set in the USERROW, 0 = ID straps (fw 0x06) */
+    REG_HUB_CFG     = 0x25,  /* hub EEPROM: 0 not checked (hub has no power), 1 good, 2 foreign, 3 error (fw 0x06) */
+    REG_UID         = 0x26,  /* 10 bytes, the MCU's serial number (fw 0x06) */
+    REG_COUNT       = 0x30,
+    REG_SELECT      = 0x40   /* W: SEL_LEN bytes, see hub.h (fw 0x06) */
 };
 enum {
     HWI_MARKED   = 0x01,  /* HW_REV comes from the USERROW, otherwise it was detected */
@@ -94,6 +103,7 @@ enum {
     CMD_RESET_ALL  = 0x01,  /* hub + FT4232H */
     CMD_RESET_HUB  = 0x02,
     CMD_RESET_FTDI = 0x03,
+    CMD_WRITE_HUB  = 0x20,  /* write the hub EEPROM whatever is in it (fw 0x06) */
     CMD_CLEAR_ALERT= 0x10   /* also accepts the loss of a dead 24 V feed */
 };
 
@@ -104,10 +114,12 @@ static volatile uint8_t twi_buf;              /* buffer the current transaction 
 static volatile uint8_t twi_busy;             /* between address match and stop */
 static volatile uint8_t twi_ptr, twi_first, twi_sent;
 static volatile uint8_t pending_cmd, alert_mask = ST_V24_LOW;
+static volatile uint8_t sel[SEL_LEN], sel_ready;
+static volatile uint16_t quiet_ms;            /* while > 0 we do not answer to our address (SEL_QUIET) */
 
 /* ---- 1 ms tick ---- */
 static volatile uint32_t ms;
-ISR(TCB0_INT_vect) { TCB0.INTFLAGS = TCB_CAPT_bm; ms++; }
+ISR(TCB0_INT_vect) { TCB0.INTFLAGS = TCB_CAPT_bm; ms++; if (quiet_ms) quiet_ms--; }
 static uint32_t millis(void) { uint32_t t; cli(); t = ms; sei(); return t; }
 
 /* ---------------------------------------------------------------- TWI target (Pi) */
@@ -121,7 +133,9 @@ ISR(TWI0_TWIS_vect)
         return;
     }
     if (s & TWI_APIF_bm) {
-        if (s & TWI_AP_bm) {                                 /* our address (start or repeated start) */
+        if ((s & TWI_AP_bm) && quiet_ms) {
+            TWI0.SCTRLB = TWI_ACKACT_bm | TWI_SCMD_COMPTRANS_gc;   /* NACK */
+        } else if (s & TWI_AP_bm) {                          /* our address (start or repeated start) */
             twi_buf = snap_active;
             twi_busy = 1;
             twi_first = 1;
@@ -153,6 +167,10 @@ ISR(TWI0_TWIS_vect)
                 uint8_t p = twi_ptr;
                 if (p == REG_ALERT_MASK) alert_mask = b;
                 else if (p == REG_CMD) pending_cmd = b;
+                else if (p >= REG_SELECT && p < REG_SELECT + SEL_LEN && !sel_ready) {
+                    sel[p - REG_SELECT] = b;
+                    if (p == REG_SELECT + SEL_LEN - 1) sel_ready = 1;
+                }
                 twi_ptr = p + 1;
             }
             TWI0.SCTRLB = TWI_SCMD_RESPONSE_gc;             /* ACK (ACKACT = 0) */
@@ -166,14 +184,18 @@ static void twi_target_init(uint8_t addr)
     TWI0.SCTRLA = TWI_DIEN_bm | TWI_APIEN_bm | TWI_PIEN_bm | TWI_ENABLE_bm;
 }
 
-/* ------------------------------------------------- bit-banged I2C master (INA219 bus PA5/PA6) */
+/* ---------- bit-banged I2C master: the INA bus (PA5/PA6), or the hub's EEPROM bus (PC2/PC3) */
 #define ISDA PIN5_bm
 #define ISCL PIN6_bm
-static inline void sda_lo(void) { PORTA.DIRSET = ISDA; }
-static inline void sda_hi(void) { PORTA.DIRCLR = ISDA; }
-static inline void scl_lo(void) { PORTA.DIRSET = ISCL; }
-static inline void scl_hi(void) { PORTA.DIRCLR = ISCL; _delay_us(1); }
-static inline uint8_t sda_in(void) { return (PORTA.IN & ISDA) != 0; }
+#define HSDA PIN2_bm
+#define HSCL PIN3_bm
+static PORT_t *bus = &PORTA;                                 /* the INA bus, except inside hub_check() */
+static uint8_t bsda = ISDA, bscl = ISCL;
+static void sda_lo(void) { bus->DIRSET = bsda; }
+static void sda_hi(void) { bus->DIRCLR = bsda; }
+static void scl_lo(void) { bus->DIRSET = bscl; }
+static void scl_hi(void) { bus->DIRCLR = bscl; _delay_us(1); }
+static uint8_t sda_in(void) { return (bus->IN & bsda) != 0; }
 #define HALF() _delay_us(5)                                  /* ~80 kHz */
 
 static void i2c_start(void) { sda_hi(); scl_hi(); HALF(); sda_lo(); HALF(); scl_lo(); }
@@ -337,7 +359,7 @@ static void uputx(uint8_t v) { const char *h = "0123456789ABCDEF"; uputs("0x"); 
 static uint8_t resets;
 static void do_reset(uint8_t hub, uint8_t ftdi)
 {
-    /* PC2/PC3 are always released, so the hub sees its CFG_SEL straps when it leaves reset */
+    /* PC2/PC3 are released here, so the hub sees its CFG_SEL straps when it leaves reset */
     if (hub)  PORTC.DIRSET = PIN0_bm;                        /* HUB_MR_N low */
     if (ftdi) PORTC.DIRSET = PIN1_bm;                        /* FTDI_RST_N low */
     for (uint8_t i = 0; i < 20; i++) { _delay_ms(1); __asm__ __volatile__("wdr"); }
@@ -345,6 +367,48 @@ static void do_reset(uint8_t hub, uint8_t ftdi)
     _delay_ms(2);
     PORTC.DIRCLR = PIN1_bm;
     resets++;
+}
+
+/* -------------------------------------------------------------------------- hub EEPROM (hub.h) */
+static void hub_wait_ms(void) { _delay_ms(1); __asm__ __volatile__("wdr"); }
+
+static uint8_t hub_bus_up(void)                              /* rail up, hub out of reset, bus idle */
+{
+    return (PORTC.IN & (PIN0_bm | HSDA | HSCL)) == (PIN0_bm | HSDA | HSCL);
+}
+/* Make the EEPROM match this board. The hub only uses the bus right after a reset, so reading needs no reset. */
+static uint8_t hub_check(uint8_t board, uint8_t force)
+{
+    bus = &PORTC; bsda = HSDA; bscl = HSCL;
+    uint8_t is = hub_classify(board), ret;
+    __asm__ __volatile__("wdr");
+    if (is == EE_SAME) ret = HUB_OK;
+    else if (is == EE_NO_ANSWER) ret = HUB_ERROR;
+    else if (is == EE_FOREIGN && !force) ret = HUB_FOREIGN;
+    else {
+        PORTC.DIRSET = PIN0_bm;                              /* HUB_MR_N low: the hub lets go of the bus */
+        hub_wait_ms();
+        ret = hub_write(board) ? HUB_OK : HUB_ERROR;
+        sda_hi(); scl_hi();
+        do_reset(1, 1);                                      /* the hub starts again with the new contents */
+    }
+    bus = &PORTA; bsda = ISDA; bscl = ISCL;
+    return ret;
+}
+
+/* ------------------------------------------------------------------------ board number (USERROW) */
+static uint8_t userrow_write(uint8_t off, uint8_t v)         /* the whole page, so nothing else can change */
+{
+    volatile uint8_t *ur = (volatile uint8_t *)USER_SIGNATURES_START;
+    uint8_t page[USER_SIGNATURES_SIZE], i;
+    if (ur[off] == v) return 1;
+    for (i = 0; i < sizeof page; i++) page[i] = ur[i];
+    page[off] = v;
+    while (NVMCTRL.STATUS & (NVMCTRL_EEBUSY_bm | NVMCTRL_FBUSY_bm)) {}
+    for (i = 0; i < sizeof page; i++) ur[i] = page[i];
+    _PROTECTED_WRITE_SPM(NVMCTRL.CTRLA, NVMCTRL_CMD_PAGEERASEWRITE_gc);
+    while (NVMCTRL.STATUS & (NVMCTRL_EEBUSY_bm | NVMCTRL_FBUSY_bm)) {}
+    return ur[off] == v;
 }
 
 /* ------------------------------------------------------------------------------------- main */
@@ -360,11 +424,14 @@ int main(void)
     PORTA.DIRSET = PIN1_bm;                                   /* status LED */
     PORTA.PIN4CTRL = PORT_ISC_INPUT_DISABLE_gc;               /* ADC input */
     PORTA.PIN7CTRL = PORT_PULLUPEN_bm;                        /* PA7: open, Rev C1's ID or Rev D's FEED_SENSE */
-    PORTC.OUTCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;     /* resets released, hub bus untouched */
+    PORTC.OUTCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;     /* resets and hub bus released */
     PORTC.DIRCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;
 
-    uint8_t board = (uint8_t)(((PORTB.IN & PIN5_bm) ? 2 : 0) | ((PORTB.IN & PIN4_bm) ? 1 : 0));
+    const uint8_t straps = (uint8_t)(((PORTB.IN & PIN5_bm) ? 2 : 0) | ((PORTB.IN & PIN4_bm) ? 1 : 0));
+    uint8_t board = board_index(USERROW.USERROW2, straps);
     uint8_t addr = (uint8_t)(0x30 + board);
+    uint8_t uid[UID_LEN];
+    for (uint8_t i = 0; i < UID_LEN; i++) uid[i] = (&SIGROW.SERNUM0)[i];
     uint8_t marked = USERROW.USERROW0;
     if (marked < 'A' || marked > 'Z') marked = 0;
 
@@ -401,7 +468,8 @@ int main(void)
     uint8_t st2 = 0;
     uint16_t feed = 0;
     struct feeds feeds = {0, 0, 0, 0};
-    uint32_t next_sample = 0;
+    uint32_t next_sample = 0, blink_until = 0;
+    uint8_t hub_cfg = HUB_UNKNOWN, hub_up = 0, hub_down = 0;
 
     for (;;) {
         __asm__ __volatile__("wdr");
@@ -418,13 +486,45 @@ int main(void)
             if (cmd == CMD_RESET_ALL) do_reset(1, 1);
             else if (cmd == CMD_RESET_HUB) do_reset(1, 0);
             else if (cmd == CMD_RESET_FTDI) do_reset(0, 1);
+            else if (cmd == CMD_WRITE_HUB) { if (hub_bus_up()) hub_cfg = hub_check(board, 1); }
             else if (cmd == CMD_CLEAR_ALERT) { latch = 0; feeds.seen = feeds.live; }
             last_cmd = cmd;
+        }
+
+        if (sel_ready) {
+            uint8_t f[SEL_LEN];
+            for (uint8_t i = 0; i < SEL_LEN; i++) f[i] = sel[i];
+            sel_ready = 0;
+            uint8_t v = f[UID_LEN + 1];
+            switch (sel_action(f, uid)) {
+            case SEL_BOARD:
+                if (userrow_write(UR_BOARD, v ? v : 0xFF)) {
+                    board = board_index(USERROW.USERROW2, straps);
+                    while (twi_busy && millis() - now < 50) {}
+                    TWI0.SADDR = (uint8_t)((0x30 + board) << 1);
+                    hub_cfg = HUB_UNKNOWN;                   /* its serial number holds the board number */
+                    hub_up = 0;
+                }
+                break;
+            case SEL_BLINK: blink_until = now + v * 1000UL; break;
+            case SEL_QUIET: cli(); quiet_ms = (uint16_t)(v * 10u); sei(); break;
+            default: break;
+            }
         }
 
         uint8_t st = 0;
         if (now >= next_sample) {                             /* sample the rails every 100 ms */
             next_sample = now + 100;
+            /* hub EEPROM: once, when its bus has been idle for 1 s; again after the rail has been off */
+            if (hub_bus_up()) {
+                hub_down = 0;
+                if (hub_up < 10) hub_up++;
+                else if (hub_cfg == HUB_UNKNOWN) hub_cfg = hub_check(board, 0);
+            } else if (++hub_down >= 5) {
+                hub_down = 5;
+                hub_up = 0;
+                hub_cfg = HUB_UNKNOWN;
+            }
             v24 = v24_mv();
             int16_t r;
             if (ina_read(0x40, 0x02, &r)) v5 = (uint16_t)(((uint16_t)r >> 3) * 4u); else v5 = 0, st |= ST_INA5_FAIL;
@@ -462,9 +562,10 @@ int main(void)
         if (latch) { PORTA.DIRSET = PIN2_bm; st |= ST_ALERT; }   /* ALERT low */
         else PORTA.DIRCLR = PIN2_bm;
 
-        /* heartbeat: 100 ms flash each second, fast blink while ALERT is active */
+        /* heartbeat: 100 ms flash each second, fast blink while ALERT is active, faster for SEL_BLINK */
         uint16_t ph = (uint16_t)(now % 1000);
         uint8_t led = latch ? ((now / 125) & 1) : (ph < 100);
+        if (now < blink_until) led = (now / 50) & 1;
         if (led) PORTA.OUTSET = PIN1_bm; else PORTA.OUTCLR = PIN1_bm;
 
         /* fill the inactive snapshot, then make it the one new transactions read */
@@ -496,6 +597,9 @@ int main(void)
             s[REG_FEEDS] = has_feeds ? (uint8_t)(0x80 | (feeds.seen << 4) | feeds.live) : 0;
             s[REG_HW_INFO] = hw_info;
             s[REG_FEED_MV] = (uint8_t)feed;    s[REG_FEED_MV + 1] = (uint8_t)(feed >> 8);
+            s[REG_BOARD_SRC] = board_index(USERROW.USERROW2, 0xFF) != 0xFF;
+            s[REG_HUB_CFG] = hub_cfg;
+            for (uint8_t k = 0; k < UID_LEN; k++) s[REG_UID + k] = uid[k];
             snap_active = nb;
         }
 

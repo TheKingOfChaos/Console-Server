@@ -22,8 +22,6 @@ FILES = {
 }
 NMCLI = ("GENERAL.HWADDR:2C\\:CF\\:67\\:47\\:2D\\:94\nIP4.ADDRESS[1]:10.132.0.132/22\n"
          "IP4.GATEWAY:10.132.0.1\nIP4.DNS[1]:10.4.0.7\nIP4.DNS[2]:10.4.1.7\n")
-BYID = [f"usb-FTDI_Quad_RS232-HS_HUB1-P{p}-if0{i}-port0"
-        for p in range(1, 5) for i in range(4)]
 
 
 def fake_read(path):
@@ -62,7 +60,7 @@ RS232 = [f"b1p{j:02d}" for j in range(1, 17)]
 
 
 def fake_listdir(p):
-    return {status.BYID: BYID, status.RS232: RS232}[str(p)]
+    return {status.RS232: RS232}[str(p)]
 
 
 def test_collect_full():
@@ -109,9 +107,10 @@ def test_collect_survives_everything_missing():
 
 def test_usb_board_counts():
     """Boards with no USB port at all are not listed, except board 1 (shown as 0 of 4)."""
-    assert status.usb_boards(BYID) == {1: 4}
-    assert status.usb_boards(BYID + [n.replace("HUB1", "HUB2") for n in BYID[:8]]) == {1: 4, 2: 2}
-    assert status.usb_boards([n.replace("HUB1", "HUB3") for n in BYID]) == {1: 0, 3: 4}
+    assert status.usb_boards(RS232) == {1: 4}
+    assert status.usb_boards(RS232 + [n.replace("b1", "b2") for n in RS232[:8]]) == {1: 4, 2: 2}
+    assert status.usb_boards([n.replace("b1", "b3") for n in RS232]) == {1: 0, 3: 4}
+    assert status.usb_boards(["b2p05", "b2p08", "b9p01", "junk"]) == {1: 0, 2: 1}
     assert status.usb_boards([]) == {1: 0}
 
 
@@ -119,7 +118,7 @@ def test_usb_board_counts():
 def test_collect_model_follows_boards(boards, model):
     names = [f"b{b}p01" for b in range(1, boards + 1)]
     d = status.collect(run=fake_run, read=fake_read,
-                       listdir=lambda p: names if str(p) == status.RS232 else BYID)
+                       listdir=lambda p: names)
     assert d["model"] == model
 
 
