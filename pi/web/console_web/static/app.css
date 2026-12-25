@@ -20,46 +20,50 @@
   font-feature-settings: "liga"; user-select: none;
 }
 
-/* Palette: cool slate neutrals, a steel-teal accent. Red stays for alarms only. */
+/* Palette: the TKOC colours (github.com/TheKingOfChaos/Logos, tokens/): ink #16202e, copper #d9772b, bright
+   copper #f0934a, deep copper #a4500f, slate #56616f, paper #f4f3ef. Copper is too pale for small text on light:
+   text and links use deep copper there, buttons use ink. Red stays for alarms only. */
 [data-bs-theme="light"] {
-  --bs-body-bg: #eef1f4; --bs-body-bg-rgb: 238, 241, 244;
-  --bs-body-color: #1d2733; --bs-body-color-rgb: 29, 39, 51;
-  --bs-secondary-bg: #e3e8ed; --bs-tertiary-bg: #f6f8fa;
-  --bs-border-color: #d3dae1;
-  --bs-primary: #1f6f8b; --bs-primary-rgb: 31, 111, 139;
-  --bs-primary-text-emphasis: #154b5e; --bs-primary-bg-subtle: #d6e9f0;
-  --bs-primary-border-subtle: #a8cfdc;
-  --bs-link-color: #1f6f8b; --bs-link-color-rgb: 31, 111, 139;
-  --bs-link-hover-color: #154b5e; --bs-link-hover-color-rgb: 21, 75, 94;
-  --cw-surface: #ffffff; --cw-side: #e4e9ee; --cw-side-ink: #3b4856; --cw-input: #ffffff;
+  --bs-body-bg: #f4f3ef; --bs-body-bg-rgb: 244, 243, 239;
+  --bs-body-color: #16202e; --bs-body-color-rgb: 22, 32, 46;
+  --bs-emphasis-color: #16202e; --bs-emphasis-color-rgb: 22, 32, 46;
+  --bs-secondary-color: #56616f; --bs-secondary-color-rgb: 86, 97, 111;
+  --bs-secondary-bg: #e8e6df; --bs-tertiary-bg: #f9f8f5;
+  --bs-border-color: #dad7ce;
+  --bs-primary: #a4500f; --bs-primary-rgb: 164, 80, 15;
+  --bs-primary-text-emphasis: #7a3b0b; --bs-primary-bg-subtle: #f8e6d8;
+  --bs-primary-border-subtle: #e6bc9c;
+  --bs-link-color: #a4500f; --bs-link-color-rgb: 164, 80, 15;
+  --bs-link-hover-color: #7a3b0b; --bs-link-hover-color-rgb: 122, 59, 11;
+  --cw-surface: #ffffff; --cw-side: #eae8e1; --cw-side-ink: #3d4857; --cw-input: #ffffff;
+  --cw-accent: #d9772b; --cw-btn: #16202e; --cw-btn-hover: #2d3b50; --cw-btn-ink: #ffffff;
 }
 [data-bs-theme="dark"] {
-  --bs-body-bg: #151a20; --bs-body-bg-rgb: 21, 26, 32;
-  --bs-body-color: #d5dbe2; --bs-body-color-rgb: 213, 219, 226;
-  --bs-secondary-bg: #222a33; --bs-tertiary-bg: #1b2129;
-  --bs-border-color: #2c3540;
-  --bs-primary: #5aaecb; --bs-primary-rgb: 90, 174, 203;
-  --bs-primary-text-emphasis: #9fd0e2; --bs-primary-bg-subtle: #14303b;
-  --bs-primary-border-subtle: #22566a;
-  --bs-link-color: #6dbad5; --bs-link-color-rgb: 109, 186, 213;
-  --bs-link-hover-color: #9fd0e2; --bs-link-hover-color-rgb: 159, 208, 226;
-  --cw-surface: #1b2129; --cw-side: #10151a; --cw-side-ink: #a9b4c0; --cw-input: #151a20;
+  --bs-body-bg: #16202e; --bs-body-bg-rgb: 22, 32, 46;
+  --bs-body-color: #dbe0e6; --bs-body-color-rgb: 219, 224, 230;
+  --bs-secondary-bg: #293649; --bs-tertiary-bg: #1e2a3a;
+  --bs-border-color: #334155;
+  --bs-primary: #f0934a; --bs-primary-rgb: 240, 147, 74;
+  --bs-primary-text-emphasis: #f7bd91; --bs-primary-bg-subtle: #3d2b1f;
+  --bs-primary-border-subtle: #7d5030;
+  --bs-link-color: #f0934a; --bs-link-color-rgb: 240, 147, 74;
+  --bs-link-hover-color: #f7bd91; --bs-link-hover-color-rgb: 247, 189, 145;
+  --cw-surface: #1e2a3a; --cw-side: #101823; --cw-side-ink: #adb7c3; --cw-input: #16202e;
+  --cw-accent: #f0934a; --cw-btn: #f0934a; --cw-btn-hover: #f7bd91; --cw-btn-ink: #16202e;
 }
 .btn-primary {
-  --bs-btn-bg: var(--bs-primary); --bs-btn-border-color: var(--bs-primary);
-  --bs-btn-hover-bg: var(--bs-primary-text-emphasis); --bs-btn-hover-border-color: var(--bs-primary-text-emphasis);
-  --bs-btn-active-bg: var(--bs-primary-text-emphasis); --bs-btn-active-border-color: var(--bs-primary-text-emphasis);
-  --bs-btn-disabled-bg: var(--bs-primary); --bs-btn-disabled-border-color: var(--bs-primary);
-  --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff;
-}
-[data-bs-theme="dark"] .btn-primary {
-  --bs-btn-color: #0d1b21; --bs-btn-hover-color: #0d1b21; --bs-btn-active-color: #0d1b21;
+  --bs-btn-bg: var(--cw-btn); --bs-btn-border-color: var(--cw-btn);
+  --bs-btn-hover-bg: var(--cw-btn-hover); --bs-btn-hover-border-color: var(--cw-btn-hover);
+  --bs-btn-active-bg: var(--cw-btn-hover); --bs-btn-active-border-color: var(--cw-btn-hover);
+  --bs-btn-disabled-bg: var(--cw-btn); --bs-btn-disabled-border-color: var(--cw-btn);
+  --bs-btn-color: var(--cw-btn-ink); --bs-btn-hover-color: var(--cw-btn-ink); --bs-btn-active-color: var(--cw-btn-ink);
+  --bs-btn-disabled-color: var(--cw-btn-ink);
 }
 .btn-outline-primary {
-  --bs-btn-color: var(--bs-primary); --bs-btn-border-color: var(--bs-primary);
-  --bs-btn-hover-bg: var(--bs-primary); --bs-btn-hover-border-color: var(--bs-primary);
-  --bs-btn-active-bg: var(--bs-primary); --bs-btn-active-border-color: var(--bs-primary);
-  --bs-btn-hover-color: var(--bs-body-bg); --bs-btn-active-color: var(--bs-body-bg);
+  --bs-btn-color: var(--cw-btn); --bs-btn-border-color: var(--cw-btn);
+  --bs-btn-hover-bg: var(--cw-btn); --bs-btn-hover-border-color: var(--cw-btn);
+  --bs-btn-active-bg: var(--cw-btn); --bs-btn-active-border-color: var(--cw-btn);
+  --bs-btn-hover-color: var(--cw-btn-ink); --bs-btn-active-color: var(--cw-btn-ink);
 }
 .form-control, .form-select, .form-control:focus, .form-select:focus { background-color: var(--cw-input); }
 .form-control:focus, .form-select:focus, .form-check-input:focus {
@@ -82,7 +86,9 @@
 .cw-plate { display: flex; justify-content: space-between; align-items: flex-start;
             padding: 1rem 1rem .9rem; border-bottom: 1px solid var(--bs-border-color); }
 .cw-plate-link { display: grid; gap: .05rem; text-decoration: none; color: inherit; }
-.cw-plate-brand { font-weight: 700; font-size: 1.05rem; letter-spacing: .14em; color: var(--bs-emphasis-color); }
+.cw-logo { display: block; width: 13rem; height: auto; margin-bottom: .75rem; }
+.cw-plate .cw-logo { width: 8rem; }  /* the logo's smallest size is 120 px */
+[data-bs-theme="light"] .cw-logo-dark, [data-bs-theme="dark"] .cw-logo-light { display: none; }
 .cw-plate-model { font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--bs-primary); }
 .cw-plate-kind { font-size: .8rem; }
 .cw-nav { display: flex; flex-direction: column; gap: .125rem; padding: .75rem .5rem; }
@@ -90,7 +96,7 @@
                color: var(--cw-side-ink); text-decoration: none; border-left: 3px solid transparent; }
 .cw-nav-link:hover { background: rgba(var(--bs-emphasis-color-rgb), .06); color: var(--bs-emphasis-color); }
 .cw-nav-link.active { background: rgba(var(--bs-primary-rgb), .14); color: var(--bs-emphasis-color);
-                      border-left-color: var(--bs-primary); font-weight: 600; }
+                      border-left-color: var(--cw-accent); font-weight: 600; }
 .cw-nav-link.active .material-icons { color: var(--bs-primary); }
 .cw-nav-sep { height: 1px; background: var(--bs-border-color); margin: .5rem .65rem; }
 .cw-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
@@ -167,7 +173,7 @@
 .cw-accounts .cw-pw { width: 14.5rem; flex-wrap: nowrap; }
 .cw-narrow { max-width: 24rem; }
 .cw-countdown { height: 1.25rem; --bs-progress-bar-bg: var(--bs-primary); --bs-progress-bar-color: #fff; }
-[data-bs-theme="dark"] .cw-countdown { --bs-progress-bar-color: #0d1b21; }
+[data-bs-theme="dark"] .cw-countdown { --bs-progress-bar-color: #16202e; }
 .cw-countdown .progress-bar { width: 100%; }  /* full without JS; app.js sets the width */
 .cw-countdown .progress-bar.bg-danger { color: #fff; }
 

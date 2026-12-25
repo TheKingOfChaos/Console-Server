@@ -228,3 +228,14 @@ def test_no_inline_styles_with_colours():
         for m in INLINE_COLOUR.finditer(f.read_text(encoding="utf-8")):
             bad.append(f"{f.name}: {m.group(0)[:60]}")
     assert not bad, bad
+
+
+def test_logo_and_tab_icon(client):
+    """Every page extends base.html; without a session the sign-in page shows them too."""
+    import re
+    text = client.get("/login").text
+    files = re.findall(r'(?:src|href)="(/static/[^"]+\.(?:svg|ico|png))"', text)
+    assert len(files) == 5 and sum("tkoc-logo" in f for f in files) == 2
+    for f in files:
+        r = client.get(f)
+        assert r.status_code == 200 and r.headers["content-type"].startswith("image/"), f

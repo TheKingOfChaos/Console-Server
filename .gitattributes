@@ -1,1 +1,3 @@
 pi/** text eol=lf
+pi/**/*.png binary
+pi/**/*.ico binary

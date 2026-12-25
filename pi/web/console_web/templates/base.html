@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}Console server{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/static/app.css">
@@ -17,7 +20,7 @@
   <aside class="cw-side offcanvas-lg offcanvas-start" tabindex="-1" id="cw-menu" aria-labelledby="cw-plate">
     <div class="cw-plate" id="cw-plate">
       <a class="cw-plate-link" href="/status">
-        <span class="cw-plate-brand">TKOC</span>
+        {% include "_logo.html" %}
         {% if device_model %}<span class="cw-plate-model">{{ device_model }}</span>{% endif %}
         <span class="cw-plate-kind">Console server</span>
       </a>
