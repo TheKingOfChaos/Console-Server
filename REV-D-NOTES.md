@@ -61,6 +61,11 @@ Tested on a PC only (`make test`), not on a real board.
 The TKOC Computer And Design logo (25 mm) is on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
 It is in the same place as on Rev C1.
 
+## Pin 1 marks
+
+Headers, sockets and small connectors have a printed "1", crystals and U22 a dot (`tools/pin1_marks.py`), the same as on
+Rev C1. The other parts have a triangle, cathode bar or plus sign from their footprint.
+
 ## Before ordering
 
 - Measure the total 24 V current of a full chain: F3, F4, D17 and D18 each carry all of it when one feed is down.
