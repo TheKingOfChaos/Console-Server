@@ -1,15 +1,21 @@
 # USB Console Server — KiCad 10 project
 
 48 RS-232 console ports on one Raspberry Pi: three identical boards, 16 ports each.
-Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C** (git tag `rev-A` is the first design, never built; Rev B, the board brought up in December 2026, is kept whole in [`rev-B/`](rev-B/) and opens on its own in KiCad). Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
+Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Rev C plus a board ID resistor; git tag `rev-A` is the first design, never built; Rev B, the board brought up in December 2026, is kept whole in [`rev-B/`](rev-B/) and opens on its own in KiCad). Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
 | | State |
 |---|---|
 | Schematic | Complete, 7 sheets (FT4232H cluster reused 4×). ERC: **0 violations** at all severities. |
 | Netlist | Checked pin-by-pin against the design intent (`tools/verify_netlist.py`): 263 nets, 0 mismatches. |
-| PCB | **150 × 155 mm**, 4 layers, all 373 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
+| PCB | **150 × 155 mm**, 4 layers, all 374 footprints placed, **fully routed**, ~3330 track segments, ~1170 vias. USB pairs coupled, length-matched and all on F.Cu (below). |
 | PCB DRC | **0 errors, 0 unconnected**, 0 schematic-parity issues. Warnings: silkscreen overlaps only. |
 | BOM | `bom/usb-console-server_bom.csv`. Every line has an LCSC number. |
+
+## What changed in Rev C1
+
+- **R74, 22k from PA7 to GND, is the board ID.** Firmware 0x05 reads it at start-up: nothing = Rev B, 22k = Rev C1, 2.2k = Rev D. `make rev-c` is optional. **Use firmware 0x05 or later**: 0x04 takes an unmarked Rev C1 for a Rev D.
+- The board title and title blocks say C1. Nothing else moved: same parts, copper, connectors and pinouts as Rev C, which was never built.
+- R74 was added in place by `tools/revc1_board.py`. The BOM and `jlcpcb/` files are Rev C1; the models and pictures in `3d/` still show Rev C.
 
 ## What changed in Rev C
 

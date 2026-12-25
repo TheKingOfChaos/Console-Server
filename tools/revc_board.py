@@ -24,7 +24,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
 PCB = os.path.join(PROJ, 'usb-console-server.kicad_pcb')
-STOCK_FP = '/usr/share/kicad/footprints'
+STOCK_FP = os.environ.get('KICAD_FOOTPRINTS', '/usr/share/kicad/footprints')
 sys.path.insert(0, HERE)
 
 

@@ -515,6 +515,9 @@ mc.add('MCU_Microchip_ATtiny:ATtiny3216-S', (90, 130), 'U6', 'ATtiny3216-SF',
 r = Row(mc, 30, 185)
 r.C('100nF', '+3V3_MCU', 'GND')
 r.C('1uF', '+3V3_MCU', 'GND', key='C:1uF')
+r = Row(mc, 72, 185)
+r.R('22k', 'MCU_PA7', 'GND', ref='R74', extra={'Note': 'board ID: Rev C1'})
+mc.text('Board ID on PA7 (firmware 0x05):\nnone = Rev B, 22k = Rev C1, 2.2k = Rev D.', (66, 203), 1.27)
 mc.add('Connector:TestPoint', (60, 175), 'TP', 'PA7', {'1': 'MCU_PA7'}, fp='TestPoint:TestPoint_Pad_D1.5mm',
        in_bom=False)
 mc.add('Connector_Generic:Conn_01x03', (40, 75), 'J7', 'UPDI', {'1': 'UPDI', '2': 'GND', '3': '+3V3_MCU'},

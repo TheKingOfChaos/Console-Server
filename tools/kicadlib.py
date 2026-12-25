@@ -6,7 +6,7 @@ import os
 
 from sexp import Sym, parse, find, first
 
-STOCK_SYM = '/usr/share/kicad/symbols'
+STOCK_SYM = os.environ.get('KICAD_SYMBOLS', '/usr/share/kicad/symbols')
 
 
 def _rename_units(sym, old, new):

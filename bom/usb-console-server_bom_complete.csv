@@ -35,7 +35,7 @@ Item,Qty per board,Designators,Value,Footprint,LCSC,Spec,Mounting,Fitted by,Note
 34,1,R9,240,R_0603_1608Metric,C114613,1% 0603,SMD,JLCPCB assembly,1.25V/240R = 5.2 mA min load; do not raise
 35,1,R10,5m,R_2512_Kelvin,C393074,5 mOhm 1% 3W 2512 shunt,SMD,JLCPCB assembly,"+5V shunt, Kelvin"
 36,2,"R11,R68",10m,R_1206_Kelvin,C188070,10 mOhm 1% 1W 1206 shunt,SMD,JLCPCB assembly,"+24V input shunt, Kelvin,+3.3V shunt, Kelvin"
-37,1,R12,22k,R_0603_1608Metric,C31850,1% 0603,SMD,JLCPCB assembly,
+37,2,"R12,R74",22k,R_0603_1608Metric,C31850,1% 0603,SMD,JLCPCB assembly,board ID: Rev C1
 38,6,"R13,R19,R53,R57,R61,R65",2.2k,R_0603_1608Metric,C4190,1% 0603,SMD,JLCPCB assembly,
 39,7,"R14,R15,R36,R55,R59,R63,R67",470,R_0603_1608Metric,C23179,1% 0603,SMD,JLCPCB assembly,
 40,1,R16,390,R_0603_1608Metric,C23151,1% 0603,SMD,JLCPCB assembly,

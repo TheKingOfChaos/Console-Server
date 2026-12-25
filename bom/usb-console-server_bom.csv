@@ -51,7 +51,7 @@
 "R9","240","Resistor_SMD:R_0603_1608Metric","C114613","1% 0603","","1.25V/240R = 5.2 mA min load; do not raise","1",""
 "R10","5m","console_server:R_2512_Kelvin","C393074","5 mOhm 1% 3W 2512 shunt","","+5V shunt, Kelvin","1",""
 "R11,R68","10m","console_server:R_1206_Kelvin","C188070","10 mOhm 1% 1W 1206 shunt","","+24V input shunt, Kelvin,+3.3V shunt, Kelvin","2",""
-"R12","22k","Resistor_SMD:R_0603_1608Metric","C31850","1% 0603","","","1",""
+"R12,R74","22k","Resistor_SMD:R_0603_1608Metric","C31850","1% 0603","","board ID: Rev C1","2",""
 "R13,R19,R53,R57,R61,R65","2.2k","Resistor_SMD:R_0603_1608Metric","C4190","1% 0603","","","6",""
 "R14,R15,R36,R55,R59,R63,R67","470","Resistor_SMD:R_0603_1608Metric","C23179","1% 0603","","","7",""
 "R16","390","Resistor_SMD:R_0603_1608Metric","C23151","1% 0603","","","1",""

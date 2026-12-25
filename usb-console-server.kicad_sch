@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "USB Console Server - top level")
-		(date "2026-12-14")
-		(rev "C")
+		(date "2026-12-25")
+		(rev "C1")
 		(company "USB Console Server")
 		(comment 1 "48-port RS-232 console server, 16 ports per board")
 		(comment 2 "Generated from the design record by tools/design.py")
