@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" role="img" aria-label="Signals on one board"><title>Signals on one board</title>
+<rect width="1120" height="600" rx="8" fill="#ffffff"/>
+<text x="560.0" y="30.0" font-size="19" text-anchor="middle" fill="#1f2933" font-weight="600">Signals on one board</text>
+<rect x="30.0" y="90.0" width="170.0" height="70.0" rx="5" fill="#d3eef2" stroke="#14748a" stroke-width="1.5"/>
+<text x="115.0" y="120.9" font-size="15" text-anchor="middle" fill="#1f2933" font-weight="600">Raspberry Pi</text>
+<text x="115.0" y="139.9" font-size="13.5" text-anchor="middle" fill="#5b6875">USB port</text>
+<rect x="260.0" y="90.0" width="100.0" height="70.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="310.0" y="121.0" font-size="14" text-anchor="middle" fill="#1f2933" font-weight="600">J1</text>
+<text x="310.0" y="139.0" font-size="12.5" text-anchor="middle" fill="#5b6875">USB-C</text>
+<rect x="420.0" y="90.0" width="130.0" height="70.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="485.0" y="121.0" font-size="14" text-anchor="middle" fill="#1f2933" font-weight="600">U5</text>
+<text x="485.0" y="139.0" font-size="12.5" text-anchor="middle" fill="#5b6875">USB hub</text>
+<polyline points="200.0,125.0 260.0,125.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="360.0,125.0 420.0,125.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="550.0,125.0 590.0,125.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="590.0,90.0 590.0,294.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="590.0,90.0 620.0,90.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="620.0,90.0 610.2,94.9 610.2,85.1" fill="#2563ab"/>
+<rect x="620.0" y="64.0" width="140.0" height="52.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="690.0" y="86.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U1  FT4232H</text>
+<text x="690.0" y="102.3" font-size="10.5" text-anchor="middle" fill="#5b6875">FT1: USB to 4 UARTs</text>
+<polyline points="760.0,90.0 800.0,90.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="800.0" y="64.0" width="130.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="865.0" y="86.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U10, U11</text>
+<text x="865.0" y="102.3" font-size="10.5" text-anchor="middle" fill="#5b6875">MAX3232E: RS-232</text>
+<polyline points="930.0,90.0 970.0,90.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="970.0" y="64.0" width="124.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="1032.0" y="86.2" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">P01 – P04</text>
+<text x="1032.0" y="103.2" font-size="11.5" text-anchor="middle" fill="#5b6875">RJ45 jacks</text>
+<polyline points="590.0,158.0 620.0,158.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="620.0,158.0 610.2,162.9 610.2,153.1" fill="#2563ab"/>
+<rect x="620.0" y="132.0" width="140.0" height="52.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="690.0" y="154.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U2  FT4232H</text>
+<text x="690.0" y="170.3" font-size="10.5" text-anchor="middle" fill="#5b6875">FT2: USB to 4 UARTs</text>
+<polyline points="760.0,158.0 800.0,158.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="800.0" y="132.0" width="130.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="865.0" y="154.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U12, U13</text>
+<text x="865.0" y="170.3" font-size="10.5" text-anchor="middle" fill="#5b6875">MAX3232E: RS-232</text>
+<polyline points="930.0,158.0 970.0,158.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="970.0" y="132.0" width="124.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="1032.0" y="154.2" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">P05 – P08</text>
+<text x="1032.0" y="171.2" font-size="11.5" text-anchor="middle" fill="#5b6875">RJ45 jacks</text>
+<polyline points="590.0,226.0 620.0,226.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="620.0,226.0 610.2,230.9 610.2,221.1" fill="#2563ab"/>
+<rect x="620.0" y="200.0" width="140.0" height="52.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="690.0" y="222.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U3  FT4232H</text>
+<text x="690.0" y="238.3" font-size="10.5" text-anchor="middle" fill="#5b6875">FT3: USB to 4 UARTs</text>
+<polyline points="760.0,226.0 800.0,226.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="800.0" y="200.0" width="130.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="865.0" y="222.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U14, U15</text>
+<text x="865.0" y="238.3" font-size="10.5" text-anchor="middle" fill="#5b6875">MAX3232E: RS-232</text>
+<polyline points="930.0,226.0 970.0,226.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="970.0" y="200.0" width="124.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="1032.0" y="222.2" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">P09 – P12</text>
+<text x="1032.0" y="239.2" font-size="11.5" text-anchor="middle" fill="#5b6875">RJ45 jacks</text>
+<polyline points="590.0,294.0 620.0,294.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="620.0,294.0 610.2,298.9 610.2,289.1" fill="#2563ab"/>
+<rect x="620.0" y="268.0" width="140.0" height="52.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="690.0" y="290.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U4  FT4232H</text>
+<text x="690.0" y="306.3" font-size="10.5" text-anchor="middle" fill="#5b6875">FT4: USB to 4 UARTs</text>
+<polyline points="760.0,294.0 800.0,294.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="800.0" y="268.0" width="130.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="865.0" y="290.3" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">U16, U17</text>
+<text x="865.0" y="306.3" font-size="10.5" text-anchor="middle" fill="#5b6875">MAX3232E: RS-232</text>
+<polyline points="930.0,294.0 970.0,294.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="970.0" y="268.0" width="124.0" height="52.0" rx="5" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="1032.0" y="290.2" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">P13 – P16</text>
+<text x="1032.0" y="307.2" font-size="11.5" text-anchor="middle" fill="#5b6875">RJ45 jacks</text>
+<rect x="30.0" y="380.0" width="170.0" height="190.0" rx="5" fill="#d3eef2" stroke="#14748a" stroke-width="1.5"/>
+<text x="115.0" y="470.9" font-size="15" text-anchor="middle" fill="#1f2933" font-weight="600">Raspberry Pi</text>
+<text x="115.0" y="489.9" font-size="13.5" text-anchor="middle" fill="#5b6875">GPIO header J2</text>
+<rect x="420.0" y="380.0" width="170.0" height="190.0" rx="5" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="505.0" y="462.0" font-size="14" text-anchor="middle" fill="#1f2933" font-weight="600">U6  ATtiny3216</text>
+<text x="505.0" y="480.0" font-size="12.5" text-anchor="middle" fill="#5b6875">housekeeping</text>
+<text x="505.0" y="498.0" font-size="12.5" text-anchor="middle" fill="#5b6875">0x30 / 0x31 / 0x32</text>
+<polyline points="200.0,400.0 420.0,400.0" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linejoin="round"/>
+<text x="310.0" y="395.0" font-size="11" text-anchor="middle" fill="#5b6875">I²C (pins 3, 5)</text>
+<polyline points="200.0,440.0 420.0,440.0" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linejoin="round"/>
+<text x="310.0" y="435.0" font-size="11" text-anchor="middle" fill="#5b6875">ALERT (pin 7)</text>
+<polyline points="200.0,480.0 420.0,480.0" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linejoin="round"/>
+<text x="310.0" y="475.0" font-size="11" text-anchor="middle" fill="#5b6875">RESET_REQ (pin 11)</text>
+<polyline points="200.0,520.0 420.0,520.0" fill="none" stroke="#2563ab" stroke-width="2" stroke-linejoin="round"/>
+<text x="310.0" y="515.0" font-size="11" text-anchor="middle" fill="#5b6875">UPDI programming (pins 32, 33)</text>
+<polyline points="222.0,400.0 222.0,368.0" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="222.0" cy="400.0" r="4" fill="#6b46c1"/>
+<rect x="60.0" y="334.0" width="190.0" height="34.0" rx="5" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="155.0" y="355.0" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">J20, J21, J22: I²C add-ons</text>
+<polyline points="485.0,380.0 485.0,160.0" fill="none" stroke="#5b6875" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="485.0,160.0 489.1,168.2 480.9,168.2" fill="#5b6875"/>
+<text x="478.0" y="260.0" font-size="11" text-anchor="end" fill="#5b6875">HUB_MR_N: resets the hub</text>
+<polyline points="540.0,380.0 540.0,340.0 690.0,340.0 690.0,320.0" fill="none" stroke="#5b6875" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="690.0,320.0 694.1,328.2 685.9,328.2" fill="#5b6875"/>
+<text x="700.0" y="345.0" font-size="11" text-anchor="start" fill="#5b6875">FTDI_RST_N: resets all four FT4232H</text>
+<polyline points="590.0,420.0 690.0,420.0" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linejoin="round"/>
+<text x="640.0" y="415.0" font-size="11" text-anchor="middle" fill="#5b6875">I²C</text>
+<rect x="690.0" y="396.0" width="128.0" height="48.0" rx="5" fill="#e6eaee" stroke="#5b6875" stroke-width="1.5"/>
+<text x="754.0" y="416.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">U23</text>
+<text x="754.0" y="431.5" font-size="9.5" text-anchor="middle" fill="#5b6875">+5 V sensor, 0x40</text>
+<rect x="828.0" y="396.0" width="128.0" height="48.0" rx="5" fill="#e6eaee" stroke="#5b6875" stroke-width="1.5"/>
+<text x="892.0" y="416.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">U24</text>
+<text x="892.0" y="431.5" font-size="9.5" text-anchor="middle" fill="#5b6875">+3.3 V sensor, 0x41</text>
+<rect x="966.0" y="396.0" width="128.0" height="48.0" rx="5" fill="#e6eaee" stroke="#5b6875" stroke-width="1.5"/>
+<text x="1030.0" y="416.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">U35</text>
+<text x="1030.0" y="431.5" font-size="9.5" text-anchor="middle" fill="#5b6875">24 V input sensor, 0x42</text>
+<polyline points="590.0,480.0 690.0,480.0" fill="none" stroke="#5b6875" stroke-width="2" stroke-linejoin="round"/>
+<rect x="690.0" y="460.0" width="128.0" height="40.0" rx="5" fill="#fde2dc" stroke="#c0392b" stroke-width="1.5"/>
+<text x="754.0" y="476.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">PA4</text>
+<text x="754.0" y="491.5" font-size="9.5" text-anchor="middle" fill="#5b6875">24 V voltage</text>
+<rect x="828.0" y="460.0" width="266.0" height="40.0" rx="5" fill="#fde2dc" stroke="#c0392b" stroke-width="1.5"/>
+<text x="961.0" y="476.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">PA7</text>
+<text x="961.0" y="491.5" font-size="9.5" text-anchor="middle" fill="#5b6875">board ID; Rev D: also the two supplies</text>
+<polyline points="590.0,535.0 690.0,535.0" fill="none" stroke="#2563ab" stroke-width="2" stroke-linejoin="round"/>
+<rect x="690.0" y="515.0" width="197.0" height="40.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="788.5" y="531.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">J7</text>
+<text x="788.5" y="546.5" font-size="9.5" text-anchor="middle" fill="#5b6875">UPDI programmer</text>
+<rect x="897.0" y="515.0" width="197.0" height="40.0" rx="5" fill="#dbe9fb" stroke="#2563ab" stroke-width="1.5"/>
+<text x="995.5" y="531.5" font-size="11" text-anchor="middle" fill="#1f2933" font-weight="600">J19</text>
+<text x="995.5" y="546.5" font-size="9.5" text-anchor="middle" fill="#5b6875">debug UART, 115200 baud</text>
+</svg>

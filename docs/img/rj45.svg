@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" width="820" height="330" font-family="'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" role="img" aria-label="RJ45 console port pinout"><title>RJ45 console port pinout</title>
+<rect width="820" height="330" rx="8" fill="#ffffff"/>
+<text x="410.0" y="30.0" font-size="19" text-anchor="middle" fill="#1f2933" font-weight="600">Console port (RJ45) to a Cisco-style console port</text>
+<text x="130.0" y="66.0" font-size="14" text-anchor="middle" fill="#1f2933" font-weight="600">Console server jack</text>
+<text x="690.0" y="66.0" font-size="14" text-anchor="middle" fill="#1f2933" font-weight="600">Device console port (RJ45)</text>
+<rect x="40.0" y="82.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="54.0" y="96.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">1</text>
+<text x="140.0" y="96.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<rect x="600.0" y="82.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="614.0" y="96.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">1</text>
+<text x="700.0" y="96.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<polyline points="220.0,92.0 600.0,92.0" fill="none" stroke="#8794a1" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<rect x="40.0" y="106.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="54.0" y="120.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">2</text>
+<text x="140.0" y="120.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<rect x="600.0" y="106.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="614.0" y="120.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">2</text>
+<text x="700.0" y="120.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<polyline points="220.0,116.0 600.0,116.0" fill="none" stroke="#8794a1" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<rect x="40.0" y="130.0" width="180.0" height="20.0" rx="2" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1"/>
+<text x="54.0" y="144.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">3</text>
+<text x="140.0" y="144.0" font-size="12" text-anchor="middle" fill="#1f2933">RxD (in)</text>
+<rect x="600.0" y="130.0" width="180.0" height="20.0" rx="2" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1"/>
+<text x="614.0" y="144.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">3</text>
+<text x="700.0" y="144.0" font-size="12" text-anchor="middle" fill="#1f2933">TxD (out)</text>
+<polyline points="220.0,140.0 600.0,140.0" fill="none" stroke="#1d7f55" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40.0" y="154.0" width="180.0" height="20.0" rx="2" fill="#eceff1" stroke="#455a64" stroke-width="1"/>
+<text x="54.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">4</text>
+<text x="140.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f2933">GND</text>
+<rect x="600.0" y="154.0" width="180.0" height="20.0" rx="2" fill="#eceff1" stroke="#455a64" stroke-width="1"/>
+<text x="614.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">4</text>
+<text x="700.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f2933">GND</text>
+<polyline points="220.0,164.0 600.0,164.0" fill="none" stroke="#455a64" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40.0" y="178.0" width="180.0" height="20.0" rx="2" fill="#eceff1" stroke="#455a64" stroke-width="1"/>
+<text x="54.0" y="192.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">5</text>
+<text x="140.0" y="192.0" font-size="12" text-anchor="middle" fill="#1f2933">GND</text>
+<rect x="600.0" y="178.0" width="180.0" height="20.0" rx="2" fill="#eceff1" stroke="#455a64" stroke-width="1"/>
+<text x="614.0" y="192.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">5</text>
+<text x="700.0" y="192.0" font-size="12" text-anchor="middle" fill="#1f2933">GND</text>
+<polyline points="220.0,188.0 600.0,188.0" fill="none" stroke="#455a64" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40.0" y="202.0" width="180.0" height="20.0" rx="2" fill="#dbe9fb" stroke="#2563ab" stroke-width="1"/>
+<text x="54.0" y="216.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">6</text>
+<text x="140.0" y="216.0" font-size="12" text-anchor="middle" fill="#1f2933">TxD (out)</text>
+<rect x="600.0" y="202.0" width="180.0" height="20.0" rx="2" fill="#dbe9fb" stroke="#2563ab" stroke-width="1"/>
+<text x="614.0" y="216.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">6</text>
+<text x="700.0" y="216.0" font-size="12" text-anchor="middle" fill="#1f2933">RxD (in)</text>
+<polyline points="220.0,212.0 600.0,212.0" fill="none" stroke="#2563ab" stroke-width="3" stroke-linejoin="round"/>
+<rect x="40.0" y="226.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="54.0" y="240.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">7</text>
+<text x="140.0" y="240.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<rect x="600.0" y="226.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="614.0" y="240.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">7</text>
+<text x="700.0" y="240.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<polyline points="220.0,236.0 600.0,236.0" fill="none" stroke="#8794a1" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<rect x="40.0" y="250.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="54.0" y="264.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">8</text>
+<text x="140.0" y="264.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<rect x="600.0" y="250.0" width="180.0" height="20.0" rx="2" fill="#ffffff" stroke="#8794a1" stroke-width="1"/>
+<text x="614.0" y="264.0" font-size="12" text-anchor="middle" fill="#1f2933" font-weight="600">8</text>
+<text x="700.0" y="264.0" font-size="12" text-anchor="middle" fill="#8794a1">not used</text>
+<polyline points="220.0,260.0 600.0,260.0" fill="none" stroke="#8794a1" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="410.0" y="304.0" font-size="13" text-anchor="middle" fill="#1f2933">Use an ordinary straight network patch cable, not a rollover cable: the crossing is done on the board.</text>
+</svg>

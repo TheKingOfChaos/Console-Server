@@ -1,5 +1,7 @@
 # Raspberry Pi software
 
+Guides with pictures: [installation](../docs/pi-install.md), [user guide](../docs/pi-user-guide.md), [administrator guide](../docs/pi-admin-guide.md), [how it works](../docs/pi-architecture.md). This page is the detailed reference.
+
 Sets up the Pi as the console server: conserver on every RS-232 jack, stable port names, and a
 housekeeping logger. Tested on a Pi 4 with Raspberry Pi OS (Debian 13 trixie), board 1 Rev B.
 
@@ -23,7 +25,7 @@ On the first run it prints the web interface's first admin password on a line
 |---|---|
 | Packages | conserver-server/-client, i2c-tools, git, tio, picocom, screen, python3-serial, python3-asyncssh |
 | `config.txt` | `enable_uart=1`, UPDI UART (`uart5` on Pi 4, `uart4-pi5` on Pi 5), software I2C on GPIO2/3 (REV-C-NOTES.md) |
-| `99-console-server.rules` | `/dev/rs232/b<board>p<jack>`, e.g. `b1p01` = board 1 jack P01. Keyed on the FT4232H EEPROM serial `HUB<board>-P<cluster>` and channel, so names follow the jack. Conserver and the web interface name the ports `serial1`…`serial48` (`serial5` = `b1p05`). |
+| `99-console-server.rules` | `/dev/rs232/b<board>p<jack>`, e.g. `b1p01` = board 1 jack P01. Keyed on the serial number of the USB hub (`HUB<board>`, written by housekeeping firmware 0x06), the hub port and the channel, so names follow the jack. Hubs without it: the FT4232H EEPROM serial `HUB<board>-P<cluster>`. Conserver and the web interface name the ports `serial1`…`serial48` (`serial5` = `b1p05`). |
 | `conserver.cf` | 48 consoles `serial1`…`serial48`, 9600 8N1, every port logged to `/var/log/conserver/serialN.log`. Ports on boards that are not chained show as `down`; the web Ports page lists only the boards connected (board 1 always). |
 | `console-hk.timer` | every 5 min logs the MCU readings of boards 1–3 (0x30–0x32) to the journal |
 | `hk-status`, `pymcuprog` | on the PATH, in `/usr/local/bin` |

@@ -3,6 +3,8 @@
 48 RS-232 console ports on one Raspberry Pi: three identical boards, 16 ports each.
 Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev D** (git tag `rev-A` is the first design, never built). Older revisions are kept whole and open on their own in KiCad: [`rev-B/`](rev-B/), the board brought up in December 2026, and [`rev-C1/`](rev-C1/), the single-supply board. Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
+**[Documentation](docs/README.md):** board guides for [Rev C1](docs/rev-c1.md) and [Rev D](docs/rev-d.md), [build and first start](docs/build.md), [hardware reference](docs/hardware.md), and the Raspberry Pi [installation](docs/pi-install.md), [user](docs/pi-user-guide.md) and [administrator](docs/pi-admin-guide.md) guides. This page is the design record.
+
 | | State |
 |---|---|
 | Schematic | Complete, 7 sheets (FT4232H cluster reused 4×). ERC: **0 violations** at all severities. |
@@ -126,7 +128,7 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
    - `HV_24V`: 0.8 mm width, 0.3 mm clearance.
    - `Power`: 0.6 mm width.
 10. **USB port swap (PRTSP) — must be set in the hub EEPROM.** On the hub and on the FT4232Hs, D− sits above D+ on the faces that point at each other, so a coupled pair would have to cross over. Instead, D+/D− are swapped at the hub's downstream pins in the schematic (pin 1 = D+ of port 1, pin 2 = D−, and so on for pins 1–4 and 6–9).
-    - The USB2514B undoes the swap internally when **PRTSP (register 0xFA) = 0x1E** (ports 1–4) in the 24LC02B image.
+    - The USB2514B undoes the swap internally when **PRTSP (register 0xFA) = 0x1E** (ports 1–4) in the 24LC02B image. Housekeeping firmware 0x06 writes this image itself (`firmware/housekeeping/src/hub.h`; files in `firmware/hub-eeprom/`).
     - **Without it, none of the FT4232Hs will enumerate.**
     - The upstream port is not swapped (bit 0 stays 0).
 
@@ -273,8 +275,8 @@ Start with **every bring-up jumper off** (J11–J17) and no Pi.
 2. **MCU alone** (it runs from its own LM317): UPDI on J7, heartbeat LED, ID straps read with a meter, J19 UART. U35 (INA237) answers at 0x42 on the INA bus, and its reading matches the bench supply's current.
 3. **5 V buck:** jumper J11. 5V LED on, 5.09 V at TP +5V, stable with no load (it is unloaded on boards 2 and 3 for life). INA219 U23 at 0x40 on the MCU's INA bus.
 4. **3.3 V buck:** jumper J12. 3V3 LED on, 3.33 V, INA219 U24 at 0x41.
-5. **Hub:** jumper J13 (meter across 1–2 first: expect ~50–100 mA). Program the hub EEPROM (**including PRTSP = 0x1E**), then `lsusb` from a PC shows the hub.
-6. **One cluster at a time:** jumper J14 (FT1), check its current on 1–2 (~70–150 mA), `lsusb` shows the FT4232H, program its EEPROM serial (`HUB<b>-P<n>`), then J15–J17.
+5. **Hub:** jumper J13 (meter across 1–2 first: expect ~50–100 mA). Firmware 0x06 writes the hub EEPROM within two seconds, then `lsusb` from a PC shows the hub.
+6. **One cluster at a time:** jumper J14 (FT1), check its current on 1–2 (~70–150 mA), `lsusb` shows the FT4232H (its EEPROM can stay empty), then J15–J17.
 7. **Pi:** fit it on one board, PI5V LED, `i2cdetect -y 1` shows 0x30. Rev C: `dtoverlay=uart5` (Pi 4), then `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ping` reaches the MCU through J2 pins 32/33.
 8. **Loopback** (pin 3 ↔ pin 6) on every port, including one upper and one lower jack early.
 9. udev rules.

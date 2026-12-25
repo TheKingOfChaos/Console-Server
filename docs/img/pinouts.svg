@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 688" width="960" height="688" font-family="'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" role="img" aria-label="Connector pinouts"><title>Connector pinouts</title>
+<rect width="960" height="688" rx="8" fill="#ffffff"/>
+<text x="480.0" y="30.0" font-size="19" text-anchor="middle" fill="#1f2933" font-weight="600">Connector pins (pin 1 is the square pad, and has a printed 1)</text>
+<text x="24.0" y="76.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J10, Rev D</text>
+<text x="24.0" y="91.0" font-size="11" text-anchor="start" fill="#5b6875">24 V in, screws</text>
+<rect x="190.0" y="60.0" width="78.0" height="36.0" rx="0" fill="#fde2dc" stroke="#c0392b" stroke-width="2.5"/>
+<text x="198.0" y="83.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="84.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">A+</text>
+<rect x="274.0" y="60.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="282.0" y="83.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="84.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="358.0" y="60.0" width="78.0" height="36.0" rx="3" fill="#fde2dc" stroke="#c0392b" stroke-width="1.5"/>
+<text x="366.0" y="83.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="84.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">B+</text>
+<text x="24.0" y="122.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J10, Rev C1</text>
+<text x="24.0" y="137.0" font-size="11" text-anchor="start" fill="#5b6875">24 V in, screws</text>
+<rect x="190.0" y="106.0" width="78.0" height="36.0" rx="0" fill="#fde2dc" stroke="#c0392b" stroke-width="2.5"/>
+<text x="198.0" y="129.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="130.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">+24 V</text>
+<rect x="274.0" y="106.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="282.0" y="129.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="130.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<text x="24.0" y="168.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J3, J4</text>
+<text x="24.0" y="183.0" font-size="11" text-anchor="start" fill="#5b6875">24 V chain</text>
+<rect x="190.0" y="152.0" width="78.0" height="36.0" rx="0" fill="#fde2dc" stroke="#c0392b" stroke-width="2.5"/>
+<text x="198.0" y="175.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="176.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">+24 V</text>
+<rect x="274.0" y="152.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="282.0" y="175.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="176.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="358.0" y="152.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="366.0" y="175.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="176.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="442.0" y="152.0" width="78.0" height="36.0" rx="3" fill="#fde2dc" stroke="#c0392b" stroke-width="1.5"/>
+<text x="450.0" y="175.0" font-size="11" text-anchor="start" fill="#5b6875">4</text>
+<text x="487.0" y="176.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">+24 V</text>
+<text x="24.0" y="214.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J8, J9</text>
+<text x="24.0" y="229.0" font-size="11" text-anchor="start" fill="#5b6875">link between boards</text>
+<rect x="190.0" y="198.0" width="78.0" height="36.0" rx="0" fill="#eceff1" stroke="#455a64" stroke-width="2.5"/>
+<text x="198.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="274.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="282.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SDA</text>
+<rect x="358.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="366.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SCL</text>
+<rect x="442.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="450.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">4</text>
+<text x="487.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="526.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="534.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">5</text>
+<text x="571.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">ALERT</text>
+<rect x="610.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="618.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">6</text>
+<text x="655.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">RESET</text>
+<rect x="694.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="702.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">7</text>
+<text x="739.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="778.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="786.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">8</text>
+<text x="823.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SPARE1</text>
+<rect x="862.0" y="198.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="870.0" y="221.0" font-size="11" text-anchor="start" fill="#5b6875">9</text>
+<text x="907.0" y="222.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SPARE2</text>
+<text x="24.0" y="260.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J11, J12</text>
+<text x="24.0" y="275.0" font-size="11" text-anchor="start" fill="#5b6875">5 V and 3.3 V buck</text>
+<rect x="190.0" y="244.0" width="78.0" height="36.0" rx="0" fill="#fde2dc" stroke="#c0392b" stroke-width="2.5"/>
+<text x="198.0" y="267.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="268.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">+24 V</text>
+<rect x="274.0" y="244.0" width="78.0" height="36.0" rx="3" fill="#fde2dc" stroke="#c0392b" stroke-width="1.5"/>
+<text x="282.0" y="267.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="268.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">buck</text>
+<rect x="358.0" y="244.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="366.0" y="267.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="268.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<text x="24.0" y="306.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J13</text>
+<text x="24.0" y="321.0" font-size="11" text-anchor="start" fill="#5b6875">hub power</text>
+<rect x="190.0" y="290.0" width="78.0" height="36.0" rx="0" fill="#fff6bf" stroke="#a08300" stroke-width="2.5"/>
+<text x="198.0" y="313.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="314.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">3.3 V</text>
+<rect x="274.0" y="290.0" width="78.0" height="36.0" rx="3" fill="#fff6bf" stroke="#a08300" stroke-width="1.5"/>
+<text x="282.0" y="313.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="314.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">hub</text>
+<rect x="358.0" y="290.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="366.0" y="313.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="314.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<text x="24.0" y="352.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J14–J17</text>
+<text x="24.0" y="367.0" font-size="11" text-anchor="start" fill="#5b6875">FT1–FT4 power</text>
+<rect x="190.0" y="336.0" width="78.0" height="36.0" rx="0" fill="#fff6bf" stroke="#a08300" stroke-width="2.5"/>
+<text x="198.0" y="359.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="360.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">3.3 V</text>
+<rect x="274.0" y="336.0" width="78.0" height="36.0" rx="3" fill="#fff6bf" stroke="#a08300" stroke-width="1.5"/>
+<text x="282.0" y="359.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="360.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">FT</text>
+<rect x="358.0" y="336.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="366.0" y="359.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="360.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<text x="24.0" y="398.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J6</text>
+<text x="24.0" y="413.0" font-size="11" text-anchor="start" fill="#5b6875">Pi console, RS-232</text>
+<rect x="190.0" y="382.0" width="78.0" height="36.0" rx="0" fill="#d5f0e3" stroke="#1d7f55" stroke-width="2.5"/>
+<text x="198.0" y="405.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="406.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">TX</text>
+<rect x="274.0" y="382.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="282.0" y="405.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="406.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="358.0" y="382.0" width="78.0" height="36.0" rx="3" fill="#d5f0e3" stroke="#1d7f55" stroke-width="1.5"/>
+<text x="366.0" y="405.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="406.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">RX</text>
+<text x="24.0" y="444.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J7</text>
+<text x="24.0" y="459.0" font-size="11" text-anchor="start" fill="#5b6875">UPDI programmer</text>
+<rect x="190.0" y="428.0" width="78.0" height="36.0" rx="0" fill="#e4dcf7" stroke="#6b46c1" stroke-width="2.5"/>
+<text x="198.0" y="451.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="452.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">UPDI</text>
+<rect x="274.0" y="428.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="282.0" y="451.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="452.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="358.0" y="428.0" width="78.0" height="36.0" rx="3" fill="#fff6bf" stroke="#a08300" stroke-width="1.5"/>
+<text x="366.0" y="451.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="452.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">3.3 V</text>
+<text x="24.0" y="490.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J19</text>
+<text x="24.0" y="505.0" font-size="11" text-anchor="start" fill="#5b6875">ATtiny debug, 3.3 V</text>
+<rect x="190.0" y="474.0" width="78.0" height="36.0" rx="0" fill="#e4dcf7" stroke="#6b46c1" stroke-width="2.5"/>
+<text x="198.0" y="497.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="498.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">TX</text>
+<rect x="274.0" y="474.0" width="78.0" height="36.0" rx="3" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+<text x="282.0" y="497.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="498.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="358.0" y="474.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="366.0" y="497.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="498.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">RX</text>
+<text x="24.0" y="536.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J20, J21</text>
+<text x="24.0" y="551.0" font-size="11" text-anchor="start" fill="#5b6875">I²C headers</text>
+<rect x="190.0" y="520.0" width="78.0" height="36.0" rx="0" fill="#eceff1" stroke="#455a64" stroke-width="2.5"/>
+<text x="198.0" y="543.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="544.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="274.0" y="520.0" width="78.0" height="36.0" rx="3" fill="#fff6bf" stroke="#a08300" stroke-width="1.5"/>
+<text x="282.0" y="543.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="544.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">3.3 V</text>
+<rect x="358.0" y="520.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="366.0" y="543.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="544.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SCL</text>
+<rect x="442.0" y="520.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="450.0" y="543.0" font-size="11" text-anchor="start" fill="#5b6875">4</text>
+<text x="487.0" y="544.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SDA</text>
+<text x="24.0" y="582.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J22</text>
+<text x="24.0" y="597.0" font-size="11" text-anchor="start" fill="#5b6875">Qwiic, I²C</text>
+<rect x="190.0" y="566.0" width="78.0" height="36.0" rx="0" fill="#eceff1" stroke="#455a64" stroke-width="2.5"/>
+<text x="198.0" y="589.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="590.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="274.0" y="566.0" width="78.0" height="36.0" rx="3" fill="#fff6bf" stroke="#a08300" stroke-width="1.5"/>
+<text x="282.0" y="589.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="590.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">3.3 V</text>
+<rect x="358.0" y="566.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="366.0" y="589.0" font-size="11" text-anchor="start" fill="#5b6875">3</text>
+<text x="403.0" y="590.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SDA</text>
+<rect x="442.0" y="566.0" width="78.0" height="36.0" rx="3" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.5"/>
+<text x="450.0" y="589.0" font-size="11" text-anchor="start" fill="#5b6875">4</text>
+<text x="487.0" y="590.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">SCL</text>
+<text x="24.0" y="628.0" font-size="14" text-anchor="start" fill="#1f2933" font-weight="600">J23</text>
+<text x="24.0" y="643.0" font-size="11" text-anchor="start" fill="#5b6875">24 V fan</text>
+<rect x="190.0" y="612.0" width="78.0" height="36.0" rx="0" fill="#eceff1" stroke="#455a64" stroke-width="2.5"/>
+<text x="198.0" y="635.0" font-size="11" text-anchor="start" fill="#5b6875">1</text>
+<text x="235.0" y="636.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">GND</text>
+<rect x="274.0" y="612.0" width="78.0" height="36.0" rx="3" fill="#fde2dc" stroke="#c0392b" stroke-width="1.5"/>
+<text x="282.0" y="635.0" font-size="11" text-anchor="start" fill="#5b6875">2</text>
+<text x="319.0" y="636.0" font-size="13" text-anchor="middle" fill="#1f2933" font-weight="600">+24 V</text>
+</svg>
