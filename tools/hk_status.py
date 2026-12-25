@@ -49,14 +49,16 @@ def names(v, table):
 
 
 def hw_rev(r):
-    """fw 0x03+: board revision letter (HW_REV, 0x19), or None when unknown. Firmware 0x03 only knows
-    a marked board (USERROW); 0x04 also detects an unmarked Rev C or D."""
-    return chr(r[0x19]) if r[1] >= 0x03 and 0x41 <= r[0x19] <= 0x5A else None
+    """fw 0x03+: board revision (HW_REV, 0x19), or None when unknown. Firmware 0x03 only knows a marked
+    board (USERROW); 0x05 also detects an unmarked B, C1 or D from the resistor on PA7."""
+    if r[1] < 0x03 or not 0x41 <= r[0x19] <= 0x5A:
+        return None
+    return chr(r[0x19]) + ('1' if r[1] >= 0x05 and r[0x19] == 0x43 and r[0x21] & 0x04 else '')
 
 
 def u35_state(r):
     """fw 0x03+: 'INA237' / 'INA228' when U35 answers, 'missing' when it should but does not,
-    'not fitted' when the USERROW says the board has no U35 (the firmware then never probes it)."""
+    'not fitted' when the board has no U35 (the firmware then never probes it)."""
     if r[0x17]:
         return f'INA2{r[0x17]:02x}'
     return 'missing' if r[0x16] & 0x01 else 'not fitted'
@@ -145,7 +147,7 @@ def main():
         if r[0x17]:
             print(f'  24V in {u16(r, 0x1A) / 1000:6.2f} V  {s16(r, 0x1C):5d} mA  {u16(r, 0x1E) / 100:6.2f} W  (INA2{r[0x17]:02x})')
         elif r[1] >= 0x03 and not r[0x16] & 0x01:
-            print('  24V in: U35 not fitted (USERROW)')
+            print('  24V in: U35 not fitted')
         else:
             print('  24V in: U35 not found (normal on an unmarked Rev B)')
     print(f'  status: {flags(r[3])}   alert latch: {flags(r[4])}   alert mask: {flags(r[5])}')

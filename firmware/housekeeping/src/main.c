@@ -1,5 +1,5 @@
 /*
- * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B, C and D.
+ * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B, C, C1 and D.
  *
  * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30 + board index from the ID straps
  *   (board 1 = 0x30, board 2 = 0x31, board 3 = 0x32). 100 kHz. Every read is served from a
@@ -14,11 +14,11 @@
  *   written over UPDI with `make rev-b` / `rev-c` / `rev-d`):
  *     byte 0: hardware revision letter 'A'..'Z', served in HW_REV (0x19); anything else reads 0.
  *     byte 1: fitted options, bit 0 = U35 fitted. Cleared on Rev B: U35 is then never probed,
- *             STATUS2 stays clear and the 24 V input registers read 0. A blank USERROW (0xFF)
- *             probes U35 as fw 0x02 did, so an unmarked Rev B board reports INA24_FAIL.
+ *             STATUS2 stays clear and the 24 V input registers read 0.
  *             bit 1 = dual 24 V feed fitted (Rev D).
- *   A board without a mark is recognised by its hardware: Rev D loads PA7, Rev C has U35. HW_INFO
- *   (0x21) says whether the letter was marked or detected, and whether mark and hardware disagree.
+ *   A board without a mark is recognised by its hardware: the resistor from PA7 to GND (none Rev B,
+ *   22k Rev C1, 2.2k Rev D, see feeds.h). HW_INFO (0x21) says whether the letter was marked
+ *   or detected, whether mark and hardware disagree, and whether this is a Rev C1.
  * - Rev D: which of the two 24 V feeds are alive, from FEED_SENSE on PA7 (feeds.h). A feed that was
  *   alive and is gone sets FEED_LOST in STATUS2 until it returns or CMD_CLEAR_ALERT.
  * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
@@ -39,7 +39,7 @@
 #include <string.h>
 #include "feeds.h"
 
-#define FW_VERSION      0x04
+#define FW_VERSION      0x05
 #define WHO_AM_I        0xC5
 
 /* ---- register map (16-bit values little-endian) ---- */
@@ -61,7 +61,7 @@ enum {
     REG_STATUS2     = 0x16,  /* live status bits, see ST2_* (fw 0x02) */
     REG_INA24_ID    = 0x17,  /* U35 type: 0x37 INA237, 0x28 INA228, 0 none (fw 0x02) */
     REG_CMD         = 0x18,  /* W: command, see CMD_*; reads back the last command done */
-    REG_HW_REV      = 0x19,  /* revision letter: USERROW byte 0, or detected (fw 0x04); 0 = unknown */
+    REG_HW_REV      = 0x19,  /* revision letter: USERROW byte 0, or detected from PA7 (fw 0x05) */
     REG_V24IN_MV    = 0x1A,  /* u16, U35 bus voltage: +24V after the shunt (fw 0x02) */
     REG_I24_MA      = 0x1C,  /* s16, U35 input current, mA (fw 0x02) */
     REG_P24_10MW    = 0x1E,  /* u16, input power in 10 mW steps (fw 0x02) */
@@ -72,7 +72,8 @@ enum {
 };
 enum {
     HWI_MARKED   = 0x01,  /* HW_REV comes from the USERROW, otherwise it was detected */
-    HWI_MISMATCH = 0x02   /* marked with a feed monitor but PA7 is open, or the other way round */
+    HWI_MISMATCH = 0x02,  /* the mark names another revision than the resistor on PA7 */
+    HWI_ID_C1    = 0x04   /* Rev C1's ID resistor is fitted: HW_REV 'C' means C1 (fw 0x05) */
 };
 enum {
     ST_V24_LOW   = 0x01,  /* +24V < 20.0 V */
@@ -304,12 +305,18 @@ static uint16_t v24_mv(void)
 
 static uint16_t feed_mv(void) { return (uint16_t)((adc_sum(ADC_MUXPOS_AIN7_gc) * 2500UL) / 16368UL); }
 
-/* PA7 with its pull-up on: open on Rev B/C (reads full scale), held down by R74 on Rev D */
-static uint8_t pa7_is_loaded(void)
+/* PA7's ID resistor: read with the pull-up on, then off. In this order a feed that is still rising on
+ * Rev D makes the step smaller, so it can't pass for a Rev C1. Leaves the pull-up on only if PA7 is open. */
+static uint8_t pa7_probe(void)
 {
     PORTA.PIN7CTRL = PORT_PULLUPEN_bm | PORT_ISC_INPUT_DISABLE_gc;
     _delay_ms(10);
-    return adc_sum(ADC_MUXPOS_AIN7_gc) < PA7_OPEN_SUM;
+    uint16_t on = (uint16_t)adc_sum(ADC_MUXPOS_AIN7_gc);
+    PORTA.PIN7CTRL = PORT_ISC_INPUT_DISABLE_gc;
+    _delay_ms(10);
+    uint8_t pa7 = pa7_decode(on, (uint16_t)adc_sum(ADC_MUXPOS_AIN7_gc));
+    if (pa7 == PA7_OPEN) PORTA.PIN7CTRL = PORT_PULLUPEN_bm | PORT_ISC_INPUT_DISABLE_gc;
+    return pa7;
 }
 
 /* -------------------------------------------------------------------------- debug UART (J19) */
@@ -352,7 +359,7 @@ int main(void)
     PORTA.OUTCLR = PIN1_bm | PIN2_bm | ISDA | ISCL;
     PORTA.DIRSET = PIN1_bm;                                   /* status LED */
     PORTA.PIN4CTRL = PORT_ISC_INPUT_DISABLE_gc;               /* ADC input */
-    PORTA.PIN7CTRL = PORT_PULLUPEN_bm;                        /* PA7: test point, or Rev D's FEED_SENSE */
+    PORTA.PIN7CTRL = PORT_PULLUPEN_bm;                        /* PA7: open, Rev C1's ID or Rev D's FEED_SENSE */
     PORTC.OUTCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;     /* resets released, hub bus untouched */
     PORTC.DIRCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;
 
@@ -360,7 +367,6 @@ int main(void)
     uint8_t addr = (uint8_t)(0x30 + board);
     uint8_t marked = USERROW.USERROW0;
     if (marked < 'A' || marked > 'Z') marked = 0;
-    uint8_t u35_fitted = USERROW.USERROW1 & OPT_U35;              /* blank (0xFF) = probe for it */
 
     TCB0.CCMP = (uint16_t)(F_CPU / 1000 - 1);
     TCB0.CTRLB = TCB_CNTMODE_INT_gc;
@@ -368,11 +374,13 @@ int main(void)
     TCB0.CTRLA = TCB_CLKSEL_CLKDIV1_gc | TCB_ENABLE_bm;
 
     adc_init();
-    uint8_t pa7_loaded = pa7_is_loaded();
-    uint8_t has_feeds = feeds_fitted(marked, USERROW.USERROW1, pa7_loaded);
+    uint8_t pa7 = pa7_probe();
+    uint8_t u35_fitted = u35_expected(marked, USERROW.USERROW1, pa7);
+    uint8_t has_feeds = feeds_fitted(marked, USERROW.USERROW1, pa7);
     if (has_feeds) PORTA.PIN7CTRL = PORT_ISC_INPUT_DISABLE_gc;    /* analog input, pull-up off */
-    uint8_t hw_info = (marked ? HWI_MARKED : 0) | ((has_feeds != pa7_loaded) ? HWI_MISMATCH : 0);
-    uint8_t hw_rev = board_rev(marked, pa7_loaded, 0);
+    uint8_t hw_info = (marked ? HWI_MARKED : 0) | (mark_wrong(marked, pa7) ? HWI_MISMATCH : 0)
+                    | (pa7 == PA7_ID_C1 ? HWI_ID_C1 : 0);
+    uint8_t hw_rev = board_rev(marked, pa7);
     uart_init();
     twi_target_init(addr);
     sei();
@@ -380,7 +388,9 @@ int main(void)
     uputs("\r\nconsole-server housekeeping fw "); uputx(FW_VERSION);
     uputs(" board "); uputu(board + 1u); uputs(" i2c "); uputx(addr);
     uputs(" reset cause "); uputx(cause);
-    if (hw_rev) { uputs(" rev "); uputc((char)hw_rev); if (!marked) uputs(" (detected)"); }
+    uputs(" rev "); uputc((char)hw_rev);
+    if (hw_rev == 'C' && pa7 == PA7_ID_C1) uputc('1');
+    if (!marked) uputs(" (detected)");
     if (hw_info & HWI_MISMATCH) uputs(" MARK DOES NOT MATCH THE BOARD");
     if (!u35_fitted) uputs(" u35 not fitted");
     uputs("\r\n");
@@ -426,7 +436,6 @@ int main(void)
                 if (!ina24_type) ina24_type = ina24_setup();
                 if (!ina24_type || !ina24_read(&v24in, &i24)) { ina24_type = 0; v24in = 0; i24 = 0; }
                 st2 = ina24_type ? 0 : ST2_INA24_FAIL;
-                if (ina24_type) hw_rev = board_rev(marked, pa7_loaded, 1);   /* stays once seen */
             } else {
                 st2 = 0;
             }

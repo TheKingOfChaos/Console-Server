@@ -48,17 +48,33 @@ int main(void)
         double mv = sense(30000, 30000, 1.02, 1.02, 1.02, 1 / r);
         check("Rev D loads PA7", mv * 16368 / 2500 < PA7_OPEN_SUM, 1);
     }
-    check("open PA7", 16368 < PA7_OPEN_SUM, 0);
-    check("mark wins", board_rev('B', 1, 1), 'B');
-    check("blank, loaded", board_rev(0, 1, 1), 'D');
-    check("blank, loaded, U35 dead", board_rev(0, 1, 0), 'D');
-    check("blank, U35", board_rev(0, 0, 1), 'C');
-    check("blank, nothing", board_rev(0, 0, 0), 0);
-    check("rev-b mark", feeds_fitted('B', 0x00, 0), 0);
-    check("rev-c mark", feeds_fitted('C', 0x01, 0), 0);
-    check("rev-d mark", feeds_fitted('D', 0x03, 1), 1);
-    check("blank on Rev C", feeds_fitted(0, 0xFF, 0), 0);
-    check("blank on Rev D", feeds_fitted(0, 0xFF, 1), 1);
+    /* the ID resistor: 20..50k pull-up, 5 % resistors, any mix of feeds on Rev D, any float on an open pin */
+    #define SUM(mv) ((uint16_t)((mv) >= 2500 ? 16368 : (mv) * 16368 / 2500))
+    for (double r = 20e3; r <= 50e3; r += 5e3)
+        for (double t = 0.95; t < 1.06; t += 0.05) {
+            double rid = 22e3 * t;
+            check("Rev C1", pa7_decode(SUM(3300 * rid / (rid + r)), 0), PA7_ID_C1);
+            for (int a = 0; a <= 30000; a += 3000)
+                for (int b = 0; b <= 30000; b += 3000) {
+                    double on = sense(a, b, 1, 1, t, 1 / r), off = sense(a, b, 1, 1, t, 0);
+                    check("Rev D", pa7_decode(SUM(on), SUM(off)), PA7_FEEDS);
+                    check("Rev D, feeds rising", pa7_decode(SUM(sense(a / 2, b / 2, 1, 1, t, 1 / r)), SUM(off)), PA7_FEEDS);
+                }
+        }
+    for (unsigned off = 0; off <= 16368; off += 16) check("open", pa7_decode(16368, (uint16_t)off), PA7_OPEN);
+    /* mark (0 = blank USERROW), options, PA7 -> revision, U35 expected, feed monitor, wrong mark */
+    static const struct { uint8_t mark, opt, pa7, rev, u35, feeds, wrong; } m[] = {
+        {0, 0xFF, PA7_OPEN, 'B', 0, 0, 0}, {0, 0xFF, PA7_ID_C1, 'C', 1, 0, 0}, {0, 0xFF, PA7_FEEDS, 'D', 1, 1, 0},
+        {'B', 0, PA7_OPEN, 'B', 0, 0, 0},  {'B', 0, PA7_ID_C1, 'B', 0, 0, 1},  {'B', 0, PA7_FEEDS, 'B', 0, 0, 1},
+        {'C', 1, PA7_OPEN, 'C', 1, 0, 1},  {'C', 1, PA7_ID_C1, 'C', 1, 0, 0},  {'C', 1, PA7_FEEDS, 'C', 1, 0, 1},
+        {'D', 3, PA7_OPEN, 'D', 1, 1, 1},  {'D', 3, PA7_ID_C1, 'D', 1, 1, 1},  {'D', 3, PA7_FEEDS, 'D', 1, 1, 0}};
+    for (unsigned i = 0; i < sizeof m / sizeof *m; i++) {
+        snprintf(w, sizeof w, "board table row %u", i);
+        check(w, board_rev(m[i].mark, m[i].pa7), m[i].rev);
+        check(w, u35_expected(m[i].mark, m[i].opt, m[i].pa7), m[i].u35);
+        check(w, feeds_fitted(m[i].mark, m[i].opt, m[i].pa7), m[i].feeds);
+        check(w, mark_wrong(m[i].mark, m[i].pa7), m[i].wrong);
+    }
 
     /* debounce: a short dip is ignored, a real loss is reported and clears when the feed returns */
     struct feeds f = {0, 0, 0, 0};

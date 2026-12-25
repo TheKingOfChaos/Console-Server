@@ -51,7 +51,8 @@ It does not drive the ALERT line.
 - A board fed over the chain has nothing on J10. It reads 0 V, which is not a fault.
 - **A supply that is already dead when the board starts is shown as off, but raises no FEED_LOST.**
 - Keep the two supplies within about 10 % of each other. If B is more than about 20 % lower, A can read as off.
-- Mark each board once with `make rev-d`. Unmarked Rev D boards are detected too.
+- Mark each board once with `make rev-d`. Unmarked Rev D boards are detected too: R74 (2.2k on PA7) is also the
+  board ID (Rev C1 has 22k there, firmware 0x05). Don't change R74 without looking at `feeds.h`.
 
 Tested on a PC only (`make test`), not on a real board.
 

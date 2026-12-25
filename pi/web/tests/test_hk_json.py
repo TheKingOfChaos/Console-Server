@@ -138,6 +138,19 @@ def test_decode_fw4_unknown_and_wrong_mark():
     assert hk_status.decode(fw4(rev=0x43, feeds=0, info=0x03), 0x30)["hw_mismatch"] is True
 
 
+def test_decode_fw5_rev_c1():
+    r = fw4(rev=0x43, feeds=0, info=0x04, sense=0)
+    assert hk_status.decode(r, 0x30)["hw_rev"] == "C"        # bit 2 means nothing before fw 0x05
+    r[1] = 5
+    d = hk_status.decode(r, 0x30)
+    assert d["hw_rev"] == "C1" and d["hw_rev_from"] == "detected" and d["feeds"] is None
+    r[0x21] = 0x05
+    assert hk_status.decode(r, 0x30)["hw_rev_from"] == "marked"
+    r[0x19], r[0x21] = 0x42, 0x07                             # a C1 marked as Rev B
+    d = hk_status.decode(r, 0x30)
+    assert d["hw_rev"] == "B" and d["hw_mismatch"] is True
+
+
 def test_read_regs_asks_for_the_extra_registers_only_from_fw4(monkeypatch):
     for regs_, calls_wanted in ((fw3(), 1), (fw4(), 2)):
         calls = []

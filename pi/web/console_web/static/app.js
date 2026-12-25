@@ -261,7 +261,7 @@ function escHtml(s) {
     }
     var r = [], in24 = b.in24;
     r.push(row("Firmware", na(b.fw, hex2)));
-    if (b.u35 !== undefined) {  // fw 0x03+: board identity (fw 0x04 also detects it)
+    if (b.u35 !== undefined) {  // fw 0x03+: board identity (fw 0x04+ also detects it)
       r.push(row("Hardware", (b.hw_rev ? "Rev " + b.hw_rev : "Rev not set") +
                  (b.hw_rev_from === "detected" ? " (detected)" : "") +
                  (b.hw_mismatch ? ", mark does not match the board" : ""), b.hw_mismatch ? "cw-bad" : ""));
