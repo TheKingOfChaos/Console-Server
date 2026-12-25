@@ -3,7 +3,7 @@
 Everything here is the same on Rev C1 and Rev D, except where it says otherwise. The 24 V input is in the
 [Rev C1](rev-c1.md) and [Rev D](rev-d.md) guides.
 
-- [Signals](#signals) · [Console ports](#console-ports) · [Connectors](#connectors) · [Jumpers](#power-jumpers) ·
+- [Signals](#signals) · [Console ports](#console-ports) · [Connectors](#connectors) · [Jumpers](#power-jumpers) · [Solder jumpers](#solder-jumpers) ·
   [LEDs](#leds) · [Test points](#test-points) · [Bus addresses](#bus-addresses) · [Board number](#board-number) ·
   [Chaining](#chaining-boards) · [Size](#size-and-mounting)
 
@@ -67,6 +67,7 @@ not say which row carries the odd numbers, so check it once with a loopback plug
 | 11 | 17 | RESET_REQ, high resets the USB chips of every board |
 | 27, 28 | 0, 1 | HAT ID EEPROM |
 | 32, 33 | 12, 13 | Programs the ATtiny of the board the Pi sits on |
+| 6, 9, 14, 20, 25, 30, 34, 39 | – | GND |
 
 ## Power jumpers
 
@@ -82,6 +83,16 @@ Each section gets its power through a 3-pin header. **Jumper on pins 1–2 = nor
 - Take a jumper off to switch that section off.
 - Put an ammeter across pins 1–2 to measure what the section draws.
 - Feed the section from a bench supply on pins 2 (+) and 3 (GND), with the jumper off.
+
+## Solder jumpers
+
+These are small pads on the board that you join with solder. **You normally leave both as they are.** They sit under the Pi, so take
+the Pi off first.
+
+| Jumper | As delivered | Change it to |
+|---|---|---|
+| JP1 | Open: the Pi's HAT memory (U21) is write-protected | Join the two pads to allow writing to U21 |
+| JP2 | Pads 1 and 2 joined: 100 nF on the ATtiny's 24 V measurement | Cut the copper between pads 1 and 2 and join 2 and 3: 22 µF, for a smoother but slower reading |
 
 ## LEDs
 
