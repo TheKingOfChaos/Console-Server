@@ -82140,6 +82140,17 @@
 		(layer "F.SilkS")
 		(uuid "0bec0724-40b1-4cd7-9e38-5baa87703c36")
 	)
+	(gr_rect
+		(start 97.2 86.5)
+		(end 110.7 91.5)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "a8466eb1-14e9-4a03-b50f-35b243f91beb")
+	)
 	(gr_circle
 		(center 105.5 43.68)
 		(end 105.75 43.68)
@@ -83064,6 +83075,18 @@
 				(size 1 1)
 				(thickness 0.15)
 			)
+		)
+	)
+	(gr_text "TKOC-C1-"
+		(at 96.7 89.3 0)
+		(layer "F.SilkS")
+		(uuid "3a7ec18c-a256-4a9c-a62c-25c6c6447e00")
+		(effects
+			(font
+				(size 1.4 1.4)
+				(thickness 0.22)
+			)
+			(justify right)
 		)
 	)
 	(gr_text "1 +24V"
@@ -170799,6 +170822,10 @@
 				(xy 139.252531 84.4905) (xy 157.007059 84.4905)
 			)
 		)
+	)
+	(group "SERIAL"
+		(uuid "22379ac6-f533-4f82-90af-786906c48d9a")
+		(members "3a7ec18c-a256-4a9c-a62c-25c6c6447e00" "a8466eb1-14e9-4a03-b50f-35b243f91beb")
 	)
 	(group "PIN1"
 		(uuid "a82dbc8d-d5b1-49e7-be5e-410ff45209f0")

@@ -58,6 +58,7 @@ Tested on a PC only (`make test`), not on a real board.
 ## Logo
 
 The TKOC Computer And Design logo (25 mm) is on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
+Under it is the serial number field: `TKOC-D-` and a white box for four handwritten digits, added by `tools/serial_box.py`.
 It is in the same place as on Rev C1.
 
 ## Pin 1 marks

@@ -20,7 +20,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev D** (git
 - **Dual 24 V input.** J10 is a 3-way terminal, A+ / GND / B+, for two redundant supplies. Each has its own 5 A fuse (F3, F4) and Schottky diode (D17, D18), so either one runs the whole chain. LEDs D19/D20 show which are on.
 - **Supply monitoring** on the ATtiny's PA7: `hk-status`, the web page and the log show a lost supply. R74 (2.2k) doubles as the board ID.
 - The chain pinout is unchanged, so Rev B, C1 and D boards mix.
-- C46 moved next to J23 and TP1 below F2. The logo and pin 1 marks are the same as on Rev C1.
+- C46 moved next to J23 and TP1 below F2. The logo and pin 1 marks are the same as on Rev C1. The serial number field says `TKOC-D-`.
 - Wiring, checks to do before ordering and the bench test: [`REV-D-NOTES.md`](REV-D-NOTES.md). The order files in `jlcpcb/`, the BOMs and the models and pictures in `3d/` are Rev D.
 
 ## What changed in Rev C1
@@ -28,6 +28,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev D** (git
 - **R74, 22k from PA7 to GND, is the board ID.** Firmware 0x05 reads it at start-up: nothing = Rev B, 22k = Rev C1, 2.2k = Rev D. `make rev-c` is optional. **Use firmware 0x05 or later**: 0x04 takes an unmarked Rev C1 for a Rev D.
 - The board title and title blocks say C1. Apart from the logo below, nothing else changed: same parts, copper, connectors and pinouts as Rev C, which was never built.
 - **TKOC Computer And Design logo** (25 mm) on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
+- **Serial number field** under the logo: `TKOC-C1-` and a white box for four handwritten digits. See [Serial number](docs/hardware.md#serial-number).
 - **Clear pin 1 marks:** a printed "1" at every pin header, socket and small connector, and a dot at the crystals and U22 (`tools/pin1_marks.py`). The other parts already had a triangle, cathode bar or plus sign.
 - The whole Rev C1 project, with its order files and 3D models, is in [`rev-C1/`](rev-C1/).
 

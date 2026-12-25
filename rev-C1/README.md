@@ -16,6 +16,7 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Re
 - **R74, 22k from PA7 to GND, is the board ID.** Firmware 0x05 reads it at start-up: nothing = Rev B, 22k = Rev C1, 2.2k = Rev D. `make rev-c` is optional. **Use firmware 0x05 or later**: 0x04 takes an unmarked Rev C1 for a Rev D.
 - The board title and title blocks say C1. Apart from the logo below, nothing else changed: same parts, copper, connectors and pinouts as Rev C, which was never built.
 - **TKOC Computer And Design logo** (25 mm) on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
+- **Serial number field** under the logo: `TKOC-C1-` and a white box for four handwritten digits, added by `tools/serial_box.py` in the repository root.
 - **Clear pin 1 marks:** a printed "1" at every pin header, socket and small connector, and a dot at the crystals and U22 (`tools/pin1_marks.py`). The other parts already had a triangle, cathode bar or plus sign.
 - R74 was added in place by `tools/revc1_board.py`. The BOM, the `jlcpcb/` files and the models and pictures in `3d/` are Rev C1.
 
