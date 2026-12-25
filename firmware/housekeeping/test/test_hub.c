@@ -1,7 +1,8 @@
-/* PC test of src/hub.h against a simulated 24LC02B: `make test`. With "write" it makes the image files. */
+/* PC test of src/hub.h and src/serial.h against a simulated 24LC02B: `make test`. With "write" it makes the image files. */
 #include <stdio.h>
 #include <string.h>
 #include "../src/hub.h"
+#include "../src/serial.h"
 
 static int bad, n;
 static void check(const char *what, unsigned got, unsigned want)
@@ -110,6 +111,32 @@ int main(int argc, char **argv)
     }
     f[11] = 4; f[12] = (uint8_t)~4;
     check("board 4", sel_action(f, uid), 0);
+
+    /* serial number: every number survives storing, and a stored one can't be replaced */
+    uint8_t blank[SERIAL_LEN] = {0xFF, 0xFF, 0xFF, 0xFF}, a[SERIAL_LEN], c[SERIAL_LEN];
+    check("blank serial", serial_get(blank), 0);
+    int wrong = 0;
+    for (unsigned k = 1; k <= SERIAL_MAX; k++) {
+        f[10] = (uint8_t)(SEL_SERIAL | k >> 8); f[11] = (uint8_t)k; f[12] = (uint8_t)~(f[10] ^ f[11]);
+        if (sel_action(f, uid) != SEL_SERIAL) wrong++;
+        if (!serial_make(blank, 'D', 0, (uint16_t)k, a) || serial_get(a) != k || a[0] != 'D') wrong++;
+        if (serial_make(a, 'D', 0, (uint16_t)(k % SERIAL_MAX + 1), c) || serial_make(a, 'D', 0, (uint16_t)k, c)) wrong++;
+    }
+    check("all serial numbers", (unsigned)wrong, 0);
+    for (int i = 0; i < SEL_LEN; i++) for (int bit = 0; bit < 8; bit++) {
+        f[i] ^= (uint8_t)(1 << bit);
+        check("serial frame, one wrong bit", sel_action(f, uid), 0);
+        f[i] ^= (uint8_t)(1 << bit);
+    }
+    for (int i = 0; i < SERIAL_LEN; i++) for (int bit = 0; bit < 8; bit++) {
+        memcpy(c, a, SERIAL_LEN);
+        c[i] ^= (uint8_t)(1 << bit);
+        check("damaged serial is none", serial_get(c), 0);
+    }
+    check("serial 0", serial_make(blank, 'D', 0, 0, c), 0);
+    check("serial 10000", serial_make(blank, 'D', 0, 10000, c), 0);
+    check("unknown revision", serial_make(blank, 0, 0, 1, c), 0);
+    check("mark does not match", serial_make(blank, 'D', 1, 1, c), 0);
     printf("%d checks, %d failed\n", n, bad);
     return bad != 0;
 }

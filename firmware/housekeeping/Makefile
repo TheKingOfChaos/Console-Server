@@ -13,7 +13,7 @@ PORT ?= /dev/ttyUSB0
 
 all: $(BIN)/$(TARGET).hex
 
-$(BIN)/$(TARGET).elf: $(SRC) src/feeds.h src/hub.h
+$(BIN)/$(TARGET).elf: $(SRC) src/feeds.h src/hub.h src/serial.h
 	mkdir -p $(BIN)
 	avr-gcc $(CFLAGS) $(LDFLAGS) -o $@ $<
 	avr-size $@
@@ -41,7 +41,7 @@ board-1 board-2 board-3:
 	$(UPDI) write -m user_row -o 2 -l $(@:board-%=%)
 	$(UPDI) reset
 userrow:
-	$(UPDI) read -m user_row -o 0 -b 3
+	$(UPDI) read -m user_row -o 0 -b 7
 
 # the logic without registers, on this machine (needs only gcc)
 test:

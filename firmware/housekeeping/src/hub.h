@@ -115,12 +115,15 @@ static inline uint8_t board_index(uint8_t userrow2, uint8_t straps)
  *      boards share an address ---- */
 #define UID_LEN 10
 #define SEL_LEN (UID_LEN + 3)                     /* serial number, action, value, inverted value */
-enum { SEL_BOARD = 1, SEL_BLINK = 2, SEL_QUIET = 3 };
+enum { SEL_BOARD = 1, SEL_BLINK = 2, SEL_QUIET = 3,
+       SEL_SERIAL = 0x80 };                       /* + high byte of the serial number; value = low byte (fw 0x07) */
 /* the action if the frame is whole, valid and meant for this chip, otherwise 0 */
 static uint8_t sel_action(const uint8_t *f, const uint8_t *uid)
 {
     for (uint8_t i = 0; i < UID_LEN; i++) if (f[i] != uid[i]) return 0;
     uint8_t act = f[UID_LEN], v = f[UID_LEN + 1];
+    if (act & SEL_SERIAL)                         /* can't be undone, so the check byte covers the action too */
+        return (uint8_t)~(v ^ act) == f[UID_LEN + 2] ? SEL_SERIAL : 0;
     if ((uint8_t)~v != f[UID_LEN + 2] || act < SEL_BOARD || act > SEL_QUIET) return 0;
     if (act == SEL_BOARD && v > 3) return 0;      /* 0 = back to the straps */
     return act;

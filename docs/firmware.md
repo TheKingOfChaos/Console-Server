@@ -1,12 +1,12 @@
 # Firmware guide
 
 The ATtiny3216 (U6) on every board measures the voltages, watches the 24 V supplies, and sets up and resets the USB chips. One
-firmware file runs on Rev B, C1 and D. The version is **0x06**.
+firmware file runs on Rev B, C1 and D. The version is **0x07**.
 
 The full register map, the build steps and the board marking are in
 [`firmware/housekeeping/README.md`](../firmware/housekeeping/README.md).
 
-> Firmware 0x06 has been tested on a PC, not on a board yet. After the first update, check that `hk-status` shows the right
+> Firmware 0x07 has been tested on a PC, not on a board yet. After the first update, check that `hk-status` shows the right
 > board revision.
 
 ## What it does
@@ -71,6 +71,11 @@ flowchart TD
 - **foreign** means that somebody programmed the chip another way, for example on a board from before firmware 0x06. It keeps working, and its ports
   keep their names. `hk-status 0x30 write-hub` replaces the contents, and from then on the port names follow the board number.
 
+## Serial number
+
+The ATtiny also keeps the [serial number](hardware.md#serial-number) of the board, for example `TKOC-D-0001`. It accepts one only
+while it has none. After that it refuses every other number, and a firmware update does not remove it.
+
 ## Program it
 
 ### From the Pi
@@ -112,12 +117,13 @@ The file is [`firmware/housekeeping/bin/housekeeping.hex`](../firmware/housekeep
 
 ```
 $ hk-status
-board 1 at 0x30, firmware 0x06, up 86400 s, reset cause 0x01, 0 hub/FTDI resets
+board 1 at 0x30, firmware 0x07, up 86400 s, reset cause 0x01, 0 hub/FTDI resets
   +24V   23.98 V
   +5V    5.092 V   2480 mA
   +3.3V  3.331 V    640 mA
   hardware: Rev D (detected, not marked)
   board number: set (id 3fa2)   USB hub memory: ok
+  serial number: TKOC-D-0001
   24V feeds: A on  B on  (sense 1545 mV)
   24V in  23.96 V    742 mA   17.77 W  (INA237)
   status: -   alert latch: -   alert mask: V24_LOW

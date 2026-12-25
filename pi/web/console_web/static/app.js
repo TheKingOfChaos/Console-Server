@@ -206,6 +206,10 @@ function escHtml(s) {
   startPoller(box.dataset.poll, render, document.getElementById("status-updated"));
 })();
 
+function hubText(h) {
+  return {ok: "OK", foreign: "programmed another way", error: "error", unchecked: "no power on the hub"}[h] || "-";
+}
+
 // Housekeeping page: one card per answering board, with Admin-only commands.
 (function () {
   var box = document.getElementById("hk-cards");
@@ -267,6 +271,13 @@ function escHtml(s) {
                  (b.hw_mismatch ? ", mark does not match the board" : ""), b.hw_mismatch ? "cw-bad" : ""));
       r.push(row("24 V input sensor", b.u35, b.u35 === "missing" ? "cw-bad" : ""));
     }
+    if (b.id) {  // fw 0x06+: board number by command, and the USB hub's memory
+      r.push(row("Board number", na(b.board) + (b.board_set ? "" : " (not set)") + ", id " + b.id));
+      r.push(row("USB hub memory", hubText(b.hub), b.hub === "error" ? "cw-bad" : ""));
+    }
+    if (b.serial_no !== undefined) {  // fw 0x07+
+      r.push(row("Serial number", b.serial_no || "not set"));
+    }
     r.push(row("Uptime", na(b.uptime_s, dur)));
     r.push(row("Reset cause", na(b.reset_cause, hex2) + " (" + na(b.resets) + " hub/FTDI resets)"));
     r.push(row("+24V", na(b.v24, function (v) { return num(v, 2) + " V"; })));
@@ -324,6 +335,132 @@ function escHtml(s) {
     box.innerHTML = d.map(safeCard).join("") ||
       '<div class="col-12"><p class="text-body-secondary">No boards answered.</p></div>';
   }, msg);
+})();
+
+// Housekeeping page, Admin: board numbers. The cards above show one board per number; the search also finds
+// boards that share one, and tells them apart by the id of their ATtiny.
+(function () {
+  var box = document.getElementById("hk-numbers");
+  if (!box) { return; }
+  var list = document.getElementById("hk-numbers-list"), msg = document.getElementById("hk-numbers-msg");
+  var esc = escHtml, boards = [], busy = false;
+  function say(text, failed) {
+    msg.textContent = text;
+    msg.className = "mb-0 small " + (failed ? "text-danger-emphasis" : "text-body-secondary");
+  }
+  function same(n) { return boards.filter(function (b) { return b.board === n; }); }
+  function prefix(b) { return "TKOC-" + (b.hw_rev === "C" ? "C1" : b.hw_rev) + "-"; }
+  function serialCell(b) {
+    if (b.serial_no) { return '<span class="font-monospace">' + esc(b.serial_no) + "</span>"; }
+    if (!b.id || b.fw < 7 || !b.hw_rev) { return "-"; }
+    return '<div class="d-flex align-items-center gap-1"><span class="font-monospace text-nowrap">' + esc(prefix(b)) +
+      '</span><input class="form-control form-control-sm font-monospace" style="width: 4.5rem" maxlength="4" ' +
+      'inputmode="numeric" autocomplete="off" placeholder="0001" aria-label="Last 4 digits of the serial number of board ' +
+      esc(b.id) + '"><button type="button" class="btn btn-sm btn-outline-primary" data-act="serial" data-id="' +
+      esc(b.id) + '">Save</button></div>';
+  }
+  function render() {
+    if (!boards.length) { list.innerHTML = ""; return; }
+    list.innerHTML = '<div class="table-responsive"><table class="table table-sm align-middle mb-2"><thead><tr>' +
+      '<th scope="col">Board</th><th scope="col">Id</th><th scope="col">Hardware</th>' +
+      '<th scope="col">Serial number</th><th scope="col">USB hub memory</th><th scope="col">New board number</th></tr></thead><tbody>' +
+      boards.map(function (b) {
+        var twice = same(b.board).length > 1, act = "Needs firmware 0x06 or later";
+        if (b.id) {
+          act = '<div class="d-flex flex-wrap gap-2"><select class="form-select form-select-sm w-auto" ' +
+            'aria-label="New number for board ' + esc(b.id) + '">' + [1, 2, 3].map(function (n) {
+              return "<option" + (n === b.board ? " selected" : "") + ">" + n + "</option>";
+            }).join("") + '</select><button type="button" class="btn btn-sm btn-primary" data-act="number" ' +
+            'data-id="' + esc(b.id) + '">Change</button><button type="button" ' +
+            'class="btn btn-sm btn-outline-secondary" data-act="blink" data-id="' + esc(b.id) + '">Blink</button></div>';
+        }
+        return "<tr><td>" + esc(b.board) + (twice ? ' <span class="badge text-bg-danger">same number</span>' : "") +
+          '</td><td class="font-monospace">' + esc(b.id || "-") + "</td><td>" +
+          esc(b.hw_rev ? "Rev " + b.hw_rev : "-") + "</td><td>" + serialCell(b) + "</td><td>" +
+          esc(b.id ? hubText(b.hub) : "-") + "</td><td>" + act + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function post(path) {
+    return fetch("/api/housekeeping/boards/" + path, {
+      method: "POST", credentials: "same-origin", headers: {"X-CSRF": box.dataset.csrf}
+    }).then(function (r) {
+      if (r.ok) { return r.json(); }
+      return r.text().then(function (txt) { throw new Error(txt.slice(0, 300) || "error " + r.status); });
+    });
+  }
+  function scan() {
+    return post("scan").then(function (d) { boards = d; render(); return d; });
+  }
+  // run one step at a time, with every control off meanwhile
+  function work(text, step) {
+    busy = true;
+    say(text);
+    function off(v) {
+      Array.prototype.forEach.call(box.querySelectorAll("button, select, input"), function (x) { x.disabled = v; });
+    }
+    off(true);
+    step().then(function (t) { say(t); }, function (e) { say("Failed: " + e.message, true); })
+      .then(function () { busy = false; off(false); });
+  }
+  function change(id, n) {
+    var me = boards.filter(function (b) { return b.id === id; })[0], other = same(n)[0];
+    if (!me) { return; }
+    if (me.board === n) { say("This board already is board " + n + "."); return; }
+    if (other && !other.id) { say("Board " + n + " has old firmware, so its number cannot be changed.", true); return; }
+    var first = 16 * (n - 1) + 1;
+    if (!window.confirm((other ? "Board " + n + " exists already (" + other.id + "). The two boards exchange numbers.\n\n" : "") +
+        "Board " + id + " becomes board " + n + ": its ports are then serial" + first + " to serial" + (first + 15) +
+        ". Labels and speeds stay with the port names, not with the board.\n\nThe console ports of " +
+        (other ? "both boards" : "this board") + " drop for a few seconds.")) { return; }
+    work("Changing the number. This takes about ten seconds...", function () {
+      return post(id + (other ? "/swap/" + other.id : "/number/" + n)).then(function (d) {
+        var odd = d.boards.filter(function (b) { return b.hub !== "ok"; });
+        var done = d.boards.map(function (b) { return b.id + " is now board " + b.board + "."; }).join(" ") +
+          odd.map(function (b) {
+            return " Board " + b.board + ": USB hub memory is \"" + hubText(b.hub) + "\", so the port names may not " +
+              "follow the new number. See the administrator guide.";
+          }).join("");
+        return scan().then(function () { return done; }, function () { return done; });
+      });
+    });
+  }
+  function setSerial(id, digits) {
+    var me = boards.filter(function (b) { return b.id === id; })[0];
+    if (!me) { return; }
+    if (!/^[0-9]{4}$/.test(digits) || digits === "0000") { say("Type the 4 digits that are on the board, for example 0001.", true); return; }
+    var sn = prefix(me) + digits;
+    if (!window.confirm("Board " + id + " gets the serial number " + sn + ".\n\nThis can be done only once. " +
+        "The number cannot be changed or removed afterwards. Is it the same as on the board?")) { return; }
+    work("Saving the serial number...", function () {
+      return post(id + "/serial/" + sn).then(function () {
+        var done = "Board " + id + " is now " + sn + ".";
+        return scan().then(function () { return done; }, function () { return done; });
+      });
+    });
+  }
+  box.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (busy || !t.dataset || !t.dataset.act) { return; }
+    if (t.dataset.act === "scan") {
+      work("Looking for boards...", function () {
+        return scan().then(function (d) {
+          var twice = d.some(function (b) { return same(b.board).length > 1; });
+          return d.length + (d.length === 1 ? " board found." : " boards found.") +
+            (twice ? " Give the boards that share a number different ones. Blink shows which board is which." : "");
+        });
+      });
+    } else if (t.dataset.act === "blink") {
+      work("...", function () {
+        return post(t.dataset.id + "/blink").then(function () {
+          return "The MCU LED of board " + t.dataset.id + " flashes fast for 20 seconds.";
+        });
+      });
+    } else if (t.dataset.act === "serial") {
+      setSerial(t.dataset.id, t.parentNode.querySelector("input").value.trim());
+    } else if (t.dataset.act === "number") {
+      change(t.dataset.id, Number(t.parentNode.querySelector("select").value));
+    }
+  });
 })();
 
 // Ports page: 16 rows per connected board from /api/ports (board 1 always), one card per board

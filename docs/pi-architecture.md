@@ -179,6 +179,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `/api/ports` | viewer | port list |
 | `/api/housekeeping` | viewer | board readings |
 | `/api/housekeeping/{address}/{command}` (POST) | admin | reset or clear alert |
+| `/api/housekeeping/boards/…` (POST) | admin | find boards, blink, set or exchange board numbers |
 | `/api/acme/status` | admin | state of a certificate request |
 | `/ws/port/{port}` | viewer | WebSocket console |
 

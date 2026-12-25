@@ -13,10 +13,20 @@ Board numbers (firmware 0x06+), also while two new boards share a number:
   hk-status swap-boards 1 2
   hk-status set-board 3fa2 auto         # forget the number, use the ID straps again
 
+Serial number (firmware 0x07+), the one written on the board. It can be set only once, and never changed:
+
+  hk-status set-serial 3fa2 TKOC-D-0001
+
+  hk-status --json list                 # these five also answer in JSON (for the web UI)
+
 Uses only i2ctransfer from i2c-tools (no Python packages). Register map: firmware/housekeeping/README.md.
 """
+import contextlib
+import fcntl
 import hashlib
+import io
 import json
+import re
 import subprocess
 import sys
 import time
@@ -25,9 +35,10 @@ ST = ['V24_LOW', 'V24_HIGH', 'V5_BAD', 'V33_BAD', 'INA5_FAIL', 'INA33_FAIL', 'RE
 ST2 = ['INA24_FAIL', 'PWR_IMPLAUSIBLE', 'FEED_LOST']
 CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'clear-alert': 0x10, 'write-hub': 0x20}
 HUB = ['not checked (no power on the hub, J13?)', 'ok', 'foreign (not written by this firmware)', 'error']
+HUB_CODES = ('unchecked', 'ok', 'foreign', 'error')
 ADDRS = (0x30, 0x31, 0x32, 0x33)
-REG_UID, REG_SELECT = 0x26, 0x40
-SEL_BOARD, SEL_BLINK, SEL_QUIET = 1, 2, 3
+REG_UID, REG_SERIAL, REG_SELECT = 0x26, 0x30, 0x40
+SEL_BOARD, SEL_BLINK, SEL_QUIET, SEL_SERIAL = 1, 2, 3, 0x80
 
 
 class HkError(Exception):
@@ -41,12 +52,32 @@ def xfer(addr, *msgs):
     return [int(x, 16) for x in out.stdout.split()]
 
 
+@contextlib.contextmanager
+def bus_lock():
+    """One hk-status at a time: scan() silences boards for a moment, which must not look like a dead board to
+    the web page or the 5-minute log. Without the device there is nothing to lock (tests)."""
+    try:
+        f = open('/dev/i2c-1', 'rb+', buffering=0)
+    except OSError:
+        yield
+        return
+    with f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def read_regs(addr):
+    with bus_lock():
+        return _read_regs(addr)
+
+
+def _read_regs(addr):
     r = xfer(addr, f'w1@0x{addr:02x}', '0x00', f'r32')
     if r[0] != 0xC5:
         raise HkError(f'0x{addr:02x} answers but WHO_AM_I is 0x{r[0]:02x}, not 0xC5')
     if r[1] >= 0x04:                                         # fw 0x04+: 4 more registers
-        r += xfer(addr, f'w1@0x{addr:02x}', '0x20', 'r16' if r[1] >= 0x06 else 'r4')
+        r += xfer(addr, f'w1@0x{addr:02x}', '0x20',
+                  'r19' if r[1] >= 0x07 else 'r16' if r[1] >= 0x06 else 'r4')
     return r
 
 
@@ -58,18 +89,24 @@ def board_id(uid):
 
 
 def select(addr, uid, action, value):
-    frame = [REG_SELECT, *uid, action, value, value ^ 0xFF]
+    check = value ^ 0xFF ^ (action if action & SEL_SERIAL else 0)
+    frame = [REG_SELECT, *uid, action, value, check]
     xfer(addr, f'w{len(frame)}@0x{addr:02x}', *(f'0x{b:02x}' for b in frame))
 
 
 def scan():
-    """Every board on the bus: [{addr, fw, uid, id, set, hub}]. Boards found are kept quiet for a moment, so
+    with bus_lock():
+        return _scan()
+
+
+def _scan():
+    """Every board on the bus: [{addr, fw, uid, id, set, hub, rev, serial}]. Boards found are kept quiet for a moment, so
     that a second one at the same address shows. Firmware before 0x06 has no serial number (uid None)."""
     found = []
     for addr in ADDRS:
         for _ in range(3 * len(ADDRS)):
-            try:                                             # one transfer: all 48 bytes from the same board
-                r = xfer(addr, f'w1@0x{addr:02x}', '0x00', 'r48')
+            try:                                             # one transfer: all bytes from the same board
+                r = xfer(addr, f'w1@0x{addr:02x}', '0x00', 'r51')
             except HkError:
                 break
             if r[0] != 0xC5:
@@ -80,8 +117,8 @@ def scan():
                 time.sleep(0.1)
                 continue
             found.append({'addr': addr, 'fw': r[1], 'uid': uid, 'id': board_id(uid) if uid else '-',
-                          'set': bool(uid and r[0x24]), 'hub': HUB[min(r[0x25], 3)] if uid else '-',
-                          'rev': hw_rev(r)})
+                          'set': bool(uid and r[0x24]), 'hub': HUB_CODES[min(r[0x25], 3)] if uid else None,
+                          'rev': hw_rev(r), 'serial': serial_no(r)})
             if not uid:
                 break
             select(addr, uid, SEL_QUIET, 100)                # 1 s
@@ -100,6 +137,8 @@ def pick(boards, name):
                           'Not sure which is which? hk-status blink <id>')
     if not hits:
         raise HkError(f'no board {name}: see hk-status list')
+    if len(hits) > 1:
+        raise HkError(f'two boards have the id {name}: change the number of one while the other is switched off')
     if not hits[0]['uid']:
         raise HkError(f'board {name} has firmware 0x{hits[0]["fw"]:02x}: this needs 0x06 or later')
     return hits[0]
@@ -130,30 +169,36 @@ def wait_hub(addr):
 
 def report_hub(addr):
     h = wait_hub(addr)
-    print(f'  USB hub memory: {HUB[min(h, 3)]}')
+    h = min(h, 3)
+    print(f'  USB hub memory: {HUB[h]}')
     if h == 2:
         print(f'  The USB port names still follow the old contents. To replace them: hk-status 0x{addr:02x} write-hub')
+    return {'board': addr - 0x2F, 'hub': HUB_CODES[h]}
 
 
 def cmd_list(args):
     boards = scan()
     if not boards:
         raise HkError('no board answers')
-    print('board  id    address  revision  firmware  number from  USB hub memory')
+    print('board  id    address  revision  firmware  serial number  number from  USB hub memory')
     for b in boards:
         src = ('set' if b['set'] else 'straps') if b['uid'] else '-'
-        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {b["rev"] or "?":<8}  0x{b["fw"]:02x}      {src:<11}  {b["hub"]}')
+        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {b["rev"] or "?":<8}  0x{b["fw"]:02x}      {b["serial"] or "-":<13}  {src:<11}  '
+              + (HUB[HUB_CODES.index(b['hub'])] if b['hub'] else '-'))
     for a in sorted({b['addr'] for b in boards}):
         same = [b['id'] for b in boards if b['addr'] == a]
         if len(same) > 1:
             print(f'\n{len(same)} boards are board {a - 0x2F}. Give one another number, for example: '
                   f'hk-status set-board {same[-1]} 2')
+    return [{'board': b['addr'] - 0x2F, 'addr': f'0x{b["addr"]:02x}', 'id': b['id'] if b['uid'] else None,
+             'hw_rev': b['rev'], 'fw': b['fw'], 'serial_no': b['serial'], 'board_set': b['set'], 'hub': b['hub']} for b in boards]
 
 
 def cmd_blink(args):
     b = pick(scan(), args[0])
     select(b['addr'], b['uid'], SEL_BLINK, 20)
     print(f'board {b["addr"] - 0x2F} ({b["id"]}): the MCU LED flashes fast for 20 s')
+    return {'id': b['id'], 'board': b['addr'] - 0x2F}
 
 
 def cmd_set_board(args):
@@ -168,7 +213,7 @@ def cmd_set_board(args):
                       f'hk-status swap-boards {b["id"]} {other[0]["id"]}')
     addr = set_board(b, n)
     print(f'{b["id"]} is now board {addr - 0x2F}, at 0x{addr:02x}')
-    report_hub(addr)
+    return {'boards': [{'id': b['id'], **report_hub(addr)}]}
 
 
 def cmd_swap_boards(args):
@@ -181,13 +226,42 @@ def cmd_swap_boards(args):
     na, nb = a['addr'] - 0x2F, b['addr'] - 0x2F
     set_board(a, nb)                                         # both are nb for a moment: the ids keep them apart
     set_board(b, na)
+    out = []
     for x, n in ((a, nb), (b, na)):
         print(f'{x["id"]} is now board {n}, at 0x{0x2F + n:02x}')
-        report_hub(0x2F + n)
+        out.append({'id': x['id'], **report_hub(0x2F + n)})
+    return {'boards': out}
+
+
+def cmd_set_serial(args):
+    m = re.fullmatch(r'TKOC-([A-Z]1?)-(\d{4})', args[1], re.ASCII)
+    if not m or m[2] == '0000':
+        raise HkError('give the whole serial number as on the board, for example TKOC-D-0001')
+    boards = scan()
+    b = pick(boards, args[0])
+    if b['fw'] < 0x07:
+        raise HkError(f'board {args[0]} has firmware 0x{b["fw"]:02x}: a serial number needs 0x07 or later')
+    if b['serial']:
+        raise HkError(f'board {b["id"]} already is {b["serial"]}. A serial number cannot be changed.')
+    rev = serial_rev(b['rev'])
+    if m[1] != rev:
+        raise HkError(f'board {b["id"]} is a Rev {rev}: its serial number starts with TKOC-{rev}-')
+    if any(x['serial'] == args[1] for x in boards):
+        raise HkError(f'another board already is {args[1]}')
+    n = int(m[2])
+    select(b['addr'], b['uid'], SEL_SERIAL | n >> 8, n & 0xFF)
+    time.sleep(0.4)
+    new = next((x for x in scan() if x['uid'] == b['uid']), None)
+    if not new or new['serial'] != args[1]:
+        raise HkError(f'board {b["id"]} did not take the serial number' +
+                      (f': it says {new["serial"]}' if new and new['serial'] else
+                       '. Does its revision mark match the board (hk-status)?'))
+    print(f'{b["id"]} is now {args[1]}. This cannot be changed any more.')
+    return {'id': b['id'], 'board': new['addr'] - 0x2F, 'serial_no': new['serial']}
 
 
 BOARD_CMDS = {'list': (cmd_list, 0), 'blink': (cmd_blink, 1), 'set-board': (cmd_set_board, 2),
-              'swap-boards': (cmd_swap_boards, 2)}
+              'swap-boards': (cmd_swap_boards, 2), 'set-serial': (cmd_set_serial, 2)}
 
 
 def u16(r, i):
@@ -208,6 +282,18 @@ def hw_rev(r):
     if r[1] < 0x03 or not 0x41 <= r[0x19] <= 0x5A:
         return None
     return chr(r[0x19]) + ('1' if r[1] >= 0x05 and r[0x19] == 0x43 and r[0x21] & 0x04 else '')
+
+
+def serial_rev(rev):
+    """The revision as it is in a serial number. No plain Rev C was ever built: a board marked C is a C1."""
+    return 'C1' if rev == 'C' else rev
+
+
+def serial_no(r):
+    """fw 0x07+: 'TKOC-D-0001', or None when it is not set."""
+    if r[1] < 0x07 or not r[REG_SERIAL]:
+        return None
+    return f'TKOC-{serial_rev(chr(r[REG_SERIAL]))}-{u16(r, REG_SERIAL + 1):04d}'
 
 
 def u35_state(r):
@@ -232,7 +318,7 @@ def feeds(r):
 
 
 def decode(r, addr):
-    """Register bytes (32, or 36 from fw 0x04) -> JSON-ready dict."""
+    """Register bytes (32; more from fw 0x04) -> JSON-ready dict."""
     rev_c = r[1] >= 0x02                                     # fw 0x02+: U35 on the 24 V input
     in24 = None
     if rev_c and r[0x17]:
@@ -264,7 +350,9 @@ def decode(r, addr):
     if r[1] >= 0x06:
         d['id'] = board_id(r[REG_UID:REG_UID + 10])
         d['board_set'] = bool(r[0x24])
-        d['hub'] = ('unchecked', 'ok', 'foreign', 'error')[min(r[0x25], 3)]
+        d['hub'] = HUB_CODES[min(r[0x25], 3)]
+    if r[1] >= 0x07:
+        d['serial_no'] = serial_no(r)
     return d
 
 
@@ -277,9 +365,15 @@ def main():
         if len(args) != n + 1:
             sys.exit(__doc__)
         try:
-            fn(args[1:])
+            with contextlib.redirect_stdout(io.StringIO()) if as_json else contextlib.nullcontext():
+                result = fn(args[1:])
         except HkError as e:
+            if as_json:
+                print(json.dumps({'error': str(e)}))
+                sys.exit(1)
             sys.exit(str(e))
+        if as_json:
+            print(json.dumps(result))
         return
     addr = int(args[0], 0) if args else 0x30
     if as_json:
@@ -313,6 +407,8 @@ def main():
     if r[1] >= 0x06:
         print(f'  board number: {"set" if r[0x24] else "from the ID straps"} (id {board_id(r[REG_UID:REG_UID + 10])})'
               f'   USB hub memory: {HUB[min(r[0x25], 3)]}')
+    if r[1] >= 0x07:
+        print(f'  serial number: {serial_no(r) or "not set"}')
     if feeds(r):
         f = feeds(r)
         print(f'  24V feeds: A {"on" if f["a"] else "off"}  B {"on" if f["b"] else "off"}  (sense {f["sense_mv"]} mV)')

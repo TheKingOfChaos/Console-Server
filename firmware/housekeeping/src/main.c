@@ -17,6 +17,7 @@
  *             STATUS2 stays clear and the 24 V input registers read 0.
  *             bit 1 = dual 24 V feed fitted (Rev D).
  *     byte 2: board number 1..3, set from the Pi (`hk-status set-board`); anything else: ID straps.
+ *     bytes 3..6: serial number, set once from the Pi (`hk-status set-serial`), see serial.h.
  *   A board without a mark is recognised by its hardware: the resistor from PA7 to GND (none Rev B,
  *   22k Rev C1, 2.2k Rev D, see feeds.h). HW_INFO (0x21) says whether the letter was marked
  *   or detected, whether mark and hardware disagree, and whether this is a Rev C1.
@@ -43,8 +44,9 @@
 #include <string.h>
 #include "feeds.h"
 #include "hub.h"
+#include "serial.h"
 
-#define FW_VERSION      0x06
+#define FW_VERSION      0x07
 #define WHO_AM_I        0xC5
 
 /* ---- register map (16-bit values little-endian) ---- */
@@ -76,7 +78,8 @@ enum {
     REG_BOARD_SRC   = 0x24,  /* 1 = board number set in the USERROW, 0 = ID straps (fw 0x06) */
     REG_HUB_CFG     = 0x25,  /* hub EEPROM: 0 not checked (hub has no power), 1 good, 2 foreign, 3 error (fw 0x06) */
     REG_UID         = 0x26,  /* 10 bytes, the MCU's serial number (fw 0x06) */
-    REG_COUNT       = 0x30,
+    REG_SERIAL      = 0x30,  /* revision letter in the serial number, 0 = not set; then the number, u16 (fw 0x07) */
+    REG_COUNT       = 0x33,
     REG_SELECT      = 0x40   /* W: SEL_LEN bytes, see hub.h (fw 0x06) */
 };
 enum {
@@ -396,19 +399,24 @@ static uint8_t hub_check(uint8_t board, uint8_t force)
     return ret;
 }
 
-/* ------------------------------------------------------------------------ board number (USERROW) */
-static uint8_t userrow_write(uint8_t off, uint8_t v)         /* the whole page, so nothing else can change */
+/* ------------------------------------------------------- board number and serial number (USERROW) */
+static void userrow_read(uint8_t off, uint8_t *v, uint8_t n)
+{
+    for (uint8_t i = 0; i < n; i++) v[i] = ((volatile uint8_t *)USER_SIGNATURES_START)[off + i];
+}
+static uint8_t userrow_write(uint8_t off, const uint8_t *v, uint8_t n)   /* the whole page, the rest unchanged */
 {
     volatile uint8_t *ur = (volatile uint8_t *)USER_SIGNATURES_START;
-    uint8_t page[USER_SIGNATURES_SIZE], i;
-    if (ur[off] == v) return 1;
-    for (i = 0; i < sizeof page; i++) page[i] = ur[i];
-    page[off] = v;
+    uint8_t page[USER_SIGNATURES_SIZE], i, same = 1;
+    userrow_read(0, page, sizeof page);
+    for (i = 0; i < n; i++) if (page[off + i] != v[i]) { page[off + i] = v[i]; same = 0; }
+    if (same) return 1;
     while (NVMCTRL.STATUS & (NVMCTRL_EEBUSY_bm | NVMCTRL_FBUSY_bm)) {}
     for (i = 0; i < sizeof page; i++) ur[i] = page[i];
     _PROTECTED_WRITE_SPM(NVMCTRL.CTRLA, NVMCTRL_CMD_PAGEERASEWRITE_gc);
     while (NVMCTRL.STATUS & (NVMCTRL_EEBUSY_bm | NVMCTRL_FBUSY_bm)) {}
-    return ur[off] == v;
+    for (i = 0; i < n; i++) if (ur[off + i] != v[i]) return 0;
+    return 1;
 }
 
 /* ------------------------------------------------------------------------------------- main */
@@ -448,6 +456,8 @@ int main(void)
     uint8_t hw_info = (marked ? HWI_MARKED : 0) | (mark_wrong(marked, pa7) ? HWI_MISMATCH : 0)
                     | (pa7 == PA7_ID_C1 ? HWI_ID_C1 : 0);
     uint8_t hw_rev = board_rev(marked, pa7);
+    uint8_t serial[SERIAL_LEN];
+    userrow_read(UR_SERIAL, serial, SERIAL_LEN);
     uart_init();
     twi_target_init(addr);
     sei();
@@ -460,6 +470,12 @@ int main(void)
     if (!marked) uputs(" (detected)");
     if (hw_info & HWI_MISMATCH) uputs(" MARK DOES NOT MATCH THE BOARD");
     if (!u35_fitted) uputs(" u35 not fitted");
+    uint16_t sn = serial_get(serial);
+    if (sn) {
+        uputs(" serial TKOC-"); uputc((char)serial[0]); if (serial[0] == 'C') uputc('1');
+        uputc('-');
+        for (uint16_t d = 1000; d; d /= 10) uputc((char)('0' + sn / d % 10));
+    }
     uputs("\r\n");
 
     uint8_t latch = 0, last_cmd = 0, req_prev = 0;
@@ -495,10 +511,11 @@ int main(void)
             uint8_t f[SEL_LEN];
             for (uint8_t i = 0; i < SEL_LEN; i++) f[i] = sel[i];
             sel_ready = 0;
-            uint8_t v = f[UID_LEN + 1];
+            uint8_t v = f[UID_LEN + 1], ur;
             switch (sel_action(f, uid)) {
             case SEL_BOARD:
-                if (userrow_write(UR_BOARD, v ? v : 0xFF)) {
+                ur = v ? v : 0xFF;
+                if (userrow_write(UR_BOARD, &ur, 1)) {
                     board = board_index(USERROW.USERROW2, straps);
                     while (twi_busy && millis() - now < 50) {}
                     TWI0.SADDR = (uint8_t)((0x30 + board) << 1);
@@ -506,6 +523,13 @@ int main(void)
                     hub_up = 0;
                 }
                 break;
+            case SEL_SERIAL: {
+                uint8_t new_[SERIAL_LEN];
+                uint16_t n = (uint16_t)(((uint16_t)(f[UID_LEN] & 0x7F) << 8) | v);
+                if (serial_make(serial, hw_rev, hw_info & HWI_MISMATCH, n, new_)) userrow_write(UR_SERIAL, new_, SERIAL_LEN);
+                userrow_read(UR_SERIAL, serial, SERIAL_LEN);
+                break;
+            }
             case SEL_BLINK: blink_until = now + v * 1000UL; break;
             case SEL_QUIET: cli(); quiet_ms = (uint16_t)(v * 10u); sei(); break;
             default: break;
@@ -600,6 +624,9 @@ int main(void)
             s[REG_BOARD_SRC] = board_index(USERROW.USERROW2, 0xFF) != 0xFF;
             s[REG_HUB_CFG] = hub_cfg;
             for (uint8_t k = 0; k < UID_LEN; k++) s[REG_UID + k] = uid[k];
+            uint16_t sno = serial_get(serial);
+            s[REG_SERIAL] = sno ? serial[0] : 0;
+            s[REG_SERIAL + 1] = (uint8_t)sno;  s[REG_SERIAL + 2] = (uint8_t)(sno >> 8);
             snap_active = nb;
         }
 

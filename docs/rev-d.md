@@ -84,6 +84,6 @@ Follow [Build and first start](build.md), then test the two supplies:
 4. Run the full load on one supply in the closed cabinet and measure the temperature of D17 and D18.
 5. If you mix revisions, repeat test 2 with the older board chained.
 
-`hk-status` must say `hardware: Rev D (detected, not marked)`. Use firmware 0x06 or later.
+`hk-status` must say `hardware: Rev D (detected, not marked)`. Use firmware 0x07 or later.
 
 More background: [`REV-D-NOTES.md`](../REV-D-NOTES.md).

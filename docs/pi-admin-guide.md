@@ -174,7 +174,27 @@ LibreNMS finds the switch neighbour over SNMP when both SNMP and LLDP are on.
 
 The meaning of each word is in [Troubleshooting](troubleshooting.md#messages-from-the-board).
 
-The same from the shell:
+### Board numbers and serial numbers
+
+![Board numbers](img/web-board-numbers.png)
+
+Every new board is board 1. Give boards 2 and 3 their number at the bottom of the Housekeeping page. The boards need firmware 0x06
+or later.
+
+1. Press **Find boards**. Boards with the same number are marked **same number**.
+2. Press **Blink**: the MCU LED of that board flashes fast for 20 seconds.
+3. Choose the new number and press **Change**. If another board has that number, the two exchange numbers.
+
+The console ports of the board drop for a few seconds and get the names of the new number: board 2 is serial17 to serial32. **Labels
+and speeds stay with the port names**, so check them on the Ports page afterwards.
+
+**Serial number:** type the four digits that are written on the board and press **Save**. This works only once for each board. The
+number cannot be changed or removed afterwards, also not by an Admin. It needs firmware 0x07 or later.
+
+If the USB hub memory is **programmed another way**, the port names do not follow the number. `hk-status 0x30 write-hub` replaces
+the contents of that memory (0x30 is board 1, 0x31 board 2, 0x32 board 3). There is no way back to the old contents.
+
+### From the shell
 
 ```
 hk-status                    # board 1
@@ -182,6 +202,7 @@ hk-status 0x31               # board 2
 hk-status 0x30 reset         # also: reset-hub, reset-ftdi, clear-alert
 hk-status list               # all boards
 hk-status set-board b71c 2   # change a board number, see the hardware reference
+hk-status set-serial b71c TKOC-D-0002   # only once for each board
 ```
 
 ## Logs

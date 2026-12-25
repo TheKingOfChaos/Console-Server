@@ -4,8 +4,8 @@ Short version with diagrams: [Firmware guide](../../docs/firmware.md).
 
 | Folder | Contents |
 |---|---|
-| `src/` | Source code (`main.c`, `feeds.h`: the 24 V feed and board revision logic, `hub.h`: the hub EEPROM and the board number) |
-| `test/` | PC tests of `feeds.h` and `hub.h`: `make test` (needs only gcc) |
+| `src/` | Source code (`main.c`, `feeds.h`: the 24 V feed and board revision logic, `hub.h`: the hub EEPROM and the board number, `serial.h`: the serial number) |
+| `test/` | PC tests of `feeds.h`, `hub.h` and `serial.h`: `make test` (needs only gcc) |
 | `../hub-eeprom/` | Hub EEPROM images for boards 1–3, made by `make hub-files`. Only for an external programmer: the firmware writes the same bytes itself. |
 | `bin/` | Built firmware: `housekeeping.hex` is what you program. `make` also writes `housekeeping.elf`, which git ignores. |
 
@@ -30,7 +30,7 @@ Short version with diagrams: [Firmware guide](../../docs/firmware.md).
 | Reg | Name | R/W | Contents |
 |---|---|---|---|
 | 0x00 | WHO_AM_I | R | 0xC5 |
-| 0x01 | FW_VERSION | R | 0x05 (0x02 added the Rev C 24 V input monitor, 0x03 the USERROW board identity, 0x04 the Rev D feed monitor and revision detection, 0x05 Rev C1's ID resistor, 0x06 the hub EEPROM and the board number by command) |
+| 0x01 | FW_VERSION | R | 0x07 (0x02 added the Rev C 24 V input monitor, 0x03 the USERROW board identity, 0x04 the Rev D feed monitor and revision detection, 0x05 Rev C1's ID resistor, 0x06 the hub EEPROM and the board number by command, 0x07 the serial number) |
 | 0x02 | BOARD | R | board index (0 = board 1) |
 | 0x03 | STATUS | R | live bits: 0 V24_LOW (< 20 V), 1 V24_HIGH (> 28 V), 2 V5_BAD (outside 4.75–5.35 V), 3 V33_BAD (outside 3.14–3.47 V), 4 INA5_FAIL, 5 INA33_FAIL, 6 RESET_REQ, 7 ALERT |
 | 0x04 | ALERT_LATCH | R | masked status bits latched since the last clear |
@@ -56,7 +56,9 @@ Short version with diagrams: [Firmware guide](../../docs/firmware.md).
 | 0x24 | BOARD_SRC | R | fw 0x06: 1 = board number set in the USERROW, 0 = ID straps |
 | 0x25 | HUB_CFG | R | fw 0x06, hub EEPROM: 0 not checked (no power on the hub), 1 good, 2 foreign, 3 error |
 | 0x26–0x2F | UID | R | fw 0x06: the ATtiny's 10-byte serial number |
-| 0x40–0x4C | SELECT | W | fw 0x06: UID (10 bytes), action, value, inverted value. Only the chip with that UID obeys. Action 1: board number 1–3, or 0 for the straps. 2: flash the LED for *value* seconds. 3: do not answer for *value* × 10 ms. |
+| 0x30 | SERIAL_REV | R | fw 0x07: revision letter in the serial number (`C` = C1), 0 = no serial number |
+| 0x31 | SERIAL_NO | R | fw 0x07: u16, 1–9999 |
+| 0x40–0x4C | SELECT | W | fw 0x06: UID (10 bytes), action, value, inverted value. Only the chip with that UID obeys. Action 1: board number 1–3, or 0 for the straps. 2: flash the LED for *value* seconds. 3: do not answer for *value* × 10 ms. 0x80 + high byte, with *value* = low byte (fw 0x07): serial number 1–9999; the last byte is then the inverse of (action XOR value). Ignored when there already is one, or when HW_INFO bit 1 is set. |
 
 **Boards with the same address** can be told apart: when both send, the one that sends a 0 wins (I²C arbitration, as in SMBus ARP), so the Pi reads one whole UID. It silences that board with action 3 and reads the next. `hk-status list` and `set-board` do this.
 
@@ -101,7 +103,8 @@ The board revision lives in the ATtiny's 64-byte **USERROW** (0x1300), not in it
 | 0 | revision letter, served in HW_REV (0x19) | `0x42` (`B`) | `0x43` (`C`) | `0x44` (`D`) |
 | 1 | fitted options: bit 0 = U35 (24 V input monitor), bit 1 = dual 24 V feed | `0x00` | `0x01` | `0x03` |
 | 2 | board number 1–3 (fw 0x06), written by `hk-status set-board` or `make board-1` / `board-2` / `board-3`; anything else = ID straps | | | |
-| 3–63 | spare, leave at 0xFF | | | |
+| 3–6 | serial number (fw 0x07), set once by `hk-status set-serial`: revision letter, number low, number high, inverse of the XOR of these three | | | |
+| 7–63 | spare, leave at 0xFF | | | |
 
 With U35 marked as not fitted, the firmware never probes it: STATUS2 stays clear and the 24 V input registers read 0.
 
@@ -121,7 +124,7 @@ Mark a board over UPDI (same wiring as programming), then check it:
 
 ```
 make rev-b PORT=/dev/ttyUSB0     # or: make rev-c, make rev-d
-make userrow PORT=/dev/ttyUSB0   # prints the first three bytes
+make userrow PORT=/dev/ttyUSB0   # prints the first seven bytes
 ```
 
 The firmware reads the USERROW at start-up; all three targets reset the MCU afterwards. The J19 banner then ends in `rev B u35 not fitted`, and `hk-status` prints `hardware: Rev B`.

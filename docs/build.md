@@ -44,7 +44,7 @@ On **Rev D**, do step a with supply A and again with supply B. LED A or B must m
 
 ## 4. Program the ATtiny
 
-A new ATtiny is empty. Use firmware 0x06 or later: [Firmware guide](firmware.md#program-it). Afterwards the MCU LED gives a short flash
+A new ATtiny is empty. Use firmware 0x07 or later: [Firmware guide](firmware.md#program-it). Afterwards the MCU LED gives a short flash
 every second.
 
 ## 5. Give the USB chips their names
@@ -100,6 +100,11 @@ For example before soldering U20. The files are in
 
 Do not connect a separate power supply to the Pi. The board powers it.
 
+### Give the board its serial number
+
+Write the four digits in the white box under the logo, then save the same number in the board. **It can be saved only once:** see
+[Serial number](hardware.md#serial-number).
+
 ## 7. Test every port
 
 Plug the loopback plug into a jack and open that port (`console serial1`). What you type must come back. Without the plug,
@@ -112,13 +117,14 @@ nothing comes back.
 
 ## 8. Chain the boards
 
-Bring up each board alone first. Then follow [Chaining boards](hardware.md#chaining-boards) and give the boards their numbers:
+Bring up each board alone first. Then follow [Chaining boards](hardware.md#chaining-boards) and give the boards their numbers, on the
+[Housekeeping page](pi-admin-guide.md#board-numbers-and-serial-numbers) or from the shell:
 
 ```
 $ hk-status list
-board  id    address  revision  firmware  number from  USB hub memory
-1      3fa2  0x30     D         0x06      straps       ok
-1      b71c  0x30     D         0x06      straps       ok
+board  id    address  revision  firmware  serial number  number from  USB hub memory
+1      3fa2  0x30     D         0x07      TKOC-D-0001    straps       ok
+1      b71c  0x30     D         0x07      -              straps       ok
 
 2 boards are board 1. Give one another number, for example: hk-status set-board b71c 2
 $ hk-status blink b71c

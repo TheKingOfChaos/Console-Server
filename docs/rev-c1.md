@@ -54,7 +54,7 @@ Before you pay, check the rotation of every part in JLCPCB's preview.
 Follow [Build and first start](build.md). Special to Rev C1:
 
 - `hk-status` must say `hardware: Rev C1 (detected, not marked)`.
-- It needs firmware **0x06 or later**. Firmware 0x04 takes a Rev C1 for a Rev D.
+- It needs firmware **0x07 or later**. Firmware 0x04 takes a Rev C1 for a Rev D.
 - `24V in` must show about the same current as your bench supply.
 - With a Pi fitted, measure TP39 (5 V) against TP7 (PI_5V). The difference must be under 50 mV. This is the fault Rev B has.
 

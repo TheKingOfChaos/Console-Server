@@ -1,10 +1,12 @@
-"""Housekeeping boards: read hk-status --json and send board commands."""
+"""Housekeeping boards: read hk-status --json, send board commands, set board numbers."""
 import json
 import subprocess
+import threading
 
 ADDRS = ("0x30", "0x31", "0x32")
 COMMANDS = ("reset", "reset-hub", "reset-ftdi", "clear-alert")
 HK = "/usr/local/bin/hk-status"
+_config_lock = threading.Lock()
 
 
 class HkCommandError(Exception):
@@ -74,3 +76,28 @@ def send_command(addr: str, cmd: str, run=subprocess.run, hk=HK) -> None:
         raise HkCommandError("hk-status could not be run") from None
     if r.returncode != 0:
         raise HkCommandError("board did not accept the command")
+
+
+def configure(*args: str, run=subprocess.run, hk=HK):
+    """Board numbers: hk-status --json list | blink ID | set-board ID N | swap-boards ID ID |
+    set-serial ID TKOC-D-0001 (once per board, never changed). One at a time;
+    changing a number takes up to about ten seconds (the board also rewrites its USB hub's memory)."""
+    if not _config_lock.acquire(blocking=False):
+        raise HkCommandError("another board change is still running")
+    try:
+        r = run([str(hk), "--json", *args], capture_output=True, text=True, timeout=40)
+    except subprocess.TimeoutExpired:
+        raise HkCommandError("the boards did not answer in time") from None
+    except OSError:
+        raise HkCommandError("hk-status could not be run") from None
+    finally:
+        _config_lock.release()
+    try:
+        data = json.loads(r.stdout or "")
+    except ValueError:
+        raise HkCommandError("hk-status gave no valid reply (is it up to date?)") from None
+    if isinstance(data, dict) and data.get("error"):
+        raise HkCommandError(_short(data["error"]))
+    if r.returncode != 0:
+        raise HkCommandError("hk-status failed")
+    return data

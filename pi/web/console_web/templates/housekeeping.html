@@ -7,4 +7,20 @@
   <div class="col-12"><p class="text-body-secondary">Loading...</p></div>
 </div>
 <p class="cw-updated mt-3" id="hk-updated" role="status"></p>
+{% if user.role >= Role.ADMIN %}
+<section class="card mt-3" id="hk-numbers" data-csrf="{{ csrf }}">
+  <div class="card-header d-flex align-items-center gap-2">
+    <span class="material-icons text-body-secondary" aria-hidden="true">looks_one</span>
+    <h2 class="h6 mb-0">Board numbers and serial numbers</h2>
+    <button type="button" class="btn btn-sm btn-outline-primary ms-auto" data-act="scan">Find boards</button>
+  </div>
+  <div class="card-body">
+    <p class="mb-2">Every new board is board 1. Give boards 2 and 3 their own number here. This also works while
+      several boards have the same number. The serial number is the one written on the board; it can be saved only
+      once.</p>
+    <div id="hk-numbers-list"></div>
+    <p class="mb-0 small" id="hk-numbers-msg" role="status"></p>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

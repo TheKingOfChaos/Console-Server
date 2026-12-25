@@ -134,7 +134,8 @@ There are two separate buses:
 
 ## Board number
 
-Every board has the same parts, and **every new board starts as board 1**. You set the number from the Pi:
+Every board has the same parts, and **every new board starts as board 1**. You set the number on the web interface's
+[Housekeeping page](pi-admin-guide.md#board-numbers-and-serial-numbers), or from the shell of the Pi:
 
 ```
 hk-status list                 # all boards and their ids
@@ -152,6 +153,25 @@ hk-status swap-boards 1 2      # exchange two numbers
 
 **Without a command:** as long as no number is set, two 0 Ω resistors near U6 decide. Remove R45 for board 2, or R42 for board 3.
 `hk-status set-board <id> auto` goes back to them.
+
+## Serial number
+
+Rev C1 and Rev D have a white box under the logo, with `TKOC-C1-` or `TKOC-D-` printed in front of it.
+
+1. Write the four digits in the box with a fine permanent marker, for example `0001` for the first board. Let it dry.
+2. Save the same number in the board, on the web interface's [Housekeeping page](pi-admin-guide.md#board-numbers-and-serial-numbers)
+   or from the shell of the Pi:
+
+```
+hk-status set-serial 3fa2 TKOC-D-0001
+```
+
+- **This works only once.** After that the firmware refuses every other number, and a firmware update keeps it. Check the digits
+  before you save them.
+- It needs firmware 0x07 or later.
+- It has nothing to do with the [board number](#board-number), which you can change at any time.
+- The firmware protects the number against mistakes, not against someone who connects a programmer to J7 and wipes it.
+- A Rev B board has no printed box, but it can store a number: `TKOC-B-0001`.
 
 ## Chaining boards
 
