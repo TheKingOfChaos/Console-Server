@@ -6,9 +6,11 @@ rc=0
 for a in 0x30 0x31 0x32; do
     if out=$(/usr/local/bin/hk-status "$a" 2>&1); then
         printf '%s\n' "$out"
-        # Warn on the live status and the alert latch only (the mask and status2 are informational).
+        # Warn on the live status, the alert latch and a lost 24 V supply (the mask and the rest of status2
+        # are informational).
         st=$(printf '%s\n' "$out" | sed -n 's/^ *status: \(.*\) *alert mask:.*/\1/p')
         case "$st" in *[A-Z]*) echo "<4>board at $a: $st";; esac
+        case "$out" in *FEED_LOST*) echo "<4>board at $a: a 24 V supply is gone (FEED_LOST)";; esac
     elif [ "$a" = 0x30 ]; then
         echo "<3>$out"
         rc=1

@@ -249,10 +249,11 @@ function escHtml(s) {
            "</div>";
   }
   function card(b) {
-    // STATUS2 says a sensor cannot be trusted, not that a rail is out of range
+    // STATUS2 says a sensor cannot be trusted or a redundant 24 V supply is gone, not that a rail is out of range
     var alarm = b.error ? "not answering" :
         ((b.status && b.status.length) || (b.alert_latch && b.alert_latch.length) ? "out of range" :
-         (b.status2 && b.status2.length ? "sensor fault" : ""));
+         (b.status2 && b.status2.indexOf("FEED_LOST") >= 0 ? "24 V supply lost" :
+          (b.status2 && b.status2.length ? "sensor fault" : "")));
     var h = head("Board " + na(b.board), na(b.addr), alarm);
     if (b.error) {
       return h + '<div class="card-body"><p class="mb-0 text-danger-emphasis">Not answering: ' +
@@ -260,8 +261,10 @@ function escHtml(s) {
     }
     var r = [], in24 = b.in24;
     r.push(row("Firmware", na(b.fw, hex2)));
-    if (b.u35 !== undefined) {  // fw 0x03+: board identity from the MCU's USERROW
-      r.push(row("Hardware", b.hw_rev ? "Rev " + b.hw_rev : "Rev not set"));
+    if (b.u35 !== undefined) {  // fw 0x03+: board identity (fw 0x04+ also detects it)
+      r.push(row("Hardware", (b.hw_rev ? "Rev " + b.hw_rev : "Rev not set") +
+                 (b.hw_rev_from === "detected" ? " (detected)" : "") +
+                 (b.hw_mismatch ? ", mark does not match the board" : ""), b.hw_mismatch ? "cw-bad" : ""));
       r.push(row("24 V input sensor", b.u35, b.u35 === "missing" ? "cw-bad" : ""));
     }
     r.push(row("Uptime", na(b.uptime_s, dur)));
@@ -273,6 +276,11 @@ function escHtml(s) {
                na(b.i33_ma, function (v) { return v + " mA"; })));
     if (in24) {
       r.push(row("24 V input", num(in24.v, 2) + " V, " + in24.ma + " mA, " + num(in24.w, 2) + " W"));
+    }
+    if (b.feeds) {  // Rev D: the two supplies on this board's J10; both off = fed over the chain
+      r.push(row("24 V supplies", !b.feeds.a && !b.feeds.b ? "none on this board" :
+                 "A " + (b.feeds.a ? "on" : "off") + ", B " + (b.feeds.b ? "on" : "off"),
+                 b.status2 && b.status2.indexOf("FEED_LOST") >= 0 ? "cw-bad" : ""));
     }
     r.push(row("Status", words(b.status), bad(b.status)));
     r.push(row("Alert latch", words(b.alert_latch), bad(b.alert_latch)));

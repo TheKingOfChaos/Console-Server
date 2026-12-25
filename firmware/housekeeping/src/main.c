@@ -1,5 +1,5 @@
 /*
- * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B and Rev C.
+ * Housekeeping MCU firmware: ATtiny3216 (U6) on the USB console server board, Rev B, C, C1 and D.
  *
  * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30 + board index from the ID straps
  *   (board 1 = 0x30, board 2 = 0x31, board 3 = 0x32). 100 kHz. Every read is served from a
@@ -11,11 +11,16 @@
  * - Rev C: 24 V input voltage, current and power from U35 at 0x42 on the same bus (INA237, or the
  *   pin-compatible INA228, told apart by DEVICE_ID) behind the 10 mOhm input shunt R68.
  * - Board identity in the USERROW (0x1300, kept by a chip erase, so reflashing does not lose it;
- *   written over UPDI with `make rev-b` / `make rev-c`):
+ *   written over UPDI with `make rev-b` / `rev-c` / `rev-d`):
  *     byte 0: hardware revision letter 'A'..'Z', served in HW_REV (0x19); anything else reads 0.
  *     byte 1: fitted options, bit 0 = U35 fitted. Cleared on Rev B: U35 is then never probed,
- *             STATUS2 stays clear and the 24 V input registers read 0. A blank USERROW (0xFF)
- *             probes U35 as fw 0x02 did, so an unmarked Rev B board reports INA24_FAIL.
+ *             STATUS2 stays clear and the 24 V input registers read 0.
+ *             bit 1 = dual 24 V feed fitted (Rev D).
+ *   A board without a mark is recognised by its hardware: the resistor from PA7 to GND (none Rev B,
+ *   22k Rev C1, 2.2k Rev D, see feeds.h). HW_INFO (0x21) says whether the letter was marked
+ *   or detected, whether mark and hardware disagree, and whether this is a Rev C1.
+ * - Rev D: which of the two 24 V feeds are alive, from FEED_SENSE on PA7 (feeds.h). A feed that was
+ *   alive and is gone sets FEED_LOST in STATUS2 until it returns or CMD_CLEAR_ALERT.
  * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
  * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the four FT4232H.
  *   HUB_MR_N (PC0) and FTDI_RST_N (PC1) are open-drain (pulled up on the rails they reset).
@@ -32,8 +37,9 @@
 #include <util/delay.h>
 #include <stdint.h>
 #include <string.h>
+#include "feeds.h"
 
-#define FW_VERSION      0x03
+#define FW_VERSION      0x05
 #define WHO_AM_I        0xC5
 
 /* ---- register map (16-bit values little-endian) ---- */
@@ -55,11 +61,19 @@ enum {
     REG_STATUS2     = 0x16,  /* live status bits, see ST2_* (fw 0x02) */
     REG_INA24_ID    = 0x17,  /* U35 type: 0x37 INA237, 0x28 INA228, 0 none (fw 0x02) */
     REG_CMD         = 0x18,  /* W: command, see CMD_*; reads back the last command done */
-    REG_HW_REV      = 0x19,  /* USERROW byte 0: revision letter 'A'..'Z', or 0 (fw 0x03) */
+    REG_HW_REV      = 0x19,  /* revision letter: USERROW byte 0, or detected from PA7 (fw 0x05) */
     REG_V24IN_MV    = 0x1A,  /* u16, U35 bus voltage: +24V after the shunt (fw 0x02) */
     REG_I24_MA      = 0x1C,  /* s16, U35 input current, mA (fw 0x02) */
     REG_P24_10MW    = 0x1E,  /* u16, input power in 10 mW steps (fw 0x02) */
-    REG_COUNT       = 0x20
+    REG_FEEDS       = 0x20,  /* FEED_A/FEED_B live in bits 0/1, seen in bits 4/5, bit 7 = monitor fitted (fw 0x04) */
+    REG_HW_INFO     = 0x21,  /* see HWI_* (fw 0x04) */
+    REG_FEED_MV     = 0x22,  /* u16, FEED_SENSE voltage at PA7 (fw 0x04) */
+    REG_COUNT       = 0x24
+};
+enum {
+    HWI_MARKED   = 0x01,  /* HW_REV comes from the USERROW, otherwise it was detected */
+    HWI_MISMATCH = 0x02,  /* the mark names another revision than the resistor on PA7 */
+    HWI_ID_C1    = 0x04   /* Rev C1's ID resistor is fitted: HW_REV 'C' means C1 (fw 0x05) */
 };
 enum {
     ST_V24_LOW   = 0x01,  /* +24V < 20.0 V */
@@ -73,13 +87,14 @@ enum {
 };
 enum {
     ST2_INA24_FAIL = 0x01,  /* U35 does not answer, or is not an INA237/INA228 */
-    ST2_PWR_IMPLAUSIBLE = 0x02  /* +5V and +3.3V together read more power than comes in: a sensor is off */
+    ST2_PWR_IMPLAUSIBLE = 0x02, /* +5V and +3.3V together read more power than comes in: a sensor is off */
+    ST2_FEED_LOST = 0x04  /* a 24 V feed that was alive is gone (fw 0x04) */
 };
 enum {
     CMD_RESET_ALL  = 0x01,  /* hub + FT4232H */
     CMD_RESET_HUB  = 0x02,
     CMD_RESET_FTDI = 0x03,
-    CMD_CLEAR_ALERT= 0x10
+    CMD_CLEAR_ALERT= 0x10   /* also accepts the loss of a dead 24 V feed */
 };
 
 /* ---- double-buffered register snapshot served by the TWI interrupt ---- */
@@ -269,14 +284,39 @@ static void adc_init(void)
     ADC0.MUXPOS = ADC_MUXPOS_AIN4_gc;
     ADC0.CTRLA = ADC_ENABLE_bm | ADC_RESSEL_10BIT_gc;
 }
+static uint16_t adc_sum(uint8_t mux)                          /* 16 samples accumulated, max 16368 */
+{
+    ADC0.MUXPOS = mux;
+    uint16_t sum = 0;
+    for (uint8_t i = 0; i < 2; i++) {                         /* the first result after a mux change is dropped */
+        ADC0.COMMAND = ADC_STCONV_bm;
+        while (!(ADC0.INTFLAGS & ADC_RESRDY_bm)) {}
+        sum = ADC0.RES;
+    }
+    return sum;
+}
 static uint16_t v24_mv(void)
 {
-    ADC0.COMMAND = ADC_STCONV_bm;
-    while (!(ADC0.INTFLAGS & ADC_RESRDY_bm)) {}
-    uint32_t sum = ADC0.RES;                                  /* 16 samples accumulated */
+    uint32_t sum = adc_sum(ADC_MUXPOS_AIN4_gc);
     /* V24 = adc/1023 * 2.5 V * (47k + 4.3k) / 4.3k = sum * 1282500 / 703824, reduced by 12
      * so sum (max 16368) * 106875 stays below 2^32 */
     return (uint16_t)((sum * 106875UL) / 58652UL);
+}
+
+static uint16_t feed_mv(void) { return (uint16_t)((adc_sum(ADC_MUXPOS_AIN7_gc) * 2500UL) / 16368UL); }
+
+/* PA7's ID resistor: read with the pull-up on, then off. In this order a feed that is still rising on
+ * Rev D makes the step smaller, so it can't pass for a Rev C1. Leaves the pull-up on only if PA7 is open. */
+static uint8_t pa7_probe(void)
+{
+    PORTA.PIN7CTRL = PORT_PULLUPEN_bm | PORT_ISC_INPUT_DISABLE_gc;
+    _delay_ms(10);
+    uint16_t on = (uint16_t)adc_sum(ADC_MUXPOS_AIN7_gc);
+    PORTA.PIN7CTRL = PORT_ISC_INPUT_DISABLE_gc;
+    _delay_ms(10);
+    uint8_t pa7 = pa7_decode(on, (uint16_t)adc_sum(ADC_MUXPOS_AIN7_gc));
+    if (pa7 == PA7_OPEN) PORTA.PIN7CTRL = PORT_PULLUPEN_bm | PORT_ISC_INPUT_DISABLE_gc;
+    return pa7;
 }
 
 /* -------------------------------------------------------------------------- debug UART (J19) */
@@ -319,15 +359,14 @@ int main(void)
     PORTA.OUTCLR = PIN1_bm | PIN2_bm | ISDA | ISCL;
     PORTA.DIRSET = PIN1_bm;                                   /* status LED */
     PORTA.PIN4CTRL = PORT_ISC_INPUT_DISABLE_gc;               /* ADC input */
-    PORTA.PIN7CTRL = PORT_PULLUPEN_bm;                        /* spare test point PA7 */
+    PORTA.PIN7CTRL = PORT_PULLUPEN_bm;                        /* PA7: open, Rev C1's ID or Rev D's FEED_SENSE */
     PORTC.OUTCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;     /* resets released, hub bus untouched */
     PORTC.DIRCLR = PIN0_bm | PIN1_bm | PIN2_bm | PIN3_bm;
 
     uint8_t board = (uint8_t)(((PORTB.IN & PIN5_bm) ? 2 : 0) | ((PORTB.IN & PIN4_bm) ? 1 : 0));
     uint8_t addr = (uint8_t)(0x30 + board);
-    uint8_t hw_rev = USERROW.USERROW0;
-    if (hw_rev < 'A' || hw_rev > 'Z') hw_rev = 0;
-    uint8_t u35_fitted = USERROW.USERROW1 & 0x01;             /* blank (0xFF) = probe for it */
+    uint8_t marked = USERROW.USERROW0;
+    if (marked < 'A' || marked > 'Z') marked = 0;
 
     TCB0.CCMP = (uint16_t)(F_CPU / 1000 - 1);
     TCB0.CTRLB = TCB_CNTMODE_INT_gc;
@@ -335,6 +374,13 @@ int main(void)
     TCB0.CTRLA = TCB_CLKSEL_CLKDIV1_gc | TCB_ENABLE_bm;
 
     adc_init();
+    uint8_t pa7 = pa7_probe();
+    uint8_t u35_fitted = u35_expected(marked, USERROW.USERROW1, pa7);
+    uint8_t has_feeds = feeds_fitted(marked, USERROW.USERROW1, pa7);
+    if (has_feeds) PORTA.PIN7CTRL = PORT_ISC_INPUT_DISABLE_gc;    /* analog input, pull-up off */
+    uint8_t hw_info = (marked ? HWI_MARKED : 0) | (mark_wrong(marked, pa7) ? HWI_MISMATCH : 0)
+                    | (pa7 == PA7_ID_C1 ? HWI_ID_C1 : 0);
+    uint8_t hw_rev = board_rev(marked, pa7);
     uart_init();
     twi_target_init(addr);
     sei();
@@ -342,7 +388,10 @@ int main(void)
     uputs("\r\nconsole-server housekeeping fw "); uputx(FW_VERSION);
     uputs(" board "); uputu(board + 1u); uputs(" i2c "); uputx(addr);
     uputs(" reset cause "); uputx(cause);
-    if (hw_rev) { uputs(" rev "); uputc((char)hw_rev); }
+    uputs(" rev "); uputc((char)hw_rev);
+    if (hw_rev == 'C' && pa7 == PA7_ID_C1) uputc('1');
+    if (!marked) uputs(" (detected)");
+    if (hw_info & HWI_MISMATCH) uputs(" MARK DOES NOT MATCH THE BOARD");
     if (!u35_fitted) uputs(" u35 not fitted");
     uputs("\r\n");
 
@@ -350,6 +399,8 @@ int main(void)
     uint16_t v24 = 0, v5 = 0, v33 = 0, v24in = 0, p24 = 0;
     int16_t i5 = 0, i33 = 0, i24 = 0;
     uint8_t st2 = 0;
+    uint16_t feed = 0;
+    struct feeds feeds = {0, 0, 0, 0};
     uint32_t next_sample = 0;
 
     for (;;) {
@@ -367,7 +418,7 @@ int main(void)
             if (cmd == CMD_RESET_ALL) do_reset(1, 1);
             else if (cmd == CMD_RESET_HUB) do_reset(1, 0);
             else if (cmd == CMD_RESET_FTDI) do_reset(0, 1);
-            else if (cmd == CMD_CLEAR_ALERT) latch = 0;
+            else if (cmd == CMD_CLEAR_ALERT) { latch = 0; feeds.seen = feeds.live; }
             last_cmd = cmd;
         }
 
@@ -393,6 +444,11 @@ int main(void)
             /* both bucks run from +24V, so their outputs cannot exceed the input; check above 2 W */
             int32_t pout = ((int32_t)v5 * i5 + (int32_t)v33 * i33) / 1000;
             if (ina24_type && pin > 2000 && pout > pin + pin / 20) st2 |= ST2_PWR_IMPLAUSIBLE;
+            if (has_feeds) {
+                feed = feed_mv();
+                feeds_update(&feeds, feeds_decode(feed, v24));
+                if (feeds_lost(&feeds)) st2 |= ST2_FEED_LOST;
+            }
         } else {
             st |= snap[snap_active][REG_STATUS] & (ST_INA5_FAIL | ST_INA33_FAIL);
         }
@@ -437,6 +493,9 @@ int main(void)
             s[REG_V24IN_MV] = (uint8_t)v24in;  s[REG_V24IN_MV + 1] = (uint8_t)(v24in >> 8);
             s[REG_I24_MA] = (uint8_t)i24;      s[REG_I24_MA + 1] = (uint8_t)((uint16_t)i24 >> 8);
             s[REG_P24_10MW] = (uint8_t)p24;    s[REG_P24_10MW + 1] = (uint8_t)(p24 >> 8);
+            s[REG_FEEDS] = has_feeds ? (uint8_t)(0x80 | (feeds.seen << 4) | feeds.live) : 0;
+            s[REG_HW_INFO] = hw_info;
+            s[REG_FEED_MV] = (uint8_t)feed;    s[REG_FEED_MV + 1] = (uint8_t)(feed >> 8);
             snap_active = nb;
         }
 
@@ -450,6 +509,11 @@ int main(void)
                 uputs("24V in "); if (ina24_type) { uputu(v24in); uputs(" mV "); uputi(i24); uputs(" mA ");
                 uputu(p24 * 10UL); uputs(" mW  type "); uputx(ina24_type); } else uputs("U35 not found");
                 uputs("  status2 "); uputx(st2); uputs("\r\n");
+                if (has_feeds) {
+                    uputs("feed A "); uputs((feeds.live & FEED_A) ? "on" : "off");
+                    uputs("  B "); uputs((feeds.live & FEED_B) ? "on" : "off");
+                    uputs("  sense "); uputu(feed); uputs(" mV\r\n");
+                }
             }
         }
     }

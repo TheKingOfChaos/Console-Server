@@ -41,6 +41,13 @@ def test_app_js_board_identity_and_sensor_fault():
     assert '"sensor fault"' in src
 
 
+def test_app_js_feeds_and_lost_supply():
+    src = (Path(__file__).resolve().parents[1] / "console_web/static/app.js").read_text(encoding="utf-8")
+    # a lost 24 V supply is not a sensor fault; both off is a board fed over the chain
+    assert '"24 V supply lost"' in src and src.index('"24 V supply lost"') < src.index('"sensor fault"')
+    assert 'row("24 V supplies"' in src and '"none on this board"' in src
+
+
 def test_app_js_certificate_row_and_acme_polling():
     src = (Path(__file__).resolve().parents[1] / "console_web/static/app.js").read_text(encoding="utf-8")
     assert 'row("Certificate"' in src and "days_left < 14" in src and "days_left < 0" in src
