@@ -41,11 +41,19 @@ J3/J4 and J8/J9 have the same pinout and position as before, so old boards fit a
   does not matter.
 - The chain itself (+24V_RAW) is shared. A short on it takes both feeds down.
 
-## Feed sense (firmware not written yet)
+## Feed sense (firmware 0x04)
 
 Voltage on PA7 with 24 V feeds: A only 0.49 V, B only 1.05 V, both 1.55 V, none 0 V. It scales with the feed voltage.
-Firmware 0x03 still turns on PA7's pull-up; Rev D firmware must turn it off and read AIN7. A chained board with
-nothing on J10 reads 0 V, which is not a fault.
+Firmware 0x04 compares it with the board's own +24V, so the supply voltage does not matter. FEED_LOST (STATUS2 bit 2)
+is set when a supply that was alive disappears, and shows on the web card, in `hk-status` and in the console-hk log.
+It does not drive the ALERT line.
+
+- A board fed over the chain has nothing on J10. It reads 0 V, which is not a fault.
+- **A supply that is already dead when the board starts is shown as off, but raises no FEED_LOST.**
+- Keep the two supplies within about 10 % of each other. If B is more than about 20 % lower, A can read as off.
+- Mark each board once with `make rev-d`. Unmarked Rev D boards are detected too.
+
+Tested on a PC only (`make test`), not on a real board.
 
 ## Before ordering
 
@@ -57,6 +65,6 @@ nothing on J10 reads 0 V, which is not a fault.
 ## Bench test
 
 1. One supply at a time: the matching LED lights and the board runs.
-2. Both on, full load: pull A, then B. The Pi must not reset.
+2. Both on, full load: pull A, then B. The Pi must not reset, and `hk-status` must show the right supply off and FEED_LOST.
 3. One feed reversed, the other good: the board runs and nothing gets hot.
 4. A Rev C board chained at each side.

@@ -107,3 +107,52 @@ def test_text_fw3_rev_b(monkeypatch, capsys):
     hk_status.main()
     out = capsys.readouterr().out
     assert "Rev B" in out and "U35 not fitted" in out and "status2: -" in out
+
+
+def fw4(rev=0x44, feeds=0xB3, info=0x01, status2=0, sense=1545):
+    """Firmware 0x04 registers (36 bytes); feeds is FEEDS (0x20), info is HW_INFO (0x21)."""
+    r = fw3(rev=rev, fitted=True)
+    r[1] = 4
+    r[0x16] = status2
+    return r + [feeds, info, sense & 0xFF, sense >> 8]
+
+
+def test_decode_fw4_rev_d_both_feeds():
+    d = hk_status.decode(fw4(), 0x30)
+    assert d["hw_rev"] == "D" and d["hw_rev_from"] == "marked" and d["hw_mismatch"] is False
+    assert d["feeds"] == {"a": True, "b": True, "sense_mv": 1545} and d["status2"] == []
+
+
+def test_decode_fw4_feed_b_lost():
+    d = hk_status.decode(fw4(feeds=0xB1, status2=0x04, sense=494), 0x30)
+    assert d["feeds"]["a"] is True and d["feeds"]["b"] is False and d["status2"] == ["FEED_LOST"]
+
+
+def test_decode_fw4_older_board_has_no_feeds():
+    d = hk_status.decode(fw4(rev=0x43, feeds=0, info=0, sense=0), 0x30)
+    assert d["hw_rev"] == "C" and d["hw_rev_from"] == "detected" and d["feeds"] is None
+
+
+def test_decode_fw4_unknown_and_wrong_mark():
+    assert hk_status.decode(fw4(rev=0, feeds=0, info=0), 0x30)["hw_rev_from"] is None
+    assert hk_status.decode(fw4(rev=0x43, feeds=0, info=0x03), 0x30)["hw_mismatch"] is True
+
+
+def test_read_regs_asks_for_the_extra_registers_only_from_fw4(monkeypatch):
+    for regs_, calls_wanted in ((fw3(), 1), (fw4(), 2)):
+        calls = []
+
+        def xfer(addr, *msgs):
+            calls.append(msgs)
+            start = int(msgs[1], 16)
+            return regs_[start:start + int(msgs[2][1:])]
+        monkeypatch.setattr(hk_status, "xfer", xfer)
+        assert hk_status.read_regs(0x30) == regs_ and len(calls) == calls_wanted
+
+
+def test_text_fw4(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["hk_status.py"])
+    monkeypatch.setattr(hk_status, "read_regs", lambda addr: fw4(feeds=0xB1, info=0, status2=0x04, sense=494))
+    hk_status.main()
+    out = capsys.readouterr().out
+    assert "Rev D (detected, not marked)" in out and "24V feeds: A on  B off" in out and "status2: FEED_LOST" in out

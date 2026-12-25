@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ST = ['V24_LOW', 'V24_HIGH', 'V5_BAD', 'V33_BAD', 'INA5_FAIL', 'INA33_FAIL', 'RESET_REQ', 'ALERT']
-ST2 = ['INA24_FAIL', 'PWR_IMPLAUSIBLE']
+ST2 = ['INA24_FAIL', 'PWR_IMPLAUSIBLE', 'FEED_LOST']
 CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'clear-alert': 0x10}
 
 
@@ -31,6 +31,8 @@ def read_regs(addr):
     r = xfer(addr, f'w1@0x{addr:02x}', '0x00', f'r32')
     if r[0] != 0xC5:
         raise HkError(f'0x{addr:02x} answers but WHO_AM_I is 0x{r[0]:02x}, not 0xC5')
+    if r[1] >= 0x04:                                         # fw 0x04+: 4 more registers
+        r += xfer(addr, f'w1@0x{addr:02x}', '0x20', 'r4')
     return r
 
 
@@ -47,7 +49,8 @@ def names(v, table):
 
 
 def hw_rev(r):
-    """fw 0x03+: board revision letter from the USERROW (HW_REV, 0x19), or None when not marked."""
+    """fw 0x03+: board revision letter (HW_REV, 0x19), or None when unknown. Firmware 0x03 only knows
+    a marked board (USERROW); 0x04 also detects an unmarked Rev C or D."""
     return chr(r[0x19]) if r[1] >= 0x03 and 0x41 <= r[0x19] <= 0x5A else None
 
 
@@ -59,8 +62,21 @@ def u35_state(r):
     return 'missing' if r[0x16] & 0x01 else 'not fitted'
 
 
+def hw_info(r):
+    """fw 0x04+: (where the revision comes from, whether the mark disagrees with the hardware)."""
+    return ('marked' if r[0x21] & 0x01 else 'detected' if hw_rev(r) else None), bool(r[0x21] & 0x02)
+
+
+def feeds(r):
+    """fw 0x04+ on Rev D: the two 24 V supplies on this board's J10; None without a feed monitor.
+    Both off is normal on a board that gets its 24 V over the chain."""
+    if r[1] < 0x04 or not r[0x20] & 0x80:
+        return None
+    return {'a': bool(r[0x20] & 0x01), 'b': bool(r[0x20] & 0x02), 'sense_mv': u16(r, 0x22)}
+
+
 def decode(r, addr):
-    """32 register bytes -> JSON-ready dict."""
+    """Register bytes (32, or 36 from fw 0x04) -> JSON-ready dict."""
     rev_c = r[1] >= 0x02                                     # fw 0x02+: U35 on the 24 V input
     in24 = None
     if rev_c and r[0x17]:
@@ -86,6 +102,9 @@ def decode(r, addr):
     if r[1] >= 0x03:
         d['hw_rev'] = hw_rev(r)
         d['u35'] = u35_state(r)
+    if r[1] >= 0x04:
+        d['hw_rev_from'], d['hw_mismatch'] = hw_info(r)
+        d['feeds'] = feeds(r)
     return d
 
 
@@ -116,7 +135,12 @@ def main():
     print(f'  +5V   {u16(r, 8) / 1000:6.3f} V  {s16(r, 10):5d} mA')
     print(f'  +3.3V {u16(r, 12) / 1000:6.3f} V  {s16(r, 14):5d} mA')
     if r[1] >= 0x03:
-        print(f'  hardware: Rev {hw_rev(r) or "? (USERROW not set)"}')
+        src, wrong = hw_info(r) if r[1] >= 0x04 else (None, False)
+        print(f'  hardware: Rev {hw_rev(r) or "? (USERROW not set)"}' + (' (detected, not marked)' if src == 'detected' else '')
+              + ('  WARNING: the mark does not match the board' if wrong else ''))
+    if feeds(r):
+        f = feeds(r)
+        print(f'  24V feeds: A {"on" if f["a"] else "off"}  B {"on" if f["b"] else "off"}  (sense {f["sense_mv"]} mV)')
     if r[1] >= 0x02:                                         # fw 0x02+: U35 on the 24 V input
         if r[0x17]:
             print(f'  24V in {u16(r, 0x1A) / 1000:6.2f} V  {s16(r, 0x1C):5d} mA  {u16(r, 0x1E) / 100:6.2f} W  (INA2{r[0x17]:02x})')
