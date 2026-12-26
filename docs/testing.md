@@ -6,7 +6,7 @@
 
 | Layer | Covers | Last run |
 |---|---|---|
-| Pi software | login, roles, lockout, directory, port names, SSH, terminals, settings, root helper, certificates, power outputs, web scripts | 2026-12-26: 863 tests passed |
+| Pi software | login, roles, lockout, directory, port names, SSH, terminals, settings, root helper, certificates, power outputs, web scripts | 2026-12-26: 875 tests passed |
 | Firmware, 16-port | lost supply, board revision, hub memory, board and serial number | 2026-12-26: about 38,900 checks passed |
 | Firmware, 48-port | the same for its own hub and board | 2026-12-26: about 32,700 checks passed |
 | Firmware, Power Switch 16 | order, delays, limits, commands, saved state, power cut | 2026-12-26: about 205,000 checks passed |

@@ -130,6 +130,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `serve.py` | starts HTTPS, the port 80 redirect and SSH |
 | `app.py` | builds the app: login, account, page frame |
 | `auth.py`, `users.py`, `ldap_auth.py` | sessions, roles, lockout, users, directory |
+| `bodylimit.py` | refuses requests over 256 KB before anything reads them |
 | `routes_*.py` | the pages and their `/api/…` data |
 | `terminal.py`, `sshserver.py` | consoles in the browser and over SSH |
 | `ports.py`, `portnames.py`, `identity.py` | port list, names, model |

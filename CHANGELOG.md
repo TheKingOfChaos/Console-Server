@@ -19,6 +19,11 @@ Finished files for the 16-port board are on the [releases page](https://github.c
 ### Changed
 - One folder for each product. `rev-B/`, `rev-C1/`, `rev-D/` and `firmware/` are now in `console-server-16/`, and the command line tools of the Pi in `pi/tools/`.
 
+### Security
+- Web page: requests over 256 KB are refused before they are read. A very large one could use up the memory of the Pi, without a login (CVE-2026-42561).
+- SSH: a special connection from a user with a login could freeze SSH and the web page (CVE-2026-62949). It is now closed.
+- Debian 13 has not fixed these two, so [update the console software](docs/pi-install.md#update).
+
 ### Fixed
 - **Rev C1 and Rev D: the Pi's 5 V ran through one thin trace.** Do not use order files made before this date. See
   [Rev C1](console-server-16/docs/rev-c1.md#5-v-and-24-v-copper-fixed-2026-12-26).

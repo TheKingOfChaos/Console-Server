@@ -971,3 +971,46 @@ def test_close_not_blocked_by_live_sessions():
     run(ls.reconcile())
     run(asyncio.wait_for(ls.close(), 2))
     assert all(lst.closed for _, lst in starter.started)
+
+
+@pytest.mark.parametrize("options", [{"term_type": "xterm"}, {}, {"subsystem": "netconf"}, {"command": "id"}])
+def test_packet_size_zero_does_not_freeze_the_server(options, tmp_path):
+    """CVE-2026-62949. The server runs in its own process: if the fault is back, it hangs, not the tests."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = """
+import asyncio, sys
+sys.path[:0] = sys.argv[1:]
+import test_sshserver as t
+from console_web.config import get_settings
+a = t.create_app(get_settings())
+a.state.users.create("alice", t.PW, t.Role.VIEWER)
+async def main():
+    async with t.listening(a) as port:
+        print(port, flush=True)
+        await asyncio.sleep(60)
+asyncio.run(main())
+"""
+    (tmp_path / "var/lib/console-web").mkdir(parents=True)
+    (tmp_path / "etc/console-web").mkdir(parents=True)
+    here = Path(__file__).resolve().parent
+    server = subprocess.Popen([sys.executable, "-c", code, str(here), str(here.parent)],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                              env={**os.environ, "CONSOLE_WEB_ROOT": str(tmp_path)})
+
+    async def go():
+        port = int(await asyncio.to_thread(server.stdout.readline))
+        async with connect(port) as conn:
+            proc = await conn.create_process(encoding=None, max_pktsize=0, **options)
+            assert await asyncio.wait_for(proc.stdout.read(), 5) == b""
+            await asyncio.wait_for(proc.wait_closed(), 5)
+        async with connect(port) as conn:  # everybody else still gets in
+            proc = await conn.create_process(encoding=None, term_type="xterm")
+            assert b"serial5" in await read_until(proc.stdout, b"disconnect")
+    try:
+        run(go())
+    finally:
+        server.kill()
+        server.communicate()

@@ -271,6 +271,11 @@ def _refuse(process, text: str) -> int:
     return 1
 
 
+def _packet_size(process) -> int:
+    """The largest packet the client says it takes. asyncssh has no public name for it."""
+    return getattr(process.channel, "_send_pktsize", 1)
+
+
 def _resize(bridge, cols, rows) -> None:
     if 1 <= cols <= terminal.MAX_COLS and 1 <= rows <= terminal.MAX_ROWS:
         bridge.resize(cols, rows)
@@ -292,6 +297,11 @@ async def _serve(ctx: SshContext, port: str, process) -> int:
     server = process.get_extra_info("connection").get_owner()
     user = getattr(server, "user", None)
     if user is None:  # cannot happen: asyncssh opens channels only after auth
+        return 1
+    if _packet_size(process) < 1:
+        # asyncssh before 2.24 loops for ever on the first byte it sends, which stops SSH and the
+        # web interface (CVE-2026-62949; not fixed in Debian 13). So send nothing, only close.
+        audit.event("ssh_session_refused", user.username, port=port, ip=server.ip, reason="packet_size")
         return 1
     if server.session_taken:
         return _refuse(process, "one session per connection")

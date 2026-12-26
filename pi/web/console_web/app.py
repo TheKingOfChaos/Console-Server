@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import (audit, auth, identity, routes_hk, routes_ports, routes_power, routes_settings, routes_status,
                routes_users)
+from .bodylimit import BodyLimit
 from .config import Settings, get_settings
 from .ldap_auth import ldap_login, load_config, read_secret
 from .users import Role, User, UserError, UserStore
@@ -83,6 +84,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         return resp
+
+    app.add_middleware(BodyLimit)  # added last, so it is the outermost: nothing reads a large request
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
