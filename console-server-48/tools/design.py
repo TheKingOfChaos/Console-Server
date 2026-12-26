@@ -94,8 +94,8 @@ pw.text('J10: two redundant 24 V supplies, A+ / GND / B+. Combined by F3/F4 and 
 flag(pw, '+24V_RAW', 100, 60)
 flag(pw, 'GND', 110, 60)
 # fuse, FET, gate clamp
-pw.add('Device:Fuse', (130, 70), 'F2', '0468002.NRHF', {'1': '+24V_RAW', '2': '24V_FUSED'},
-       fp='Fuse:Fuse_1206_3216Metric', fields=flds('F:0468002', Note='2 A time-lag 63 V DC, I2t 0.506 A2s'))
+pw.add('Device:Fuse', (130, 70), 'F2', 'JFC1206-1300FS', {'1': '+24V_RAW', '2': '24V_FUSED'},
+       fp='Fuse:Fuse_1206_3216Metric', fields=flds('F:JFC1206-3A', Note='3 A fast 63 V DC, I2t 1.39 A2s'))
 pw.add('console_server:IRFR5305', (160, 70), 'Q2', 'IRFR5305TRPBF', {'1': 'Q2_GATE', '2': '24V_FUSED', '3': '24V_REV'},
        rot=90, fp='console_server:TO-252-3_L6.5-W6.1-P4.58-LS9.9-BR',
        fields=flds('Q:IRFR5305', Note='P-ch 55 V 65 mOhm; drain to input'))
@@ -602,7 +602,7 @@ mc.add('Connector_Generic_MountingPin:Conn_01x04_MountingPin', (390, 150), 'J22'
        fp='Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal', fields=flds('J:SH4_qwiic'), rot=180)
 
 # Rev C: 24 V fan header from the protected, measured +24V (after F2, the reverse block and R68).
-pw.text('FANS: J23, J24, J25 = GND - +24V, always on, for 24 V fans: 0.3 A for all three together (F2 is 2 A).\nFed from +24V after R68, so U49 counts the fans in the input current.', (300, 230), 1.27)
+pw.text('FANS: J23, J24, J25 = GND - +24V, always on, for 24 V fans: 0.5 A for all three together (F2 is 3 A).\nFed from +24V after R68, so U49 counts the fans in the input current.', (300, 230), 1.27)
 pw.add('Connector_Generic:Conn_01x02', (320, 255), 'J23', 'FAN 24V', {'1': 'GND', '2': '+24V'},
        fp='Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', fields=flds('J:XH2'), rot=180)
 
@@ -617,7 +617,7 @@ pw.text('DUAL 24 V FEED: either supply runs the board.\n'
 r = Row(pw, 188, 250, dx=17)
 for ref, f in (('F3', 'A'), ('F4', 'B')):
     r._put('Device:Fuse', 'F', '0440005.WRA', f'FEED_{f}', f'FEED_{f}_F', 'Fuse:Fuse_1206_3216Metric', 'F:0440005',
-           ref=ref, extra={'Note': '5 A 63 V DC fast; F2 (2 A) opens first on a board fault'})
+           ref=ref, extra={'Note': '5 A 63 V DC fast; F2 (3 A) opens first on a board fault'})
 for ref, f in (('D17', 'A'), ('D18', 'B')):
     pw.add('Device:D_Schottky', (r.x, 250), ref, 'SS510C', {'1': '+24V_RAW', '2': f'FEED_{f}_F'}, rot=270,
            fp='Diode_SMD:D_SMC', fields=flds('D:SS510C', Note='100 V 5 A, feed isolation'))

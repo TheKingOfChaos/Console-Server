@@ -1,11 +1,11 @@
 """Resistance of a supply path and the current in its vias, solved on a 0.2 mm grid over all copper layers.
 tools/rail_solve.py board net amps from.pad to.pad[,to.pad..]"""
-import math, sys
+import os, math, sys
 import numpy as np
 import pcbnew
 f, net, amps, a, zs = sys.argv[1:6]; amps = float(amps); G = 0.2
 RHO = 1.72e-5 * 1.2                                    # ohm mm, copper at about 70 C
-b = pcbnew.LoadBoard(f); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+b = pcbnew.LoadBoard(f); 'POURS_FILLED' in os.environ or pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 L = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]; T = [.035, .0152, .0152, .035]
 pads = {f'{q.GetReference()}.{p.GetNumber()}': p for q in b.GetFootprints() for p in q.Pads() if p.GetNetname() == net}
 poly = [pcbnew.SHAPE_POLY_SET() for _ in L]; vias = []

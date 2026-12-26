@@ -350,7 +350,7 @@ for i, rx in enumerate((106.0, 225.0, 344.0)):
         label(f'P{n + 2:02d} / P{n + 1:02d}', around(*at), 1.2, B, 12, at, (0,))
 BLOCKS = [
     ((330, 60), 1.8, ['48-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'48 x RS-232, 6 x CH348L, {len(todo) - 10 - 42} parts']),
-    ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse', 'J23 J24 J25  fans, 24V, 0.3A for all three together',
+    ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse 3A', 'J23 J24 J25  fans, 24V, 0.5A for all three together',
                       '5V feeds the Pi through J2. Do not power the Pi from its USB-C as well.']),
     ((225, 75), 1.2, ['SUPPLY JUMPERS   pin 1-2 joined = on', 'J11  5V converter      J12  3.3V converter', 'J13  USB hub 3.3V', 'J31 to J36  UART groups C1 to C6 3.3V',
                       'C1 P01-P08   C2 P09-P16   C3 P17-P24', 'C4 P25-P32   C5 P33-P40   C6 P41-P48']),

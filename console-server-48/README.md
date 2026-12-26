@@ -67,9 +67,10 @@ Solved at full load with `tools/check_rails.sh`:
 |---|---|---|---|
 | 5 V converter to Q1 | 5 A | 5.3 mΩ | 27 mV |
 | Q1 to the Pi header | 5 A | 1.4 mΩ | 7 mV |
-| 24 V input to J12 | 1.35 A | 6.5 mΩ | 9 mV |
-| J12 to J11 | 1.25 A | 27 mΩ | 34 mV |
-| J11 to the 5 V converter | 1.25 A | 36 mΩ | 44 mV |
+| 24 V input to J12, 20 V supply, with fans | 2.1 A | 6.6 mΩ | 14 mV |
+| J12 to J11, the same | 2.0 A | 9.7 mΩ | 19 mV |
+| J11 to the 5 V converter, 20 V supply | 1.5 A | 36 mΩ | 53 mV |
+| J11 to the fan header J23 | 0.5 A | 50 mΩ | 25 mV |
 
 **Heat**, calculated, above the air, still air, Pi at 5 A: D1 about 53 °C, D29 about 50 °C, U8 50 to 60 °C, hub U40 25 to 35 °C. D29 is the same
 diode in parallel with D1 (`tools/d1_copper.py`, also 90 vias to the ground layers); with D1 alone it was 68 °C. The figures take 0.95 W in each diode (estimated); if
@@ -107,7 +108,7 @@ C301 and C302 (10 µF 50 V) on the cable side, L3 (10 µH, the same part as L2),
 | Noise, full load | 16 dB under the limit; 6 dB if capacitors are 40 % and the coil 20 % lower | `tools/emc_conducted.py` |
 | Stability with the converters | at least 26 dB, 19 dB with a worn-out C46 | `tools/filter_check.py` |
 | Plugging in a live 26 V supply | 37 V at the 50 V capacitors, 29 V at the converters, F2 holds | `tools/filter_check.py` |
-| Copper, Q2 to L3 | 2.7 mΩ, 4 mV at 1.65 A | `tools/check_rails.sh` |
+| Copper, Q2 to L3 | 2.7 mΩ, 6 mV at 2.1 A | `tools/check_rails.sh` |
 
 C46 damps the filter with its own resistance: do not replace it with a low-ESR part. L3 loses about 0.2 W at full load.
 The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in these figures; only a measurement shows it.
@@ -122,10 +123,14 @@ The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in thes
 | LEDs and pull-ups (estimate) | 40 mA |
 | **Total** | **about 1.0 A of 3.5 A** |
 
-At 24 V: about 1.35 A with the Pi taking its full 5 A, plus up to 0.3 A for the fans. Fuse F2 is 2 A.
+At 24 V: about 1.35 A with the Pi taking its full 5 A, plus up to 0.5 A for the fans. Fuse F2 is 3 A.
 
-**Fans:** J23, J24 and J25 along the top edge, 2-pin JST XH, pin 1 GND, pin 2 +24 V, always on, no speed control. The 0.3 A is for all three
-together, for example three 24 V fans of 0.1 A. At a 20 V supply the board alone takes about 1.6 A, so there is no room for more with a 2 A fuse.
+**Fans:** J23, J24 and J25 along the top edge, 2-pin JST XH, pin 1 GND, pin 2 +24 V, always on, no speed control. The 0.5 A is for all three
+together, for example three 24 V fans of 0.16 A. At a 20 V supply the board alone takes about 1.6 A, and a 3 A fuse should carry no more than about 2.2 A
+all the time with 40 °C air around it (75 %, and a little less for the heat). In 60 °C air, use a 24 V supply.
+
+**F2** is a JFC1206-1300FS, 3 A fast, 63 V. Do not fit Littelfuse 0468003 instead: it is the 3 A version of the earlier 2 A fuse, but only rated for 32 V.
+`tools/fan_feed.py` makes this change on the board, with wider 24 V tracks from F2 to Q2 and from J12 past J11 to the fans.
 `tools/fan_headers.py` puts J24 and J25 on the board.
 
 ## Firmware

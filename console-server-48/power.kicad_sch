@@ -5457,8 +5457,8 @@
 				)
 			)
 		)
-		(property "Value" "0468002.NRHF"
-			(at 138.934 71.12 0)
+		(property "Value" "JFC1206-1300FS"
+			(at 140.034 71.12 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5492,7 +5492,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C187611"
+		(property "LCSC" "C136347"
 			(at 129.54 69.85 0)
 			(effects
 				(font
@@ -5501,7 +5501,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "2 A time-lag 63 V DC, I2t 0.506 A2s"
+		(property "Note" "3 A fast 63 V DC, I2t 1.39 A2s"
 			(at 129.54 69.85 0)
 			(effects
 				(font
@@ -20575,7 +20575,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "5 A 63 V DC fast; F2 (2 A) opens first on a board fault"
+		(property "Note" "5 A 63 V DC fast; F2 (3 A) opens first on a board fault"
 			(at 187.96 250.19 0)
 			(effects
 				(font
@@ -20704,7 +20704,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "5 A 63 V DC fast; F2 (2 A) opens first on a board fault"
+		(property "Note" "5 A 63 V DC fast; F2 (3 A) opens first on a board fault"
 			(at 204.47 250.19 0)
 			(effects
 				(font
@@ -23551,7 +23551,7 @@
 		)
 		(uuid "e6f7713f-ed6c-53cd-850c-cbd71e12f7ae")
 	)
-	(text "FANS: J23, J24, J25 = GND - +24V, always on, for 24 V fans: 0.3 A for all three together (F2 is 2 A).\nFed from +24V after R68, so U49 counts the fans in the input current."
+	(text "FANS: J23, J24, J25 = GND - +24V, always on, for 24 V fans: 0.5 A for all three together (F2 is 3 A).\nFed from +24V after R68, so U49 counts the fans in the input current."
 		(exclude_from_sim no)
 		(at 300 230 0)
 		(effects

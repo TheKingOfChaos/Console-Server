@@ -39,7 +39,7 @@ def plug(v, cable, rs, nin=2, l3=L3, dt=2e-9, T=4e-4):
     return pk + [i2t]
 
 
-print('2. plug-in: peak V at the line capacitors (50 V parts), at the converters (60 V; LM317 43 V), peak A, I2t (F2 opens at 0.506)')
+print('2. plug-in: peak V at the line capacitors (50 V parts), at the converters (60 V; LM317 43 V), peak A, I2t (F2 opens at 1.39)')
 for v in (24, 26):
     for cable, rs in ((0.6e-6, 0.08), (2e-6, 0.1), (5e-6, 0.15)):
         a = plug(v, cable, rs)

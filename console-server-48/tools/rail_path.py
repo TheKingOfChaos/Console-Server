@@ -1,7 +1,7 @@
 """Does a supply reach its load without thin traces? tools/rail_path.py board net from.pad to.pad
 Leaves out every trace narrower than each width in turn and tells whether the two pads are still joined.
 Every separate piece of a pour counts on its own (KiCad's own list treats a cut pour as one item)."""
-import sys
+import os, sys
 import pcbnew
 
 def pieces(b, net):
@@ -45,6 +45,6 @@ def joined(items, a, z, w):
 
 if __name__ == '__main__':
     f, net, a, z = sys.argv[1:5]
-    b = pcbnew.LoadBoard(f); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    b = pcbnew.LoadBoard(f); 'POURS_FILLED' in os.environ or pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     it = pieces(b, net)
     print('/'.join(f.split('/')[-2:]), net, a, '->', z, {w: joined(it, a, z, w) for w in (0.1, 0.2, 0.3, 0.5, 0.8, 1.2)})

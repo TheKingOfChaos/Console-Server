@@ -4,7 +4,7 @@ otherwise confirmed against the JLCPCB catalogue (adom-jlcpcb, 2026-10-10).
 
 LCSC = {
     # --- from the design record
-    'F:0468002': 'C187611', 'Q:IRFR5305': 'C2624', 'D:BZT52C15': 'C668893', 'D:SMAJ26A': 'C148225',
+    'F:JFC1206-3A': 'C136347', 'Q:IRFR5305': 'C2624', 'D:BZT52C15': 'C668893', 'D:SMAJ26A': 'C148225',
     'U:LM317': 'C5296732', 'X:24M': 'C5444545', 'U:FT4232HL': 'C56742', 'X:12M': 'C9002', 'U:93LC46B': 'C16253',
     'U:MAX3232E': 'C193666', 'U:SP3232': 'C9378', 'J:RJ45x16': 'C46261623', 'U:LM74700': 'C2941042',
     'Q:HYG032': 'C431195', 'D:SMAJ6.0A': 'C223993',
