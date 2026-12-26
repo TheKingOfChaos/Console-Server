@@ -5,7 +5,7 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 **DANGER: 230 V.** The board must be in a closed, earthed metal box. A qualified electrician must check it before it is connected. An output that is off is
 **not** safe to touch: only L is switched.
 
-> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. No firmware, no Pi software, nothing ordered or built.**
+> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. No web page on the Pi yet, nothing ordered or built.**
 
 ![Board from above](docs/board-top.png)
 
@@ -29,12 +29,13 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 - **230 V is not linked.** Every board needs its own two inputs.
 - Keep the I²C cables short, under about 1 m in all. The length has not been tested.
 
-## How it is to behave (firmware not written)
+## How it behaves
 
-- Outputs turn on one at a time, with a delay that can be set. Linked boards wait for each other.
-- After a power cut, the outputs that were on come back one by one.
+- Outputs turn on one at a time, with a delay that can be set. After a power cut, linked boards wait for each other.
+- After a power cut, the outputs that were on come back one by one. Can be set to stay off, or to turn all on.
 - They stay as they are while the Pi or the console server restarts. They drop out while the ATtiny itself gets new firmware.
-- When an output turns on, the current of its input should rise. If not, the Pi can warn. Devices under about 10 W may be too small to see.
+- Nothing more is turned on at an input that measures 14 A or more (can be set).
+- When an output turns on, the current of its input should rise. `tools/pwr.py` shows by how much. Devices under about 10 W may be too small to see.
 
 ## Distances
 
@@ -50,7 +51,7 @@ These are my design targets. They have not been checked by a test house. The sen
 
 The relay is the weak point: test one with the largest switch before ordering many. The earlier 400 × 112.5 mm version with a 120 A relay is in `old-400mm/`.
 
-## For the firmware
+## Notes for the firmware
 
 - Shift registers: QH of each chip drives its first output, QA its last. U4 = outputs 1–8, U5 = 9–16, U4 is first in the chain. This keeps the tracks from crossing.
 - `OE_N` is pulled up: all relays stay off until the firmware has cleared the registers.

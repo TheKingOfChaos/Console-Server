@@ -4,3 +4,5 @@ fp-info-cache
 *-backups/
 aiflow/run/
 route/
+firmware/bin/*.elf
+firmware/bin/test_*
