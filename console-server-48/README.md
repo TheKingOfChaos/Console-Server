@@ -1,13 +1,13 @@
 # Console Server 48
 
 48 RS-232 console ports on one board, with a Raspberry Pi. It is a separate product from the 16-port boards in the
-folder above and shares no files with them.
+folder above. It has its own board files and firmware. The Pi software in [`pi/`](../pi/) is the same for both.
 
 **Status: schematic, firmware, placement and routing done. Nothing has been built or tested on hardware.**
 
 ![The board with a Raspberry Pi 5](3d/console-server-48-with-pi5-iso.png)
 
-(Picture from 2026-12-25, before the copper near the Pi's screws was changed.)
+**[Guides](docs/README.md)**: wiring and connectors, build and first start, troubleshooting, parts list, schematic. This page has the design notes and the order files.
 
 | | |
 |---|---|
@@ -123,7 +123,7 @@ In `3d/`, made on 2026-12-26 with `tools/make_3d.sh`:
 
 Checked in the model: apart from J2 no board part touches the Pi, the smallest gap is 5.8 mm. The Pi's USB and Ethernet jacks stick out 23 mm past the top edge and
 reach 3.6 mm below the underside of the board, so leave room there in an enclosure. The highest parts, the RJ45 blocks, are 25.25 mm above the board; their model is a simplified
-box made from the datasheet drawing. `docs/` holds two older pictures, from before the fans, the input filter and the second diode.
+box made from the datasheet drawing.
 
 ## Power budget (calculated)
 
@@ -149,7 +149,8 @@ all the time with 40 °C air around it (75 %, and a little less for the heat). I
 
 [`firmware/housekeeping/`](firmware/housekeeping/), version 0x01, from the 16-port firmware 0x07 with the same registers.
 Differences: the USB2517I settings, always I²C address 0x30, register 0x33 = 48, and it recognises its own board (ID1 and ID0
-both high). On another board it does not write the hub memory. The PC tests pass and it compiles for the ATtiny3216; it has not run on hardware.
+both high). On another board it does not write the hub memory. The PC tests pass and the file to program is
+[`housekeeping-48.hex`](firmware/housekeeping/bin/housekeeping-48.hex); it has not run on hardware.
 
 ## Before ordering
 
@@ -184,6 +185,8 @@ tools/render.sh out.png           # picture of the board
 tools/route_all.sh                # places and routes from the start, about 12 minutes. OVERWRITES the .kicad_pcb
 tools/drc.sh console-server-48.kicad_pcb; python3 tools/open_nets.py; python3 tools/pairs.py   # board checks
 python3 tools/jlc_export.py       # JLCPCB order files
+python3 tools/docs.py             # maps, parts list and schematic PDF in docs/
+tools/make_3d.sh                  # 3D files and pictures
 python3 tools/bom.py 10           # parts list with today's stock and prices, for 10 boards
 ```
 

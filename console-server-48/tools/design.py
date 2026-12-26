@@ -140,7 +140,7 @@ for _ in range(4):
 flag(pw, '+5V', r.x + 5, 205)
 
 # 3.3 V buck, TPS54360B
-pw.text('+3.3V BUCK (6x CH348L, hub, 24x MAX3232E: ~1.0 A worst case, docs/power-budget.md)\nTPS54360B: 60 V, 3.5 A, Eco-mode. fsw = 400 kHz.\n'
+pw.text('+3.3V BUCK (6x CH348L, hub, 24x MAX3232E: ~1.0 A worst case, see README.md)\nTPS54360B: 60 V, 3.5 A, Eco-mode. fsw = 400 kHz.\n'
         'Vout = 0.8 V x (1 + 31.6k/10k) = 3.33 V.', (220, 125))
 pw.add('Regulator_Switching:TPS54360DDA', (270, 175), 'U9', 'TPS54360BDDAR',
        {'1': 'BOOT3', '2': '24V_BUCK3', '3': None, '4': 'RT3', '5': 'FB3', '6': 'COMP3', '7': 'GND', '8': 'SW3', '9': 'GND'},

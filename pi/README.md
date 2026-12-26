@@ -72,7 +72,7 @@ interface (its own users and roles, below).
 
 ## Console Server 48
 
-One board with 48 ports instead of three with 16. What differs from the other boards:
+One board with 48 ports instead of three with 16 ([its guides](../console-server-48/docs/README.md)). What differs from the other boards:
 
 - **Driver.** The CH348L's driver is not in the Linux kernel. `ch348-driver.sh` gets
   [WCH's driver](https://github.com/WCHSoftGroup/ch9344ser_linux) V2.3 at one fixed commit and lets DKMS build it, now and for every

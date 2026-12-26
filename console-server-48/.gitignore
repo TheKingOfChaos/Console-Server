@@ -3,5 +3,6 @@ __pycache__/
 fp-info-cache
 *-backups/
 aiflow/run/
-firmware/housekeeping/bin/
+firmware/housekeeping/bin/*
+!firmware/housekeeping/bin/housekeeping-48.hex
 route/

@@ -3,6 +3,9 @@
 The console server puts up to 48 RS-232 console ports on one Raspberry Pi. It is one, two or three identical boards with
 16 RJ45 ports each. You reach the ports from a browser or with SSH.
 
+**The newer board with all 48 ports on one board has its own guides: [Console Server 48](../console-server-48/docs/README.md).** The pages about the Pi
+below are for both.
+
 ![Three boards chained on one Raspberry Pi](img/chain.svg)
 
 ## Find what you need
@@ -14,6 +17,7 @@ The console server puts up to 48 RS-232 console ports on one Raspberry Pi. It is
 | wire, order or check a **Rev D** board | [Rev D board guide](rev-d.md) |
 | solder a board and start it the first time | [Build and first start](build.md) |
 | look up a connector, jumper, LED or test point | [Hardware reference](hardware.md) |
+| wire, build or check the **48-port board** | [Console Server 48](../console-server-48/docs/README.md) |
 | install the software on the Pi | [Pi: installation](pi-install.md) |
 | open a console port | [Pi: user guide](pi-user-guide.md) |
 | manage users, network, certificates, SNMP, backups | [Pi: administrator guide](pi-admin-guide.md) |

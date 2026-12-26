@@ -23474,7 +23474,7 @@
 		)
 		(uuid "70bdee39-386a-53f6-af3c-e564afa593d9")
 	)
-	(text "+3.3V BUCK (6x CH348L, hub, 24x MAX3232E: ~1.0 A worst case, docs/power-budget.md)\nTPS54360B: 60 V, 3.5 A, Eco-mode. fsw = 400 kHz.\nVout = 0.8 V x (1 + 31.6k/10k) = 3.33 V."
+	(text "+3.3V BUCK (6x CH348L, hub, 24x MAX3232E: ~1.0 A worst case, see README.md)\nTPS54360B: 60 V, 3.5 A, Eco-mode. fsw = 400 kHz.\nVout = 0.8 V x (1 + 31.6k/10k) = 3.33 V."
 		(exclude_from_sim no)
 		(at 220 125 0)
 		(effects

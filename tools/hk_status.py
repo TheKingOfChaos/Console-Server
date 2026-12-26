@@ -444,7 +444,7 @@ def main():
         if r[0x17]:
             print(f'  24V in {u16(r, 0x1A) / 1000:6.2f} V  {s16(r, 0x1C):5d} mA  {u16(r, 0x1E) / 100:6.2f} W  (INA2{r[0x17]:02x})')
         elif level(r) >= 0x03 and not r[0x16] & 0x01:
-            print('  24V in: U35 not fitted')
+            print(f'  24V in: {"U49" if model(r) else "U35"} not fitted')
         else:
             print(f'  24V in: {"U49 not found" if model(r) else "U35 not found (normal on an unmarked Rev B)"}')
     print(f'  status: {flags(r[3])}   alert latch: {flags(r[4])}   alert mask: {flags(r[5])}')
