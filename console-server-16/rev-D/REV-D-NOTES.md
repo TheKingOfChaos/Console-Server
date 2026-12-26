@@ -1,6 +1,6 @@
 # Rev D notes: dual 24 V input
 
-**Status (2026-12-25): on `main`. Not ordered, not built. Rev C1 is kept in `rev-C1/`.** The order files in `jlcpcb/`, both BOMs and
+**Status (2026-12-25): on `main`. Not ordered, not built. Rev C1 is in [`rev-C1/`](../rev-C1/).** The order files in `jlcpcb/`, both BOMs and
 the models and pictures in `3d/` are Rev D.
 
 ## What changed
@@ -58,7 +58,7 @@ Tested on a PC only (`make test`), not on a real board.
 ## Logo
 
 The TKOC Computer And Design logo (25 mm) is on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
-Under it is the serial number field: `TKOC-D-` and a white box for four handwritten digits, added by `tools/serial_box.py`.
+Under it is the serial number field: `TKOC-D-` and a white box for four handwritten digits, added by [`serial_box.py`](../tools/serial_box.py).
 It is in the same place as on Rev C1.
 
 ## Pin 1 marks

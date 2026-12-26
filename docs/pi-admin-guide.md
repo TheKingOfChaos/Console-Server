@@ -172,7 +172,7 @@ LibreNMS finds the switch neighbour over SNMP when both SNMP and LLDP are on.
 | Reset hub, Reset FTDI | restarts only that part. The ports drop too. |
 | Clear alert | clears a stored alert, and accepts that a 24 V supply is gone |
 
-The meaning of each word is in [Troubleshooting](troubleshooting.md#messages-from-the-board).
+The meaning of each word is in [Troubleshooting](../console-server-16/docs/troubleshooting.md#messages-from-the-board).
 
 **Console Server 48:** it is one board, so a reset drops **all 48 ports**. The third button is called **Reset serial chips**.
 

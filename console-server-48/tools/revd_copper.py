@@ -25,7 +25,7 @@ def pad_index(b):
 
 
 def main():
-    old = pcbnew.LoadBoard(os.path.join(PROJ, '../usb-console-server.kicad_pcb'))
+    old = pcbnew.LoadBoard(os.path.join(PROJ, '../console-server-16/rev-D/usb-console-server.kicad_pcb'))
     new = pcbnew.LoadBoard(PCB)
     assert not list(new.GetTracks()), 'the board already has tracks'
     # nets: a pad at the same spot on both boards ties the two net names together

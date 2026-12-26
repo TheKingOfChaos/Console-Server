@@ -1,5 +1,5 @@
 """Console Server 48: 48 RS-232 ports on one board, as a KiCad hierarchical schematic.
-Derived from the Rev D generator (../../tools/design.py); this copy is on its own from here on.
+Derived from the Rev D generator (../../console-server-16/rev-D/tools/design.py); this copy is on its own from here on.
 
 Run:  python3 tools/design.py      (from the project directory)
 Writes the .kicad_sch files, the project library and the .kicad_pro.

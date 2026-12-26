@@ -151,7 +151,7 @@ There are two separate buses:
 ## Board number
 
 Every board has the same parts, and **every new board starts as board 1**. You set the number on the web interface's
-[Housekeeping page](pi-admin-guide.md#board-numbers-and-serial-numbers), or from the shell of the Pi:
+[Housekeeping page](../../docs/pi-admin-guide.md#board-numbers-and-serial-numbers), or from the shell of the Pi:
 
 ```
 hk-status list                 # all boards and their ids
@@ -175,7 +175,7 @@ hk-status swap-boards 1 2      # exchange two numbers
 Rev C1 and Rev D have a white box under the logo, with `TKOC-C1-` or `TKOC-D-` printed in front of it.
 
 1. Write the four digits in the box with a fine permanent marker, for example `0001` for the first board. Let it dry.
-2. Save the same number in the board, on the web interface's [Housekeeping page](pi-admin-guide.md#board-numbers-and-serial-numbers)
+2. Save the same number in the board, on the web interface's [Housekeeping page](../../docs/pi-admin-guide.md#board-numbers-and-serial-numbers)
    or from the shell of the Pi:
 
 ```
@@ -207,4 +207,4 @@ Rev B, C1 and D use the same chain connectors, so they can be mixed.
   last board. Three boards with a Pi measure about 459 × 178.5 × 27 mm.
 - Four M3 slots, one in each corner, hold the board. Let the cabinet hold the boards, not the chain connectors.
 - The Pi sits face down on four M2.5 × 11 mm standoffs. Leave about 23 mm beyond the top edge for its USB and network plugs.
-- 3D models of one, two and three boards: [`3d/`](../3d/) (Rev D) and [`rev-C1/3d/`](../rev-C1/3d/).
+- 3D models of one, two and three boards: [`rev-D/3d/`](../rev-D/3d/) (Rev D) and [`rev-C1/3d/`](../rev-C1/3d/).

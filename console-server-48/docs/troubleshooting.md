@@ -1,7 +1,7 @@
 # Console Server 48: troubleshooting
 
 Start with `hk-status` on the Pi. For logins, the web page and the ports themselves, see the
-[general troubleshooting](../../docs/troubleshooting.md#a-console-port).
+[general troubleshooting](../../console-server-16/docs/troubleshooting.md#a-console-port).
 
 ## Power
 
@@ -32,5 +32,5 @@ Start with `hk-status` on the Pi. For logins, the web page and the ports themsel
 
 ## Messages
 
-They mean the same as on the [16-port boards](../../docs/troubleshooting.md#messages-from-the-board). The current sensors have other names here: `INA5_FAIL` is U47, `INA33_FAIL`
+They mean the same as on the [16-port boards](../../console-server-16/docs/troubleshooting.md#messages-from-the-board). The current sensors have other names here: `INA5_FAIL` is U47, `INA33_FAIL`
 is U48 and `INA24_FAIL` is U49.

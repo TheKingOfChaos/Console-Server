@@ -2,7 +2,7 @@
 
   python3 tools/doc_diagrams.py          # needs KiCad 10's Python module (pcbnew)
 
-Part positions, pin numbers and net names are read from usb-console-server.kicad_pcb (Rev D) and
+Part positions, pin numbers and net names are read from rev-D/usb-console-server.kicad_pcb and
 rev-C1/usb-console-server.kicad_pcb, so run it again after a board change. It also runs testpoint_map.py and
 parts_map.py (the parts list docs/parts.md). The program stops if a net it
 draws is not on the pin it draws it on.
@@ -526,7 +526,7 @@ def rj45(b):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    d = Board(os.path.join(ROOT, 'usb-console-server.kicad_pcb'))
+    d = Board(os.path.join(ROOT, 'rev-D', 'usb-console-server.kicad_pcb'))
     c1 = Board(os.path.join(ROOT, 'rev-C1', 'usb-console-server.kicad_pcb'))
     for b, rev, f in ((c1, 'C1', 'rev-c1'), (d, 'D', 'rev-d')):
         board_map(b, rev, f'{f}-board.svg')

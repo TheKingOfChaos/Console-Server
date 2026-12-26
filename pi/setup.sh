@@ -1,14 +1,14 @@
 #!/bin/sh
 # Console Server: set up the Raspberry Pi (Raspberry Pi OS / Debian 13). Safe to run again.
-#   git archive HEAD pi tools/hk_status.py power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
+#   git archive HEAD pi power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 #   ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 # Console Server 48: it also builds the CH348 driver when it sees such a chip; add --ch348 to force that.
 # power-16/tools/pwr.py (the Power page, for Power Switch 16) is found the same way; without it that page finds no boards.
-# Expects tools/hk_status.py next to this folder (../hk_status.py or ../tools/hk_status.py) or in it.
+# hk_status.py is in tools/ here; next to this script or one folder up works too.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)"; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
-HK=$HERE/hk_status.py; [ -f "$HK" ] || HK=$HERE/../hk_status.py; [ -f "$HK" ] || HK=$HERE/../tools/hk_status.py
+HK=$HERE/tools/hk_status.py; [ -f "$HK" ] || HK=$HERE/hk_status.py; [ -f "$HK" ] || HK=$HERE/../hk_status.py
 PWR=$HERE/pwr.py; [ -f "$PWR" ] || PWR=$HERE/../pwr.py; [ -f "$PWR" ] || PWR=$HERE/../power-16/tools/pwr.py
 USER_NAME=${SUDO_USER:-admin}
 WEB=$HERE/web

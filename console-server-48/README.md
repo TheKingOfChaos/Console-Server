@@ -1,7 +1,7 @@
 # Console Server 48
 
-48 RS-232 console ports on one board, with a Raspberry Pi. It is a separate product from the 16-port boards in the
-folder above. It has its own board files and firmware. The Pi software in [`pi/`](../pi/) is the same for both.
+48 RS-232 console ports on one board, with a Raspberry Pi. It is a separate product from the 16-port boards in
+[`console-server-16/`](../console-server-16/README.md). It has its own board files and firmware. The Pi software in [`pi/`](../pi/) is the same for both.
 
 **Status: schematic, firmware, placement and routing done. Nothing has been built or tested on hardware.**
 

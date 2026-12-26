@@ -3,7 +3,7 @@
 Start with `hk-status` on the Pi. If the board answers and its status is `-`, power is fine and the problem is in USB, the cable or
 the settings.
 
-For power and USB on the **48-port board**, use [its own page](../console-server-48/docs/troubleshooting.md): the part numbers here are not the same there.
+For power and USB on the **48-port board**, use [its own page](../../console-server-48/docs/troubleshooting.md): the part numbers here are not the same there.
 
 ## Power
 
@@ -55,7 +55,7 @@ systemctl status console-web conserver-server
 
 | You see | Do |
 |---|---|
-| The browser warns about the certificate | normal with the self-signed one. See [Certificate](pi-admin-guide.md#certificate). |
+| The browser warns about the certificate | normal with the self-signed one. See [Certificate](../../docs/pi-admin-guide.md#certificate). |
 | Too many failed attempts | wait 15 minutes, or `sudo systemctl restart console-web`, which logs everyone out |
 | Forgotten Admin password | `sudo console-web-admin reset-password admin` on the Pi |
 | LDAP users cannot log in | **Test** on the LDAP page. A local Admin always works. |

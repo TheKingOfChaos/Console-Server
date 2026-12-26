@@ -12,7 +12,7 @@ Only for this board. The 16-port firmware sets up another hub, and this one leav
 - Resets the hub and the six serial chips when the Pi asks for it.
 - Answers the Pi over I²C at **0x30**, and flashes LED D12.
 
-The registers are those of the [16-port firmware 0x07](../../../firmware/housekeeping/README.md#register-map), with these differences:
+The registers are those of the [16-port firmware 0x07](../../../console-server-16/firmware/housekeeping/README.md#register-map), with these differences:
 
 | Register | Here |
 |---|---|

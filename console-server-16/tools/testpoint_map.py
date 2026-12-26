@@ -132,7 +132,7 @@ def draw(pcb, title, out):
 
 
 def main():
-    for sub, rev, out in (('rev-C1', 'Rev C1', 'rev-c1'), ('', 'Rev D', 'rev-d')):
+    for sub, rev, out in (('rev-C1', 'Rev C1', 'rev-c1'), ('rev-D', 'Rev D', 'rev-d')):
         draw(os.path.join(PROJ, sub, 'usb-console-server.kicad_pcb'), f'{rev}: test points, seen from the top',
              os.path.join(PROJ, 'docs', 'img', out + '-testpoints.svg'))
 

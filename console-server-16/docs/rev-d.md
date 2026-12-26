@@ -3,7 +3,7 @@
 Rev D has **two 24 V inputs**. Either supply can run the whole chain, and the Pi tells you when one is lost. It is ready to
 order but **has not been built yet**.
 
-The design files are in the repository root. Connectors, jumpers, LEDs and test points are in the
+The design files are in [`rev-D/`](../rev-D/). Connectors, jumpers, LEDs and test points are in the
 [hardware reference](hardware.md).
 
 ## Board map
@@ -65,14 +65,14 @@ Order files made before this date have a fault: the Pi's 5 V ran through one 0.1
 | 24 V, J12 to J11 | 22 to 28 mΩ | 4.3 mΩ | 5 mV at 1.25 A |
 | 24 V, J11 to U8 | 48 mΩ | 6.9 mΩ | 9 mV at 1.25 A |
 
-- `tools/fix_5v.py` and then `tools/fix_24v.py` made the change: wide areas on the bottom layer and more vias. PI_SDA, PI_SCL,
+- `rev-D/tools/fix_5v.py` and then `rev-D/tools/fix_24v.py` made the change: wide areas on the bottom layer and more vias. PI_SDA, PI_SCL,
   PI3.3, LED_A and INA_SDA partly moved to In2. No part moved, so the parts lists and placement files are the same.
 - These are calculated values (copper at about 70 °C). Nothing has been measured on a board.
 - **Check on a new board:** with the Pi running, TP3 to TP39 must be under 40 mV. The old layout gives about 0.27 V per amp.
 
 ## Order it
 
-The files are in [`jlcpcb/`](../jlcpcb/), and in the
+The files are in [`rev-D/jlcpcb/`](../rev-D/jlcpcb/), and in the
 [Rev D release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/rev-D).
 
 | Upload | JLCPCB places everything | JLCPCB places the SMD parts |
@@ -105,4 +105,4 @@ Follow [Build and first start](build.md), then test the two supplies:
 
 `hk-status` must say `hardware: Rev D (detected, not marked)`. Use firmware 0x07 or later.
 
-More background: [`REV-D-NOTES.md`](../REV-D-NOTES.md).
+More background: [`REV-D-NOTES.md`](../rev-D/REV-D-NOTES.md).

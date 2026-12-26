@@ -1,7 +1,7 @@
 # USB Console Server — KiCad 10 project
 
 48 RS-232 console ports on one Raspberry Pi: three identical boards, 16 ports each.
-Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Rev C plus a board ID resistor; git tag `rev-A` is the first design, never built; Rev B, the board brought up in December 2026, is kept whole in [`rev-B/`](../rev-B/)). This folder is a frozen copy of Rev C1 that opens on its own in KiCad; the current design (Rev D) is in the repository root. The firmware (`firmware/`) and the Pi software (`pi/`) are shared by all revisions and are only in the root. Board guide with diagrams: [`docs/rev-c1.md`](../docs/rev-c1.md). Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
+Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Rev C plus a board ID resistor; git tag `rev-A` is the first design, never built; Rev B, the board brought up in December 2026, is kept whole in [`rev-B/`](../rev-B/)). This folder is a frozen copy of Rev C1 that opens on its own in KiCad; the current design is [Rev D](../rev-D/). The [firmware](../firmware/housekeeping/README.md) and the [Pi software](../../pi/README.md) are shared by all revisions. Board guide with diagrams: [`docs/rev-c1.md`](../docs/rev-c1.md). Order files, BOM, schematic PDF and 3D models for each revision are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
 | | State |
 |---|---|
@@ -16,13 +16,13 @@ Built from the design record of 2026-10-10. KiCad 10.0.7. **This is Rev C1** (Re
 - **R74, 22k from PA7 to GND, is the board ID.** Firmware 0x05 reads it at start-up: nothing = Rev B, 22k = Rev C1, 2.2k = Rev D. `make rev-c` is optional. **Use firmware 0x05 or later**: 0x04 takes an unmarked Rev C1 for a Rev D.
 - The board title and title blocks say C1. Apart from the logo below, nothing else changed: same parts, copper, connectors and pinouts as Rev C, which was never built.
 - **TKOC Computer And Design logo** (25 mm) on the top silkscreen, left of the Pi, added by `tools/add_logo.py`.
-- **Serial number field** under the logo: `TKOC-C1-` and a white box for four handwritten digits, added by `tools/serial_box.py` in the repository root.
+- **Serial number field** under the logo: `TKOC-C1-` and a white box for four handwritten digits, added by [`serial_box.py`](../tools/serial_box.py).
 - **Clear pin 1 marks:** a printed "1" at every pin header, socket and small connector, and a dot at the crystals and U22 (`tools/pin1_marks.py`). The other parts already had a triangle, cathode bar or plus sign.
 - R74 was added in place by `tools/revc1_board.py`. The BOM, the `jlcpcb/` files and the models and pictures in `3d/` are Rev C1.
 
 ## What changed in Rev C
 
-From bringing up Rev B board 1 (see [`REV-C-NOTES.md`](../REV-C-NOTES.md)). The Rev B board was updated in place, not regenerated: every Rev B part keeps its place and routing (`tools/revc_board.py`, `tools/revc_route.py`).
+From bringing up Rev B board 1 (see [`REV-C-NOTES.md`](REV-C-NOTES.md)). The Rev B board was updated in place, not regenerated: every Rev B part keeps its place and routing (`tools/revc_board.py`, `tools/revc_route.py`).
 
 - **Program the ATtiny from the Pi.** J2 pin 32 (GPIO12, TX) goes through **R69 4.7k** to UPDI, and J2 pin 33 (GPIO13, RX) goes to UPDI directly. On a Pi 4 that is `uart5` (`dtoverlay=uart5`, `/dev/ttyAMA5`); on a Pi 5 `uart4` (`dtoverlay=uart4-pi5`). Then `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ...`. J7 stays, for boards without a Pi. R69 sits between J2 and J7.
 - **24 V input current.** **R68**, a 10 mΩ 1206 shunt, sits in the +24V path after the reverse block and TVS. Q2's source, D3 and D4 are now on net `24V_REV`, and everything downstream is still `+24V`.

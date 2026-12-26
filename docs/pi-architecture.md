@@ -203,4 +203,4 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 The tests use a temporary folder instead of `/` (`CONSOLE_WEB_ROOT`), so they need no Pi, no boards and no root.
 
-The firmware logic has its own test: `make -C firmware/housekeeping test`.
+The firmware logic has its own test: `make -C console-server-16/firmware/housekeeping test`.

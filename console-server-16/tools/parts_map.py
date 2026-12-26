@@ -148,7 +148,7 @@ def main():
     img = os.path.join(PROJ, 'docs', 'img')
     C1, w, h = parts(os.path.join(PROJ, 'rev-C1', 'usb-console-server.kicad_pcb'))
     draw(C1, w, h, 'Rev C1: all parts, seen from the top', os.path.join(img, 'rev-c1-parts.svg'))
-    D, w, h = parts(os.path.join(PROJ, 'usb-console-server.kicad_pcb'))
+    D, w, h = parts(os.path.join(PROJ, 'rev-D', 'usb-console-server.kicad_pcb'))
     draw(D, w, h, 'Rev D: all parts, seen from the top', os.path.join(img, 'rev-d-parts.svg'))
     page(C1, D, os.path.join(PROJ, 'docs', 'parts.md'))
 

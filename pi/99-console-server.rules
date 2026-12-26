@@ -1,12 +1,12 @@
 # Console Server: stable names for the RS-232 ports, by physical jack.
 # /dev/rs232/b<board>p<jack>, e.g. /dev/rs232/b1p01 = board 1, jack P01, whatever USB socket is used.
-# Cluster k channel j -> jack 4(k-1)+j+1 (tools/design.py). Generated; edit with care.
+# Cluster k channel j -> jack 4(k-1)+j+1 (console-server-16/rev-D/tools/design.py). Generated; edit with care.
 
 SUBSYSTEM!="tty", GOTO="console_server_end"
 KERNEL=="ttyCH9344USB*", GOTO="console_server_48"
 ENV{ID_USB_VENDOR_ID}!="0403", GOTO="console_server_end"
 
-# Firmware 0x06+ writes the board number into the USB hub (firmware/housekeeping/src/hub.h). The board is the
+# Firmware 0x06+ writes the board number into the USB hub (console-server-16/firmware/housekeeping/src/hub.h). The board is the
 # hub's serial number, the jack is the hub port (cluster 1-4) and the FT4232H's interface (channel 0-3).
 SUBSYSTEMS=="usb", ATTRS{manufacturer}=="TKOC Computer And Design", ATTRS{product}=="USB Console Server", ATTRS{serial}=="HUB1", ENV{CONSOLE_BOARD}="1"
 SUBSYSTEMS=="usb", ATTRS{manufacturer}=="TKOC Computer And Design", ATTRS{product}=="USB Console Server", ATTRS{serial}=="HUB2", ENV{CONSOLE_BOARD}="2"

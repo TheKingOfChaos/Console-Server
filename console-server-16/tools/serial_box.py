@@ -12,9 +12,9 @@ import sys
 import pcbnew
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUB = sys.argv[1] if len(sys.argv) > 1 else ''
+SUB = sys.argv[1] if len(sys.argv) > 1 else 'rev-D'
 PCB = os.path.join(PROJ, SUB, 'usb-console-server.kicad_pcb')
-PREFIX = {'': 'TKOC-D-', 'rev-C1': 'TKOC-C1-'}[SUB]
+PREFIX = {'rev-D': 'TKOC-D-', 'rev-C1': 'TKOC-C1-'}[SUB]
 LEFT, RIGHT, TOP, BOTTOM = 85.7, 110.7, 86.5, 91.5           # the logo ends at 110.7 and 84.1
 BOX = 13.5                                                   # 3.4 mm per digit
 SIZE, WIDTH, TEXT_Y = 1.4, 0.22, 89.3                        # below the via row at y = 88

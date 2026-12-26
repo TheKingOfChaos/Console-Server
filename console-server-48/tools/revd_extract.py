@@ -3,7 +3,7 @@ import json, os
 import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 REN = {'FTDI_RST_N': 'UART_RST_N', 'SPARE1': 'DBG_TXD', 'SPARE2': 'DBG_RXD'}
-b = pcbnew.LoadBoard(os.path.join(HERE, '../../usb-console-server.kicad_pcb'))
+b = pcbnew.LoadBoard(os.path.join(HERE, '../../console-server-16/rev-D/usb-console-server.kicad_pcb'))
 to, out = pcbnew.ToMM, []
 for f in b.GetFootprints():
     p = f.GetPosition()

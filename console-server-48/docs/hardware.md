@@ -26,7 +26,7 @@ and resets the USB chips. The console ports work without it once the hub has its
 
 ## Console ports
 
-![RJ45 pinout](../../docs/img/rj45.svg)
+![RJ45 pinout](../../console-server-16/docs/img/rj45.svg)
 
 - RS-232 levels, three wires: pin 3 is data in, pin 6 is data out, pins 4 and 5 are GND. No handshake lines.
 - Use an ordinary **straight** network cable to a Cisco console port, not a rollover cable.
@@ -60,7 +60,7 @@ loopback plug (pin 3 to pin 6).
 | J23, J24, J25 | GND, +24 V | 24 V fans, always on. **0.5 A for all three together.** |
 | J51, J52, J53 | RJ45 | P01–P16, P17–P32, P33–P48 |
 
-Pin 1 has a square pad. The pin names are printed on the back of the board. The Pi's pins are used as on the [16-port boards](../../docs/hardware.md#connectors).
+Pin 1 has a square pad. The pin names are printed on the back of the board. The Pi's pins are used as on the [16-port boards](../../console-server-16/docs/hardware.md#connectors).
 
 ## Supply jumpers
 

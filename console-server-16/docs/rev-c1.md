@@ -46,7 +46,7 @@ Order files made before this date have a fault: the Pi's 5 V ran through one 0.1
 | 24 V, J12 to J11 | 22 to 28 mΩ | 4.3 mΩ | 5 mV at 1.25 A |
 | 24 V, J11 to U8 | 48 mΩ | 6.9 mΩ | 9 mV at 1.25 A |
 
-- `tools/fix_5v.py` and then `tools/fix_24v.py` made the change: wide areas on the bottom layer and more vias. PI_SDA, PI_SCL,
+- `rev-D/tools/fix_5v.py` and then `rev-D/tools/fix_24v.py` made the change: wide areas on the bottom layer and more vias. PI_SDA, PI_SCL,
   PI3.3, LED_A and INA_SDA partly moved to In2. No part moved, so the parts lists and placement files are the same.
 - These are calculated values (copper at about 70 °C). Nothing has been measured on a board.
 - **Check on a new board:** with the Pi running, TP3 to TP39 must be under 40 mV. The old layout gives about 0.27 V per amp.
@@ -54,8 +54,8 @@ Order files made before this date have a fault: the Pi's 5 V ran through one 0.1
 ## Order it
 
 The files are in [`rev-C1/jlcpcb/`](../rev-C1/jlcpcb/), and in the
-[Rev C1 release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/rev-C1). **Do not take the ones in the top-level
-`jlcpcb/`: those are Rev D.**
+[Rev C1 release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/rev-C1). **Do not take the ones in
+`rev-D/jlcpcb/`: those are Rev D.**
 
 | Upload | JLCPCB places everything | JLCPCB places the SMD parts |
 |---|---|---|

@@ -115,4 +115,4 @@ Host core-sw1
 - Every port is logged all the time, also when nobody is connected. **Passwords a device shows on screen end up in the log.**
 - Ports start at 9600 baud. If you get odd characters, ask an administrator to change the speed.
 - Copying files (`scp`, `sftp`) and SSH keys do not work on the console ports.
-- If a port does not respond, see [Troubleshooting](troubleshooting.md#a-console-port).
+- If a port does not respond, see [Troubleshooting](../console-server-16/docs/troubleshooting.md#a-console-port).

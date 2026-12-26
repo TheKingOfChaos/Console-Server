@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 RULES = Path(__file__).resolve().parents[2] / "99-console-server.rules"
-HUB_H = Path(__file__).resolve().parents[3] / "firmware/housekeeping/src/hub.h"
+HUB_H = Path(__file__).resolve().parents[3] / "console-server-16/firmware/housekeeping/src/hub.h"
 pytestmark = pytest.mark.skipif(not RULES.exists(), reason="not in the repo")
 TOKEN = re.compile(r'([A-Z]+)(?:\{([^}]+)\})?(==|!=|\+=|=)"([^"]*)"')
 

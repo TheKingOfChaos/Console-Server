@@ -1,6 +1,6 @@
 /*
  * Housekeeping MCU firmware: ATtiny3216 (U41) on Console Server 48, the 48-port board.
- * Derived from ../../../firmware/housekeeping 0x07 (Rev B-D). It keeps that register map, so hk-status can read it.
+ * Derived from ../../../console-server-16/firmware/housekeeping 0x07 (Rev B-D). It keeps that register map, so hk-status can read it.
  *
  * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30, 100 kHz. Every read is served from a pre-computed
  *   register snapshot, so the Pi's BSC (which mishandles clock stretching) never waits on a calculation.

@@ -62,7 +62,7 @@ Short version with diagrams: [Firmware guide](../../docs/firmware.md).
 
 **Boards with the same address** can be told apart: when both send, the one that sends a 0 wins (I²C arbitration, as in SMBus ARP), so the Pi reads one whole UID. It silences that board with action 3 and reads the next. `hk-status list` and `set-board` do this.
 
-From the Pi: `python3 tools/hk_status.py` (board 1), `python3 tools/hk_status.py 0x31` (board 2), or `python3 tools/hk_status.py 0x30 reset`.
+From the Pi: `python3 pi/tools/hk_status.py` (board 1), `python3 pi/tools/hk_status.py 0x31` (board 2), or `python3 pi/tools/hk_status.py 0x30 reset`.
 
 ## Building
 
@@ -133,4 +133,4 @@ The firmware reads the USERROW at start-up; all three targets reset the MCU afte
 
 1. **Status LED:** a short flash every second.
 2. **J19 at 115200 baud:** the banner, for example `console-server housekeeping fw 0x01 board 1 i2c 0x30 reset cause 0x01`. Send `s` for the rails.
-3. **On the Pi:** `i2cdetect -y 1` shows 0x30, plus 0x31 and 0x32 for boards 2 and 3 on the link. `python3 tools/hk_status.py` prints the rails.
+3. **On the Pi:** `i2cdetect -y 1` shows 0x30, plus 0x31 and 0x32 for boards 2 and 3 on the link. `python3 pi/tools/hk_status.py` prints the rails.

@@ -1,9 +1,9 @@
 """Read the housekeeping MCU (ATtiny3216) registers over I2C from the Raspberry Pi.
 
-  python3 tools/hk_status.py            # board 1 (0x30)
-  python3 tools/hk_status.py 0x31       # board 2
-  python3 tools/hk_status.py --json     # one JSON object instead of text (for the web UI)
-  python3 tools/hk_status.py 0x30 reset # reset the hub and all FT4232H on that board
+  python3 pi/tools/hk_status.py            # board 1 (0x30)
+  python3 pi/tools/hk_status.py 0x31       # board 2
+  python3 pi/tools/hk_status.py --json     # one JSON object instead of text (for the web UI)
+  python3 pi/tools/hk_status.py 0x30 reset # reset the hub and all FT4232H on that board
 
 Board numbers (firmware 0x06+), also while two new boards share a number:
 
@@ -21,7 +21,7 @@ Serial number (firmware 0x07+), the one written on the board. It can be set only
 
   hk-status --json list                 # these five also answer in JSON (for the web UI)
 
-Uses only i2ctransfer from i2c-tools (no Python packages). Register map: firmware/housekeeping/README.md.
+Uses only i2ctransfer from i2c-tools (no Python packages). Register map: console-server-16/firmware/housekeeping/README.md.
 """
 import contextlib
 import fcntl
