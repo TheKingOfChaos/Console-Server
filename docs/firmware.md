@@ -1,7 +1,7 @@
 # Firmware guide
 
 The ATtiny3216 (U6) on every board measures the voltages, watches the 24 V supplies, and sets up and resets the USB chips. One
-firmware file runs on Rev B, C1 and D. The version is **0x07**.
+firmware file runs on Rev B, C1 and D. The version is **0x07**. Console Server 48 has [its own firmware](../console-server-48/firmware/housekeeping/README.md): never swap the two.
 
 The full register map, the build steps and the board marking are in
 [`firmware/housekeeping/README.md`](../firmware/housekeeping/README.md).

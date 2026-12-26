@@ -3,6 +3,8 @@
 Start with `hk-status` on the Pi. If the board answers and its status is `-`, power is fine and the problem is in USB, the cable or
 the settings.
 
+For power and USB on the **48-port board**, use [its own page](../console-server-48/docs/troubleshooting.md): the part numbers here are not the same there.
+
 ## Power
 
 | You see | Check |

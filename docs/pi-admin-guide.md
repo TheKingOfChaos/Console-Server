@@ -174,7 +174,11 @@ LibreNMS finds the switch neighbour over SNMP when both SNMP and LLDP are on.
 
 The meaning of each word is in [Troubleshooting](troubleshooting.md#messages-from-the-board).
 
+**Console Server 48:** it is one board, so a reset drops **all 48 ports**. The third button is called **Reset serial chips**.
+
 ### Board numbers and serial numbers
+
+Console Server 48 has no board number, only a [serial number](../console-server-48/docs/hardware.md#serial-number).
 
 ![Board numbers](img/web-board-numbers.png)
 
