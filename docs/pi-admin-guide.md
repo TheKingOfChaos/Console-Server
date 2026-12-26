@@ -54,19 +54,7 @@ Everyone else is refused.
 
 Example values for both kinds of directory: [`pi/README.md`](../pi/README.md#web-interface).
 
-```mermaid
-flowchart TD
-    A[User name and password<br>web or SSH] --> B{Locked out?}
-    B -- yes --> X[Refused]
-    B -- no --> C{Local user with<br>this name?}
-    C -- yes --> D{Password right<br>and enabled?}
-    C -- no --> E{LDAP on, password right,<br>member of a group?}
-    D -- yes --> OK[Logged in with the user's role]
-    D -- no --> F[Count one failed try]
-    E -- yes --> OK
-    E -- no --> F
-    F --> X
-```
+![Logging in](diagrams/login.svg)
 
 ## Ports
 

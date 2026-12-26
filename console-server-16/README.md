@@ -5,19 +5,54 @@ You reach the ports from a browser or with SSH.
 
 ![Three boards chained on one Raspberry Pi](docs/img/chain.svg)
 
-## Guides
+## Overview
 
-| I want to… | Read |
+![System overview: devices, board, Raspberry Pi and network](docs/diagrams/system-overview.svg)
+
+- The board turns RS-232 into USB. The Raspberry Pi opens all ports, logs them, and shares them over the network.
+- An ATtiny on each board measures the supplies, sets up the USB chips and can restart them.
+- 24 V feeds the first board. It feeds the Pi and the other boards.
+
+## Status
+
+| Part | State |
 |---|---|
-| choose between Rev C1 and Rev D | [the table below](#which-board) |
-| wire, order or check a **Rev C1** board | [Rev C1 board guide](docs/rev-c1.md) |
-| wire, order or check a **Rev D** board | [Rev D board guide](docs/rev-d.md) |
-| solder a board and start it the first time | [Build and first start](docs/build.md) |
-| look up a connector, jumper, LED or test point | [Hardware reference](docs/hardware.md) |
-| find a part on the board, for example R45 | [Parts map](docs/parts.md) |
-| update or change the ATtiny firmware | [Firmware guide](docs/firmware.md) |
-| fix something that does not work | [Troubleshooting](docs/troubleshooting.md) |
-| install and use the software on the Pi | [Guides for the Pi](../docs/README.md) |
+| Rev B | built, one board running with a Raspberry Pi 4. Has a known fault in the Pi's 5 V |
+| Rev C1 and Rev D | ready to order. **Not built, not tested** |
+| Firmware 0x07 | tested on a PC, not on a board yet |
+| Pi software | tested on a PC and with Rev B on a Pi 4. Not tested on a Pi 5 |
+| EMC, CE marking | not tested |
+
+## Quick start
+
+1. Choose a board in [the table below](#which-board), and order it from its guide: [Rev C1](docs/rev-c1.md) or [Rev D](docs/rev-d.md).
+2. [Build it and start it](docs/build.md), one section at a time.
+3. [Install the software](../docs/pi-install.md) on the Pi.
+4. Open `https://<hostname>.local/`, log in and open a port.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [User manual](docs/user-manual.md) | **daily use**: lights, a warning, restart, firmware update, replacing a board |
+| [Build and first start](docs/build.md) | **a new board**: solder, first power, program, test, chain |
+| [Rev C1](docs/rev-c1.md), [Rev D](docs/rev-d.md) | wiring and order files for each board |
+| [Hardware reference](docs/hardware.md) | connectors, jumpers, LEDs, test points, board and serial number, size |
+| [Reference](docs/reference.md) | how the board behaves in detail: limits, alert, reset, port names |
+| [Firmware guide](docs/firmware.md) | what the ATtiny does, and how to program it |
+| [Troubleshooting](docs/troubleshooting.md) | what to check when something does not work |
+| [Parts map](docs/parts.md) | where every part is |
+| [Development](docs/development.md) | folders, building the firmware, changing a board |
+| [Diagrams](../docs/diagrams/README.md) | all drawings, and how to change them |
+| [Guides for the Pi](../docs/README.md#the-raspberry-pi) | installation, users, network, backup |
+| [Testing](../docs/testing.md) | what is tested, and what is not |
+
+## Safety
+
+- 24 V DC only, 20 to 26 V, from a supply that is safely separated from the mains (SELV or PELV).
+- Never fit a jumper or plug in a board while the power is on.
+- All ports share one ground, which is also the ground of the supply.
+- Whoever reaches a console port can often reset the device behind it. See [Security](../SECURITY.md).
 
 ## Which board
 
@@ -40,17 +75,4 @@ You reach the ports from a browser or with SSH.
 
 ## Folders
 
-| Folder | Contents |
-|---|---|
-| [`rev-D/`](rev-D/README.md) | newest board: KiCad project, order files, 3D models, scripts, design record |
-| [`rev-C1/`](rev-C1/README.md) | board for one 24 V supply, complete in the same way |
-| [`rev-B/`](rev-B/README.md) | the board that was built |
-| [`firmware/`](firmware/housekeeping/README.md) | firmware for the ATtiny, the same for all revisions |
-| [`docs/`](docs/) | the guides above |
-| `tools/` | scripts that use more than one revision |
-
-- Each revision opens on its own in KiCad 10: open `usb-console-server.kicad_pro` in its folder.
-- The pictures and the parts list in the guides are made from the Rev C1 and Rev D boards by [`tools/doc_diagrams.py`](tools/doc_diagrams.py).
-  Run it again after a board change.
-- Why the boards are made as they are: [Rev D design record](rev-D/README.md), [Rev C notes](rev-C1/REV-C-NOTES.md) and
-  [Rev D notes](rev-D/REV-D-NOTES.md).
+See [Development](docs/development.md#folders). Each revision opens on its own in KiCad 10: open `usb-console-server.kicad_pro` in its folder.

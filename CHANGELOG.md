@@ -1,0 +1,81 @@
+# Changelog
+
+What changed, newest first. The boards have revisions and the firmware has numbers. The Pi software has no version number, so it is listed by date.
+
+Finished files for the 16-port board are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
+
+## 2026-12-26
+
+### Added
+- **Console Server 48**: 48 ports on one board with six CH348L. Board, order files, 3D files, guides, and its own firmware **0x01**.
+- **Power Switch 16**: add-on with 16 switched 230 V outputs. Board, order files, 3D files, guides and firmware.
+- Pi software: the CH348L driver, port names and pages for Console Server 48.
+- Pi software: the **Power** page and the `power-switch` command.
+- Parts maps and parts lists for Rev C1 and Rev D.
+- For every product: user manual, reference, development guide and editable diagrams. For the project: testing guide, this changelog and a security page.
+- The [MIT license](LICENSE).
+
+### Changed
+- One folder for each product. `rev-B/`, `rev-C1/`, `rev-D/` and `firmware/` are now in `console-server-16/`, and the command line tools of the Pi in `pi/tools/`.
+
+### Fixed
+- **Rev C1 and Rev D: the Pi's 5 V ran through one thin trace.** Do not use order files made before this date. See
+  [Rev C1](console-server-16/docs/rev-c1.md#5-v-and-24-v-copper-fixed-2026-12-26).
+
+## 2026-12-25
+
+### Added
+- **Rev D**: two 24 V supplies, with LEDs and a warning when one is lost.
+- **Rev C1**: Rev C with a resistor that tells the firmware which board it is.
+- Firmware **0x04**: watches the two supplies of Rev D and finds out the board revision.
+- Firmware **0x05**: knows Rev C1 from its resistor.
+- Firmware **0x06**: sets up the USB hub by itself, and the board number can be set with a command.
+- Firmware **0x07**: a serial number that can be set once.
+- Web page: board numbers and serial numbers, logo and colours.
+- Guides for Rev C1, Rev D and the Pi software.
+
+## 2026-12-23
+
+### Added
+- Certificates: your own DNS servers for the DNS methods.
+
+### Fixed
+- SNMP communities of 6 characters are accepted.
+
+## 2026-12-15
+
+### Added
+- Certificates from Let's Encrypt and other ACME servers, renewed by themselves.
+- NTP servers on the Settings page.
+
+## 2026-12-14
+
+### Added
+- **SSH straight to a port**: 3001 to 3048, only for connected boards.
+- **Rev C**: connectors for a fan and I²C modules. Replaced by Rev C1 before any board was made.
+
+### Changed
+- The ports are called serial1 to serial48.
+
+## 2026-12-13
+
+### Added
+- **Raspberry Pi software**: conserver, fixed port names, board readings in the log.
+- **Web page**: users and roles, directory login (LDAP), consoles in the browser, status, housekeeping, network, SNMP, LLDP and certificate.
+- Firmware **0x02**: 24 V current. Firmware **0x03**: the board revision can be marked in the chip.
+
+## 2026-12-12
+
+### Added
+- Firmware **0x01** for the ATtiny, and `hk-status`.
+- **Rev B** is running with a Raspberry Pi. The first tests showed that its switch Q1 does not turn on, so the Pi's 5 V is too low. Corrected in Rev C.
+
+## 2026-10-31
+
+### Added
+- **Rev B**: 150 × 155 mm, jumpers to start one section at a time, LEDs for the voltages, current measurement, 24 V terminal.
+
+## 2026-10-11
+
+### Added
+- **Rev A**: the first design. Never built.

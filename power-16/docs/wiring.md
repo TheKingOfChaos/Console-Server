@@ -93,4 +93,4 @@ Join a jumper with a drop of solder. Restart the board after a change.
 ## Before you give it to others
 
 If you sell the board or let others use it, you are its manufacturer. In the EU that means CE marking, with an electrical safety and an EMC test. The board is designed with
-[large distances](../README.md#distances), but no test house has checked it.
+[large distances](design.md#distances), but no test house has checked it.

@@ -4,41 +4,7 @@ For people who change or debug the software. Installation and use are in the [ot
 
 ## Overview
 
-```mermaid
-flowchart TB
-    subgraph Users
-        BR[Browser]
-        SC[SSH client]
-        AD[Admin shell]
-        NMS[SNMP and LLDP]
-    end
-    subgraph Pi[Raspberry Pi]
-        WEB[console-web<br>user consoleweb<br>443, 80, 3001–3048]
-        CON[conserver<br>127.0.0.1]
-        HLP[console-web-helper<br>root]
-        HK[hk-status]
-        SYS[NetworkManager, snmpd, lldpd,<br>timesyncd, lego]
-        LOG[("port logs")]
-        TMR[console-hk.timer]
-    end
-    subgraph Boards
-        TTY["/dev/rs232/b1p01 …"]
-        MCU[ATtiny 0x30–0x32]
-    end
-    BR -->|HTTPS, WebSocket| WEB
-    SC -->|SSH per port| WEB
-    AD -->|console| CON
-    WEB -->|starts console| CON
-    CON --> TTY
-    CON --> LOG
-    WEB -->|sudo, JSON| HLP
-    HLP --> SYS
-    HLP -->|writes conserver.cf| CON
-    WEB --> HK
-    TMR --> HK
-    HK -->|I²C| MCU
-    NMS <--> SYS
-```
+![The software on the Raspberry Pi](diagrams/pi-software.svg)
 
 - **conserver owns the serial ports.** Browser, SSH and shell sessions are all conserver clients. This is why several people can
   share a port, and why the log is complete.
@@ -59,21 +25,20 @@ flowchart TB
 
 ## From USB to a port name
 
-```mermaid
-flowchart LR
-    A[Hub serial number<br>HUB2: board 2] --> C[udev rule]
-    H[Hub port 1–4<br>FT1–FT4] --> C
-    B[USB interface 0–3<br>channel A–D] --> C
-    C --> D["/dev/rs232/b2p01"]
-    D --> E[conserver: serial17]
-    E --> F[web page and<br>SSH port 3017]
-```
+![From the jack to the user](../console-server-16/docs/diagrams/console-path.svg)
 
 - Port names follow the jack, whichever USB socket the cable is in.
 - Console Server 48 has CH348L chips and WCH's driver: `/dev/ttyCH9344USB…` gets the same names, P17 is `b2p01`. See the [Pi README](../pi/README.md#console-server-48).
 - The ATtiny writes the hub's serial number. If a hub has none, the rule uses the FT4232H serial numbers (`HUB2-P1`) instead.
 - Jack = 4 × (cluster − 1) + channel + 1, with channel A = 0. Port = 16 × (board − 1) + jack.
 - `portnames.py` is the only place that translates between `serialN` and `bXpYY`.
+
+## Logging in
+
+![Logging in](diagrams/login.svg)
+
+- The browser and SSH use the same users, roles and lockout. The code is in `auth.py`, `users.py` and `ldap_auth.py`.
+- A local user with the same name wins over the directory.
 
 ## Opening a console
 

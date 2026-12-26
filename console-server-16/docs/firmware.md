@@ -11,19 +11,7 @@ The full register map, the build steps and the board marking are in
 
 ## What it does
 
-```mermaid
-flowchart TD
-    S([Start]) --> P[Read the board number:<br>set by command, or ID0 and ID1]
-    P --> R[Find the board revision]
-    R --> L{{Main loop}}
-    L --> Q[Carry out a reset asked for by the Pi]
-    Q --> M[Every 100 ms: measure 24 V, 5 V, 3.3 V<br>and on Rev D the two supplies]
-    M --> H[Hub powered for 1 s?<br>Check its memory once]
-    H --> C[Compare with the limits]
-    C --> A[Set or release ALERT, blink the LED]
-    A --> W[Put the readings in the registers for the Pi]
-    W --> L
-```
+![What the ATtiny does](diagrams/firmware-flow.svg)
 
 - If the loop stops for about a second, the watchdog restarts the ATtiny.
 - The Pi reads a finished copy of the registers, so it never waits for a measurement.

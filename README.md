@@ -4,6 +4,10 @@ RS-232 console ports for network equipment, on a Raspberry Pi. You reach the por
 
 ![Three 16-port boards with one Raspberry Pi](console-server-16/rev-D/3d/usb-console-server-3-boards-iso.png)
 
+## Overview
+
+![How the products fit together](docs/diagrams/products.svg)
+
 ## Products
 
 | Folder | What it is | State |
@@ -19,7 +23,27 @@ RS-232 console ports for network equipment, on a Raspberry Pi. You reach the por
 | [`pi/`](pi/README.md) | Software for the Raspberry Pi: ports, web page, SSH. Its command line tools are in `pi/tools/` |
 | [`docs/`](docs/README.md) | Guides for the Pi, and a list of all guides |
 
-Looking for something? Start with [the list of guides](docs/README.md).
+## Quick start
+
+1. Choose a product above and follow **Quick start** on its page.
+2. [Install the software](docs/pi-install.md) on the Raspberry Pi.
+3. Give your users the [user guide](docs/pi-user-guide.md).
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [All guides](docs/README.md) | every document, sorted by product |
+| [Testing](docs/testing.md) | what is tested, how to run it, and what is not tested |
+| [Diagrams](docs/diagrams/README.md) | all drawings, which you can edit in Excalidraw |
+| [Changelog](CHANGELOG.md) | what changed, and when |
+| [Security](SECURITY.md) | known limits, and how to report a problem |
+
+## Safety
+
+- **Power Switch 16 carries 230 V.** It must be in a closed, earthed metal box, and an electrician must check it.
+- Only Console Server 16 Rev B has been built. Treat every other board as a first prototype: follow its build guide step by step.
+- Console ports give deep access to your equipment. Keep the console server on a management network.
 
 ## Inside a product folder
 
@@ -37,3 +61,10 @@ The KiCad 10 project is in the product folder itself. The 16-port board has one 
 
 Finished order files and 3D models of the 16-port board are also on the
 [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
+
+## License
+
+[MIT](LICENSE), for the software, the firmware, the boards and the documents.
+
+Files from others keep their own terms: the parts from EasyEDA/LCSC in the `lib/` and `tools/vendor/` folders, and the Raspberry Pi 5 model
+(MIT, [Raspberry Pi's license](console-server-16/rev-D/3d/RaspberryPi5-LICENSE.txt)) inside some of the 3D files.

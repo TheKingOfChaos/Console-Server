@@ -69,7 +69,7 @@ The six USB LEDs are on. The Status page shows `6 of 6` serial chips.
 Plug the loopback plug into a jack and open that port (`console serial1`). What you type must come back, and nothing without the plug. Do all 48, and start with one in the upper
 and one in the lower row.
 
-This also checks the port names. If an answer comes on another number, stop and compare with the [port map](../README.md#port-map).
+This also checks the port names. If an answer comes on another number, stop and compare with the [port map](design.md#port-map).
 
 ## 7. Test the rest
 
