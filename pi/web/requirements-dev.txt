@@ -8,5 +8,5 @@ asyncssh==2.20.0
 argon2-cffi==21.1.0
 python-multipart==0.0.20
 httpx==0.28.1
-pytest==8.3.5
+pytest==9.2.0
 esprima==4.0.1
