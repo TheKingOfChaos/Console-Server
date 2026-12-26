@@ -1,0 +1,4997 @@
+{
+"source": "Rev D, usb-console-server.kicad_pcb",
+"parts": [
+{
+"ref": "D7",
+"value": "green",
+"x": 3.2,
+"y": 47.4,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/Power/LEDA_3V3V"
+}
+},
+{
+"ref": "X3",
+"value": "12MHz",
+"x": 50.45,
+"y": 89.01,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/OSCI",
+"2": "GND",
+"3": "/FT2/OSCO",
+"4": "GND"
+}
+},
+{
+"ref": "R33",
+"value": "10k",
+"x": 60.54,
+"y": 4.4,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "HUB_MR_N"
+}
+},
+{
+"ref": "TP35",
+"value": "VCC3",
+"x": 104.005,
+"y": 116.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3"
+}
+},
+{
+"ref": "J12",
+"value": "BUCK3_IN",
+"x": 4.5,
+"y": 54.0,
+"rot": 0.0,
+"nets": {
+"1": "+24V",
+"2": "/Power/24V_BUCK3",
+"3": "GND"
+}
+},
+{
+"ref": "JP2",
+"value": "100n/22u",
+"x": 99.75,
+"y": 24.555,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/TAP24_A",
+"2": "/Housekeeping MCU/SENSE_24V",
+"3": "/Housekeeping MCU/TAP24_B"
+}
+},
+{
+"ref": "C113",
+"value": "33pF",
+"x": 75.05,
+"y": 91.71,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/OSCI",
+"2": "GND"
+}
+},
+{
+"ref": "H4",
+"value": "M3 slot",
+"x": 145.0,
+"y": 5.0,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "C120",
+"value": "100nF",
+"x": 77.725,
+"y": 102.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "C98",
+"value": "10uF",
+"x": 52.305,
+"y": 124.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C33",
+"value": "100nF",
+"x": 104.525,
+"y": 7.225,
+"rot": 90.0,
+"nets": {
+"1": "/Pi/DBG_VP",
+"2": "GND"
+}
+},
+{
+"ref": "C23",
+"value": "10uF",
+"x": 43.4625,
+"y": 38.875,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "C54",
+"value": "100nF",
+"x": 96.85,
+"y": 19.555,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/TAP24_A",
+"2": "GND"
+}
+},
+{
+"ref": "C41",
+"value": "100nF",
+"x": 63.0,
+"y": 18.4625,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/PLLFILT",
+"2": "GND"
+}
+},
+{
+"ref": "C175",
+"value": "100nF",
+"x": 53.6,
+"y": 63.6,
+"rot": -90.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "J21",
+"value": "I2C",
+"x": 144.0,
+"y": 80.2,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "+3.3V",
+"3": "PI_SCL",
+"4": "PI_SDA"
+}
+},
+{
+"ref": "R40",
+"value": "4.7k",
+"x": 97.75,
+"y": 34.495,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "INA_SCL"
+}
+},
+{
+"ref": "FB2",
+"value": "BLM18KG601SN1D",
+"x": 36.475,
+"y": 81.005,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "/FT1/VPLL"
+}
+},
+{
+"ref": "FB7",
+"value": "BLM18KG601SN1D",
+"x": 92.15,
+"y": 105.685,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "/FT3/VPHY"
+}
+},
+{
+"ref": "R49",
+"value": "1k",
+"x": 112.25,
+"y": 25.595,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/LED_STATUS",
+"2": "/Housekeeping MCU/LED_A"
+}
+},
+{
+"ref": "C162",
+"value": "100nF",
+"x": 109.805,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/C1P_CD",
+"2": "/FT4/C1N_CD"
+}
+},
+{
+"ref": "C30",
+"value": "100nF",
+"x": 116.875,
+"y": 5.955,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3",
+"2": "GND"
+}
+},
+{
+"ref": "C95",
+"value": "100nF",
+"x": 57.305,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R58",
+"value": "10k",
+"x": 48.305,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "/FT2/EE_DO"
+}
+},
+{
+"ref": "J8",
+"value": "LINK",
+"x": 147.4,
+"y": 91.71,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "PI_SDA",
+"3": "PI_SCL",
+"4": "GND",
+"5": "ALERT",
+"6": "RESET_REQ",
+"7": "GND",
+"8": "/Housekeeping MCU/DBG_TXD",
+"9": "/Housekeeping MCU/DBG_RXD"
+}
+},
+{
+"ref": "R8",
+"value": "10k",
+"x": 20.3,
+"y": 59.905,
+"rot": 0.0,
+"nets": {
+"1": "/Power/FB3",
+"2": "GND"
+}
+},
+{
+"ref": "U7",
+"value": "LM317",
+"x": 96.0,
+"y": 52.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/LM317_ADJ",
+"2": "+3V3_MCU",
+"3": "+24V"
+}
+},
+{
+"ref": "J11",
+"value": "BUCK5_IN",
+"x": 4.5,
+"y": 34.0,
+"rot": 0.0,
+"nets": {
+"1": "+24V",
+"2": "/Power/24V_BUCK5",
+"3": "GND"
+}
+},
+{
+"ref": "C75",
+"value": "1uF",
+"x": 17.225,
+"y": 83.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "C16",
+"value": "100nF",
+"x": 11.7,
+"y": 41.595,
+"rot": 0.0,
+"nets": {
+"1": "/Power/BOOT3",
+"2": "/Power/SW3"
+}
+},
+{
+"ref": "C144",
+"value": "4.7uF",
+"x": 110.875,
+"y": 100.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R38",
+"value": "4.3k",
+"x": 97.75,
+"y": 29.555,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/SENSE_24V",
+"2": "GND"
+}
+},
+{
+"ref": "TP32",
+"value": "VCC3",
+"x": 90.455,
+"y": 109.535,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VCC3"
+}
+},
+{
+"ref": "C121",
+"value": "100nF",
+"x": 89.55,
+"y": 101.785,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R53",
+"value": "2.2k",
+"x": 18.925,
+"y": 75.915,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/EE_DO",
+"2": "/FT1/EEDATA"
+}
+},
+{
+"ref": "C156",
+"value": "1uF",
+"x": 103.475,
+"y": 90.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "C142",
+"value": "100nF",
+"x": 119.205,
+"y": 113.635,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C42",
+"value": "4.7uF",
+"x": 51.14,
+"y": 11.6,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "GND"
+}
+},
+{
+"ref": "C55",
+"value": "22uF",
+"x": 102.65,
+"y": 18.055,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/TAP24_B",
+"2": "GND"
+}
+},
+{
+"ref": "C28",
+"value": "220uF",
+"x": 145.0,
+"y": 59.2,
+"rot": 90.0,
+"nets": {
+"1": "PI_5V",
+"2": "GND"
+}
+},
+{
+"ref": "U18",
+"value": "SP3232EEN-L/TR",
+"x": 112.0,
+"y": 12.0,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/DBG_C1P",
+"2": "/Pi/DBG_VP",
+"3": "/Pi/DBG_C1N",
+"4": "/Pi/DBG_C2P",
+"5": "/Pi/DBG_C2N",
+"6": "/Pi/DBG_VN",
+"7": "unconnected-(U18-T2OUT-Pad7)",
+"8": "unconnected-(U18-R2IN-Pad8)",
+"9": "unconnected-(U18-R2OUT-Pad9)",
+"10": "GND",
+"11": "/Pi/PITXD",
+"12": "/Pi/PIRXD",
+"13": "/Pi/DBG_RX",
+"14": "/Pi/DBG_TX",
+"15": "GND",
+"16": "PI3.3"
+}
+},
+{
+"ref": "C61",
+"value": "4.7uF",
+"x": 24.625,
+"y": 100.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R42",
+"value": "0",
+"x": 97.75,
+"y": 37.035,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/ID1",
+"2": "GND"
+}
+},
+{
+"ref": "C9",
+"value": "22uF",
+"x": 41.2,
+"y": 28.1,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+5V_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "D18",
+"value": "SS510C",
+"x": 11.4,
+"y": 67.0,
+"rot": -90.0,
+"nets": {
+"1": "+24V_RAW",
+"2": "/Power/FEED_B_F"
+}
+},
+{
+"ref": "TP16",
+"value": "HUB_SCL",
+"x": 79.7375,
+"y": 24.9,
+"rot": 0.0,
+"nets": {
+"1": "HUB_SCL"
+}
+},
+{
+"ref": "C1",
+"value": "100nF",
+"x": 91.25,
+"y": 56.7,
+"rot": 0.0,
+"nets": {
+"1": "+24V",
+"2": "GND"
+}
+},
+{
+"ref": "TP38",
+"value": "LM_VCAP",
+"x": 116.0,
+"y": 68.0,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/LM_VCAP"
+}
+},
+{
+"ref": "U15",
+"value": "MAX3232EIDR",
+"x": 96.5,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/C1P_CD",
+"2": "/FT3/VP_CD",
+"3": "/FT3/C1N_CD",
+"4": "/FT3/C2P_CD",
+"5": "/FT3/C2N_CD",
+"6": "/FT3/VN_CD",
+"7": "P12_TXD",
+"8": "P12_RXD",
+"9": "/FT3/RXD_D",
+"10": "/FT3/TXD_D",
+"11": "/FT3/TXD_C",
+"12": "/FT3/RXD_C",
+"13": "P11_RXD",
+"14": "P11_TXD",
+"15": "GND",
+"16": "/FT3/VCC3"
+}
+},
+{
+"ref": "J1",
+"value": "USB-C",
+"x": 77.0,
+"y": 4.2,
+"rot": 180.0,
+"nets": {
+"A1": "GND",
+"A4": "/USB hub/VBUS_UP",
+"A5": "/USB hub/CC1",
+"A6": "/USB hub/USB_UP_DP",
+"A7": "/USB hub/USB_UP_DM",
+"A8": "unconnected-(J1-SBU1-PadA8)",
+"A9": "/USB hub/VBUS_UP",
+"A12": "GND",
+"B1": "GND",
+"B4": "/USB hub/VBUS_UP",
+"B5": "/USB hub/CC2",
+"B6": "/USB hub/USB_UP_DP",
+"B7": "/USB hub/USB_UP_DM",
+"B8": "unconnected-(J1-SBU2-PadB8)",
+"B9": "/USB hub/VBUS_UP",
+"B12": "GND",
+"SH": "/USB hub/USB_SHIELD"
+}
+},
+{
+"ref": "R4",
+"value": "10k",
+"x": 20.3,
+"y": 36.905,
+"rot": 0.0,
+"nets": {
+"1": "/Power/FB5",
+"2": "GND"
+}
+},
+{
+"ref": "C90",
+"value": "4.7uF",
+"x": 51.375,
+"y": 97.86,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R52",
+"value": "12k",
+"x": 22.625,
+"y": 92.46,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/REF",
+"2": "GND"
+}
+},
+{
+"ref": "H5",
+"value": "M2.5 Pi",
+"x": 136.5,
+"y": 61.5,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "F2",
+"value": "0468002.NRHF",
+"x": 16.5,
+"y": 64.0,
+"rot": 90.0,
+"nets": {
+"1": "+24V_RAW",
+"2": "/Power/24V_FUSED"
+}
+},
+{
+"ref": "TP13",
+"value": "VBUS_UP",
+"x": 79.45,
+"y": 11.845,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/VBUS_UP"
+}
+},
+{
+"ref": "C96",
+"value": "100nF",
+"x": 52.305,
+"y": 113.635,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "TP15",
+"value": "HUB_SDA",
+"x": 76.5375,
+"y": 31.5,
+"rot": 0.0,
+"nets": {
+"1": "HUB_SDA"
+}
+},
+{
+"ref": "J2",
+"value": "RPi GPIO 2x20",
+"x": 135.23,
+"y": 56.63,
+"rot": 180.0,
+"nets": {
+"1": "PI3.3",
+"2": "PI_5V",
+"3": "PI_SDA",
+"4": "PI_5V",
+"5": "PI_SCL",
+"6": "GND",
+"7": "ALERT",
+"8": "/Pi/PITXD",
+"9": "GND",
+"10": "/Pi/PIRXD",
+"11": "RESET_REQ",
+"12": "unconnected-(J2-Pin_12-Pad12)",
+"13": "unconnected-(J2-Pin_13-Pad13)",
+"14": "GND",
+"15": "unconnected-(J2-Pin_15-Pad15)",
+"16": "unconnected-(J2-Pin_16-Pad16)",
+"17": "PI3.3",
+"18": "unconnected-(J2-Pin_18-Pad18)",
+"19": "unconnected-(J2-Pin_19-Pad19)",
+"20": "GND",
+"21": "unconnected-(J2-Pin_21-Pad21)",
+"22": "unconnected-(J2-Pin_22-Pad22)",
+"23": "unconnected-(J2-Pin_23-Pad23)",
+"24": "unconnected-(J2-Pin_24-Pad24)",
+"25": "GND",
+"26": "unconnected-(J2-Pin_26-Pad26)",
+"27": "/Pi/ID_SD",
+"28": "/Pi/ID_SC",
+"29": "unconnected-(J2-Pin_29-Pad29)",
+"30": "GND",
+"31": "unconnected-(J2-Pin_31-Pad31)",
+"32": "/Pi/UPDI_PITX",
+"33": "UPDI",
+"34": "GND",
+"35": "unconnected-(J2-Pin_35-Pad35)",
+"36": "unconnected-(J2-Pin_36-Pad36)",
+"37": "unconnected-(J2-Pin_37-Pad37)",
+"38": "unconnected-(J2-Pin_38-Pad38)",
+"39": "GND",
+"40": "unconnected-(J2-Pin_40-Pad40)"
+}
+},
+{
+"ref": "C134",
+"value": "100nF",
+"x": 87.15,
+"y": 105.685,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R72",
+"value": "100k",
+"x": 22.9,
+"y": 75.3,
+"rot": 0.0,
+"nets": {
+"1": "/Power/FEED_A_F",
+"2": "FEED_SENSE"
+}
+},
+{
+"ref": "C154",
+"value": "1uF",
+"x": 104.975,
+"y": 92.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "C8",
+"value": "22uF",
+"x": 41.2,
+"y": 24.5,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+5V_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "J9",
+"value": "LINK",
+"x": 10.845,
+"y": 91.71,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "PI_SDA",
+"3": "PI_SCL",
+"4": "GND",
+"5": "ALERT",
+"6": "RESET_REQ",
+"7": "GND",
+"8": "/Housekeeping MCU/DBG_TXD",
+"9": "/Housekeeping MCU/DBG_RXD"
+}
+},
+{
+"ref": "C124",
+"value": "100nF",
+"x": 95.15,
+"y": 101.785,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "FB4",
+"value": "BLM18KG601SN1D",
+"x": 52.305,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "/FT2/VPLL"
+}
+},
+{
+"ref": "U21",
+"value": "24LC32A-I/SN",
+"x": 125.0,
+"y": 26.0,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "GND",
+"3": "GND",
+"4": "GND",
+"5": "/Pi/ID_SD",
+"6": "/Pi/ID_SC",
+"7": "/Pi/EE_WP",
+"8": "PI3.3"
+}
+},
+{
+"ref": "C21",
+"value": "100nF",
+"x": 47.7375,
+"y": 47.275,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "J3",
+"value": "PWR_CHAIN",
+"x": 147.4,
+"y": 116.71,
+"rot": 0.0,
+"nets": {
+"1": "+24V_RAW",
+"2": "GND",
+"3": "GND",
+"4": "+24V_RAW"
+}
+},
+{
+"ref": "R43",
+"value": "1M",
+"x": 60.3,
+"y": 16.25,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/HUB_XI",
+"2": "/USB hub/HUB_XO"
+}
+},
+{
+"ref": "J20",
+"value": "I2C",
+"x": 8.0,
+"y": 130.5,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "+3.3V",
+"3": "PI_SCL",
+"4": "PI_SDA"
+}
+},
+{
+"ref": "J14",
+"value": "FT_3V3",
+"x": 31.0,
+"y": 75.01,
+"rot": 90.0,
+"nets": {
+"1": "+3.3V",
+"2": "/FT1/VCC3",
+"3": "GND"
+}
+},
+{
+"ref": "R68",
+"value": "10m",
+"x": 49.5,
+"y": 59.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_REV",
+"2": "/Power/ISNS24_P",
+"3": "/Power/ISNS24_N",
+"4": "+24V"
+}
+},
+{
+"ref": "C67",
+"value": "100nF",
+"x": 27.075,
+"y": 70.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "FB9",
+"value": "BLM18KG601SN1D",
+"x": 109.805,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "/FT4/VPHY"
+}
+},
+{
+"ref": "C51",
+"value": "100nF",
+"x": 53.14,
+"y": 4.4,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "GND"
+}
+},
+{
+"ref": "C36",
+"value": "4.7nF",
+"x": 82.92,
+"y": 13.83,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/USB_SHIELD",
+"2": "GND"
+}
+},
+{
+"ref": "TP24",
+"value": "GND",
+"x": 132.0,
+"y": 118.0,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "D2",
+"value": "B360A",
+"x": 21.0,
+"y": 43.5,
+"rot": 0.0,
+"nets": {
+"1": "/Power/SW3",
+"2": "GND"
+}
+},
+{
+"ref": "R30",
+"value": "10k",
+"x": 57.04,
+"y": 8.0,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "HUB_SDA"
+}
+},
+{
+"ref": "C17",
+"value": "22uF",
+"x": 35.0,
+"y": 46.5,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+3V3_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "J16",
+"value": "FT_3V3",
+"x": 88.5,
+"y": 75.01,
+"rot": 90.0,
+"nets": {
+"1": "+3.3V",
+"2": "/FT3/VCC3",
+"3": "GND"
+}
+},
+{
+"ref": "C138",
+"value": "100nF",
+"x": 98.405,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT3/VN_CD"
+}
+},
+{
+"ref": "TP3",
+"value": "+5V",
+"x": 43.4625,
+"y": 41.675,
+"rot": 0.0,
+"nets": {
+"1": "+5V"
+}
+},
+{
+"ref": "R54",
+"value": "10k",
+"x": 36.475,
+"y": 72.105,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "/FT1/EE_DO"
+}
+},
+{
+"ref": "R7",
+"value": "31.6k",
+"x": 40.0,
+"y": 54.0625,
+"rot": 90.0,
+"nets": {
+"1": "/Power/+3V3_BUCK",
+"2": "/Power/FB3"
+}
+},
+{
+"ref": "C150",
+"value": "100nF",
+"x": 118.205,
+"y": 116.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C80",
+"value": "100nF",
+"x": 32.975,
+"y": 83.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C25",
+"value": "100nF",
+"x": 89.25,
+"y": 52.0,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "C164",
+"value": "100nF",
+"x": 107.075,
+"y": 123.385,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VP_CD",
+"2": "GND"
+}
+},
+{
+"ref": "U8",
+"value": "TPS54560BDDAR",
+"x": 16.0,
+"y": 30.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/BOOT5",
+"2": "/Power/24V_BUCK5",
+"3": "unconnected-(U8-EN-Pad3)",
+"4": "/Power/RT5",
+"5": "/Power/FB5",
+"6": "/Power/COMP5",
+"7": "GND",
+"8": "/Power/SW5",
+"9": "GND"
+}
+},
+{
+"ref": "C102",
+"value": "1uF",
+"x": 51.375,
+"y": 95.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "JP1",
+"value": "WP_EN",
+"x": 129.075,
+"y": 30.365,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/EE_WP",
+"2": "GND"
+}
+},
+{
+"ref": "C147",
+"value": "100nF",
+"x": 106.475,
+"y": 99.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "C48",
+"value": "100nF",
+"x": 61.9375,
+"y": 21.0514,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/VDDA33",
+"2": "GND"
+}
+},
+{
+"ref": "FB1",
+"value": "BLM18KG601SN1D",
+"x": 55.54,
+"y": 11.6,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "/USB hub/VDDA33"
+}
+},
+{
+"ref": "C72",
+"value": "100nF",
+"x": 24.625,
+"y": 84.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "R36",
+"value": "470",
+"x": 60.54,
+"y": 1.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "/USB hub/LEDA_HUB"
+}
+},
+{
+"ref": "C10",
+"value": "22uF",
+"x": 41.2,
+"y": 31.7,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+5V_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "R20",
+"value": "3.9k",
+"x": 131.63,
+"y": 22.01,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3",
+"2": "/Pi/ID_SD"
+}
+},
+{
+"ref": "Q1",
+"value": "AO4430",
+"x": 130.3,
+"y": 58.4,
+"rot": 90.0,
+"nets": {
+"1": "+5V",
+"2": "+5V",
+"3": "+5V",
+"4": "/Pi/Q1_GATE",
+"5": "PI_5V",
+"6": "PI_5V",
+"7": "PI_5V",
+"8": "PI_5V"
+}
+},
+{
+"ref": "U12",
+"value": "MAX3232EIDR",
+"x": 53.55,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/C1P_AB",
+"2": "/FT2/VP_AB",
+"3": "/FT2/C1N_AB",
+"4": "/FT2/C2P_AB",
+"5": "/FT2/C2N_AB",
+"6": "/FT2/VN_AB",
+"7": "P06_TXD",
+"8": "P06_RXD",
+"9": "/FT2/RXD_B",
+"10": "/FT2/TXD_B",
+"11": "/FT2/TXD_A",
+"12": "/FT2/RXD_A",
+"13": "P05_RXD",
+"14": "P05_TXD",
+"15": "GND",
+"16": "/FT2/VCC3"
+}
+},
+{
+"ref": "U35",
+"value": "INA237AIDGSR",
+"x": 50.2,
+"y": 63.8,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "INA_SDA",
+"3": "unconnected-(U35-~{Alert}-Pad3)",
+"4": "INA_SDA",
+"5": "INA_SCL",
+"6": "+3V3_MCU",
+"7": "GND",
+"8": "/Power/ISNS24_N",
+"9": "/Power/ISNS24_N",
+"10": "/Power/ISNS24_P"
+}
+},
+{
+"ref": "C132",
+"value": "100nF",
+"x": 71.625,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VP_AB",
+"2": "GND"
+}
+},
+{
+"ref": "H8",
+"value": "M2.5 Pi",
+"x": 87.5,
+"y": 3.5,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "C140",
+"value": "33pF",
+"x": 110.875,
+"y": 84.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/OSCI",
+"2": "GND"
+}
+},
+{
+"ref": "C79",
+"value": "100nF",
+"x": 26.705,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT1/VN_AB"
+}
+},
+{
+"ref": "R24",
+"value": "5.1k",
+"x": 74.05,
+"y": 11.845,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/CC2",
+"2": "GND"
+}
+},
+{
+"ref": "C65",
+"value": "100nF",
+"x": 22.625,
+"y": 96.66,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R65",
+"value": "2.2k",
+"x": 105.175,
+"y": 75.915,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/EE_DO",
+"2": "/FT4/EEDATA"
+}
+},
+{
+"ref": "C117",
+"value": "4.7uF",
+"x": 80.125,
+"y": 94.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "TP2",
+"value": "+24V",
+"x": 8.1,
+"y": 52.4,
+"rot": 90.0,
+"nets": {
+"1": "+24V"
+}
+},
+{
+"ref": "H7",
+"value": "M2.5 Pi",
+"x": 87.5,
+"y": 61.5,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "D4",
+"value": "BZT52C15",
+"x": 29.23,
+"y": 60.29,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_REV",
+"2": "/Power/Q2_GATE"
+}
+},
+{
+"ref": "U20",
+"value": "24LC02B-I/SN",
+"x": 85.0,
+"y": 28.0,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "GND",
+"3": "GND",
+"4": "GND",
+"5": "HUB_SDA",
+"6": "HUB_SCL",
+"7": "GND",
+"8": "/USB hub/+3V3_HUB"
+}
+},
+{
+"ref": "TP7",
+"value": "PI_5V",
+"x": 138.97,
+"y": 69.09,
+"rot": 90.0,
+"nets": {
+"1": "PI_5V"
+}
+},
+{
+"ref": "R23",
+"value": "5.1k",
+"x": 70.25,
+"y": 9.845,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/CC1",
+"2": "GND"
+}
+},
+{
+"ref": "C108",
+"value": "100nF",
+"x": 60.705,
+"y": 119.785,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/C1P_CD",
+"2": "/FT2/C1N_CD"
+}
+},
+{
+"ref": "C151",
+"value": "100nF",
+"x": 118.205,
+"y": 118.435,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "TP12",
+"value": "PIRXD",
+"x": 144.475,
+"y": 43.235,
+"rot": 90.0,
+"nets": {
+"1": "/Pi/PIRXD"
+}
+},
+{
+"ref": "J13",
+"value": "HUB_3V3",
+"x": 47.0,
+"y": 8.0,
+"rot": 90.0,
+"nets": {
+"1": "+3.3V",
+"2": "/USB hub/+3V3_HUB",
+"3": "GND"
+}
+},
+{
+"ref": "U32",
+"value": "93LC46BT-I/SN",
+"x": 51.75,
+"y": 80.51,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/EECS",
+"2": "/FT2/EECLK",
+"3": "/FT2/EEDATA",
+"4": "/FT2/EE_DO",
+"5": "GND",
+"6": "unconnected-(U32-NC-Pad6)",
+"7": "unconnected-(U32-NC-Pad7)",
+"8": "/FT2/VCC3"
+}
+},
+{
+"ref": "R2",
+"value": "16.9k",
+"x": 20.3,
+"y": 25.635,
+"rot": 0.0,
+"nets": {
+"1": "/Power/COMP5",
+"2": "/Power/COMP5_RC"
+}
+},
+{
+"ref": "FB6",
+"value": "BLM18KG601SN1D",
+"x": 84.75,
+"y": 105.685,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "/FT3/VPLL"
+}
+},
+{
+"ref": "R66",
+"value": "10k",
+"x": 105.805,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "/FT4/EE_DO"
+}
+},
+{
+"ref": "R12",
+"value": "22k",
+"x": 6.5875,
+"y": 43.0,
+"rot": 0.0,
+"nets": {
+"1": "+24V",
+"2": "/Power/LEDA_24V"
+}
+},
+{
+"ref": "R13",
+"value": "2.2k",
+"x": 6.5875,
+"y": 45.2,
+"rot": 0.0,
+"nets": {
+"1": "+5V",
+"2": "/Power/LEDA_5V"
+}
+},
+{
+"ref": "C76",
+"value": "100nF",
+"x": 18.755,
+"y": 123.385,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/C1P_AB",
+"2": "/FT1/C1N_AB"
+}
+},
+{
+"ref": "C81",
+"value": "100nF",
+"x": 32.955,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/C1P_CD",
+"2": "/FT1/C1N_CD"
+}
+},
+{
+"ref": "R47",
+"value": "100k",
+"x": 143.8,
+"y": 104.41,
+"rot": 0.0,
+"nets": {
+"1": "RESET_REQ",
+"2": "GND"
+}
+},
+{
+"ref": "C22",
+"value": "1uF",
+"x": 4.5,
+"y": 29.2,
+"rot": 90.0,
+"nets": {
+"1": "+24V",
+"2": "GND"
+}
+},
+{
+"ref": "C89",
+"value": "100nF",
+"x": 60.705,
+"y": 116.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C6",
+"value": "47pF",
+"x": 20.3,
+"y": 34.235,
+"rot": 0.0,
+"nets": {
+"1": "/Power/COMP5",
+"2": "GND"
+}
+},
+{
+"ref": "R69",
+"value": "4.7k",
+"x": 141.0,
+"y": 17.3,
+"rot": 90.0,
+"nets": {
+"1": "/Pi/UPDI_PITX",
+"2": "UPDI"
+}
+},
+{
+"ref": "C104",
+"value": "100nF",
+"x": 60.915,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/C2P_AB",
+"2": "/FT2/C2N_AB"
+}
+},
+{
+"ref": "R25",
+"value": "47k",
+"x": 87.45,
+"y": 9.845,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/VBUS_UP",
+"2": "/USB hub/VBUS_DET"
+}
+},
+{
+"ref": "TP21",
+"value": "UART_RST_N",
+"x": 113.975,
+"y": 100.76,
+"rot": 0.0,
+"nets": {
+"1": "UART_RST_N"
+}
+},
+{
+"ref": "C101",
+"value": "100nF",
+"x": 51.375,
+"y": 92.66,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "TP18",
+"value": "PA7",
+"x": 81.35,
+"y": 33.365,
+"rot": 0.0,
+"nets": {
+"1": "FEED_SENSE"
+}
+},
+{
+"ref": "R28",
+"value": "10k",
+"x": 55.54,
+"y": 14.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "HUB_SCL"
+}
+},
+{
+"ref": "C14",
+"value": "4.7nF",
+"x": 23.725,
+"y": 57.135,
+"rot": 0.0,
+"nets": {
+"1": "/Power/COMP3_RC",
+"2": "GND"
+}
+},
+{
+"ref": "U23",
+"value": "INA219AIDCNR",
+"x": 46.2,
+"y": 35.5,
+"rot": 0.0,
+"nets": {
+"1": "/Power/ISNS5_P",
+"2": "/Power/ISNS5_N",
+"3": "GND",
+"4": "+3V3_MCU",
+"5": "INA_SCL",
+"6": "INA_SDA",
+"7": "GND",
+"8": "GND"
+}
+},
+{
+"ref": "C63",
+"value": "15pF",
+"x": 66.7,
+"y": 9.75,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/HUB_XO",
+"2": "GND"
+}
+},
+{
+"ref": "C137",
+"value": "100nF",
+"x": 85.825,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VP_CD",
+"2": "GND"
+}
+},
+{
+"ref": "X2",
+"value": "12MHz",
+"x": 21.7,
+"y": 89.01,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/OSCI",
+"2": "GND",
+"3": "/FT1/OSCO",
+"4": "GND"
+}
+},
+{
+"ref": "TP9",
+"value": "PI_SDA",
+"x": 135.23,
+"y": 67.09,
+"rot": 90.0,
+"nets": {
+"1": "PI_SDA"
+}
+},
+{
+"ref": "TP8",
+"value": "PI3.3",
+"x": 128.73,
+"y": 67.63,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3"
+}
+},
+{
+"ref": "U24",
+"value": "INA219AIDCNR",
+"x": 45.0,
+"y": 50.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/ISNS33_P",
+"2": "/Power/ISNS33_N",
+"3": "GND",
+"4": "+3V3_MCU",
+"5": "INA_SCL",
+"6": "INA_SDA",
+"7": "+3V3_MCU",
+"8": "GND"
+}
+},
+{
+"ref": "U5",
+"value": "USB2514BI-AEZG-TR",
+"x": 72.0,
+"y": 23.0,
+"rot": 0.0,
+"nets": {
+"1": "USB_DN1_DP",
+"2": "USB_DN1_DM",
+"3": "USB_DN2_DP",
+"4": "USB_DN2_DM",
+"5": "/USB hub/VDDA33",
+"6": "USB_DN3_DP",
+"7": "USB_DN3_DM",
+"8": "USB_DN4_DP",
+"9": "USB_DN4_DM",
+"10": "/USB hub/VDDA33",
+"11": "GND",
+"12": "unconnected-(U5-PRTPWR1{slash}BC_EN1-Pad12)",
+"13": "/USB hub/OCS_N",
+"14": "/USB hub/CRFILT",
+"15": "/USB hub/+3V3_HUB",
+"16": "unconnected-(U5-PRTPWR2{slash}BC_EN2-Pad16)",
+"17": "/USB hub/OCS_N",
+"18": "unconnected-(U5-PRTPWR3{slash}BC_EN3-Pad18)",
+"19": "/USB hub/OCS_N",
+"20": "unconnected-(U5-PRTPWR4{slash}BC_EN4-Pad20)",
+"21": "/USB hub/OCS_N",
+"22": "HUB_SDA",
+"23": "/USB hub/+3V3_HUB",
+"24": "HUB_SCL",
+"25": "/USB hub/CFG_SEL1",
+"26": "HUB_MR_N",
+"27": "/USB hub/VBUS_DET",
+"28": "/USB hub/LOCAL_PWR",
+"29": "/USB hub/VDDA33",
+"30": "/USB hub/USB_UP_DM",
+"31": "/USB hub/USB_UP_DP",
+"32": "/USB hub/HUB_XO",
+"33": "/USB hub/HUB_XI",
+"34": "/USB hub/PLLFILT",
+"35": "/USB hub/RBIAS",
+"36": "/USB hub/VDDA33",
+"37": "GND"
+}
+},
+{
+"ref": "D5",
+"value": "green",
+"x": 3.2,
+"y": 43.0,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/Power/LEDA_24V"
+}
+},
+{
+"ref": "D13",
+"value": "green",
+"x": 31.0,
+"y": 78.11,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT1/LEDA_FT"
+}
+},
+{
+"ref": "C131",
+"value": "100nF",
+"x": 89.665,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/C2P_AB",
+"2": "/FT3/C2N_AB"
+}
+},
+{
+"ref": "C165",
+"value": "100nF",
+"x": 135.155,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT4/VN_CD"
+}
+},
+{
+"ref": "C133",
+"value": "100nF",
+"x": 84.205,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT3/VN_AB"
+}
+},
+{
+"ref": "D10",
+"value": "green",
+"x": 147.5,
+"y": 67.0,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/Pi/LEDA_PI5V"
+}
+},
+{
+"ref": "C59",
+"value": "100nF",
+"x": 27.075,
+"y": 76.205,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C70",
+"value": "100nF",
+"x": 31.475,
+"y": 72.105,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "J5",
+"value": "HC-RJ45-059D-2x8-2-04",
+"x": 75.0,
+"y": 138.51,
+"rot": 0.0,
+"nets": {
+"1": "unconnected-(J5A-1_NC-Pad1)",
+"2": "unconnected-(J5A-2_NC-Pad2)",
+"3": "P01_RXD",
+"4": "GND",
+"5": "GND",
+"6": "P01_TXD",
+"7": "unconnected-(J5A-7_NC-Pad7)",
+"8": "unconnected-(J5A-8_NC-Pad8)",
+"9": "unconnected-(J5B-1_NC-Pad9)",
+"10": "unconnected-(J5B-2_NC-Pad10)",
+"11": "P02_RXD",
+"12": "GND",
+"13": "GND",
+"14": "P02_TXD",
+"15": "unconnected-(J5B-7_NC-Pad15)",
+"16": "unconnected-(J5B-8_NC-Pad16)",
+"17": "unconnected-(J5Q-LED-Pad17)",
+"18": "unconnected-(J5Q-LED-Pad18)",
+"19": "unconnected-(J5Q-LED-Pad19)",
+"20": "unconnected-(J5Q-LED-Pad20)",
+"21": "unconnected-(J5Q-LED-Pad21)",
+"22": "unconnected-(J5Q-LED-Pad22)",
+"23": "unconnected-(J5Q-LED-Pad23)",
+"24": "unconnected-(J5Q-LED-Pad24)",
+"25": "unconnected-(J5C-1_NC-Pad25)",
+"26": "unconnected-(J5C-2_NC-Pad26)",
+"27": "P03_RXD",
+"28": "GND",
+"29": "GND",
+"30": "P03_TXD",
+"31": "unconnected-(J5C-7_NC-Pad31)",
+"32": "unconnected-(J5C-8_NC-Pad32)",
+"33": "unconnected-(J5D-1_NC-Pad33)",
+"34": "unconnected-(J5D-2_NC-Pad34)",
+"35": "P04_RXD",
+"36": "GND",
+"37": "GND",
+"38": "P04_TXD",
+"39": "unconnected-(J5D-7_NC-Pad39)",
+"40": "unconnected-(J5D-8_NC-Pad40)",
+"41": "unconnected-(J5Q-LED-Pad41)",
+"42": "unconnected-(J5Q-LED-Pad42)",
+"43": "unconnected-(J5Q-LED-Pad43)",
+"44": "unconnected-(J5Q-LED-Pad44)",
+"45": "unconnected-(J5Q-LED-Pad45)",
+"46": "unconnected-(J5Q-LED-Pad46)",
+"47": "unconnected-(J5Q-LED-Pad47)",
+"48": "unconnected-(J5Q-LED-Pad48)",
+"49": "unconnected-(J5E-1_NC-Pad49)",
+"50": "unconnected-(J5E-2_NC-Pad50)",
+"51": "P05_RXD",
+"52": "GND",
+"53": "GND",
+"54": "P05_TXD",
+"55": "unconnected-(J5E-7_NC-Pad55)",
+"56": "unconnected-(J5E-8_NC-Pad56)",
+"57": "unconnected-(J5F-1_NC-Pad57)",
+"58": "unconnected-(J5F-2_NC-Pad58)",
+"59": "P06_RXD",
+"60": "GND",
+"61": "GND",
+"62": "P06_TXD",
+"63": "unconnected-(J5F-7_NC-Pad63)",
+"64": "unconnected-(J5F-8_NC-Pad64)",
+"65": "unconnected-(J5Q-LED-Pad65)",
+"66": "unconnected-(J5Q-LED-Pad66)",
+"67": "unconnected-(J5Q-LED-Pad67)",
+"68": "unconnected-(J5Q-LED-Pad68)",
+"69": "unconnected-(J5Q-LED-Pad69)",
+"70": "unconnected-(J5Q-LED-Pad70)",
+"71": "unconnected-(J5Q-LED-Pad71)",
+"72": "unconnected-(J5Q-LED-Pad72)",
+"73": "unconnected-(J5G-1_NC-Pad73)",
+"74": "unconnected-(J5G-2_NC-Pad74)",
+"75": "P07_RXD",
+"76": "GND",
+"77": "GND",
+"78": "P07_TXD",
+"79": "unconnected-(J5G-7_NC-Pad79)",
+"80": "unconnected-(J5G-8_NC-Pad80)",
+"81": "unconnected-(J5H-1_NC-Pad81)",
+"82": "unconnected-(J5H-2_NC-Pad82)",
+"83": "P08_RXD",
+"84": "GND",
+"85": "GND",
+"86": "P08_TXD",
+"87": "unconnected-(J5H-7_NC-Pad87)",
+"88": "unconnected-(J5H-8_NC-Pad88)",
+"89": "unconnected-(J5Q-LED-Pad89)",
+"90": "unconnected-(J5Q-LED-Pad90)",
+"91": "unconnected-(J5Q-LED-Pad91)",
+"92": "unconnected-(J5Q-LED-Pad92)",
+"93": "unconnected-(J5Q-LED-Pad93)",
+"94": "unconnected-(J5Q-LED-Pad94)",
+"95": "unconnected-(J5Q-LED-Pad95)",
+"96": "unconnected-(J5Q-LED-Pad96)",
+"97": "unconnected-(J5I-1_NC-Pad97)",
+"98": "unconnected-(J5I-2_NC-Pad98)",
+"99": "P09_RXD",
+"100": "GND",
+"101": "GND",
+"102": "P09_TXD",
+"103": "unconnected-(J5I-7_NC-Pad103)",
+"104": "unconnected-(J5I-8_NC-Pad104)",
+"105": "unconnected-(J5J-1_NC-Pad105)",
+"106": "unconnected-(J5J-2_NC-Pad106)",
+"107": "P10_RXD",
+"108": "GND",
+"109": "GND",
+"110": "P10_TXD",
+"111": "unconnected-(J5J-7_NC-Pad111)",
+"112": "unconnected-(J5J-8_NC-Pad112)",
+"113": "unconnected-(J5Q-LED-Pad113)",
+"114": "unconnected-(J5Q-LED-Pad114)",
+"115": "unconnected-(J5Q-LED-Pad115)",
+"116": "unconnected-(J5Q-LED-Pad116)",
+"117": "unconnected-(J5Q-LED-Pad117)",
+"118": "unconnected-(J5Q-LED-Pad118)",
+"119": "unconnected-(J5Q-LED-Pad119)",
+"120": "unconnected-(J5Q-LED-Pad120)",
+"121": "unconnected-(J5K-1_NC-Pad121)",
+"122": "unconnected-(J5K-2_NC-Pad122)",
+"123": "P11_RXD",
+"124": "GND",
+"125": "GND",
+"126": "P11_TXD",
+"127": "unconnected-(J5K-7_NC-Pad127)",
+"128": "unconnected-(J5K-8_NC-Pad128)",
+"129": "unconnected-(J5L-1_NC-Pad129)",
+"130": "unconnected-(J5L-2_NC-Pad130)",
+"131": "P12_RXD",
+"132": "GND",
+"133": "GND",
+"134": "P12_TXD",
+"135": "unconnected-(J5L-7_NC-Pad135)",
+"136": "unconnected-(J5L-8_NC-Pad136)",
+"137": "unconnected-(J5Q-LED-Pad137)",
+"138": "unconnected-(J5Q-LED-Pad138)",
+"139": "unconnected-(J5Q-LED-Pad139)",
+"140": "unconnected-(J5Q-LED-Pad140)",
+"141": "unconnected-(J5Q-LED-Pad141)",
+"142": "unconnected-(J5Q-LED-Pad142)",
+"143": "unconnected-(J5Q-LED-Pad143)",
+"144": "unconnected-(J5Q-LED-Pad144)",
+"145": "unconnected-(J5M-1_NC-Pad145)",
+"146": "unconnected-(J5M-2_NC-Pad146)",
+"147": "P13_RXD",
+"148": "GND",
+"149": "GND",
+"150": "P13_TXD",
+"151": "unconnected-(J5M-7_NC-Pad151)",
+"152": "unconnected-(J5M-8_NC-Pad152)",
+"153": "unconnected-(J5N-1_NC-Pad153)",
+"154": "unconnected-(J5N-2_NC-Pad154)",
+"155": "P14_RXD",
+"156": "GND",
+"157": "GND",
+"158": "P14_TXD",
+"159": "unconnected-(J5N-7_NC-Pad159)",
+"160": "unconnected-(J5N-8_NC-Pad160)",
+"161": "unconnected-(J5Q-LED-Pad161)",
+"162": "unconnected-(J5Q-LED-Pad162)",
+"163": "unconnected-(J5Q-LED-Pad163)",
+"164": "unconnected-(J5Q-LED-Pad164)",
+"165": "unconnected-(J5Q-LED-Pad165)",
+"166": "unconnected-(J5Q-LED-Pad166)",
+"167": "unconnected-(J5Q-LED-Pad167)",
+"168": "unconnected-(J5Q-LED-Pad168)",
+"169": "unconnected-(J5O-1_NC-Pad169)",
+"170": "unconnected-(J5O-2_NC-Pad170)",
+"171": "P15_RXD",
+"172": "GND",
+"173": "GND",
+"174": "P15_TXD",
+"175": "unconnected-(J5O-7_NC-Pad175)",
+"176": "unconnected-(J5O-8_NC-Pad176)",
+"177": "unconnected-(J5P-1_NC-Pad177)",
+"178": "unconnected-(J5P-2_NC-Pad178)",
+"179": "P16_RXD",
+"180": "GND",
+"181": "GND",
+"182": "P16_TXD",
+"183": "unconnected-(J5P-7_NC-Pad183)",
+"184": "unconnected-(J5P-8_NC-Pad184)",
+"185": "unconnected-(J5Q-LED-Pad185)",
+"186": "unconnected-(J5Q-LED-Pad186)",
+"187": "unconnected-(J5Q-LED-Pad187)",
+"188": "unconnected-(J5Q-LED-Pad188)",
+"189": "unconnected-(J5Q-LED-Pad189)",
+"190": "unconnected-(J5Q-LED-Pad190)",
+"191": "unconnected-(J5Q-LED-Pad191)",
+"192": "unconnected-(J5Q-LED-Pad192)",
+"193": "/Ports/RJ_SHIELD",
+"194": "/Ports/RJ_SHIELD",
+"195": "/Ports/RJ_SHIELD",
+"196": "/Ports/RJ_SHIELD"
+}
+},
+{
+"ref": "D11",
+"value": "green",
+"x": 47.0,
+"y": 11.4,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/USB hub/LEDA_HUB"
+}
+},
+{
+"ref": "X1",
+"value": "24MHz",
+"x": 64.0,
+"y": 13.0,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/HUB_XI",
+"2": "GND",
+"3": "/USB hub/HUB_XO",
+"4": "GND"
+}
+},
+{
+"ref": "R45",
+"value": "0",
+"x": 95.35,
+"y": 42.405,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/ID0",
+"2": "GND"
+}
+},
+{
+"ref": "C128",
+"value": "100nF",
+"x": 82.125,
+"y": 82.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "C85",
+"value": "100nF",
+"x": 34.475,
+"y": 78.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "D14",
+"value": "green",
+"x": 67.75,
+"y": 78.11,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT2/LEDA_FT"
+}
+},
+{
+"ref": "R19",
+"value": "2.2k",
+"x": 131.77,
+"y": 68.58,
+"rot": 0.0,
+"nets": {
+"1": "PI_5V",
+"2": "/Pi/LEDA_PI5V"
+}
+},
+{
+"ref": "C115",
+"value": "100nF",
+"x": 80.65,
+"y": 99.785,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "U10",
+"value": "MAX3232EIDR",
+"x": 24.8,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/C1P_AB",
+"2": "/FT1/VP_AB",
+"3": "/FT1/C1N_AB",
+"4": "/FT1/C2P_AB",
+"5": "/FT1/C2N_AB",
+"6": "/FT1/VN_AB",
+"7": "P02_TXD",
+"8": "P02_RXD",
+"9": "/FT1/RXD_B",
+"10": "/FT1/TXD_B",
+"11": "/FT1/TXD_A",
+"12": "/FT1/RXD_A",
+"13": "P01_RXD",
+"14": "P01_TXD",
+"15": "GND",
+"16": "/FT1/VCC3"
+}
+},
+{
+"ref": "C26",
+"value": "10uF",
+"x": 122.2625,
+"y": 61.35,
+"rot": 0.0,
+"nets": {
+"1": "+5V",
+"2": "GND"
+}
+},
+{
+"ref": "R32",
+"value": "10k",
+"x": 60.54,
+"y": 6.8,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "/USB hub/LOCAL_PWR"
+}
+},
+{
+"ref": "R5",
+"value": "243k",
+"x": 11.7,
+"y": 56.905,
+"rot": 0.0,
+"nets": {
+"1": "/Power/RT3",
+"2": "GND"
+}
+},
+{
+"ref": "C45",
+"value": "100nF",
+"x": 62.318,
+"y": 23.4555,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/VDDA33",
+"2": "GND"
+}
+},
+{
+"ref": "C129",
+"value": "1uF",
+"x": 77.725,
+"y": 83.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "X4",
+"value": "12MHz",
+"x": 79.2,
+"y": 89.01,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/OSCI",
+"2": "GND",
+"3": "/FT3/OSCO",
+"4": "GND"
+}
+},
+{
+"ref": "C135",
+"value": "100nF",
+"x": 90.455,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/C1P_CD",
+"2": "/FT3/C1N_CD"
+}
+},
+{
+"ref": "R26",
+"value": "100k",
+"x": 76.5375,
+"y": 16.0,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/VBUS_DET",
+"2": "GND"
+}
+},
+{
+"ref": "TP14",
+"value": "HUB_MR_N",
+"x": 77.5375,
+"y": 21.5,
+"rot": 0.0,
+"nets": {
+"1": "HUB_MR_N"
+}
+},
+{
+"ref": "R16",
+"value": "390",
+"x": 91.25,
+"y": 47.3,
+"rot": 0.0,
+"nets": {
+"1": "/Power/LM317_ADJ",
+"2": "GND"
+}
+},
+{
+"ref": "C139",
+"value": "100nF",
+"x": 89.55,
+"y": 105.685,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R50",
+"value": "0",
+"x": 136.0,
+"y": 136.55,
+"rot": 0.0,
+"nets": {
+"1": "/Ports/RJ_SHIELD",
+"2": "GND"
+}
+},
+{
+"ref": "C39",
+"value": "100nF",
+"x": 67.0,
+"y": 27.5375,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/CRFILT",
+"2": "GND"
+}
+},
+{
+"ref": "C47",
+"value": "100nF",
+"x": 64.2625,
+"y": 28.0,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/VDDA33",
+"2": "GND"
+}
+},
+{
+"ref": "FB8",
+"value": "BLM18KG601SN1D",
+"x": 109.805,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "/FT4/VPLL"
+}
+},
+{
+"ref": "C4",
+"value": "100nF",
+"x": 11.7,
+"y": 21.365,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_BUCK5",
+"2": "GND"
+}
+},
+{
+"ref": "C119",
+"value": "100nF",
+"x": 77.725,
+"y": 99.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "C19",
+"value": "22uF",
+"x": 35.0,
+"y": 53.7,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+3V3_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "C34",
+"value": "100nF",
+"x": 107.925,
+"y": 21.905,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/Pi/DBG_VN"
+}
+},
+{
+"ref": "C60",
+"value": "100nF",
+"x": 27.075,
+"y": 73.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C40",
+"value": "1uF",
+"x": 66.0,
+"y": 18.4625,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/PLLFILT",
+"2": "GND"
+}
+},
+{
+"ref": "C130",
+"value": "100nF",
+"x": 76.255,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/C1P_AB",
+"2": "/FT3/C1N_AB"
+}
+},
+{
+"ref": "C127",
+"value": "1uF",
+"x": 76.225,
+"y": 95.16,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "C106",
+"value": "100nF",
+"x": 55.455,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT2/VN_AB"
+}
+},
+{
+"ref": "TP5",
+"value": "+3V3_MCU",
+"x": 45.3625,
+"y": 53.775,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU"
+}
+},
+{
+"ref": "C64",
+"value": "100nF",
+"x": 22.625,
+"y": 94.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "TP27",
+"value": "GND",
+"x": 75.0,
+"y": 78.5,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "C2",
+"value": "2.2uF",
+"x": 11.7,
+"y": 35.865,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_BUCK5",
+"2": "GND"
+}
+},
+{
+"ref": "C12",
+"value": "2.2uF",
+"x": 11.7,
+"y": 44.365,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_BUCK3",
+"2": "GND"
+}
+},
+{
+"ref": "C153",
+"value": "100nF",
+"x": 106.475,
+"y": 84.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "R10",
+"value": "5m",
+"x": 46.2,
+"y": 28.0,
+"rot": 90.0,
+"nets": {
+"1": "/Power/+5V_BUCK",
+"2": "/Power/ISNS5_P",
+"3": "/Power/ISNS5_N",
+"4": "+5V"
+}
+},
+{
+"ref": "U9",
+"value": "TPS54360BDDAR",
+"x": 16.0,
+"y": 50.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/BOOT3",
+"2": "/Power/24V_BUCK3",
+"3": "unconnected-(U9-EN-Pad3)",
+"4": "/Power/RT3",
+"5": "/Power/FB3",
+"6": "/Power/COMP3",
+"7": "GND",
+"8": "/Power/SW3",
+"9": "GND"
+}
+},
+{
+"ref": "R71",
+"value": "22k",
+"x": 17.9,
+"y": 72.6,
+"rot": 0.0,
+"nets": {
+"1": "/Power/FEED_B_F",
+"2": "/Power/LEDA_FEED_B"
+}
+},
+{
+"ref": "C105",
+"value": "100nF",
+"x": 48.775,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VP_AB",
+"2": "GND"
+}
+},
+{
+"ref": "C92",
+"value": "100nF",
+"x": 47.475,
+"y": 94.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R60",
+"value": "12k",
+"x": 74.725,
+"y": 88.86,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/REF",
+"2": "GND"
+}
+},
+{
+"ref": "C20",
+"value": "100nF",
+"x": 42.2625,
+"y": 45.975,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "C159",
+"value": "100nF",
+"x": 100.375,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VP_AB",
+"2": "GND"
+}
+},
+{
+"ref": "J7",
+"value": "UPDI",
+"x": 145.0,
+"y": 13.0,
+"rot": 0.0,
+"nets": {
+"1": "UPDI",
+"2": "GND",
+"3": "+3V3_MCU"
+}
+},
+{
+"ref": "R44",
+"value": "10k",
+"x": 97.75,
+"y": 39.505,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "/Housekeeping MCU/ID0"
+}
+},
+{
+"ref": "L1",
+"value": "10uH",
+"x": 31.0,
+"y": 30.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/SW5",
+"2": "/Power/+5V_BUCK"
+}
+},
+{
+"ref": "U17",
+"value": "MAX3232EIDR",
+"x": 125.25,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT4/C1P_CD",
+"2": "/FT4/VP_CD",
+"3": "/FT4/C1N_CD",
+"4": "/FT4/C2P_CD",
+"5": "/FT4/C2N_CD",
+"6": "/FT4/VN_CD",
+"7": "P16_TXD",
+"8": "P16_RXD",
+"9": "/FT4/RXD_D",
+"10": "/FT4/TXD_D",
+"11": "/FT4/TXD_C",
+"12": "/FT4/RXD_C",
+"13": "P15_RXD",
+"14": "P15_TXD",
+"15": "GND",
+"16": "/FT4/VCC3"
+}
+},
+{
+"ref": "C71",
+"value": "10uF",
+"x": 32.975,
+"y": 81.005,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R48",
+"value": "10k",
+"x": 112.25,
+"y": 42.175,
+"rot": 0.0,
+"nets": {
+"1": "+3.3V",
+"2": "UART_RST_N"
+}
+},
+{
+"ref": "R27",
+"value": "1M",
+"x": 87.32,
+"y": 13.83,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/USB_SHIELD",
+"2": "GND"
+}
+},
+{
+"ref": "D19",
+"value": "green",
+"x": 22.9,
+"y": 73.7,
+"rot": 180.0,
+"nets": {
+"1": "GND",
+"2": "/Power/LEDA_FEED_A"
+}
+},
+{
+"ref": "C114",
+"value": "33pF",
+"x": 75.95,
+"y": 86.31,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/OSCO",
+"2": "GND"
+}
+},
+{
+"ref": "C107",
+"value": "100nF",
+"x": 61.705,
+"y": 113.635,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C110",
+"value": "100nF",
+"x": 57.075,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VP_CD",
+"2": "GND"
+}
+},
+{
+"ref": "C5",
+"value": "4.7nF",
+"x": 25.925,
+"y": 22.035,
+"rot": 0.0,
+"nets": {
+"1": "/Power/COMP5_RC",
+"2": "GND"
+}
+},
+{
+"ref": "C118",
+"value": "100nF",
+"x": 80.125,
+"y": 96.66,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R61",
+"value": "2.2k",
+"x": 90.425,
+"y": 82.415,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/EE_DO",
+"2": "/FT3/EEDATA"
+}
+},
+{
+"ref": "J15",
+"value": "FT_3V3",
+"x": 67.75,
+"y": 75.01,
+"rot": 90.0,
+"nets": {
+"1": "+3.3V",
+"2": "/FT2/VCC3",
+"3": "GND"
+}
+},
+{
+"ref": "D3",
+"value": "SMAJ26A",
+"x": 33.63,
+"y": 63.71,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_REV",
+"2": "GND"
+}
+},
+{
+"ref": "C141",
+"value": "33pF",
+"x": 108.875,
+"y": 92.16,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/OSCO",
+"2": "GND"
+}
+},
+{
+"ref": "C146",
+"value": "100nF",
+"x": 108.875,
+"y": 96.66,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "TP39",
+"value": "+5V",
+"x": 120.0,
+"y": 72.0,
+"rot": 0.0,
+"nets": {
+"1": "+5V"
+}
+},
+{
+"ref": "U2",
+"value": "FT4232HL",
+"x": 60.65,
+"y": 92.51,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT2/OSCI",
+"3": "/FT2/OSCO",
+"4": "/FT2/VPHY",
+"5": "GND",
+"6": "/FT2/REF",
+"7": "USB_DN2_DM",
+"8": "USB_DN2_DP",
+"9": "/FT2/VPLL",
+"10": "GND",
+"11": "GND",
+"12": "/FT2/VCORE",
+"13": "GND",
+"14": "UART_RST_N",
+"15": "GND",
+"16": "/FT2/TXD_A",
+"17": "/FT2/RXD_A",
+"18": "unconnected-(U2-ADBUS2-Pad18)",
+"19": "unconnected-(U2-ADBUS3-Pad19)",
+"20": "/FT2/VCC3",
+"21": "unconnected-(U2-ADBUS4-Pad21)",
+"22": "unconnected-(U2-ADBUS5-Pad22)",
+"23": "unconnected-(U2-ADBUS6-Pad23)",
+"24": "unconnected-(U2-ADBUS7-Pad24)",
+"25": "GND",
+"26": "/FT2/TXD_B",
+"27": "/FT2/RXD_B",
+"28": "unconnected-(U2-BDBUS2-Pad28)",
+"29": "unconnected-(U2-BDBUS3-Pad29)",
+"30": "unconnected-(U2-BDBUS4-Pad30)",
+"31": "/FT2/VCC3",
+"32": "unconnected-(U2-BDBUS5-Pad32)",
+"33": "unconnected-(U2-BDBUS6-Pad33)",
+"34": "unconnected-(U2-BDBUS7-Pad34)",
+"35": "GND",
+"36": "unconnected-(U2-~{SUSPEND}-Pad36)",
+"37": "/FT2/VCORE",
+"38": "/FT2/TXD_C",
+"39": "/FT2/RXD_C",
+"40": "unconnected-(U2-CDBUS2-Pad40)",
+"41": "unconnected-(U2-CDBUS3-Pad41)",
+"42": "/FT2/VCC3",
+"43": "unconnected-(U2-CDBUS4-Pad43)",
+"44": "unconnected-(U2-CDBUS5-Pad44)",
+"45": "unconnected-(U2-CDBUS6-Pad45)",
+"46": "unconnected-(U2-CDBUS7-Pad46)",
+"47": "GND",
+"48": "/FT2/TXD_D",
+"49": "/FT2/VCORE",
+"50": "/FT2/VCC3",
+"51": "GND",
+"52": "/FT2/RXD_D",
+"53": "unconnected-(U2-DDBUS2-Pad53)",
+"54": "unconnected-(U2-DDBUS3-Pad54)",
+"55": "unconnected-(U2-DDBUS4-Pad55)",
+"56": "/FT2/VCC3",
+"57": "unconnected-(U2-DDBUS5-Pad57)",
+"58": "unconnected-(U2-DDBUS6-Pad58)",
+"59": "unconnected-(U2-DDBUS7-Pad59)",
+"60": "unconnected-(U2-~{PWREN}-Pad60)",
+"61": "/FT2/EEDATA",
+"62": "/FT2/EECLK",
+"63": "/FT2/EECS",
+"64": "/FT2/VCORE"
+}
+},
+{
+"ref": "C78",
+"value": "100nF",
+"x": 20.025,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VP_AB",
+"2": "GND"
+}
+},
+{
+"ref": "TP29",
+"value": "VCC3",
+"x": 55.825,
+"y": 76.205,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3"
+}
+},
+{
+"ref": "C160",
+"value": "100nF",
+"x": 112.955,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT4/VN_AB"
+}
+},
+{
+"ref": "TP33",
+"value": "GND",
+"x": 72.0,
+"y": 78.5,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "D16",
+"value": "green",
+"x": 125.25,
+"y": 78.11,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT4/LEDA_FT"
+}
+},
+{
+"ref": "D6",
+"value": "green",
+"x": 3.2,
+"y": 45.2,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/Power/LEDA_5V"
+}
+},
+{
+"ref": "C163",
+"value": "100nF",
+"x": 132.615,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT4/C2P_CD",
+"2": "/FT4/C2N_CD"
+}
+},
+{
+"ref": "C93",
+"value": "100nF",
+"x": 47.475,
+"y": 96.66,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "C116",
+"value": "100nF",
+"x": 87.15,
+"y": 101.785,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "X5",
+"value": "12MHz",
+"x": 107.95,
+"y": 89.01,
+"rot": 90.0,
+"nets": {
+"1": "/FT4/OSCI",
+"2": "GND",
+"3": "/FT4/OSCO",
+"4": "GND"
+}
+},
+{
+"ref": "C83",
+"value": "100nF",
+"x": 28.325,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VP_CD",
+"2": "GND"
+}
+},
+{
+"ref": "R74",
+"value": "2.2k",
+"x": 22.9,
+"y": 70.5,
+"rot": 0.0,
+"nets": {
+"1": "FEED_SENSE",
+"2": "GND"
+}
+},
+{
+"ref": "R14",
+"value": "470",
+"x": 6.5875,
+"y": 47.4,
+"rot": 0.0,
+"nets": {
+"1": "+3.3V",
+"2": "/Power/LEDA_3V3V"
+}
+},
+{
+"ref": "C157",
+"value": "100nF",
+"x": 105.005,
+"y": 112.985,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/C1P_AB",
+"2": "/FT4/C1N_AB"
+}
+},
+{
+"ref": "C145",
+"value": "100nF",
+"x": 108.875,
+"y": 94.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "C7",
+"value": "100nF",
+"x": 9.7,
+"y": 28.095,
+"rot": 0.0,
+"nets": {
+"1": "/Power/BOOT5",
+"2": "/Power/SW5"
+}
+},
+{
+"ref": "J4",
+"value": "PWR_CHAIN",
+"x": 10.845,
+"y": 116.71,
+"rot": 0.0,
+"nets": {
+"1": "+24V_RAW",
+"2": "GND",
+"3": "GND",
+"4": "+24V_RAW"
+}
+},
+{
+"ref": "C73",
+"value": "1uF",
+"x": 18.725,
+"y": 95.16,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "C68",
+"value": "100nF",
+"x": 29.075,
+"y": 81.005,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R67",
+"value": "470",
+"x": 105.805,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "/FT4/LEDA_FT"
+}
+},
+{
+"ref": "TP28",
+"value": "VCORE",
+"x": 43.975,
+"y": 94.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCORE"
+}
+},
+{
+"ref": "R17",
+"value": "4.7k",
+"x": 129.5,
+"y": 53.15,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3",
+"2": "PI_SDA"
+}
+},
+{
+"ref": "C11",
+"value": "22uF",
+"x": 41.2,
+"y": 35.3,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+5V_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "C136",
+"value": "100nF",
+"x": 103.865,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/C2P_CD",
+"2": "/FT3/C2N_CD"
+}
+},
+{
+"ref": "C88",
+"value": "100nF",
+"x": 61.705,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C56",
+"value": "4.7nF",
+"x": 136.0,
+"y": 134.15,
+"rot": 0.0,
+"nets": {
+"1": "/Ports/RJ_SHIELD",
+"2": "GND"
+}
+},
+{
+"ref": "R11",
+"value": "10m",
+"x": 40.0,
+"y": 50.0,
+"rot": 90.0,
+"nets": {
+"1": "/Power/+3V3_BUCK",
+"2": "/Power/ISNS33_P",
+"3": "/Power/ISNS33_N",
+"4": "+3.3V"
+}
+},
+{
+"ref": "C87",
+"value": "33pF",
+"x": 47.2,
+"y": 86.31,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/OSCO",
+"2": "GND"
+}
+},
+{
+"ref": "C91",
+"value": "100nF",
+"x": 48.975,
+"y": 100.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "D9",
+"value": "SMAJ6.0A",
+"x": 117.0,
+"y": 58.0,
+"rot": 90.0,
+"nets": {
+"1": "PI_5V",
+"2": "GND"
+}
+},
+{
+"ref": "C122",
+"value": "100nF",
+"x": 84.75,
+"y": 101.785,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C24",
+"value": "100nF",
+"x": 122.2625,
+"y": 54.65,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/LM_VCAP",
+"2": "+5V"
+}
+},
+{
+"ref": "C74",
+"value": "100nF",
+"x": 17.225,
+"y": 89.06,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "C109",
+"value": "100nF",
+"x": 75.115,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/C2P_CD",
+"2": "/FT2/C2N_CD"
+}
+},
+{
+"ref": "R59",
+"value": "470",
+"x": 45.305,
+"y": 113.635,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "/FT2/LEDA_FT"
+}
+},
+{
+"ref": "R73",
+"value": "47k",
+"x": 17.9,
+"y": 71.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/FEED_B_F",
+"2": "FEED_SENSE"
+}
+},
+{
+"ref": "C38",
+"value": "1uF",
+"x": 77.0,
+"y": 27.5375,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/CRFILT",
+"2": "GND"
+}
+},
+{
+"ref": "TP6",
+"value": "GND",
+"x": 8.0,
+"y": 58.0,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "TP25",
+"value": "VCORE",
+"x": 20.225,
+"y": 102.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCORE"
+}
+},
+{
+"ref": "C123",
+"value": "100nF",
+"x": 92.15,
+"y": 101.785,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "J17",
+"value": "FT_3V3",
+"x": 125.25,
+"y": 75.01,
+"rot": 90.0,
+"nets": {
+"1": "+3.3V",
+"2": "/FT4/VCC3",
+"3": "GND"
+}
+},
+{
+"ref": "C86",
+"value": "33pF",
+"x": 46.3,
+"y": 91.71,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/OSCI",
+"2": "GND"
+}
+},
+{
+"ref": "R64",
+"value": "12k",
+"x": 103.475,
+"y": 87.66,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/REF",
+"2": "GND"
+}
+},
+{
+"ref": "D8",
+"value": "green",
+"x": 3.2,
+"y": 49.6,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/Power/LEDA_3V3MCU"
+}
+},
+{
+"ref": "C37",
+"value": "100nF",
+"x": 76.5375,
+"y": 17.9,
+"rot": 0.0,
+"nets": {
+"1": "HUB_MR_N",
+"2": "GND"
+}
+},
+{
+"ref": "R51",
+"value": "1M",
+"x": 136.0,
+"y": 131.75,
+"rot": 0.0,
+"nets": {
+"1": "/Ports/RJ_SHIELD",
+"2": "GND"
+}
+},
+{
+"ref": "D1",
+"value": "B560C",
+"x": 18.5,
+"y": 20.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/SW5",
+"2": "GND"
+}
+},
+{
+"ref": "TP22",
+"value": "INA_SDA",
+"x": 48.6375,
+"y": 50.325,
+"rot": 0.0,
+"nets": {
+"1": "INA_SDA"
+}
+},
+{
+"ref": "TP1",
+"value": "+24V_RAW",
+"x": 16.5,
+"y": 68.6,
+"rot": 0.0,
+"nets": {
+"1": "+24V_RAW"
+}
+},
+{
+"ref": "H6",
+"value": "M2.5 Pi",
+"x": 136.5,
+"y": 3.5,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "R29",
+"value": "10k",
+"x": 55.54,
+"y": 1.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "/USB hub/CFG_SEL1"
+}
+},
+{
+"ref": "TP17",
+"value": "GND",
+"x": 50.0,
+"y": 4.0,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "D15",
+"value": "green",
+"x": 88.5,
+"y": 78.11,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT3/LEDA_FT"
+}
+},
+{
+"ref": "U19",
+"value": "LM74700QDBVRQ1",
+"x": 125.0,
+"y": 58.0,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/LM_VCAP",
+"2": "GND",
+"3": "+5V",
+"4": "PI_5V",
+"5": "/Pi/Q1_GATE",
+"6": "+5V"
+}
+},
+{
+"ref": "J23",
+"value": "FAN 24V",
+"x": 16.0,
+"y": 4.0,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "+24V"
+}
+},
+{
+"ref": "R21",
+"value": "3.9k",
+"x": 141.37,
+"y": 22.01,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3",
+"2": "/Pi/ID_SC"
+}
+},
+{
+"ref": "C103",
+"value": "100nF",
+"x": 47.505,
+"y": 123.385,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/C1P_AB",
+"2": "/FT2/C1N_AB"
+}
+},
+{
+"ref": "C29",
+"value": "10uF",
+"x": 131.27,
+"y": 65.63,
+"rot": 90.0,
+"nets": {
+"1": "PI_5V",
+"2": "GND"
+}
+},
+{
+"ref": "R6",
+"value": "16.9k",
+"x": 20.3,
+"y": 57.135,
+"rot": 0.0,
+"nets": {
+"1": "/Power/COMP3",
+"2": "/Power/COMP3_RC"
+}
+},
+{
+"ref": "R39",
+"value": "4.7k",
+"x": 97.75,
+"y": 32.025,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "INA_SDA"
+}
+},
+{
+"ref": "U11",
+"value": "MAX3232EIDR",
+"x": 39.0,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/C1P_CD",
+"2": "/FT1/VP_CD",
+"3": "/FT1/C1N_CD",
+"4": "/FT1/C2P_CD",
+"5": "/FT1/C2N_CD",
+"6": "/FT1/VN_CD",
+"7": "P04_TXD",
+"8": "P04_RXD",
+"9": "/FT1/RXD_D",
+"10": "/FT1/TXD_D",
+"11": "/FT1/TXD_C",
+"12": "/FT1/RXD_C",
+"13": "P03_RXD",
+"14": "P03_TXD",
+"15": "GND",
+"16": "/FT1/VCC3"
+}
+},
+{
+"ref": "R63",
+"value": "470",
+"x": 79.15,
+"y": 105.685,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "/FT3/LEDA_FT"
+}
+},
+{
+"ref": "U34",
+"value": "93LC46BT-I/SN",
+"x": 109.25,
+"y": 80.51,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/EECS",
+"2": "/FT4/EECLK",
+"3": "/FT4/EEDATA",
+"4": "/FT4/EE_DO",
+"5": "GND",
+"6": "unconnected-(U34-NC-Pad6)",
+"7": "unconnected-(U34-NC-Pad7)",
+"8": "/FT4/VCC3"
+}
+},
+{
+"ref": "F3",
+"value": "0440005.WRA",
+"x": 13.4,
+"y": 78.5,
+"rot": 90.0,
+"nets": {
+"1": "/Power/FEED_A",
+"2": "/Power/FEED_A_F"
+}
+},
+{
+"ref": "FB5",
+"value": "BLM18KG601SN1D",
+"x": 48.305,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "/FT2/VPHY"
+}
+},
+{
+"ref": "H2",
+"value": "M3 slot",
+"x": 5.0,
+"y": 150.0,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "R37",
+"value": "47k",
+"x": 99.75,
+"y": 21.555,
+"rot": 0.0,
+"nets": {
+"1": "+24V",
+"2": "/Housekeeping MCU/SENSE_24V"
+}
+},
+{
+"ref": "H1",
+"value": "M3 slot",
+"x": 5.0,
+"y": 5.0,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "U1",
+"value": "FT4232HL",
+"x": 31.9,
+"y": 92.51,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT1/OSCI",
+"3": "/FT1/OSCO",
+"4": "/FT1/VPHY",
+"5": "GND",
+"6": "/FT1/REF",
+"7": "USB_DN1_DM",
+"8": "USB_DN1_DP",
+"9": "/FT1/VPLL",
+"10": "GND",
+"11": "GND",
+"12": "/FT1/VCORE",
+"13": "GND",
+"14": "UART_RST_N",
+"15": "GND",
+"16": "/FT1/TXD_A",
+"17": "/FT1/RXD_A",
+"18": "unconnected-(U1-ADBUS2-Pad18)",
+"19": "unconnected-(U1-ADBUS3-Pad19)",
+"20": "/FT1/VCC3",
+"21": "unconnected-(U1-ADBUS4-Pad21)",
+"22": "unconnected-(U1-ADBUS5-Pad22)",
+"23": "unconnected-(U1-ADBUS6-Pad23)",
+"24": "unconnected-(U1-ADBUS7-Pad24)",
+"25": "GND",
+"26": "/FT1/TXD_B",
+"27": "/FT1/RXD_B",
+"28": "unconnected-(U1-BDBUS2-Pad28)",
+"29": "unconnected-(U1-BDBUS3-Pad29)",
+"30": "unconnected-(U1-BDBUS4-Pad30)",
+"31": "/FT1/VCC3",
+"32": "unconnected-(U1-BDBUS5-Pad32)",
+"33": "unconnected-(U1-BDBUS6-Pad33)",
+"34": "unconnected-(U1-BDBUS7-Pad34)",
+"35": "GND",
+"36": "unconnected-(U1-~{SUSPEND}-Pad36)",
+"37": "/FT1/VCORE",
+"38": "/FT1/TXD_C",
+"39": "/FT1/RXD_C",
+"40": "unconnected-(U1-CDBUS2-Pad40)",
+"41": "unconnected-(U1-CDBUS3-Pad41)",
+"42": "/FT1/VCC3",
+"43": "unconnected-(U1-CDBUS4-Pad43)",
+"44": "unconnected-(U1-CDBUS5-Pad44)",
+"45": "unconnected-(U1-CDBUS6-Pad45)",
+"46": "unconnected-(U1-CDBUS7-Pad46)",
+"47": "GND",
+"48": "/FT1/TXD_D",
+"49": "/FT1/VCORE",
+"50": "/FT1/VCC3",
+"51": "GND",
+"52": "/FT1/RXD_D",
+"53": "unconnected-(U1-DDBUS2-Pad53)",
+"54": "unconnected-(U1-DDBUS3-Pad54)",
+"55": "unconnected-(U1-DDBUS4-Pad55)",
+"56": "/FT1/VCC3",
+"57": "unconnected-(U1-DDBUS5-Pad57)",
+"58": "unconnected-(U1-DDBUS6-Pad58)",
+"59": "unconnected-(U1-DDBUS7-Pad59)",
+"60": "unconnected-(U1-~{PWREN}-Pad60)",
+"61": "/FT1/EEDATA",
+"62": "/FT1/EECLK",
+"63": "/FT1/EECS",
+"64": "/FT1/VCORE"
+}
+},
+{
+"ref": "L2",
+"value": "10uH",
+"x": 27.5,
+"y": 50.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/SW3",
+"2": "/Power/+3V3_BUCK"
+}
+},
+{
+"ref": "C125",
+"value": "10uF",
+"x": 82.15,
+"y": 104.185,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R46",
+"value": "10k",
+"x": 143.8,
+"y": 101.87,
+"rot": 0.0,
+"nets": {
+"1": "PI3.3",
+"2": "ALERT"
+}
+},
+{
+"ref": "C155",
+"value": "100nF",
+"x": 104.975,
+"y": 95.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VPHY",
+"2": "GND"
+}
+},
+{
+"ref": "TP31",
+"value": "VCORE",
+"x": 72.725,
+"y": 94.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VCORE"
+}
+},
+{
+"ref": "C152",
+"value": "10uF",
+"x": 114.805,
+"y": 112.435,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "R56",
+"value": "12k",
+"x": 45.975,
+"y": 88.86,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/REF",
+"2": "GND"
+}
+},
+{
+"ref": "D17",
+"value": "SS510C",
+"x": 4.3,
+"y": 67.0,
+"rot": -90.0,
+"nets": {
+"1": "+24V_RAW",
+"2": "/Power/FEED_A_F"
+}
+},
+{
+"ref": "U3",
+"value": "FT4232HL",
+"x": 89.4,
+"y": 92.51,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT3/OSCI",
+"3": "/FT3/OSCO",
+"4": "/FT3/VPHY",
+"5": "GND",
+"6": "/FT3/REF",
+"7": "USB_DN3_DM",
+"8": "USB_DN3_DP",
+"9": "/FT3/VPLL",
+"10": "GND",
+"11": "GND",
+"12": "/FT3/VCORE",
+"13": "GND",
+"14": "UART_RST_N",
+"15": "GND",
+"16": "/FT3/TXD_A",
+"17": "/FT3/RXD_A",
+"18": "unconnected-(U3-ADBUS2-Pad18)",
+"19": "unconnected-(U3-ADBUS3-Pad19)",
+"20": "/FT3/VCC3",
+"21": "unconnected-(U3-ADBUS4-Pad21)",
+"22": "unconnected-(U3-ADBUS5-Pad22)",
+"23": "unconnected-(U3-ADBUS6-Pad23)",
+"24": "unconnected-(U3-ADBUS7-Pad24)",
+"25": "GND",
+"26": "/FT3/TXD_B",
+"27": "/FT3/RXD_B",
+"28": "unconnected-(U3-BDBUS2-Pad28)",
+"29": "unconnected-(U3-BDBUS3-Pad29)",
+"30": "unconnected-(U3-BDBUS4-Pad30)",
+"31": "/FT3/VCC3",
+"32": "unconnected-(U3-BDBUS5-Pad32)",
+"33": "unconnected-(U3-BDBUS6-Pad33)",
+"34": "unconnected-(U3-BDBUS7-Pad34)",
+"35": "GND",
+"36": "unconnected-(U3-~{SUSPEND}-Pad36)",
+"37": "/FT3/VCORE",
+"38": "/FT3/TXD_C",
+"39": "/FT3/RXD_C",
+"40": "unconnected-(U3-CDBUS2-Pad40)",
+"41": "unconnected-(U3-CDBUS3-Pad41)",
+"42": "/FT3/VCC3",
+"43": "unconnected-(U3-CDBUS4-Pad43)",
+"44": "unconnected-(U3-CDBUS5-Pad44)",
+"45": "unconnected-(U3-CDBUS6-Pad45)",
+"46": "unconnected-(U3-CDBUS7-Pad46)",
+"47": "GND",
+"48": "/FT3/TXD_D",
+"49": "/FT3/VCORE",
+"50": "/FT3/VCC3",
+"51": "GND",
+"52": "/FT3/RXD_D",
+"53": "unconnected-(U3-DDBUS2-Pad53)",
+"54": "unconnected-(U3-DDBUS3-Pad54)",
+"55": "unconnected-(U3-DDBUS4-Pad55)",
+"56": "/FT3/VCC3",
+"57": "unconnected-(U3-DDBUS5-Pad57)",
+"58": "unconnected-(U3-DDBUS6-Pad58)",
+"59": "unconnected-(U3-DDBUS7-Pad59)",
+"60": "unconnected-(U3-~{PWREN}-Pad60)",
+"61": "/FT3/EEDATA",
+"62": "/FT3/EECLK",
+"63": "/FT3/EECS",
+"64": "/FT3/VCORE"
+}
+},
+{
+"ref": "C77",
+"value": "100nF",
+"x": 32.165,
+"y": 122.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/C2P_AB",
+"2": "/FT1/C2N_AB"
+}
+},
+{
+"ref": "R35",
+"value": "12k",
+"x": 70.5,
+"y": 17.4625,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/RBIAS",
+"2": "GND"
+}
+},
+{
+"ref": "R31",
+"value": "10k",
+"x": 57.04,
+"y": 5.6,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "/USB hub/OCS_N"
+}
+},
+{
+"ref": "R62",
+"value": "10k",
+"x": 95.15,
+"y": 105.685,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/VCC3",
+"2": "/FT3/EE_DO"
+}
+},
+{
+"ref": "J6",
+"value": "PI_CONSOLE",
+"x": 145.0,
+"y": 24.0,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/DBG_TX",
+"2": "GND",
+"3": "/Pi/DBG_RX"
+}
+},
+{
+"ref": "J10",
+"value": "24V IN A/B",
+"x": 5.445,
+"y": 76.0,
+"rot": -90.0,
+"nets": {
+"1": "/Power/FEED_A",
+"2": "GND",
+"3": "/Power/FEED_B"
+}
+},
+{
+"ref": "TP10",
+"value": "PI_SCL",
+"x": 135.23,
+"y": 69.55,
+"rot": 90.0,
+"nets": {
+"1": "PI_SCL"
+}
+},
+{
+"ref": "C112",
+"value": "100nF",
+"x": 61.705,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C46",
+"value": "100uF",
+"x": 32.0,
+"y": 8.0,
+"rot": 0.0,
+"nets": {
+"1": "+24V",
+"2": "GND"
+}
+},
+{
+"ref": "R55",
+"value": "470",
+"x": 38.475,
+"y": 78.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "/FT1/LEDA_FT"
+}
+},
+{
+"ref": "TP37",
+"value": "Q1_GATE",
+"x": 120.0,
+"y": 68.0,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/Q1_GATE"
+}
+},
+{
+"ref": "C143",
+"value": "100nF",
+"x": 119.205,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C13",
+"value": "100nF",
+"x": 11.7,
+"y": 54.365,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_BUCK3",
+"2": "GND"
+}
+},
+{
+"ref": "TP30",
+"value": "GND",
+"x": 76.5,
+"y": 75.5,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "R41",
+"value": "10k",
+"x": 99.75,
+"y": 42.635,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "/Housekeeping MCU/ID1"
+}
+},
+{
+"ref": "C161",
+"value": "100nF",
+"x": 118.205,
+"y": 121.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C58",
+"value": "33pF",
+"x": 18.45,
+"y": 86.31,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/OSCO",
+"2": "GND"
+}
+},
+{
+"ref": "C27",
+"value": "470uF",
+"x": 145.0,
+"y": 49.0,
+"rot": 90.0,
+"nets": {
+"1": "PI_5V",
+"2": "GND"
+}
+},
+{
+"ref": "U22",
+"value": "PRTR5V0U2F",
+"x": 77.0,
+"y": 13.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/USB_UP_DP",
+"2": "GND",
+"3": "/USB hub/USB_UP_DM",
+"4": "/USB hub/USB_UP_DM",
+"5": "/USB hub/VBUS_UP",
+"6": "/USB hub/USB_UP_DP"
+}
+},
+{
+"ref": "C100",
+"value": "1uF",
+"x": 53.375,
+"y": 100.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "C149",
+"value": "100nF",
+"x": 119.205,
+"y": 108.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "F4",
+"value": "0440005.WRA",
+"x": 13.4,
+"y": 84.2,
+"rot": 90.0,
+"nets": {
+"1": "/Power/FEED_B",
+"2": "/Power/FEED_B_F"
+}
+},
+{
+"ref": "C57",
+"value": "33pF",
+"x": 17.55,
+"y": 91.71,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/OSCI",
+"2": "GND"
+}
+},
+{
+"ref": "R22",
+"value": "10k",
+"x": 129.075,
+"y": 21.765,
+"rot": 0.0,
+"nets": {
+"1": "PI3.3",
+"2": "/Pi/EE_WP"
+}
+},
+{
+"ref": "R34",
+"value": "10k",
+"x": 31.23,
+"y": 68.29,
+"rot": 0.0,
+"nets": {
+"1": "/Power/Q2_GATE",
+"2": "GND"
+}
+},
+{
+"ref": "U16",
+"value": "MAX3232EIDR",
+"x": 111.05,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT4/C1P_AB",
+"2": "/FT4/VP_AB",
+"3": "/FT4/C1N_AB",
+"4": "/FT4/C2P_AB",
+"5": "/FT4/C2N_AB",
+"6": "/FT4/VN_AB",
+"7": "P14_TXD",
+"8": "P14_RXD",
+"9": "/FT4/RXD_B",
+"10": "/FT4/TXD_B",
+"11": "/FT4/TXD_A",
+"12": "/FT4/RXD_A",
+"13": "P13_RXD",
+"14": "P13_TXD",
+"15": "GND",
+"16": "/FT4/VCC3"
+}
+},
+{
+"ref": "TP11",
+"value": "PITXD",
+"x": 142.475,
+"y": 9.905,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/PITXD"
+}
+},
+{
+"ref": "C94",
+"value": "100nF",
+"x": 57.305,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C111",
+"value": "100nF",
+"x": 69.655,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT2/VN_CD"
+}
+},
+{
+"ref": "C158",
+"value": "100nF",
+"x": 110.415,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT4/C2P_AB",
+"2": "/FT4/C2N_AB"
+}
+},
+{
+"ref": "Q2",
+"value": "IRFR5305TRPBF",
+"x": 24.5,
+"y": 66.0,
+"rot": 0.0,
+"nets": {
+"1": "/Power/Q2_GATE",
+"2": "/Power/24V_FUSED",
+"3": "/Power/24V_REV"
+}
+},
+{
+"ref": "C126",
+"value": "100nF",
+"x": 82.125,
+"y": 84.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "R9",
+"value": "240",
+"x": 91.25,
+"y": 44.7,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "/Power/LM317_ADJ"
+}
+},
+{
+"ref": "TP4",
+"value": "+3.3V",
+"x": 46.5,
+"y": 44.9375,
+"rot": 90.0,
+"nets": {
+"1": "+3.3V"
+}
+},
+{
+"ref": "U33",
+"value": "93LC46BT-I/SN",
+"x": 96.5,
+"y": 80.51,
+"rot": 0.0,
+"nets": {
+"1": "/FT3/EECS",
+"2": "/FT3/EECLK",
+"3": "/FT3/EEDATA",
+"4": "/FT3/EE_DO",
+"5": "GND",
+"6": "unconnected-(U33-NC-Pad6)",
+"7": "unconnected-(U33-NC-Pad7)",
+"8": "/FT3/VCC3"
+}
+},
+{
+"ref": "C15",
+"value": "47pF",
+"x": 20.3,
+"y": 54.235,
+"rot": 0.0,
+"nets": {
+"1": "/Power/COMP3",
+"2": "GND"
+}
+},
+{
+"ref": "FB3",
+"value": "BLM18KG601SN1D",
+"x": 36.475,
+"y": 83.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "/FT1/VPHY"
+}
+},
+{
+"ref": "C52",
+"value": "100nF",
+"x": 148.6,
+"y": 19.68,
+"rot": 90.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "C174",
+"value": "1uF",
+"x": 84.45,
+"y": 9.845,
+"rot": 90.0,
+"nets": {
+"1": "/USB hub/VBUS_UP",
+"2": "GND"
+}
+},
+{
+"ref": "C43",
+"value": "4.7uF",
+"x": 67.4625,
+"y": 31.0,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/VDDA33",
+"2": "GND"
+}
+},
+{
+"ref": "C31",
+"value": "100nF",
+"x": 107.125,
+"y": 5.955,
+"rot": 90.0,
+"nets": {
+"1": "/Pi/DBG_C1P",
+"2": "/Pi/DBG_C1N"
+}
+},
+{
+"ref": "C99",
+"value": "100nF",
+"x": 53.375,
+"y": 84.76,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VPLL",
+"2": "GND"
+}
+},
+{
+"ref": "C97",
+"value": "100nF",
+"x": 52.305,
+"y": 111.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "U4",
+"value": "FT4232HL",
+"x": 118.15,
+"y": 92.51,
+"rot": 0.0,
+"nets": {
+"1": "GND",
+"2": "/FT4/OSCI",
+"3": "/FT4/OSCO",
+"4": "/FT4/VPHY",
+"5": "GND",
+"6": "/FT4/REF",
+"7": "USB_DN4_DM",
+"8": "USB_DN4_DP",
+"9": "/FT4/VPLL",
+"10": "GND",
+"11": "GND",
+"12": "/FT4/VCORE",
+"13": "GND",
+"14": "UART_RST_N",
+"15": "GND",
+"16": "/FT4/TXD_A",
+"17": "/FT4/RXD_A",
+"18": "unconnected-(U4-ADBUS2-Pad18)",
+"19": "unconnected-(U4-ADBUS3-Pad19)",
+"20": "/FT4/VCC3",
+"21": "unconnected-(U4-ADBUS4-Pad21)",
+"22": "unconnected-(U4-ADBUS5-Pad22)",
+"23": "unconnected-(U4-ADBUS6-Pad23)",
+"24": "unconnected-(U4-ADBUS7-Pad24)",
+"25": "GND",
+"26": "/FT4/TXD_B",
+"27": "/FT4/RXD_B",
+"28": "unconnected-(U4-BDBUS2-Pad28)",
+"29": "unconnected-(U4-BDBUS3-Pad29)",
+"30": "unconnected-(U4-BDBUS4-Pad30)",
+"31": "/FT4/VCC3",
+"32": "unconnected-(U4-BDBUS5-Pad32)",
+"33": "unconnected-(U4-BDBUS6-Pad33)",
+"34": "unconnected-(U4-BDBUS7-Pad34)",
+"35": "GND",
+"36": "unconnected-(U4-~{SUSPEND}-Pad36)",
+"37": "/FT4/VCORE",
+"38": "/FT4/TXD_C",
+"39": "/FT4/RXD_C",
+"40": "unconnected-(U4-CDBUS2-Pad40)",
+"41": "unconnected-(U4-CDBUS3-Pad41)",
+"42": "/FT4/VCC3",
+"43": "unconnected-(U4-CDBUS4-Pad43)",
+"44": "unconnected-(U4-CDBUS5-Pad44)",
+"45": "unconnected-(U4-CDBUS6-Pad45)",
+"46": "unconnected-(U4-CDBUS7-Pad46)",
+"47": "GND",
+"48": "/FT4/TXD_D",
+"49": "/FT4/VCORE",
+"50": "/FT4/VCC3",
+"51": "GND",
+"52": "/FT4/RXD_D",
+"53": "unconnected-(U4-DDBUS2-Pad53)",
+"54": "unconnected-(U4-DDBUS3-Pad54)",
+"55": "unconnected-(U4-DDBUS4-Pad55)",
+"56": "/FT4/VCC3",
+"57": "unconnected-(U4-DDBUS5-Pad57)",
+"58": "unconnected-(U4-DDBUS6-Pad58)",
+"59": "unconnected-(U4-DDBUS7-Pad59)",
+"60": "unconnected-(U4-~{PWREN}-Pad60)",
+"61": "/FT4/EEDATA",
+"62": "/FT4/EECLK",
+"63": "/FT4/EECS",
+"64": "/FT4/VCORE"
+}
+},
+{
+"ref": "C49",
+"value": "100nF",
+"x": 51.14,
+"y": 14.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "GND"
+}
+},
+{
+"ref": "TP26",
+"value": "VCC3",
+"x": 40.475,
+"y": 81.005,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3"
+}
+},
+{
+"ref": "R70",
+"value": "22k",
+"x": 17.9,
+"y": 74.2,
+"rot": 0.0,
+"nets": {
+"1": "/Power/FEED_A_F",
+"2": "/Power/LEDA_FEED_A"
+}
+},
+{
+"ref": "C176",
+"value": "100nF",
+"x": 82.0,
+"y": 36.2,
+"rot": 0.0,
+"nets": {
+"1": "FEED_SENSE",
+"2": "GND"
+}
+},
+{
+"ref": "C53",
+"value": "1uF",
+"x": 96.35,
+"y": 26.685,
+"rot": 90.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "GND"
+}
+},
+{
+"ref": "U6",
+"value": "ATtiny3216-SF",
+"x": 106.0,
+"y": 34.0,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "/Housekeeping MCU/SENSE_24V",
+"3": "INA_SDA",
+"4": "INA_SCL",
+"5": "FEED_SENSE",
+"6": "/Housekeeping MCU/ID1",
+"7": "/Housekeeping MCU/ID0",
+"8": "/Housekeeping MCU/DBG_RXD",
+"9": "/Housekeeping MCU/DBG_TXD",
+"10": "PI_SDA",
+"11": "PI_SCL",
+"12": "HUB_MR_N",
+"13": "UART_RST_N",
+"14": "HUB_SDA",
+"15": "HUB_SCL",
+"16": "UPDI",
+"17": "/Housekeeping MCU/LED_STATUS",
+"18": "ALERT",
+"19": "RESET_REQ",
+"20": "GND"
+}
+},
+{
+"ref": "TP40",
+"value": "GND",
+"x": 116.0,
+"y": 72.0,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "C44",
+"value": "100nF",
+"x": 62.1324,
+"y": 25.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/VDDA33",
+"2": "GND"
+}
+},
+{
+"ref": "C69",
+"value": "100nF",
+"x": 29.075,
+"y": 83.605,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "TP19",
+"value": "ALERT",
+"x": 143.8,
+"y": 99.47,
+"rot": 0.0,
+"nets": {
+"1": "ALERT"
+}
+},
+{
+"ref": "LOGO1",
+"value": "TKOC_Full_25mm",
+"x": 68.2,
+"y": 49.5,
+"rot": 0.0,
+"nets": {}
+},
+{
+"ref": "R57",
+"value": "2.2k",
+"x": 47.675,
+"y": 75.915,
+"rot": 0.0,
+"nets": {
+"1": "/FT2/EE_DO",
+"2": "/FT2/EEDATA"
+}
+},
+{
+"ref": "C82",
+"value": "100nF",
+"x": 38.365,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "/FT1/C2P_CD",
+"2": "/FT1/C2N_CD"
+}
+},
+{
+"ref": "TP23",
+"value": "INA_SCL",
+"x": 48.1375,
+"y": 53.475,
+"rot": 0.0,
+"nets": {
+"1": "INA_SCL"
+}
+},
+{
+"ref": "R1",
+"value": "243k",
+"x": 9.7,
+"y": 31.905,
+"rot": 0.0,
+"nets": {
+"1": "/Power/RT5",
+"2": "GND"
+}
+},
+{
+"ref": "TP34",
+"value": "VCORE",
+"x": 106.475,
+"y": 102.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCORE"
+}
+},
+{
+"ref": "R15",
+"value": "470",
+"x": 6.5875,
+"y": 49.6,
+"rot": 0.0,
+"nets": {
+"1": "+3V3_MCU",
+"2": "/Power/LEDA_3V3MCU"
+}
+},
+{
+"ref": "C62",
+"value": "15pF",
+"x": 61.3,
+"y": 8.85,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/HUB_XI",
+"2": "GND"
+}
+},
+{
+"ref": "U31",
+"value": "93LC46BT-I/SN",
+"x": 23.0,
+"y": 80.51,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/EECS",
+"2": "/FT1/EECLK",
+"3": "/FT1/EEDATA",
+"4": "/FT1/EE_DO",
+"5": "GND",
+"6": "unconnected-(U31-NC-Pad6)",
+"7": "unconnected-(U31-NC-Pad7)",
+"8": "/FT1/VCC3"
+}
+},
+{
+"ref": "C3",
+"value": "2.2uF",
+"x": 10.7,
+"y": 24.365,
+"rot": 0.0,
+"nets": {
+"1": "/Power/24V_BUCK5",
+"2": "GND"
+}
+},
+{
+"ref": "C148",
+"value": "100nF",
+"x": 119.205,
+"y": 124.035,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "J19",
+"value": "MCU_UART",
+"x": 145.0,
+"y": 35.0,
+"rot": 0.0,
+"nets": {
+"1": "/Housekeeping MCU/DBG_TXD",
+"2": "GND",
+"3": "/Housekeeping MCU/DBG_RXD"
+}
+},
+{
+"ref": "C35",
+"value": "100nF",
+"x": 128.2,
+"y": 63.65,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3",
+"2": "GND"
+}
+},
+{
+"ref": "U14",
+"value": "MAX3232EIDR",
+"x": 82.3,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT3/C1P_AB",
+"2": "/FT3/VP_AB",
+"3": "/FT3/C1N_AB",
+"4": "/FT3/C2P_AB",
+"5": "/FT3/C2N_AB",
+"6": "/FT3/VN_AB",
+"7": "P10_TXD",
+"8": "P10_RXD",
+"9": "/FT3/RXD_B",
+"10": "/FT3/TXD_B",
+"11": "/FT3/TXD_A",
+"12": "/FT3/RXD_A",
+"13": "P09_RXD",
+"14": "P09_TXD",
+"15": "GND",
+"16": "/FT3/VCC3"
+}
+},
+{
+"ref": "C50",
+"value": "100nF",
+"x": 51.14,
+"y": 1.5,
+"rot": 0.0,
+"nets": {
+"1": "/USB hub/+3V3_HUB",
+"2": "GND"
+}
+},
+{
+"ref": "R18",
+"value": "4.7k",
+"x": 131.63,
+"y": 53.15,
+"rot": 90.0,
+"nets": {
+"1": "PI3.3",
+"2": "PI_SCL"
+}
+},
+{
+"ref": "C32",
+"value": "100nF",
+"x": 107.925,
+"y": 19.365,
+"rot": 0.0,
+"nets": {
+"1": "/Pi/DBG_C2P",
+"2": "/Pi/DBG_C2N"
+}
+},
+{
+"ref": "D20",
+"value": "green",
+"x": 22.9,
+"y": 72.1,
+"rot": 180.0,
+"nets": {
+"1": "GND",
+"2": "/Power/LEDA_FEED_B"
+}
+},
+{
+"ref": "C66",
+"value": "100nF",
+"x": 20.225,
+"y": 99.26,
+"rot": 0.0,
+"nets": {
+"1": "/FT1/VCORE",
+"2": "GND"
+}
+},
+{
+"ref": "R3",
+"value": "53.6k",
+"x": 38.125,
+"y": 38.2,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+5V_BUCK",
+"2": "/Power/FB5"
+}
+},
+{
+"ref": "D12",
+"value": "green",
+"x": 143.0,
+"y": 67.0,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/Housekeeping MCU/LED_A"
+}
+},
+{
+"ref": "TP20",
+"value": "RESET_REQ",
+"x": 143.8,
+"y": 106.81,
+"rot": 0.0,
+"nets": {
+"1": "RESET_REQ"
+}
+},
+{
+"ref": "C18",
+"value": "22uF",
+"x": 35.0,
+"y": 50.1,
+"rot": 0.0,
+"nets": {
+"1": "/Power/+3V3_BUCK",
+"2": "GND"
+}
+},
+{
+"ref": "TP36",
+"value": "GND",
+"x": 78.0,
+"y": 78.5,
+"rot": 0.0,
+"nets": {
+"1": "GND"
+}
+},
+{
+"ref": "J22",
+"value": "QWIIC",
+"x": 142.5,
+"y": 74.35,
+"rot": -90.0,
+"nets": {
+"1": "GND",
+"2": "+3.3V",
+"3": "PI_SDA",
+"4": "PI_SCL",
+"MP": "GND"
+}
+},
+{
+"ref": "U13",
+"value": "MAX3232EIDR",
+"x": 67.75,
+"y": 118.51,
+"rot": 90.0,
+"nets": {
+"1": "/FT2/C1P_CD",
+"2": "/FT2/VP_CD",
+"3": "/FT2/C1N_CD",
+"4": "/FT2/C2P_CD",
+"5": "/FT2/C2N_CD",
+"6": "/FT2/VN_CD",
+"7": "P08_TXD",
+"8": "P08_RXD",
+"9": "/FT2/RXD_D",
+"10": "/FT2/TXD_D",
+"11": "/FT2/TXD_C",
+"12": "/FT2/RXD_C",
+"13": "P07_RXD",
+"14": "P07_TXD",
+"15": "GND",
+"16": "/FT2/VCC3"
+}
+},
+{
+"ref": "C166",
+"value": "100nF",
+"x": 114.805,
+"y": 109.535,
+"rot": 0.0,
+"nets": {
+"1": "/FT4/VCC3",
+"2": "GND"
+}
+},
+{
+"ref": "C84",
+"value": "100nF",
+"x": 40.905,
+"y": 124.585,
+"rot": 90.0,
+"nets": {
+"1": "GND",
+"2": "/FT1/VN_CD"
+}
+},
+{
+"ref": "H3",
+"value": "M3 slot",
+"x": 145.0,
+"y": 150.0,
+"rot": 0.0,
+"nets": {}
+}
+]
+}

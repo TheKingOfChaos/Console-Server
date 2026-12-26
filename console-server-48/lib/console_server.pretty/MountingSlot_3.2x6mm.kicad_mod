@@ -1,0 +1,82 @@
+(footprint "MountingSlot_3.2x6mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "M3 slotted mounting hole, 3.2 x 6.0 mm slot; absorbs tolerance across the board chain")
+	(property "Reference" "REF**"
+		(at 0 -4.5 0)
+		(layer "F.SilkS")
+		(uuid "a9b3bd54-dc09-461c-b612-fe598fbe7f82")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "MountingSlot_3.2x6mm"
+		(at 0 4.5 0)
+		(layer "F.Fab")
+		(uuid "cbefd178-6dc2-49da-9f55-999bd34a4dff")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "464046e0-031b-44c8-97d2-6f1309fe4a5c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f40fac6c-4ce6-49cb-87f1-b09cbe2e5930")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -5 -3.3)
+		(end 5 3.3)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "Cmts.User")
+		(uuid "2a081487-ca01-4892-bcfc-edbeb15da441")
+	)
+	(fp_rect
+		(start -5 -3.3)
+		(end 5 3.3)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "810e449e-b13d-4521-a897-56571b8efd5b")
+	)
+	(pad "" np_thru_hole oval
+		(at 0 0)
+		(size 6 3.2)
+		(drill oval 6 3.2)
+		(layers "*.Cu" "*.Mask")
+		(thermal_bridge_angle 45)
+		(uuid "cb4ce015-e114-40a1-95af-efefad12e391")
+	)
+	(embedded_fonts no)
+)

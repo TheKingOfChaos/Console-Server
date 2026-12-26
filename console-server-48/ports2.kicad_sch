@@ -1,0 +1,9931 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "4c981c29-d9db-5089-b5f4-248e82cc5922")
+	(paper "A3")
+	(title_block
+		(title "RS-232 console ports P17-P32")
+		(date "2026-12-25")
+		(rev "D")
+		(company "USB Console Server")
+		(comment 1 "48-port RS-232 console server, 16 ports per board")
+		(comment 2 "Generated from the design record by tools/design.py")
+	)
+	(lib_symbols
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "console_server:HC-RJ45-059D-2x8"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 12.7 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "HC-RJ45-059D-2x8-2-04"
+				(at 0 -12.7 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_1_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P01"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_2_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P02"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_3_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P03"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "25"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "26"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "27"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "28"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "29"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "30"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "31"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "32"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_4_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P04"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "33"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "34"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "35"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "36"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "37"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "38"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "39"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "40"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_5_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P05"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "49"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "50"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "51"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "52"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "53"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "54"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "55"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "56"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_6_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P06"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "57"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "58"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "59"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "60"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "61"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "62"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "63"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "64"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_7_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P07"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "73"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "74"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "75"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "76"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "77"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "78"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "79"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "80"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_8_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P08"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "81"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "82"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "83"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "84"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "85"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "86"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "87"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "88"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_9_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P09"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "97"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "98"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "99"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "100"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "101"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "102"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "103"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "104"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_10_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P10"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "105"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "106"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "107"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "108"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "109"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "110"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "111"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "112"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_11_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P11"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "121"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "122"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "123"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "124"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "125"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "126"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "127"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "128"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_12_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P12"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "129"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "130"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "131"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "132"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "133"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "134"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "135"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "136"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_13_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P13"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "145"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "146"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "147"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "148"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "149"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "150"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "151"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "152"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_14_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P14"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "153"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "154"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "155"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "156"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "157"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "158"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "159"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "160"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_15_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P15"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "169"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "170"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "171"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "172"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "173"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "174"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "175"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "176"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_16_1"
+				(rectangle
+					(start -5.08 11.43)
+					(end 5.08 -11.43)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "P16"
+					(at 0 10.16 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 8.89 0)
+					(length 2.54)
+					(name "1 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "177"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 6.35 0)
+					(length 2.54)
+					(name "2 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "178"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 3.81 0)
+					(length 2.54)
+					(name "3 RxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "179"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "4 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "180"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -1.27 0)
+					(length 2.54)
+					(name "5 GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "181"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -3.81 0)
+					(length 2.54)
+					(name "6 TxD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "182"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -6.35 0)
+					(length 2.54)
+					(name "7 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "183"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -8.89 0)
+					(length 2.54)
+					(name "8 NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "184"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "HC-RJ45-059D-2x8_17_1"
+				(rectangle
+					(start -5.08 5.08)
+					(end 5.08 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(text "SHELL"
+					(at 0 0 0)
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "193"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(hide yes)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "194"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(hide yes)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "195"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(hide yes)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "196"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "22"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "23"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "24"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "41"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "42"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "43"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "44"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "45"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "46"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "47"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "48"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "65"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "66"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "67"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "68"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "69"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "70"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "71"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "72"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "89"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "90"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "91"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "92"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "93"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "94"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "95"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "96"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "113"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "114"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "115"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "116"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "117"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "118"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "119"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "120"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "137"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "138"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "139"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "140"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "141"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "142"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "143"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "144"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "161"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "162"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "163"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "164"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "165"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "166"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "167"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "168"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "185"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "186"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "187"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "188"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "189"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "190"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "191"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 0 7.62 270)
+					(length 2.54)
+					(hide yes)
+					(name "LED"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "192"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "power:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 -1.27)
+						(xy 1.27 -1.27)
+						(xy 0 -2.54)
+						(xy -1.27 -1.27)
+						(xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 39.37 90.17 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "18dbd532-df7f-5df9-960d-1b5495a5bf83")
+		(property "Reference" "J52"
+			(at 39.37 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 39.37 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 39.37 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 39.37 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 39.37 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 39.37 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "815c144a-4e42-5116-b36d-3f18864fab45")
+		)
+		(pin "2"
+			(uuid "7b7c629a-0c3d-5531-b3f6-cc70de698a4d")
+		)
+		(pin "3"
+			(uuid "e744d664-b942-5835-91ab-155a8527f276")
+		)
+		(pin "4"
+			(uuid "cfe14df9-a19a-5433-89f9-622bcb94100e")
+		)
+		(pin "5"
+			(uuid "6010007a-391c-549a-8110-c6263da0d46e")
+		)
+		(pin "6"
+			(uuid "ad1c2e6d-bf9e-5aa3-bb72-98d2d6da4a96")
+		)
+		(pin "7"
+			(uuid "1daa8c6f-aefe-5b0e-9d55-09c9f003d948")
+		)
+		(pin "8"
+			(uuid "27ce69ee-d954-586f-b579-9dba5c168019")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 26.67 88.9)
+			(xy 26.67 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9afe93f9-f071-5616-951c-289c0f8721fe")
+	)
+	(no_connect
+		(at 31.75 81.28)
+		(uuid "2ad39daf-1085-583c-9be0-45c5275ed68c")
+	)
+	(no_connect
+		(at 31.75 83.82)
+		(uuid "3b6763b8-01e5-5ea2-96fc-e622fa953581")
+	)
+	(wire
+		(pts
+			(xy 31.75 86.36)
+			(xy 26.67 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0d73503c-8f6b-50a4-9c10-a202d2159ea7")
+	)
+	(global_label "P17_RXD"
+		(shape bidirectional)
+		(at 26.67 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "efec2a17-4907-5d85-a944-c860e2862008")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 26.67 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 88.9)
+			(xy 26.67 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b00e5884-bf18-5915-9303-58f9b1c42e83")
+	)
+	(wire
+		(pts
+			(xy 31.75 91.44)
+			(xy 26.67 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "225a09ab-0fc2-58ee-aa9f-2176eceb0819")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 26.67 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d88fc45c-3e4d-5ebd-9c0b-c68fe688f53a")
+		(property "Reference" "#PWR0233"
+			(at 20.32 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 21.42 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 26.67 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 26.67 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 26.67 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e2288811-8fc9-5327-8cb6-2dd1bb7beb9f")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0233")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 93.98)
+			(xy 26.67 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "10aa9186-d59e-5ee6-9e21-9cb23d011b0f")
+	)
+	(global_label "P17_TXD"
+		(shape bidirectional)
+		(at 26.67 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "74f1559d-ecd3-5f30-93d2-aa873360e89e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 26.67 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 31.75 96.52)
+		(uuid "3890730d-d854-5663-979a-7b5a965fad28")
+	)
+	(no_connect
+		(at 31.75 99.06)
+		(uuid "630cbae3-1582-5b92-bbfe-e71ed6876c3e")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 86.36 90.17 0)
+		(unit 2)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7181fa72-6a8f-5247-ae58-e6ee7e1f8340")
+		(property "Reference" "J52"
+			(at 86.36 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 86.36 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 86.36 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 86.36 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 86.36 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 86.36 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "9"
+			(uuid "884a2bfe-7194-5899-9bc8-ee664d8c0b85")
+		)
+		(pin "10"
+			(uuid "ea21e764-9fad-5e29-a52f-b900f8993d8f")
+		)
+		(pin "11"
+			(uuid "6d6a73fc-face-5a6e-8654-71b962a1c073")
+		)
+		(pin "12"
+			(uuid "1b318675-28b0-5063-be9a-100843797901")
+		)
+		(pin "13"
+			(uuid "03631891-37ae-52bd-aabc-9982d6384870")
+		)
+		(pin "14"
+			(uuid "287b828a-c1b6-58e8-ba84-a7c90f19e82a")
+		)
+		(pin "15"
+			(uuid "62125ec0-f994-5197-bb3c-73c4a8a45ef7")
+		)
+		(pin "16"
+			(uuid "2b990b2a-abf9-5e57-ad46-1497440b230e")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 73.66 88.9)
+			(xy 73.66 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e232c434-f9e3-5514-a462-64e2c1d7d0f7")
+	)
+	(no_connect
+		(at 78.74 81.28)
+		(uuid "0bff10ff-c216-55dc-abaa-f6cf434ac29f")
+	)
+	(no_connect
+		(at 78.74 83.82)
+		(uuid "3557ecbd-ea9d-5d81-9b74-4fe5e2b7061d")
+	)
+	(wire
+		(pts
+			(xy 78.74 86.36)
+			(xy 73.66 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "562a57a1-6f37-5546-a1e9-37a1609e93b2")
+	)
+	(global_label "P18_RXD"
+		(shape bidirectional)
+		(at 73.66 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9b22076b-d380-54f9-b1df-a33e16b51704")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 78.74 88.9)
+			(xy 73.66 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14cba482-1896-5752-9897-72207e0fcbc8")
+	)
+	(wire
+		(pts
+			(xy 78.74 91.44)
+			(xy 73.66 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ddc0555a-b96e-5636-8b76-5051e5a5408a")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 73.66 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c10cf97f-4352-53f4-8013-9c11edc0f007")
+		(property "Reference" "#PWR0234"
+			(at 67.31 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 68.41 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 73.66 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d29ede5a-b363-57ae-9416-a7f1d6cc75a3")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0234")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 78.74 93.98)
+			(xy 73.66 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f878247-c9fe-5c88-9412-c2e93b07bb86")
+	)
+	(global_label "P18_TXD"
+		(shape bidirectional)
+		(at 73.66 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3e32c0b6-62cf-5ab7-857b-3afff8fc536e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 78.74 96.52)
+		(uuid "16923793-cb17-55f4-8788-5240a3f418e6")
+	)
+	(no_connect
+		(at 78.74 99.06)
+		(uuid "a8461cf6-8861-5908-9a03-6c7b69f563b6")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 132.08 90.17 0)
+		(unit 3)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8c58e642-77bf-5aca-9f03-4a05cdb6102d")
+		(property "Reference" "J52"
+			(at 132.08 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 132.08 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 132.08 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 132.08 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 132.08 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 132.08 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "25"
+			(uuid "1515942d-ed01-58bb-b4a8-6ec1b111548e")
+		)
+		(pin "26"
+			(uuid "e39ad52d-e212-58c7-9525-d077e07e7fa7")
+		)
+		(pin "27"
+			(uuid "8b009f65-7f5d-5a37-a64b-b6b174c27f94")
+		)
+		(pin "28"
+			(uuid "9cab492c-d143-5b59-802d-c710d7fce45b")
+		)
+		(pin "29"
+			(uuid "b91397a2-73b1-5b0e-a1f7-a2854e6ff449")
+		)
+		(pin "30"
+			(uuid "1d500f3c-c734-569d-84d4-1c7a520a97ca")
+		)
+		(pin "31"
+			(uuid "bccd88d5-1a17-5a35-9a42-6ce171c7ed96")
+		)
+		(pin "32"
+			(uuid "7f14eca0-03b1-5677-8bbf-34eeaaaf2c15")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 3)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 88.9)
+			(xy 119.38 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70181e4c-60f5-5497-b07e-ce422974a17a")
+	)
+	(no_connect
+		(at 124.46 81.28)
+		(uuid "44d9a3b7-9df8-55de-8366-c7dd81924974")
+	)
+	(no_connect
+		(at 124.46 83.82)
+		(uuid "ab80e362-3530-5663-a0df-445ed764dbab")
+	)
+	(wire
+		(pts
+			(xy 124.46 86.36)
+			(xy 119.38 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "df7c8307-2fd6-5388-bf10-8727b99c9549")
+	)
+	(global_label "P19_RXD"
+		(shape bidirectional)
+		(at 119.38 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "df6184f4-7880-5065-bb8c-f4c360485868")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 119.38 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 124.46 88.9)
+			(xy 119.38 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a6b96d1-33be-5446-bd7f-9b6354bb03d1")
+	)
+	(wire
+		(pts
+			(xy 124.46 91.44)
+			(xy 119.38 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "34a8f0de-61a8-5237-b990-7e885c15ae72")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 119.38 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "150bdf54-8c6a-5949-91af-4243ba19b798")
+		(property "Reference" "#PWR0235"
+			(at 113.03 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 114.13 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 119.38 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 119.38 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c7483f48-0dd4-5982-92c3-bf47f2cfab05")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0235")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 124.46 93.98)
+			(xy 119.38 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0006c755-79c3-54c2-89f5-4af0418d75f4")
+	)
+	(global_label "P19_TXD"
+		(shape bidirectional)
+		(at 119.38 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "901244ba-6bea-52fd-ab74-2a4c7e5296d5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 119.38 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 124.46 96.52)
+		(uuid "3e6e202b-4271-5fa7-ad61-e94a1cb80d3b")
+	)
+	(no_connect
+		(at 124.46 99.06)
+		(uuid "ed129f7d-7c78-5434-96ed-c447e6d7f570")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 177.8 90.17 0)
+		(unit 4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e0f7f92b-2f69-5e3b-9b77-9f6b02cd0fa9")
+		(property "Reference" "J52"
+			(at 177.8 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 177.8 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 177.8 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 177.8 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 177.8 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 177.8 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "33"
+			(uuid "f155d55b-7de0-5176-8745-bd2979246bfe")
+		)
+		(pin "34"
+			(uuid "a626d2fe-e70d-59af-b955-b2ac80e1e3af")
+		)
+		(pin "35"
+			(uuid "78abd6ca-0044-5774-8e50-06bb8fa7873b")
+		)
+		(pin "36"
+			(uuid "90d2dc01-8c68-57db-8354-71319b85cb8b")
+		)
+		(pin "37"
+			(uuid "00711461-404d-5e27-b17e-93dbf79eccd1")
+		)
+		(pin "38"
+			(uuid "a2c1a9d6-e4e4-5d86-9779-46b38d0bc332")
+		)
+		(pin "39"
+			(uuid "0b9d2e74-f652-5edb-a909-5dda6cf70e0a")
+		)
+		(pin "40"
+			(uuid "8313b5dc-42fe-5394-a3d3-7630683686e0")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 4)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 88.9)
+			(xy 165.1 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29a52348-ea75-59ef-871f-2749a84240e8")
+	)
+	(no_connect
+		(at 170.18 81.28)
+		(uuid "52a1aef4-842a-5b02-b02b-3bc468ce26e4")
+	)
+	(no_connect
+		(at 170.18 83.82)
+		(uuid "8876e6bd-a57c-5d08-bd85-6ca2771bd391")
+	)
+	(wire
+		(pts
+			(xy 170.18 86.36)
+			(xy 165.1 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4396a8a7-6f58-56ac-b419-4da2cf779e54")
+	)
+	(global_label "P20_RXD"
+		(shape bidirectional)
+		(at 165.1 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "99899ba5-448d-5647-92c5-b0f8d5ee99c5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.18 88.9)
+			(xy 165.1 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ed1e8ad2-ed9d-5c2f-994c-41fd51ce103c")
+	)
+	(wire
+		(pts
+			(xy 170.18 91.44)
+			(xy 165.1 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6770c7c-be37-5271-80d6-5943d4db4b36")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 165.1 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9983e5ee-5733-557e-8852-de369309d8b8")
+		(property "Reference" "#PWR0236"
+			(at 158.75 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 159.85 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 165.1 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d7d3269e-d5cb-58d7-853d-12c349e23ab9")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0236")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.18 93.98)
+			(xy 165.1 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b57861c-d862-5b70-9fbd-f26ecd115079")
+	)
+	(global_label "P20_TXD"
+		(shape bidirectional)
+		(at 165.1 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fd4428f6-394a-573d-88f7-57660423a779")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 170.18 96.52)
+		(uuid "ab55396f-10eb-5214-b11a-452e302fb4c4")
+	)
+	(no_connect
+		(at 170.18 99.06)
+		(uuid "7e1e6df8-680f-5200-99b8-a4961637a01a")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 223.52 90.17 0)
+		(unit 5)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "989ebd60-cab6-55c4-a934-4a0ca695b526")
+		(property "Reference" "J52"
+			(at 223.52 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 223.52 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 223.52 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 223.52 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 223.52 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 223.52 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "49"
+			(uuid "01ece929-ede5-54e7-b9c5-5def15038af3")
+		)
+		(pin "50"
+			(uuid "a90a938b-88a7-5534-a6bd-9f9199813f79")
+		)
+		(pin "51"
+			(uuid "fecdd20a-0e9d-5082-81c9-450a68ca34ae")
+		)
+		(pin "52"
+			(uuid "d04d794e-a95a-5a0b-88b1-f4fb43787e67")
+		)
+		(pin "53"
+			(uuid "71258384-9d35-5b33-9732-92848105e740")
+		)
+		(pin "54"
+			(uuid "f7e11edf-9b8a-5846-8a7d-c869383cd0a5")
+		)
+		(pin "55"
+			(uuid "9a241134-0f95-5840-b675-6a3187eb1c0d")
+		)
+		(pin "56"
+			(uuid "0ffbe47d-2375-5bf5-8476-4f8e22846fa1")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 5)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 210.82 88.9)
+			(xy 210.82 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d08c9f2c-647f-5a04-86ca-e208e8f72207")
+	)
+	(no_connect
+		(at 215.9 81.28)
+		(uuid "169faf31-b2eb-5af8-a790-cc9ad7250403")
+	)
+	(no_connect
+		(at 215.9 83.82)
+		(uuid "ba7822e1-ff2b-5bf7-99cf-eb2fdcce4279")
+	)
+	(wire
+		(pts
+			(xy 215.9 86.36)
+			(xy 210.82 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "42622018-41d9-5ff6-b6d6-a6e03b88c074")
+	)
+	(global_label "P21_RXD"
+		(shape bidirectional)
+		(at 210.82 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e13826a0-cbb9-55f6-aae5-3fc498cdc2f9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 210.82 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 215.9 88.9)
+			(xy 210.82 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0f3d7dc6-db09-5ae5-b10a-dafa794ac31f")
+	)
+	(wire
+		(pts
+			(xy 215.9 91.44)
+			(xy 210.82 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2bb0c2f9-52b1-54ae-92f9-f21ec93f8800")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 210.82 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "328de872-f0aa-5b17-91cb-66b93f19b650")
+		(property "Reference" "#PWR0237"
+			(at 204.47 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 205.57 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 210.82 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 210.82 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 210.82 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e74b7599-ea11-5afd-84ec-1b760c78d982")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0237")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 215.9 93.98)
+			(xy 210.82 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "876ee295-8775-52c6-8a57-7191e20726aa")
+	)
+	(global_label "P21_TXD"
+		(shape bidirectional)
+		(at 210.82 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ee762e08-aa33-540e-b107-9666e07a9209")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 210.82 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 215.9 96.52)
+		(uuid "ccfc3690-1865-5238-8c46-6db1bf7886a5")
+	)
+	(no_connect
+		(at 215.9 99.06)
+		(uuid "16d8d326-c8fa-5196-953a-03a9356887a0")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 270.51 90.17 0)
+		(unit 6)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b0d1bc35-1881-5126-b056-3e82828ef32e")
+		(property "Reference" "J52"
+			(at 270.51 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 270.51 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 270.51 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 270.51 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 270.51 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 270.51 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "57"
+			(uuid "70b19c46-1504-5ce1-a69d-524a98677766")
+		)
+		(pin "58"
+			(uuid "3e9f84b4-7c65-5892-918f-52c4b254e98b")
+		)
+		(pin "59"
+			(uuid "fa1834f8-8394-5611-9208-5820bb5647b4")
+		)
+		(pin "60"
+			(uuid "2e7314d5-53b4-52c5-91cc-9e706a4f9098")
+		)
+		(pin "61"
+			(uuid "1253ce5e-31c4-509e-bde3-9ab0178b55ae")
+		)
+		(pin "62"
+			(uuid "185133de-a72a-5307-80ec-81563df991d7")
+		)
+		(pin "63"
+			(uuid "8c2ed2ec-7dbf-54cc-8e56-91fd8fdc75f5")
+		)
+		(pin "64"
+			(uuid "426d46a2-3404-5a13-b308-051ee610bcad")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 6)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 257.81 88.9)
+			(xy 257.81 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "afd5b2b9-ef6e-5a1c-8202-f7b47275d772")
+	)
+	(no_connect
+		(at 262.89 81.28)
+		(uuid "5d1fee60-1e13-5dd3-bcde-b133e84f557b")
+	)
+	(no_connect
+		(at 262.89 83.82)
+		(uuid "4ebd64d5-d6a0-5fda-b67c-75111fd0daed")
+	)
+	(wire
+		(pts
+			(xy 262.89 86.36)
+			(xy 257.81 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "979a4d4a-ce02-5976-a160-5c8e4c5df06c")
+	)
+	(global_label "P22_RXD"
+		(shape bidirectional)
+		(at 257.81 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8d2b14f1-cd0f-5cbf-a186-69c8c06b83cd")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 257.81 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 88.9)
+			(xy 257.81 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46e687ea-a986-54b3-a7fd-cccf9d631cd2")
+	)
+	(wire
+		(pts
+			(xy 262.89 91.44)
+			(xy 257.81 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b504ef1d-2e25-5b55-a050-a6696840a602")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 257.81 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "008df183-2901-5d33-bab2-108891caa8c4")
+		(property "Reference" "#PWR0238"
+			(at 251.46 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 252.56 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 257.81 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 257.81 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 257.81 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "140be816-f213-5564-b56b-87f37b2b35b2")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0238")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 93.98)
+			(xy 257.81 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a4afbca-f7dd-52bd-9012-dc766f84021e")
+	)
+	(global_label "P22_TXD"
+		(shape bidirectional)
+		(at 257.81 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5e809844-7e99-5678-b3f4-28a3ea2ff9ae")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 257.81 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 262.89 96.52)
+		(uuid "5528d889-4fc3-523b-8b65-9da5a7484604")
+	)
+	(no_connect
+		(at 262.89 99.06)
+		(uuid "77e2ba2e-7a76-5d31-98f4-5ff2581383a4")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 316.23 90.17 0)
+		(unit 7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6a58bb58-f382-559f-a038-a69d0ca9e4dc")
+		(property "Reference" "J52"
+			(at 316.23 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 316.23 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 316.23 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 316.23 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 316.23 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 316.23 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "73"
+			(uuid "a90f3989-c3ac-5668-bfbe-74c54c06f153")
+		)
+		(pin "74"
+			(uuid "686eb0a5-49cf-5a20-ac94-fb23d3da3013")
+		)
+		(pin "75"
+			(uuid "735a31cc-acf1-5877-a515-471c75842e3d")
+		)
+		(pin "76"
+			(uuid "27182c29-428c-5357-ad97-b9e6c5f3cca0")
+		)
+		(pin "77"
+			(uuid "ece50c71-2080-533f-9bda-5f3769ea3c21")
+		)
+		(pin "78"
+			(uuid "995d76d5-bd67-51d0-8e45-ec346b95b2ca")
+		)
+		(pin "79"
+			(uuid "24c5ae63-b3b7-5972-a332-378f252c49c5")
+		)
+		(pin "80"
+			(uuid "bea284a5-5588-53a0-8dd2-99c561457f53")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 7)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 303.53 88.9)
+			(xy 303.53 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe13f902-7e74-54e0-8224-0b4c069db5e5")
+	)
+	(no_connect
+		(at 308.61 81.28)
+		(uuid "005775c3-a482-55d5-a877-6dd35a60db08")
+	)
+	(no_connect
+		(at 308.61 83.82)
+		(uuid "5a4b50e2-6f70-57b7-87c6-7d7387f407cb")
+	)
+	(wire
+		(pts
+			(xy 308.61 86.36)
+			(xy 303.53 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "34c3e213-a0f5-54aa-8edc-b04502bdebba")
+	)
+	(global_label "P23_RXD"
+		(shape bidirectional)
+		(at 303.53 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "772a8390-efd0-5a6d-96b0-e77a61a884da")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 303.53 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 308.61 88.9)
+			(xy 303.53 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94caeb20-a87f-55c0-b987-d46f8a34026a")
+	)
+	(wire
+		(pts
+			(xy 308.61 91.44)
+			(xy 303.53 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47f71133-46cd-577b-99ac-9f390aae6156")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 303.53 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ba9316a5-aac9-57ca-86d9-063a83a53c85")
+		(property "Reference" "#PWR0239"
+			(at 297.18 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 298.28 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 303.53 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 303.53 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 303.53 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "aa1114cc-65a8-5ade-bec6-5e3b38722cbf")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0239")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 308.61 93.98)
+			(xy 303.53 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ce71124-4131-5244-82d3-86500ef127b0")
+	)
+	(global_label "P23_TXD"
+		(shape bidirectional)
+		(at 303.53 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0a96513e-3664-517f-9420-2c3a116f92e5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 303.53 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 308.61 96.52)
+		(uuid "1da6eb65-65e7-512a-92a5-b9dada7cfc65")
+	)
+	(no_connect
+		(at 308.61 99.06)
+		(uuid "3d81cafb-38f5-5ae9-b726-81d5d35be039")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 361.95 90.17 0)
+		(unit 8)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ff835eb9-3bc0-5285-ab91-a22b8a98933b")
+		(property "Reference" "J52"
+			(at 361.95 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 361.95 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 361.95 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 361.95 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 361.95 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 361.95 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "81"
+			(uuid "2eb08b3e-4f89-5ff1-97ac-28a122b18ca5")
+		)
+		(pin "82"
+			(uuid "f621d265-ba51-5476-bd51-ea7625e217cc")
+		)
+		(pin "83"
+			(uuid "d31f7110-8b0e-59a8-99da-ce4a9cb505ba")
+		)
+		(pin "84"
+			(uuid "42600e9e-1729-5b82-bf90-a99008e5abe4")
+		)
+		(pin "85"
+			(uuid "a107a635-6ecd-5546-aa1a-d2beb5dcc586")
+		)
+		(pin "86"
+			(uuid "3d785ec8-128e-5b50-b791-678f9ad0c38e")
+		)
+		(pin "87"
+			(uuid "4c20de6a-7ccd-5c22-b219-cea32f8b5d9a")
+		)
+		(pin "88"
+			(uuid "13e2686a-26b2-599f-8491-e31e5a903aa5")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 8)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 349.25 88.9)
+			(xy 349.25 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35ccb78d-043a-5f32-b307-c27a6800269e")
+	)
+	(no_connect
+		(at 354.33 81.28)
+		(uuid "fc7d10d6-4735-5667-8176-3ef649f9a52f")
+	)
+	(no_connect
+		(at 354.33 83.82)
+		(uuid "0d2e0636-7be8-54be-acd4-029bb9e29b17")
+	)
+	(wire
+		(pts
+			(xy 354.33 86.36)
+			(xy 349.25 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fea6768d-4db2-5359-89f3-135d6442d38b")
+	)
+	(global_label "P24_RXD"
+		(shape bidirectional)
+		(at 349.25 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "daec615d-5a82-59be-aa65-f1774a857c5d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 349.25 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 354.33 88.9)
+			(xy 349.25 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcfefd1b-0379-5afe-9c40-8878eb37e3f6")
+	)
+	(wire
+		(pts
+			(xy 354.33 91.44)
+			(xy 349.25 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19388355-ddfc-5f63-be12-f8059737c29e")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 349.25 91.44 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "32207717-4e11-548b-9957-ac2743e36d5f")
+		(property "Reference" "#PWR0240"
+			(at 342.9 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 344 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 349.25 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 349.25 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 349.25 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5c8c35b1-845c-51d8-9861-91bf588e861d")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0240")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 354.33 93.98)
+			(xy 349.25 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "254fdc4b-394d-5676-bac9-28e3cd5f42a1")
+	)
+	(global_label "P24_TXD"
+		(shape bidirectional)
+		(at 349.25 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "10396aa1-c8dc-5b97-9853-6e4aa9fa1729")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 349.25 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 354.33 96.52)
+		(uuid "823b9903-5f6c-5f6e-8c29-02021f368579")
+	)
+	(no_connect
+		(at 354.33 99.06)
+		(uuid "5b7ff3ee-2eab-5f59-aca4-a64395997a5e")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 39.37 160.02 0)
+		(unit 9)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "66bbd64e-0f80-5d79-b73a-f0852900d5ed")
+		(property "Reference" "J52"
+			(at 39.37 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 39.37 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 39.37 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 39.37 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 39.37 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 39.37 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "97"
+			(uuid "8540a624-1e8d-534b-a393-bfb6b7db873b")
+		)
+		(pin "98"
+			(uuid "2707e308-0e9e-564d-913e-7bdd8462d3f4")
+		)
+		(pin "99"
+			(uuid "948bc2fb-49b3-520a-af19-2570e7ad03f2")
+		)
+		(pin "100"
+			(uuid "5f730eec-6342-53f1-9595-ba0d76d83a27")
+		)
+		(pin "101"
+			(uuid "2c54b8e8-75dd-5540-b4c1-15cace408fe8")
+		)
+		(pin "102"
+			(uuid "ecf34669-d656-5ea4-9c94-d90657c47444")
+		)
+		(pin "103"
+			(uuid "8cba8fdb-9763-5191-9840-ec4e65cc76cf")
+		)
+		(pin "104"
+			(uuid "27953e1a-27cc-5bd0-8c8d-81936185d4f2")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 9)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 26.67 158.75)
+			(xy 26.67 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d7fceec7-0bbe-5b95-b57d-d237eb656265")
+	)
+	(no_connect
+		(at 31.75 151.13)
+		(uuid "c18f6cc9-8820-5b94-82bd-ec1860554a6d")
+	)
+	(no_connect
+		(at 31.75 153.67)
+		(uuid "b1f42be0-e046-5100-87b3-20f9bfa142fb")
+	)
+	(wire
+		(pts
+			(xy 31.75 156.21)
+			(xy 26.67 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ee26e6a-d518-5e0c-a58b-cc77c2d61f87")
+	)
+	(global_label "P25_RXD"
+		(shape bidirectional)
+		(at 26.67 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3e6a3c55-5f6e-5153-a06c-dd751cd0cabe")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 26.67 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 158.75)
+			(xy 26.67 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc652e80-39fa-50fe-9fef-cf942ae737a2")
+	)
+	(wire
+		(pts
+			(xy 31.75 161.29)
+			(xy 26.67 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b30261ef-1e54-52c1-b7c1-2908b0642bae")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 26.67 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "998b0a23-8b6d-5fc0-8841-6c309601dda7")
+		(property "Reference" "#PWR0241"
+			(at 20.32 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 21.42 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 26.67 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 26.67 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 26.67 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "00268c92-7c36-5c0e-843d-4d9bc17800d3")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0241")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 31.75 163.83)
+			(xy 26.67 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1d5d637b-7152-57e1-96cf-1cd7cd5864b3")
+	)
+	(global_label "P25_TXD"
+		(shape bidirectional)
+		(at 26.67 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c6758df8-3e37-58ff-a0a2-2b07515d2ef8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 26.67 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 31.75 166.37)
+		(uuid "219e5b59-4031-52bf-824a-0157ee5c2bdf")
+	)
+	(no_connect
+		(at 31.75 168.91)
+		(uuid "5366a436-bed4-5bb5-9a97-766538e4a69e")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 86.36 160.02 0)
+		(unit 10)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4bbdb042-4446-5872-a133-23e56709ee65")
+		(property "Reference" "J52"
+			(at 86.36 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 86.36 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 86.36 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 86.36 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 86.36 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 86.36 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "105"
+			(uuid "863d593d-ac39-5a83-b592-590221e0ae31")
+		)
+		(pin "106"
+			(uuid "c5ea9e45-9090-54d0-b4ea-c4ce70657fd0")
+		)
+		(pin "107"
+			(uuid "2db1fddc-a470-54e0-a26e-87f6dc69492e")
+		)
+		(pin "108"
+			(uuid "d1bb005d-64fe-5c1e-a06d-d56fae053cd4")
+		)
+		(pin "109"
+			(uuid "272b139f-d9fd-5c47-92df-0cf47f0806b6")
+		)
+		(pin "110"
+			(uuid "84962972-2706-579e-95b0-b60bcf39f1d6")
+		)
+		(pin "111"
+			(uuid "8ae679e5-d501-5890-b426-c8b6a5c3e2fd")
+		)
+		(pin "112"
+			(uuid "1517aebe-7c62-5368-8e1a-ef76b06fb7ae")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 10)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 73.66 158.75)
+			(xy 73.66 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1b31124-61c3-58c5-b6bd-862e970583c3")
+	)
+	(no_connect
+		(at 78.74 151.13)
+		(uuid "f323aec6-5c2c-5ea6-857e-61e095d6b913")
+	)
+	(no_connect
+		(at 78.74 153.67)
+		(uuid "d29212b3-9f19-50f6-8e4b-a7c693f7b1ca")
+	)
+	(wire
+		(pts
+			(xy 78.74 156.21)
+			(xy 73.66 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "db62c07f-8c30-5669-a748-0c105131d5f2")
+	)
+	(global_label "P26_RXD"
+		(shape bidirectional)
+		(at 73.66 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a1b4ef66-6fac-5173-8b10-98b5d8e74b17")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 78.74 158.75)
+			(xy 73.66 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd1554ca-f58a-5e01-9203-e05d61ec5d1b")
+	)
+	(wire
+		(pts
+			(xy 78.74 161.29)
+			(xy 73.66 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "542a7c0e-ee05-5959-b740-98eb4c525d13")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 73.66 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1f22819d-a630-5c20-a648-978fa935d83a")
+		(property "Reference" "#PWR0242"
+			(at 67.31 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 68.41 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 73.66 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "36006f19-449e-5088-bc4a-3a0da8fa79eb")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0242")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 78.74 163.83)
+			(xy 73.66 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd3ce37b-d186-5511-9268-1f8999bfbd7f")
+	)
+	(global_label "P26_TXD"
+		(shape bidirectional)
+		(at 73.66 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "95a8f1dc-f2ad-578a-b348-333f001b71e6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 78.74 166.37)
+		(uuid "14352845-61ae-5342-b25b-416be21faed3")
+	)
+	(no_connect
+		(at 78.74 168.91)
+		(uuid "5d7e7b71-0705-5ffd-a72a-ec29043ad1d6")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 132.08 160.02 0)
+		(unit 11)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d6aced63-f4c5-5a58-9ad0-eccc967bf67d")
+		(property "Reference" "J52"
+			(at 132.08 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 132.08 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 132.08 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 132.08 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 132.08 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 132.08 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "121"
+			(uuid "1ba2cbad-3b91-5d62-aa58-fad9db448191")
+		)
+		(pin "122"
+			(uuid "f001c081-fd83-5edd-ad3e-d597c52c3825")
+		)
+		(pin "123"
+			(uuid "65f4eab0-06f4-5e3e-9f4f-c961939afa53")
+		)
+		(pin "124"
+			(uuid "cb408c22-6aa9-56b2-bbbe-ee81c3cf4b37")
+		)
+		(pin "125"
+			(uuid "1579c8e0-2a70-54bf-a2fe-94bb8b1a7d67")
+		)
+		(pin "126"
+			(uuid "112d539b-8436-5e4c-9a09-9938deca5f9e")
+		)
+		(pin "127"
+			(uuid "14ebd2fa-20fc-56ae-9c99-cac958250917")
+		)
+		(pin "128"
+			(uuid "45b3536a-f488-5333-803d-b0860fd96e22")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 11)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 119.38 158.75)
+			(xy 119.38 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9fef6bb0-cdb5-5ba2-8bfe-2538da473d15")
+	)
+	(no_connect
+		(at 124.46 151.13)
+		(uuid "e2813e8d-5d81-52bf-9ca2-2d6c06ac25ab")
+	)
+	(no_connect
+		(at 124.46 153.67)
+		(uuid "83fc08e9-0e0c-56a8-b14a-3301c87236e5")
+	)
+	(wire
+		(pts
+			(xy 124.46 156.21)
+			(xy 119.38 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1c05174e-54aa-58f7-8c10-48cf3af96f81")
+	)
+	(global_label "P27_RXD"
+		(shape bidirectional)
+		(at 119.38 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5d0e652e-7009-5359-bb28-44b3446a469b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 119.38 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 124.46 158.75)
+			(xy 119.38 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ed72b11d-716b-5f9a-92d4-fd89a322a1b9")
+	)
+	(wire
+		(pts
+			(xy 124.46 161.29)
+			(xy 119.38 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "62769fbc-00fa-5074-ac75-f5913bf0c98e")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 119.38 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "689957e1-e884-5119-ba82-41c893d550b2")
+		(property "Reference" "#PWR0243"
+			(at 113.03 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 114.13 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 119.38 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 119.38 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "470a99e0-64f8-50d8-b906-779b78daaf30")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0243")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 124.46 163.83)
+			(xy 119.38 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c78e8a12-833e-5cc1-9a36-440ae1440b00")
+	)
+	(global_label "P27_TXD"
+		(shape bidirectional)
+		(at 119.38 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "dc84a17d-80b6-5cee-b702-b6c56a15afcb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 119.38 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 124.46 166.37)
+		(uuid "bfbc4e96-ce7e-5a3e-863c-fe945c16fc3f")
+	)
+	(no_connect
+		(at 124.46 168.91)
+		(uuid "0a270cb2-530c-5bc5-aafa-aedb39993fd4")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 177.8 160.02 0)
+		(unit 12)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "af47b42f-3b95-5c8e-8ba4-7db248323cdb")
+		(property "Reference" "J52"
+			(at 177.8 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 177.8 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 177.8 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 177.8 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 177.8 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 177.8 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "129"
+			(uuid "49a8a207-f0d1-53ca-b686-170a48eb509a")
+		)
+		(pin "130"
+			(uuid "b3296b89-9ae8-56e8-b484-0a84ee763e3b")
+		)
+		(pin "131"
+			(uuid "9ed7e24b-a651-5f70-bcf9-dc80cd12aabf")
+		)
+		(pin "132"
+			(uuid "8c4f477c-7b8d-55e7-9c20-f2fe8b2cf5bf")
+		)
+		(pin "133"
+			(uuid "3e5af5d8-69c7-5cbe-9a28-4475c57eb53e")
+		)
+		(pin "134"
+			(uuid "2aba238f-630d-5745-be0d-c702ce0b01e1")
+		)
+		(pin "135"
+			(uuid "b44e12df-668f-5d85-b31e-99007efead07")
+		)
+		(pin "136"
+			(uuid "38902e5f-6d98-5b28-8b8b-56aa5b413eff")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 12)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 158.75)
+			(xy 165.1 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac2a6edc-5da7-5835-83ec-a1db78af8a2c")
+	)
+	(no_connect
+		(at 170.18 151.13)
+		(uuid "a9206519-a4a9-502f-b634-8681541498e6")
+	)
+	(no_connect
+		(at 170.18 153.67)
+		(uuid "8fb0e639-1504-5b44-8f9e-fb9344271952")
+	)
+	(wire
+		(pts
+			(xy 170.18 156.21)
+			(xy 165.1 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b75e2bc4-1091-5b30-be19-5517bc0d63f8")
+	)
+	(global_label "P28_RXD"
+		(shape bidirectional)
+		(at 165.1 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e234b5ba-fd31-50bb-ae6c-d34a836baad9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.18 158.75)
+			(xy 165.1 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da4f75e7-0376-55c7-aaa0-92b7418dd256")
+	)
+	(wire
+		(pts
+			(xy 170.18 161.29)
+			(xy 165.1 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ba5a970-884a-5ba3-8a53-f45400fb8e7d")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 165.1 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "589bca38-f431-593f-833a-4a12985dae7d")
+		(property "Reference" "#PWR0244"
+			(at 158.75 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 159.85 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 165.1 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6eea4cff-4de6-5a18-a9b4-0550f16122c7")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0244")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.18 163.83)
+			(xy 165.1 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c2ae260-685d-5fb9-8f9e-71743968cb35")
+	)
+	(global_label "P28_TXD"
+		(shape bidirectional)
+		(at 165.1 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a3a0a420-db9d-5e87-9280-c59a6570632c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 170.18 166.37)
+		(uuid "ee043bdb-e0a5-5dcc-904b-60a8f58bafa6")
+	)
+	(no_connect
+		(at 170.18 168.91)
+		(uuid "ab44d129-05d9-516a-8cc3-40b86db88552")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 223.52 160.02 0)
+		(unit 13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f98a9cee-4152-5517-845a-13178f8894ae")
+		(property "Reference" "J52"
+			(at 223.52 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 223.52 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 223.52 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 223.52 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 223.52 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 223.52 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "145"
+			(uuid "dbecc61c-119a-53ef-9773-9d126a6a0b1c")
+		)
+		(pin "146"
+			(uuid "4443f4e0-3dfe-5eaf-9f27-6b1e0bace1cd")
+		)
+		(pin "147"
+			(uuid "003ab521-e294-5e67-b5d2-8068e358a666")
+		)
+		(pin "148"
+			(uuid "f771523b-905a-5b35-9d4f-e1fa31ed8e2c")
+		)
+		(pin "149"
+			(uuid "edc54c91-4a8b-5129-9471-fc1953d749b0")
+		)
+		(pin "150"
+			(uuid "21d6c848-13b8-5763-bcb2-0c66e3e140ef")
+		)
+		(pin "151"
+			(uuid "41fdd842-1430-53e9-a531-a4895d98895c")
+		)
+		(pin "152"
+			(uuid "d775c01c-5948-58e5-bc2b-593ff2e82b66")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 13)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 210.82 158.75)
+			(xy 210.82 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f06099b-8bc0-59be-bd7c-5d3c14159478")
+	)
+	(no_connect
+		(at 215.9 151.13)
+		(uuid "a184aa17-82e0-5a59-b961-9417d3354351")
+	)
+	(no_connect
+		(at 215.9 153.67)
+		(uuid "bb7288d8-96e0-51a3-a76a-252b506542b1")
+	)
+	(wire
+		(pts
+			(xy 215.9 156.21)
+			(xy 210.82 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f46589b-e40c-593d-8d3b-8096c0d52df0")
+	)
+	(global_label "P29_RXD"
+		(shape bidirectional)
+		(at 210.82 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "352acab7-9962-5fa4-859c-7b702dbbf718")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 210.82 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 215.9 158.75)
+			(xy 210.82 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9529a699-7e84-5408-a104-084e9ddf8740")
+	)
+	(wire
+		(pts
+			(xy 215.9 161.29)
+			(xy 210.82 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd26654d-d649-5866-aed0-c19c8b307549")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 210.82 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1f26cc53-4af2-5426-8c6e-3e67f54a2b29")
+		(property "Reference" "#PWR0245"
+			(at 204.47 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 205.57 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 210.82 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 210.82 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 210.82 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "da3109b8-adb1-5475-9ee0-d225629f2f2f")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0245")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 215.9 163.83)
+			(xy 210.82 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80ca205f-8d46-5dbd-bb99-4001c74f7696")
+	)
+	(global_label "P29_TXD"
+		(shape bidirectional)
+		(at 210.82 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0f6e8396-a570-5c42-8477-34430e3a0e5c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 210.82 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 215.9 166.37)
+		(uuid "c520c860-3425-5596-9857-e115a24a948c")
+	)
+	(no_connect
+		(at 215.9 168.91)
+		(uuid "84cd7198-cc71-55f4-95e5-b9011d806645")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 270.51 160.02 0)
+		(unit 14)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2f519c21-18ca-5737-b975-0bfcfa7cef7a")
+		(property "Reference" "J52"
+			(at 270.51 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 270.51 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 270.51 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 270.51 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 270.51 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 270.51 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "153"
+			(uuid "c5507e3c-a797-5857-adbd-7eaf30b4e40f")
+		)
+		(pin "154"
+			(uuid "19a76681-cd04-50e6-a665-6b692a4c1a9d")
+		)
+		(pin "155"
+			(uuid "4fffe1ee-c4c2-5ea8-8d79-bc8b7c35c89b")
+		)
+		(pin "156"
+			(uuid "5843127e-b86e-56ea-8325-23abe5f127a0")
+		)
+		(pin "157"
+			(uuid "34557101-5c60-529f-98d2-332b9f47a4f2")
+		)
+		(pin "158"
+			(uuid "876423cd-04bf-5c6c-994d-c170ac619903")
+		)
+		(pin "159"
+			(uuid "e3b62dc4-73d9-50c3-a810-2deee774ae62")
+		)
+		(pin "160"
+			(uuid "d5d53a38-7cc4-50dc-accd-de876b972aca")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 14)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 257.81 158.75)
+			(xy 257.81 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe5ab056-d565-5128-95cd-de0abe72113d")
+	)
+	(no_connect
+		(at 262.89 151.13)
+		(uuid "02c3e212-5936-552c-a6e9-90b52c68ce1a")
+	)
+	(no_connect
+		(at 262.89 153.67)
+		(uuid "f405a2b2-0a5a-5ff9-a3c6-45426d2c67d3")
+	)
+	(wire
+		(pts
+			(xy 262.89 156.21)
+			(xy 257.81 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dea84cc4-86ec-5fb0-9e66-851ad13d17d3")
+	)
+	(global_label "P30_RXD"
+		(shape bidirectional)
+		(at 257.81 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "13eb2701-799f-5481-a69f-588d026dd3bd")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 257.81 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 158.75)
+			(xy 257.81 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "560e2e2c-47af-5dfe-8c7c-62f8111c607d")
+	)
+	(wire
+		(pts
+			(xy 262.89 161.29)
+			(xy 257.81 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "33983d73-d077-5b67-b62e-ed9729407fdf")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 257.81 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "047dd188-23db-5641-9c24-8b2a30ebe442")
+		(property "Reference" "#PWR0246"
+			(at 251.46 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 252.56 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 257.81 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 257.81 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 257.81 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "255631c8-0051-5308-866a-e1f4c4765678")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0246")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 163.83)
+			(xy 257.81 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f31ee9b6-c596-500a-b80a-edb3f2a5b868")
+	)
+	(global_label "P30_TXD"
+		(shape bidirectional)
+		(at 257.81 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fbf48c5b-ba4b-5261-9bd5-aff65d4ffbc1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 257.81 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 262.89 166.37)
+		(uuid "fe7d4df1-29c0-5ef6-92e4-05a7ac50dfac")
+	)
+	(no_connect
+		(at 262.89 168.91)
+		(uuid "744b7de9-f92c-5dba-bd50-b2ae11070086")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 316.23 160.02 0)
+		(unit 15)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "06e13b36-d2c4-5eef-afbd-5c301d17d847")
+		(property "Reference" "J52"
+			(at 316.23 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 316.23 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 316.23 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 316.23 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 316.23 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 316.23 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "169"
+			(uuid "911cd30e-a24b-5e76-951c-62a1643effa9")
+		)
+		(pin "170"
+			(uuid "8f2fb9ee-3474-5a87-90a5-ce84001d7c9d")
+		)
+		(pin "171"
+			(uuid "b1e00cbd-ab70-5a61-9d93-4738cc3d5ea9")
+		)
+		(pin "172"
+			(uuid "01b3e938-953a-5bd8-8f06-7ef43cab4c07")
+		)
+		(pin "173"
+			(uuid "27445777-9228-5209-88e3-747c1936b0f5")
+		)
+		(pin "174"
+			(uuid "e2e5661d-fa27-5ce4-a68f-c9129993f6f9")
+		)
+		(pin "175"
+			(uuid "0cdf7e39-bdec-5d27-84ca-15954f7c1d61")
+		)
+		(pin "176"
+			(uuid "4d3a3c14-0a93-5357-bfce-d96748670854")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 15)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 303.53 158.75)
+			(xy 303.53 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a200090d-8f22-578f-af11-4e555282196a")
+	)
+	(no_connect
+		(at 308.61 151.13)
+		(uuid "999cfe09-ca31-54f1-9675-f15ae7531aae")
+	)
+	(no_connect
+		(at 308.61 153.67)
+		(uuid "0c7030c0-4cc6-5fc1-a294-efeee0c3cb10")
+	)
+	(wire
+		(pts
+			(xy 308.61 156.21)
+			(xy 303.53 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1b94c62c-d957-510e-880c-74e7aa2a618c")
+	)
+	(global_label "P31_RXD"
+		(shape bidirectional)
+		(at 303.53 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1461a033-1b65-5b72-b88f-ad75d4511352")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 303.53 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 308.61 158.75)
+			(xy 303.53 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6434c659-f413-5c93-9c5f-d58b579080c1")
+	)
+	(wire
+		(pts
+			(xy 308.61 161.29)
+			(xy 303.53 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7be5461-bb20-5fee-ae53-681698ac4be8")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 303.53 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "42b7da14-cfbc-5108-893a-665fc1d3320a")
+		(property "Reference" "#PWR0247"
+			(at 297.18 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 298.28 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 303.53 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 303.53 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 303.53 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "de034283-8c53-54f8-a676-1af1c0d48a89")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0247")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 308.61 163.83)
+			(xy 303.53 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f870b041-7d7a-5551-9a5a-9afe5654f887")
+	)
+	(global_label "P31_TXD"
+		(shape bidirectional)
+		(at 303.53 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "939c5347-93c1-5b85-ab55-e2262568dc5b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 303.53 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 308.61 166.37)
+		(uuid "e8eeb1c6-c58f-52f4-905c-99fa92d4987a")
+	)
+	(no_connect
+		(at 308.61 168.91)
+		(uuid "b6dd8e4a-2fdf-5c48-898c-c0f738bcdec4")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 361.95 160.02 0)
+		(unit 16)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e497b3b2-83bc-5c87-af31-885909cc29ec")
+		(property "Reference" "J52"
+			(at 361.95 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 361.95 172.72 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 361.95 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 361.95 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 361.95 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 361.95 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "177"
+			(uuid "0882149a-475f-5f1f-ba27-4a994c7e966f")
+		)
+		(pin "178"
+			(uuid "510618ca-8379-54dd-86bd-bb128a558d56")
+		)
+		(pin "179"
+			(uuid "a3a6dcea-67e6-5d00-b088-fd425cea7050")
+		)
+		(pin "180"
+			(uuid "5ca1ba58-ddbe-5124-a6cd-909fb9db92ab")
+		)
+		(pin "181"
+			(uuid "4421ec3c-a196-5673-8ab6-a1a3a781f5a2")
+		)
+		(pin "182"
+			(uuid "327d86be-484e-5014-aa36-0e2eabf27c5e")
+		)
+		(pin "183"
+			(uuid "dfab8180-5301-518f-9348-7340e8af571d")
+		)
+		(pin "184"
+			(uuid "1d86178c-82be-58f7-bbf6-5e88a211a436")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 16)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 349.25 158.75)
+			(xy 349.25 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9041c2e2-dfdf-5c3b-b476-1c997417bcd9")
+	)
+	(no_connect
+		(at 354.33 151.13)
+		(uuid "465073e6-49b0-58c6-b30a-46550e1c1cbc")
+	)
+	(no_connect
+		(at 354.33 153.67)
+		(uuid "bc7f9b90-bfa0-5b76-92f9-3b38dd5c65e3")
+	)
+	(wire
+		(pts
+			(xy 354.33 156.21)
+			(xy 349.25 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b1e7913-5d41-561b-9929-50d10be78c0d")
+	)
+	(global_label "P32_RXD"
+		(shape bidirectional)
+		(at 349.25 156.21 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "92a8e195-1f14-5ee2-8854-af586d2716b5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 349.25 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 354.33 158.75)
+			(xy 349.25 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ff9a131-41a1-57c1-afdb-5174590bf6ad")
+	)
+	(wire
+		(pts
+			(xy 354.33 161.29)
+			(xy 349.25 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c323214-42cb-564e-be68-44f1217243e3")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 349.25 161.29 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d136b977-5d4a-543d-a27e-021f48eb88b8")
+		(property "Reference" "#PWR0248"
+			(at 342.9 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 344 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 349.25 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 349.25 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 349.25 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "527330d4-1083-557d-89cf-d45a754975ca")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0248")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 354.33 163.83)
+			(xy 349.25 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0357d9dc-8f5c-58f7-bcf1-aa7136305660")
+	)
+	(global_label "P32_TXD"
+		(shape bidirectional)
+		(at 349.25 163.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "59ebb9e6-42f6-526e-bfcb-b9d371df2c2b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 349.25 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 354.33 166.37)
+		(uuid "19ace8a5-841b-5451-9580-6d690d116e44")
+	)
+	(no_connect
+		(at 354.33 168.91)
+		(uuid "4eee1316-0f5c-54eb-ba82-9aa94a7d5ac5")
+	)
+	(symbol
+		(lib_id "console_server:HC-RJ45-059D-2x8")
+		(at 59.69 240.03 0)
+		(unit 17)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "dc6668bf-1671-5323-bb21-38c8edaee1a2")
+		(property "Reference" "J52"
+			(at 59.69 227.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HC-RJ45-059D-2x8-2-04"
+			(at 59.69 252.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "console_server:RJ45_HC-RJ45-059D-2x8"
+			(at 59.69 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C46261623.html"
+			(at 59.69 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "2x8 ganged RJ45 block, shielded, no magnetics"
+			(at 59.69 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C46261623"
+			(at 59.69 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "193"
+			(uuid "05ff462d-61d4-59ee-b8bf-2f2b3c9f4b53")
+		)
+		(pin "194"
+			(uuid "a742057f-db74-509b-ba9c-6bae1e9d563e")
+		)
+		(pin "195"
+			(uuid "f9d3ed18-abf3-52bb-9e40-ef34eb551f85")
+		)
+		(pin "196"
+			(uuid "84a8a1e1-d3dd-5834-8e66-4ca6b96f1fb3")
+		)
+		(pin "17"
+			(uuid "b16b49c2-d51f-5aa8-82ad-a8b507717289")
+		)
+		(pin "18"
+			(uuid "d6b0eb74-7c02-5947-9754-e72afe5607e0")
+		)
+		(pin "19"
+			(uuid "18bf87f7-ede9-5992-816f-e70d5de607de")
+		)
+		(pin "20"
+			(uuid "efdaf67c-ac23-5f27-9e28-c6261b07ddeb")
+		)
+		(pin "21"
+			(uuid "5c07a6bb-af67-5e9a-bad3-315d517816b7")
+		)
+		(pin "22"
+			(uuid "d9dd5a71-25ec-50ca-b8c5-a6449f739840")
+		)
+		(pin "23"
+			(uuid "303badd8-b32b-5347-b7e0-3b34c89bee0d")
+		)
+		(pin "24"
+			(uuid "f9a4d0d9-e37d-55e5-a188-09c22f1526b4")
+		)
+		(pin "41"
+			(uuid "e7460243-27e7-55d6-83b7-4f1e9895def8")
+		)
+		(pin "42"
+			(uuid "f7a6e417-0c1a-5ad2-8d7a-2598abf6970b")
+		)
+		(pin "43"
+			(uuid "f064c7ab-e370-54ec-80d2-c7a2a94e0507")
+		)
+		(pin "44"
+			(uuid "ab0a6267-e710-527b-a372-8c7b690a5155")
+		)
+		(pin "45"
+			(uuid "fd872a85-78b0-55d3-9c10-bc41055f131f")
+		)
+		(pin "46"
+			(uuid "b2108909-dd32-5f2e-9191-fb16ce61deb7")
+		)
+		(pin "47"
+			(uuid "75bff86c-9bcc-53c4-8cc9-6b6f6ff4a731")
+		)
+		(pin "48"
+			(uuid "d17585e4-b188-5c71-91fe-794b9b68209d")
+		)
+		(pin "65"
+			(uuid "f20fab09-2ae0-5590-a7ad-798e76047883")
+		)
+		(pin "66"
+			(uuid "c6cc2982-484d-55bc-9cde-3a2bb401642a")
+		)
+		(pin "67"
+			(uuid "28496aa9-f1e0-57b6-b58f-492705045e64")
+		)
+		(pin "68"
+			(uuid "118d9fa8-238d-51d4-ade1-b29baa2c0580")
+		)
+		(pin "69"
+			(uuid "d8653f84-553f-5911-b86f-1efcaae61880")
+		)
+		(pin "70"
+			(uuid "2eacef3e-cc66-5101-8b8a-c5ccc487329c")
+		)
+		(pin "71"
+			(uuid "d3e0f4bd-ef33-58a0-8e99-f01f883360bb")
+		)
+		(pin "72"
+			(uuid "916e8be6-f1e5-5790-8b22-9b93a68b6cda")
+		)
+		(pin "89"
+			(uuid "fa3bf6fd-e925-5e9b-ba5c-cdc8bfb9e9be")
+		)
+		(pin "90"
+			(uuid "2e7a6fd5-f383-51b3-9d0b-c0660ac7fff4")
+		)
+		(pin "91"
+			(uuid "c47b9c64-3605-59d3-b3e0-f52daec0b4ba")
+		)
+		(pin "92"
+			(uuid "67fe886e-ac50-5cbe-a393-046a06e2ddc9")
+		)
+		(pin "93"
+			(uuid "a68f8639-e773-51ea-b787-0c4f2dd627fb")
+		)
+		(pin "94"
+			(uuid "ebd2f5cb-2030-5031-994c-47edefb91541")
+		)
+		(pin "95"
+			(uuid "251fe81a-2687-54bc-9178-29a0e221c31c")
+		)
+		(pin "96"
+			(uuid "7a0e3b93-7f1a-522d-b1a8-b77e2fca724f")
+		)
+		(pin "113"
+			(uuid "571e0dc3-6fbc-57c4-a1c6-6b9e41d1c9b9")
+		)
+		(pin "114"
+			(uuid "e65b2d19-6135-55eb-a447-6bd9e2530056")
+		)
+		(pin "115"
+			(uuid "b941cacd-68ce-5ea1-82bd-5dacc8ac0cb9")
+		)
+		(pin "116"
+			(uuid "108d3a6f-d01d-58a3-b469-5ea15c9ce2f0")
+		)
+		(pin "117"
+			(uuid "fe260b4a-cdf4-5599-9ec8-18b86adf6b1f")
+		)
+		(pin "118"
+			(uuid "bf0b5bc8-feea-5622-968e-f115bb212e76")
+		)
+		(pin "119"
+			(uuid "05421530-9813-5d4b-b66e-373bf8aafdf8")
+		)
+		(pin "120"
+			(uuid "9a0bcb75-add9-5c51-90cc-ca8e1ca41545")
+		)
+		(pin "137"
+			(uuid "8438f60d-5c87-5604-8d07-05885c4960f6")
+		)
+		(pin "138"
+			(uuid "6b155257-ca47-5ca8-87fe-a52c65d9f756")
+		)
+		(pin "139"
+			(uuid "29774ca7-0c44-50bb-bf5c-0328a5f7c2d2")
+		)
+		(pin "140"
+			(uuid "dc340bb2-70c7-500f-a5fb-e42da97c1566")
+		)
+		(pin "141"
+			(uuid "5d9004f4-3f34-5c92-a26d-0e00e0d69f72")
+		)
+		(pin "142"
+			(uuid "a2f6d50c-698b-5e74-abe7-5da2059250d7")
+		)
+		(pin "143"
+			(uuid "61dd3b6d-f3c2-5e0a-82b6-b3fc2ff8ae76")
+		)
+		(pin "144"
+			(uuid "3cc928c7-9dce-511e-aafd-5480e7cfd642")
+		)
+		(pin "161"
+			(uuid "47c42750-d7c1-57d6-a58b-62006cb15f79")
+		)
+		(pin "162"
+			(uuid "921ca0e6-7194-5ca7-a735-a5db3eebae92")
+		)
+		(pin "163"
+			(uuid "6a5c2faf-f61e-5f56-b08d-e5f348a2c118")
+		)
+		(pin "164"
+			(uuid "4f5727d6-408e-5f3e-ae26-ddf2327013e6")
+		)
+		(pin "165"
+			(uuid "3bd22148-a8a2-5e56-a2de-13463218ed4b")
+		)
+		(pin "166"
+			(uuid "1c46f4ec-cade-587c-a6e9-72eaada3cb6f")
+		)
+		(pin "167"
+			(uuid "779bc44c-873a-59b7-ac26-46c1460308bc")
+		)
+		(pin "168"
+			(uuid "3803355e-b2a6-58eb-a7bd-fa7393e3ed99")
+		)
+		(pin "185"
+			(uuid "60685584-d3a0-5031-b39d-c8717e368489")
+		)
+		(pin "186"
+			(uuid "d40fcd4c-4433-54d4-aadb-5a0662c8c167")
+		)
+		(pin "187"
+			(uuid "1eca6541-59b2-505b-86cd-3ce2add1a13f")
+		)
+		(pin "188"
+			(uuid "a19cd6e3-008f-5fb0-9e50-8f86364a34db")
+		)
+		(pin "189"
+			(uuid "b4c8a680-bff1-5fec-b5c0-23cbb21a9bd0")
+		)
+		(pin "190"
+			(uuid "13397314-3fba-5cbc-91ef-cb7ce98667eb")
+		)
+		(pin "191"
+			(uuid "36f18ab4-1712-5e92-8db6-687b68717481")
+		)
+		(pin "192"
+			(uuid "d22abf0d-82f7-5481-8ed0-a392f18ff546")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "J52")
+					(unit 17)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 59.69 247.65)
+			(xy 59.69 250.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36a66f87-061c-5fc9-a3a9-ccd5c8b3c28c")
+	)
+	(label "RJ_SHIELD2"
+		(at 59.69 250.19 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4844ae35-afde-5647-8e81-a1982ad6d08b")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 100.33 255.27 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "09a20760-a30f-5062-a349-6a470e156341")
+		(property "Reference" "R49"
+			(at 104.774 254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "0"
+			(at 103.674 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 98.552 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 100.33 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 100.33 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C21189"
+			(at 100.33 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "jumper"
+			(at 100.33 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ef13c8e3-7e8c-5e1b-b758-da75470a39e1")
+		)
+		(pin "2"
+			(uuid "662b84d2-487a-5fae-b050-98c1dbe38485")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "R49")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 100.33 251.46)
+			(xy 100.33 248.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3417c5a-8ac0-5bfb-a4ed-ab8e29e128d7")
+	)
+	(label "RJ_SHIELD2"
+		(at 100.33 248.92 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "420ad7ee-a556-5d25-8f72-3b486e046b3d")
+	)
+	(wire
+		(pts
+			(xy 100.33 259.08)
+			(xy 100.33 261.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b0814b3-ba39-5c4c-8e7d-935c861a4a6a")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 100.33 261.62 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c4881fed-3cc6-513e-88f6-8e2c4cf61110")
+		(property "Reference" "#PWR0249"
+			(at 100.33 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 100.33 265.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 100.33 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 100.33 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 100.33 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "0ff53144-3a61-5f53-bc93-461848df044a")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0249")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 110.49 255.27 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "4b72483d-12ff-5cfd-8589-8d213af194d1")
+		(property "Reference" "R50"
+			(at 114.934 254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1M"
+			(at 114.384 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 108.712 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 110.49 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C22935"
+			(at 110.49 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "1% 0603"
+			(at 110.49 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8234e7c2-b346-5265-96a6-bc4074f4460f")
+		)
+		(pin "2"
+			(uuid "f93bcd39-9cbf-592f-bb11-ab74c5090952")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "R50")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 110.49 251.46)
+			(xy 110.49 248.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dbf8f880-02c1-5b04-b89d-064997c47023")
+	)
+	(label "RJ_SHIELD2"
+		(at 110.49 248.92 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "34a3bb14-b641-5ca5-abd0-ee04e48a0edf")
+	)
+	(wire
+		(pts
+			(xy 110.49 259.08)
+			(xy 110.49 261.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d89c6f31-a233-54ca-9f3d-8ccca62473f7")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 110.49 261.62 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1e3726c8-31d5-5484-b122-37b84dd77f96")
+		(property "Reference" "#PWR0250"
+			(at 110.49 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 110.49 265.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 110.49 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 110.49 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "bcf999ba-afbb-5e92-839a-e2d1d90d0a3d")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0250")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 120.65 255.27 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "c7f4b639-1bbf-5dd8-a097-c1d49c38544e")
+		(property "Reference" "C58"
+			(at 125.094 254 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4.7nF"
+			(at 126.194 256.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 121.6152 259.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 120.65 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 120.65 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C53987"
+			(at 120.65 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "50V X7R"
+			(at 120.65 255.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "0f2a5e70-a429-5c81-9e0c-f599ea32801c")
+		)
+		(pin "2"
+			(uuid "18730718-e2cd-5db2-a9f0-74368aad239c")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "C58")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 120.65 251.46)
+			(xy 120.65 248.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99f67641-b23e-5aae-b6de-42171f9ae8e8")
+	)
+	(label "RJ_SHIELD2"
+		(at 120.65 248.92 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1e113c2-133b-5791-97e6-8638aaa4010c")
+	)
+	(wire
+		(pts
+			(xy 120.65 259.08)
+			(xy 120.65 261.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9eb2e62d-01eb-5dcb-bde8-0590803a16e5")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 120.65 261.62 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "33c9ef28-abd4-5c57-a33b-6180511250c9")
+		(property "Reference" "#PWR0251"
+			(at 120.65 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 120.65 265.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 120.65 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 120.65 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 120.65 261.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "55d3720c-5135-5a4d-8919-28852f3410a4")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0251")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 160.02 267.97 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "4227aa65-9854-5de6-9c3e-b8d2bddb7263")
+		(property "Reference" "TP25"
+			(at 160.02 261.112 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 160.02 262.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 165.1 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 160.02 267.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b1a2d50c-d23b-53ba-b0d5-131265818089")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "TP25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 160.02 267.97)
+			(xy 160.02 270.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86167e74-469f-566b-9bff-f58452418375")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 160.02 270.51 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8c704e6d-8d55-5cc9-a41e-76309f96d542")
+		(property "Reference" "#PWR0252"
+			(at 160.02 276.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 160.02 274.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 160.02 270.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 270.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 160.02 270.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f741126e-367f-512f-9ec5-3943ae5e3288")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/44965afc-63a2-5ca1-8538-b165c7a3ce72"
+					(reference "#PWR0252")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "HC-RJ45-059D-2x8-2-04: one 2x8 ganged block, 16 jacks, NO MAGNETICS (8 signal pins per jack).\nCisco console pinout (rolled in the PCB): 3 = RxD in, 6 = TxD out, 4/5 = GND, 1/2/7/8 open.\nStraight-through Cat5 patch cables work. Column j: pads 24j+1..8 = odd port, 24j+9..16 = even port.\nWhich row is odd is not in the vendor data: check with a 3-6 loopback, as on Rev B."
+		(exclude_from_sim no)
+		(at 20 22 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "bee63224-2492-5543-b198-f510f515af3a")
+	)
+	(text "SHIELD: the 16 shells of this block, joined to GND at one point."
+		(exclude_from_sim no)
+		(at 90 225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "1ebd40c4-8317-5af6-b7c3-dddee35dd578")
+	)
+	(text "TP: scope ground near the jacks"
+		(exclude_from_sim no)
+		(at 158 259 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "61cdba5e-3818-5dff-b117-f2112885522d")
+	)
+	(embedded_fonts no)
+)

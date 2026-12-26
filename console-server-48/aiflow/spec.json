@@ -1,0 +1,9 @@
+{
+ "pairs": [
+  {"p": "/USB hub/USB_UP_DP", "n": "/USB hub/USB_UP_DM", "mbps": 480},
+  {"p": "USB_C1_DP", "n": "USB_C1_DM", "mbps": 480}, {"p": "USB_C2_DP", "n": "USB_C2_DM", "mbps": 480},
+  {"p": "USB_C3_DP", "n": "USB_C3_DM", "mbps": 480}, {"p": "USB_C4_DP", "n": "USB_C4_DM", "mbps": 480},
+  {"p": "USB_C5_DP", "n": "USB_C5_DM", "mbps": 480}, {"p": "USB_C6_DP", "n": "USB_C6_DM", "mbps": 480}
+ ],
+ "layers": {"noRoute": ["In1.Cu", "In2.Cu"]}
+}

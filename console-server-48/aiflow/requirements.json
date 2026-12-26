@@ -1,0 +1,84 @@
+{
+ "prompt": {
+  "utc": "2026-12-25T20:42:31Z",
+  "text": "i will like to make a new product of the console server: a 48 port serial server on one board still with the rasbarry pi. the board max with is 390mm and if paseble i will like to use CH348L"
+ },
+ "brief": {
+  "source": "chat",
+  "kind": "message",
+  "quotes": [
+   "the board max with is 390mm",
+   "if paseble i will like to use CH348L",
+   "use CH348L and AI Flow, same depth, shared ground",
+   "this will need its own folders and maybe its own firmware"
+  ],
+  "reproduce": null
+ },
+ "inputs": [
+  {
+   "name": "FEED_A / FEED_B",
+   "nominal_V": 24,
+   "range_V": [
+    20,
+    28
+   ],
+   "assumed": true,
+   "why": "same supplies and limits as Rev D"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "+5V",
+   "V": 5.09,
+   "tol_pct": 5,
+   "I_A": 5.0
+  },
+  {
+   "name": "+3.3V",
+   "V": 3.33,
+   "tol_pct": 4,
+   "I_A": 1.1
+  },
+  {
+   "name": "+3V3_MCU",
+   "V": 3.28,
+   "I_A": 0.03
+  }
+ ],
+ "interfaces": {
+  "ports": "48x RS-232 on RJ45, 3-wire, Cisco console pinout, 1200 baud and up, 8 data bits",
+  "usb": "one USB-C cable to the Pi",
+  "pi": "40-pin header, Pi face down on the board"
+ },
+ "formFactor": {
+  "kind": "board",
+  "max_width_mm": 390,
+  "depth_mm": 155,
+  "grid_mm": null
+ },
+ "testFixture": {
+  "mode": "manual-bench"
+ },
+ "fab": {
+  "target": "jlcpcb",
+  "layers": 4,
+  "thickness_mm": 1.6
+ },
+ "sourcing": {
+  "profile": "jlcpcb"
+ },
+ "deliverables": [
+  "schematic",
+  "board",
+  "firmware",
+  "Pi software support for CH348L",
+  "BOM and order files",
+  "docs"
+ ],
+ "assumptions": [
+  "KiCad and JLCPCB, as for Rev B-D",
+  "shared ground, no isolation (user)",
+  "no chain connectors: 48 ports need one board",
+  "no wiki page is published unless the user asks"
+ ]
+}
