@@ -75,6 +75,38 @@ Solved at full load with `tools/check_rails.sh`:
 D1 needs airflow or more copper if the Pi really draws 5 A. `adom-fields` misses some vias in the 5 V pour and shows a neck
 there that is not real; `tools/rail_path.py` and `tools/rail_solve.py` both show the vias carry the current.
 
+## Silkscreen
+
+`tools/silkscreen.py IN OUT` prints both faces and can be run again. Top: references, port numbers, connector and pin names, lamps, test points,
+pin 1 marks, logo, name, revision and a serial field (`TKOC-48-` and a white box). Bottom: pin names at every header and tables for power,
+supply jumpers, RJ45 pins and headers. KiCad reports no silkscreen warnings. Six references have no room and are only on the assembly
+drawing (F.Fab): C37, C38, C49, R13, R14, R73. The 26 V limit at J10 is the working voltage of the surge diode D3 (SMAJ26A).
+
+## EMC check (calculated, not measured)
+
+`adom-fields analyze --board console-server-48.kicad_pcb --spec aiflow/emc-spec.json --pitch 0.4 --with emc,esd --out DIR`, against CISPR 32 class B.
+That spec makes the tool judge the 3.3 V converter; the 5 V figures come from a run with only the 5 V converter's nets.
+Assumed: 8 ns switching edges, 2 m supply cable, 0.3 m USB cable, 3 m RJ45 cables.
+
+| Check | Result |
+|---|---|
+| Noise into the 24 V cable | **Likely fail**: about 40 to 50 dB over the limit at 400 kHz. There is no input filter |
+| Radiated by the cables (RJ45, supply, USB) | **At risk**: from about 14 dB over to 6 dB under for the RJ45 cables. The model is an upper bound |
+| Radiated by the 5 V converter itself | Pass, 29 dB margin |
+| USB pairs | 98 Ω in this tool, 90 Ω by the JLC stackup; within USB's ±15 % |
+| ESD | USB data has a protection chip; RJ45 lines rely on the MAX3232E's own protection |
+
+`tools/emc_conducted.py` calculates the noise into the supply with C46 included. At full load (5 A at 5 V, 1 A at 3.3 V):
+
+| Input filter | Worst margin |
+|---|---|
+| None (as designed) | −48 dB |
+| 10 µH, 2 × 4.7 µF | +3 dB |
+| 10 µH, 2 × 4.7 µF, and 2 × 4.7 µF more at U8 | +10 dB |
+| 22 µH, 2 × 4.7 µF, and 2 × 4.7 µF more at U8 | +17 dB |
+
+Common-mode noise is not in these figures, and the filter's stability with the converters has not been checked.
+
 ## Power budget (calculated)
 
 | 3.3 V load | Worst case |
@@ -96,8 +128,8 @@ both high). On another board it does not write the hub memory. The PC tests pass
 ## Before ordering
 
 1. **Test a CH348 module on the Pi** with the driver: all 8 ports, unplug and replug, a reboot, a kernel update.
-2. Tidy the silkscreen: about 320 warnings, mostly text over pads or other text.
-3. Decide on cooling for D1, EMC check, then the JLCPCB order files.
+2. Decide on an input filter for the 24 V supply (see the EMC check).
+3. Decide on cooling for D1, then the JLCPCB order files.
 4. Add CH348L support to the Pi software: port names, `hk-status`, web pages.
 
 ## Rebuild

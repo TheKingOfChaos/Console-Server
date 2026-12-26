@@ -9,5 +9,6 @@ cp console-server-48.kicad_pcb route/pre.kicad_pcb; cp console-server-48.kicad_p
 adom-aiflow-routing route route/pre.kicad_pcb -o route/routed.kicad_pcb --spec aiflow/spec.json --wall-limit 600
 cp console-server-48.kicad_dru route/routed.kicad_dru
 python3 tools/finish_copper.py route/routed.kicad_pcb console-server-48.kicad_pcb   # ground pours, stitching
+python3 tools/silkscreen.py console-server-48.kicad_pcb console-server-48.kicad_pcb   # print on both faces
 tools/drc.sh console-server-48.kicad_pcb; python3 tools/open_nets.py; python3 tools/pairs.py; python3 tools/screw_check.py
 tools/check_rails.sh

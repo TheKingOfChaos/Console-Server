@@ -1,0 +1,291 @@
+{
+ "pairs": [
+  {
+   "p": "/USB hub/USB_UP_DP",
+   "n": "/USB hub/USB_UP_DM",
+   "mbps": 480
+  },
+  {
+   "p": "USB_C1_DP",
+   "n": "USB_C1_DM",
+   "mbps": 480
+  },
+  {
+   "p": "USB_C2_DP",
+   "n": "USB_C2_DM",
+   "mbps": 480
+  },
+  {
+   "p": "USB_C3_DP",
+   "n": "USB_C3_DM",
+   "mbps": 480
+  },
+  {
+   "p": "USB_C4_DP",
+   "n": "USB_C4_DM",
+   "mbps": 480
+  },
+  {
+   "p": "USB_C5_DP",
+   "n": "USB_C5_DM",
+   "mbps": 480
+  },
+  {
+   "p": "USB_C6_DP",
+   "n": "USB_C6_DM",
+   "mbps": 480
+  }
+ ],
+ "layers": {
+  "noRoute": [
+   "In1.Cu",
+   "In2.Cu"
+  ]
+ },
+ "loads": {
+  "+24V_RAW": {
+   "amps": 1.65,
+   "maxRiseC": 20
+  },
+  "/Power/24V_FUSED": {
+   "amps": 1.65,
+   "maxRiseC": 20
+  },
+  "/Power/24V_REV": {
+   "amps": 1.65,
+   "maxRiseC": 20
+  },
+  "+24V": {
+   "amps": 1.65,
+   "maxRiseC": 20
+  },
+  "/Power/24V_BUCK5": {
+   "amps": 1.25,
+   "maxRiseC": 20
+  },
+  "/Power/24V_BUCK3": {
+   "amps": 0.2,
+   "maxRiseC": 20
+  },
+  "/Power/SW5": {
+   "amps": 5.0,
+   "maxRiseC": 20
+  },
+  "/Power/+5V_BUCK": {
+   "amps": 5.0,
+   "maxRiseC": 20
+  },
+  "+5V": {
+   "amps": 5.0,
+   "maxRiseC": 20
+  },
+  "PI_5V": {
+   "amps": 5.0,
+   "maxRiseC": 20
+  },
+  "/Power/SW3": {
+   "amps": 1.0,
+   "maxRiseC": 20
+  },
+  "/Power/+3V3_BUCK": {
+   "amps": 1.0,
+   "maxRiseC": 20
+  },
+  "+3.3V": {
+   "amps": 1.0,
+   "maxRiseC": 20
+  },
+  "/USB hub/+3V3_HUB": {
+   "amps": 0.46,
+   "maxRiseC": 20
+  },
+  "/C1/VCC3": {
+   "amps": 0.09,
+   "maxRiseC": 20
+  },
+  "/C2/VCC3": {
+   "amps": 0.09,
+   "maxRiseC": 20
+  },
+  "/C3/VCC3": {
+   "amps": 0.09,
+   "maxRiseC": 20
+  },
+  "/C4/VCC3": {
+   "amps": 0.09,
+   "maxRiseC": 20
+  },
+  "/C5/VCC3": {
+   "amps": 0.09,
+   "maxRiseC": 20
+  },
+  "/C6/VCC3": {
+   "amps": 0.09,
+   "maxRiseC": 20
+  }
+ },
+ "sources": {
+  "+24V_RAW": [
+   "D17",
+   "D18"
+  ],
+  "/Power/24V_FUSED": [
+   "F2"
+  ],
+  "/Power/24V_REV": [
+   "Q2"
+  ],
+  "+24V": [
+   "R68"
+  ],
+  "/Power/24V_BUCK5": [
+   "J11"
+  ],
+  "/Power/24V_BUCK3": [
+   "J12"
+  ],
+  "/Power/SW5": [
+   "U8",
+   "D1"
+  ],
+  "/Power/+5V_BUCK": [
+   "L1"
+  ],
+  "+5V": [
+   "R10"
+  ],
+  "PI_5V": [
+   "Q1"
+  ],
+  "/Power/SW3": [
+   "U9",
+   "D2"
+  ],
+  "/Power/+3V3_BUCK": [
+   "L2"
+  ],
+  "+3.3V": [
+   "R11"
+  ],
+  "/USB hub/+3V3_HUB": [
+   "J13"
+  ],
+  "/C1/VCC3": [
+   "J31"
+  ],
+  "/C2/VCC3": [
+   "J32"
+  ],
+  "/C3/VCC3": [
+   "J33"
+  ],
+  "/C4/VCC3": [
+   "J34"
+  ],
+  "/C5/VCC3": [
+   "J35"
+  ],
+  "/C6/VCC3": [
+   "J36"
+  ]
+ },
+ "hot": {
+  "U8": {
+   "watts": 1.2,
+   "tabNet": "GND"
+  },
+  "D1": {
+   "watts": 2.2
+  },
+  "U9": {
+   "watts": 0.3,
+   "tabNet": "GND"
+  },
+  "D2": {
+   "watts": 0.45
+  },
+  "U40": {
+   "watts": 1.5,
+   "tabNet": "GND"
+  },
+  "U7": {
+   "watts": 0.35
+  },
+  "Q1": {
+   "watts": 0.15
+  },
+  "Q2": {
+   "watts": 0.2
+  },
+  "U1": {
+   "watts": 0.18
+  },
+  "U2": {
+   "watts": 0.18
+  },
+  "U3": {
+   "watts": 0.18
+  },
+  "U4": {
+   "watts": 0.18
+  },
+  "U5": {
+   "watts": 0.18
+  },
+  "U6": {
+   "watts": 0.18
+  }
+ },
+ "copperUm": 35,
+ "hotMaxRiseC": 40,
+ "ground": "GND",
+ "copperUmByLayer": {
+  "F.Cu": 35,
+  "In1.Cu": 15.2,
+  "In2.Cu": 15.2,
+  "B.Cu": 35
+ },
+ "voltages": {
+  "+24V_RAW": 24,
+  "/Power/24V_FUSED": 24,
+  "/Power/24V_REV": 24,
+  "+24V": 24,
+  "/Power/24V_BUCK5": 24,
+  "/Power/24V_BUCK3": 24,
+  "/Power/+5V_BUCK": 5,
+  "+5V": 5,
+  "PI_5V": 5,
+  "/Power/+3V3_BUCK": 3.3,
+  "+3.3V": 3.3,
+  "/USB hub/+3V3_HUB": 3.3,
+  "+3V3_MCU": 3.3
+ },
+ "switching": {
+  "/Power/SW5": {
+   "highV": 24,
+   "freqHz": 400000,
+   "riseNs": 8
+  },
+  "/Power/SW3": {
+   "highV": 24,
+   "freqHz": 400000,
+   "riseNs": 8
+  }
+ },
+ "cables": {
+  "J10": 2,
+  "J1": 0.3,
+  "J51": 3,
+  "J52": 3,
+  "J53": 3,
+  "J23": 0.3
+ },
+ "external": [
+  "J1",
+  "J10",
+  "J51",
+  "J52",
+  "J53"
+ ],
+ "emcLimit": "cispr32-b"
+}
