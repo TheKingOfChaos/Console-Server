@@ -17,6 +17,7 @@ below are for both.
 | wire, order or check a **Rev D** board | [Rev D board guide](rev-d.md) |
 | solder a board and start it the first time | [Build and first start](build.md) |
 | look up a connector, jumper, LED or test point | [Hardware reference](hardware.md) |
+| find a part on the board, for example R45 | [Parts map](parts.md) |
 | wire, build or check the **48-port board** | [Console Server 48](../console-server-48/docs/README.md) |
 | install the software on the Pi | [Pi: installation](pi-install.md) |
 | open a console port | [Pi: user guide](pi-user-guide.md) |
@@ -46,8 +47,8 @@ below are for both.
 
 ## About these documents
 
-- The hardware pictures are drawn from the KiCad boards by [`tools/doc_diagrams.py`](../tools/doc_diagrams.py). Run it again
-  after a board change.
+- The hardware pictures and the parts list are made from the KiCad boards by
+  [`tools/doc_diagrams.py`](../tools/doc_diagrams.py). Run it again after a board change.
 - The screenshots show the real web interface with made-up names, addresses and readings.
 - Design decisions, routing and change history are in the [main README](../README.md), [`REV-C-NOTES.md`](../REV-C-NOTES.md)
   and [`REV-D-NOTES.md`](../REV-D-NOTES.md). The original software designs are in [`superpowers/`](superpowers/).

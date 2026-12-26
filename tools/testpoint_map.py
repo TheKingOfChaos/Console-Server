@@ -1,4 +1,5 @@
-"""Draw the test point maps in docs/img/ from the KiCad boards. Run it again after moving a test point.
+"""Draw the test point maps in docs/img/ from the KiCad boards. Run it again after moving a test point
+(tools/doc_diagrams.py does that too).
 
     python3 tools/testpoint_map.py      writes rev-c1-testpoints.svg and rev-d-testpoints.svg
 """
@@ -130,6 +131,11 @@ def draw(pcb, title, out):
     print(os.path.basename(out), len(placed), 'test points')
 
 
-for sub, rev, out in (('rev-C1', 'Rev C1', 'rev-c1'), ('', 'Rev D', 'rev-d')):
-    draw(os.path.join(PROJ, sub, 'usb-console-server.kicad_pcb'), f'{rev}: test points, seen from the top',
-         os.path.join(PROJ, 'docs', 'img', out + '-testpoints.svg'))
+def main():
+    for sub, rev, out in (('rev-C1', 'Rev C1', 'rev-c1'), ('', 'Rev D', 'rev-d')):
+        draw(os.path.join(PROJ, sub, 'usb-console-server.kicad_pcb'), f'{rev}: test points, seen from the top',
+             os.path.join(PROJ, 'docs', 'img', out + '-testpoints.svg'))
+
+
+if __name__ == '__main__':
+    main()

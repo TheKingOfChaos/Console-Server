@@ -1,7 +1,7 @@
 # Hardware reference
 
 Everything here is the same on Rev C1 and Rev D, except where it says otherwise. The 24 V input is in the
-[Rev C1](rev-c1.md) and [Rev D](rev-d.md) guides.
+[Rev C1](rev-c1.md) and [Rev D](rev-d.md) guides. To find any other part, use the [parts map](parts.md).
 
 - [Signals](#signals) · [Console ports](#console-ports) · [Connectors](#connectors) · [Jumpers](#power-jumpers) · [Solder jumpers](#solder-jumpers) ·
   [LEDs](#leds) · [Test points](#test-points) · [Bus addresses](#bus-addresses) · [Board number](#board-number) ·
