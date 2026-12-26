@@ -444,7 +444,9 @@ def signals(b):
 
 # ------------------------------------------------------------------ connector pins
 NICE = {'+24V_RAW': '+24 V', '+24V': '+24 V', '+3.3V': '3.3 V', '+3V3_MCU': '3.3 V', 'PI_SDA': 'SDA', 'PI_SCL': 'SCL', 'RESET_REQ': 'RESET',
-        'DBG_TX': 'TX', 'DBG_RX': 'RX', 'FEED_A': 'A+', 'FEED_B': 'B+', '24V_BUCK5': 'buck', '24V_BUCK3': 'buck', '+3V3_HUB': 'hub', 'VCC3': 'FT'}
+        'DBG_TX': 'TX', 'DBG_RX': 'RX', 'FEED_A': 'A+', 'FEED_B': 'B+', '24V_BUCK5': 'buck', '24V_BUCK3': 'buck', '+3V3_HUB': 'hub', 'VCC3': 'FT',
+        'VBUS_UP': 'VBUS', 'USB_UP_DP': 'D+', 'USB_UP_DM': 'D−', 'PI3.3': '3.3 V', 'PI_5V': '5 V', 'PITXD': 'TXD', 'PIRXD': 'RXD',
+        'ID_SD': 'ID SD', 'ID_SC': 'ID SC', 'UPDI_PITX': 'UPDI', 'P01_RXD': 'RxD', 'P01_TXD': 'TxD'}
 
 
 def pinouts(d, c1):
@@ -452,8 +454,8 @@ def pinouts(d, c1):
             ('J8', d, 'J8, J9', 'link between boards'), ('J11', d, 'J11, J12', '5 V and 3.3 V buck'), ('J13', d, 'J13', 'hub power'),
             ('J14', d, 'J14–J17', 'FT1–FT4 power'), ('J6', d, 'J6', 'Pi console, RS-232'), ('J7', d, 'J7', 'UPDI programmer'),
             ('J19', d, 'J19', 'ATtiny debug, 3.3 V'), ('J20', d, 'J20, J21', 'I²C headers'), ('J22', d, 'J22', 'Qwiic, I²C'), ('J23', d, 'J23', '24 V fan')]
-    s = Svg(960, 70 + 46 * len(rows) + 20, 'Connector pinouts')
-    s.text(480, 30, 'Connector pins (pin 1 is the square pad, and has a printed 1)', 19, bold=True)
+    s = Svg(960, 362 + 46 * len(rows), 'Connector pinouts')
+    s.text(480, 30, 'Connector pins (on headers, pin 1 is the square pad and has a printed 1)', 19, bold=True)
     for i, (ref, b, t, sub) in enumerate(rows):
         y = 60 + 46 * i
         s.text(24, y + 16, t, 14, 'start', bold=True)
@@ -466,6 +468,39 @@ def pinouts(d, c1):
             s.rect(x, y, 78, 36, kind, r=3 if n != '1' else 0, sw=1.5 if n != '1' else 2.5)
             s.text(x + 8, y + 23, n, 11, 'start', MUTED)
             s.text(x + 45, y + 24, NICE.get(net, net), 13, bold=True)
+
+    def cell(x, y, w, n, net, first=False, size=12, stack=True):
+        free = not net or net.startswith('unconnected')      # not on the connector, or connected to nothing
+        t = '–' if free else NICE.get(net, net)
+        kind = ('white' if free else 'gnd' if net == 'GND' else 'v24' if t in ('VBUS', '5 V') else 'v33' if t == '3.3 V' else
+                'rs' if t.lower() in ('rxd', 'txd') else 'sig')
+        s.rect(x, y, w, 36, kind, r=0 if first else 3, sw=2.5 if first else .8 if free else 1.5)
+        s.text(x + (w / 2 if stack else 8), y + (13 if stack else 23), n, 10 if stack else 11, 'middle' if stack else 'start', MUTED)
+        s.text(x + w / 2 + (0 if stack else 6), y + (28 if stack else 24), t, size, color=LINE if free else INK, bold=not free)
+
+    for b in (d, c1):                                        # these three are the same on both boards
+        if any(b.pins(r) != d.pins(r) for r in ('J1', 'J2', 'J5')):
+            sys.exit('J1, J2 or J5 differs between the boards: the pinout drawing shows only one')
+    rx = [int(n) for n, v in d.pins('J5').items() if v.endswith('_RXD')]
+    j5 = d.pins('J5')
+    if len(rx) != 16 or any((j5[str(n + 1)], j5[str(n + 2)], j5[str(n + 3)]) != ('GND', 'GND', j5[str(n)][:4] + 'TXD') for n in rx):
+        sys.exit('the jacks of J5 are not all wired the same')
+    y = 60 + 46 * len(rows)
+    for t, sub, dy in (('J5, each jack', 'console port, RS-232', 0), ('J1', 'USB-C, data to the Pi', 46)):
+        s.text(24, y + dy + 16, t, 14, 'start', bold=True)
+        s.text(24, y + dy + 31, sub, 11, 'start', MUTED)
+    for n in range(1, 9):
+        cell(190 + (n - 1) * 84, y, 78, str(n), j5[str(n)], size=13, stack=False)
+    for i in range(24):
+        n = 'AB'[i // 12] + str(i % 12 + 1)
+        cell(190 + i % 12 * 62.8, y + 46 + i // 12 * 40, 58, n, d.pins('J1').get(n))
+    s.text(190, y + 138, 'VBUS is only measured: the USB cable does not power the board. The connector has no pins A2, A3, A10, A11 (and B).',
+           11, 'start', MUTED)
+    s.text(24, y + 172, 'J2, Raspberry Pi header', 14, 'start', bold=True)
+    s.text(222, y + 172, '(the numbers are the Pi’s own pin numbers; – is not connected)', 11, 'start', MUTED)
+    for n in range(1, 41):
+        cell(24 + (n - 1) // 2 * 45.8, y + 184 + (n - 1) % 2 * 40, 42, str(n), d.pins('J2')[str(n)], n == 1, 10.5)
+    s.text(24, y + 278, '3.3 V comes from the Pi. 5 V goes to the Pi. UPDI programs the ATtiny. RESET is RESET_REQ.', 11, 'start', MUTED)
     s.save('pinouts.svg')
 
 
