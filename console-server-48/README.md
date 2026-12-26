@@ -71,8 +71,9 @@ Solved at full load with `tools/check_rails.sh`:
 | J12 to J11 | 1.25 A | 27 mΩ | 34 mV |
 | J11 to the 5 V converter | 1.25 A | 36 mΩ | 44 mV |
 
-**Heat**, worst case in still air with estimated part losses: D1 about 70 to 85 °C above the air, U8 50 to 60 °C, hub U40 25 to 35 °C.
-D1 needs airflow or more copper if the Pi really draws 5 A. `adom-fields` misses some vias in the 5 V pour and shows a neck
+**Heat**, worst case in still air with estimated part losses: D1 about 70 °C above the air, U8 50 to 60 °C, hub U40 25 to 35 °C.
+`tools/d1_copper.py` joins D1 solid to the ground pour with 59 vias to the ground layers. That took only about 4 °C off (72 to 68 °C). If the Pi really draws 5 A,
+D1 needs moving air (about 49 °C) or a second B560C in parallel (about 52 °C, not fitted). At about 3 A the hottest point is about 42 °C above the air. `adom-fields` misses some vias in the 5 V pour and shows a neck
 there that is not real; `tools/rail_path.py` and `tools/rail_solve.py` both show the vias carry the current.
 
 ## Silkscreen
@@ -121,7 +122,11 @@ The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in thes
 | LEDs and pull-ups (estimate) | 40 mA |
 | **Total** | **about 1.0 A of 3.5 A** |
 
-At 24 V: about 1.35 A with the Pi taking its full 5 A, plus up to 0.3 A for a fan. Fuse F2 is 2 A.
+At 24 V: about 1.35 A with the Pi taking its full 5 A, plus up to 0.3 A for the fans. Fuse F2 is 2 A.
+
+**Fans:** J23, J24 and J25 along the top edge, 2-pin JST XH, pin 1 GND, pin 2 +24 V, always on, no speed control. The 0.3 A is for all three
+together, for example three 24 V fans of 0.1 A. At a 20 V supply the board alone takes about 1.6 A, so there is no room for more with a 2 A fuse.
+`tools/fan_headers.py` puts J24 and J25 on the board.
 
 ## Firmware
 
@@ -132,7 +137,7 @@ both high). On another board it does not write the hub memory. The PC tests pass
 ## Before ordering
 
 1. **Test a CH348 module on the Pi** with the driver: all 8 ports, unplug and replug, a reboot, a kernel update.
-2. Decide on cooling for D1, then the JLCPCB order files.
+2. Decide on cooling for D1 (fan or a second diode), then the JLCPCB order files.
 3. Add CH348L support to the Pi software: port names, `hk-status`, web pages.
 
 ## Rebuild

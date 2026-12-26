@@ -602,7 +602,7 @@ mc.add('Connector_Generic_MountingPin:Conn_01x04_MountingPin', (390, 150), 'J22'
        fp='Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal', fields=flds('J:SH4_qwiic'), rot=180)
 
 # Rev C: 24 V fan header from the protected, measured +24V (after F2, the reverse block and R68).
-pw.text('FAN: J23 = GND - +24V, always on, for a 24 V fan up to ~0.3 A.\nFed from +24V after R68, so U49 counts the fan in the input current.', (300, 230), 1.27)
+pw.text('FANS: J23, J24, J25 = GND - +24V, always on, for 24 V fans: 0.3 A for all three together (F2 is 2 A).\nFed from +24V after R68, so U49 counts the fans in the input current.', (300, 230), 1.27)
 pw.add('Connector_Generic:Conn_01x02', (320, 255), 'J23', 'FAN 24V', {'1': 'GND', '2': '+24V'},
        fp='Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', fields=flds('J:XH2'), rot=180)
 
@@ -641,6 +641,9 @@ for ref in ('C301', 'C302'):
     r.C('10uF', '24V_REV', 'GND', key='C:10uF50', fp=FP['C1210'], ref=ref, extra={'Note': 'line side of L3'})
 r.L('10uH', '24V_REV', '24V_FILT', 'L:SRP7028A', 'Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm', ref='L3',
     extra={'MPN': 'SRP7028A-100M', 'Note': 'Isat 6 A, Irms 3.5 A; 24 V input filter'})
+for ref, x in (('J24', 355), ('J25', 385)):                   # two more fans, same socket as J23
+    pw.add('Connector_Generic:Conn_01x02', (x, 243), ref, 'FAN 24V', {'1': 'GND', '2': '+24V'},
+           fp='Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', fields=flds('J:XH2'), rot=180)
 r = Row(mc, 75, 185)
 r.C('100nF', 'FEED_SENSE', 'GND', ref='C176')
 mc.text('FEED_SENSE: which 24 V feeds are alive, weighted sum on PA7 (AIN7).', (72, 200), 1.27)

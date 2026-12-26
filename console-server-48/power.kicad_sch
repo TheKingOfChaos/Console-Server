@@ -22773,6 +22773,480 @@
 		)
 		(uuid "bd350827-d059-5d5c-815c-2e77d82f13ef")
 	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 355.6 242.57 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c31d6132-d570-56f6-ad76-c1b5352aec2b")
+		(property "Reference" "J24"
+			(at 358.14 234.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "FAN 24V"
+			(at 358.14 247.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+			(at 355.6 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 355.6 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C158012"
+			(at 355.6 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "JST XH 2.5 mm, polarised"
+			(at 355.6 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e2214720-28b5-599d-b62d-b6da04ec8cef")
+		)
+		(pin "2"
+			(uuid "25194315-af04-599f-aad6-d7f3e8e94645")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "J24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 360.68 242.57)
+			(xy 363.22 242.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2f32730-6b67-5dd5-b2e6-5f572b5f3573")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 363.22 242.57 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "12895948-cac4-5af9-bf35-50ebe5dc23d9")
+		(property "Reference" "#PWR0094"
+			(at 369.57 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 368.47 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 363.22 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 363.22 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 363.22 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a058da15-dbe7-59c2-85ae-943cb5e51c20")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0094")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 360.68 240.03)
+			(xy 363.22 240.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "efdd5ece-09ff-5336-b974-f436cd609415")
+	)
+	(symbol
+		(lib_id "power:+24V")
+		(at 363.22 240.03 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "cc9454d4-56c8-5613-8e92-a759334da53b")
+		(property "Reference" "#PWR0095"
+			(at 359.41 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+24V"
+			(at 369.42 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 363.22 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 363.22 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+24V\""
+			(at 363.22 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2bbdcdcf-b224-549e-a82c-89f041664872")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0095")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 384.81 242.57 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a6208960-aa67-56f6-894b-ae605adff786")
+		(property "Reference" "J25"
+			(at 387.35 234.95 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "FAN 24V"
+			(at 387.35 247.65 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+			(at 384.81 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 384.81 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 384.81 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C158012"
+			(at 384.81 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "JST XH 2.5 mm, polarised"
+			(at 384.81 242.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4de416b6-3c52-560b-96ae-49b9ad94e791")
+		)
+		(pin "2"
+			(uuid "2b7e7912-9c8e-5dc4-94e9-3210faf44ecc")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "J25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 389.89 242.57)
+			(xy 392.43 242.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3c702f8a-5589-528f-aee1-b979241373a1")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 392.43 242.57 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0c110682-8fb6-57f3-b98c-c0f1576f01c7")
+		(property "Reference" "#PWR0096"
+			(at 398.78 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 397.68 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 392.43 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 392.43 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 392.43 242.57 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3a96528f-1e20-5f04-bd9f-f0e44235f35a")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0096")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 389.89 240.03)
+			(xy 392.43 240.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d316b245-0b69-50f7-88ff-81da6d68b7bd")
+	)
+	(symbol
+		(lib_id "power:+24V")
+		(at 392.43 240.03 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c4978f52-9955-5cd5-a79d-94014237ec70")
+		(property "Reference" "#PWR0097"
+			(at 388.62 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+24V"
+			(at 398.63 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 392.43 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 392.43 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+24V\""
+			(at 392.43 240.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f9c91828-bce2-5f56-bdd6-dbc36ddae878")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0097")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(text "24 V INPUT PROTECTION\nOrder: fuse -> high-side P-FET (reverse block) -> TVS -> bulk.\nFET drain faces the supply; nothing in the ground path (I2C between boards references GND).\nOne board, no chain: +24V_RAW is only the joint of the two feeds.\nSMAJ26A clamps at 42.1 V worst case: below the LM317 40 V in-out limit with 3.3 V out,\nand inside the 60 V rating of both bucks."
 		(exclude_from_sim no)
 		(at 20 22 0)
@@ -22894,7 +23368,7 @@
 		)
 		(uuid "e6f7713f-ed6c-53cd-850c-cbd71e12f7ae")
 	)
-	(text "FAN: J23 = GND - +24V, always on, for a 24 V fan up to ~0.3 A.\nFed from +24V after R68, so U49 counts the fan in the input current."
+	(text "FANS: J23, J24, J25 = GND - +24V, always on, for 24 V fans: 0.3 A for all three together (F2 is 2 A).\nFed from +24V after R68, so U49 counts the fans in the input current."
 		(exclude_from_sim no)
 		(at 300 230 0)
 		(effects
@@ -22903,7 +23377,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "5eb278f9-b177-5841-9371-178a595761ec")
+		(uuid "790a13af-5c05-56b5-af4a-eb16eaa3911d")
 	)
 	(text "DUAL 24 V FEED: either supply runs the board.\nDiodes isolate the feeds and block a reversed one.\nLEDs also bleed the diode leakage of a dead feed.\nFEED_SENSE at 24 V: A 0.49, B 1.05, both 1.55, none 0 V."
 		(exclude_from_sim no)

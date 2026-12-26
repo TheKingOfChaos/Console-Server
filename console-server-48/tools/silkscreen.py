@@ -269,10 +269,10 @@ CX = [90.2, 147.8, 209.2, 266.8, 328.2, 385.8]
 for k, cx in enumerate(CX):
     label(f'C{k + 1} 3V3', around(cx, 106.8), 0.9, at=(cx, 106.8), reach=2.5, turn=(0,))
     label('PWR', around(cx + 13, 108.5), 0.8, at=(cx + 13, 108.5), reach=1.5, turn=(0,)); label('USB', around(cx + 13, 110.7), 0.8, at=(cx + 13, 110.7), reach=1.5, turn=(0,))
-for r in ('J2', 'J11', 'J12', 'J13', 'J19', 'J6', 'J7', 'J20', 'J21', 'J22', 'J23') + tuple(f'J{k}' for k in range(31, 37)):
+for r in ('J2', 'J11', 'J12', 'J13', 'J19', 'J6', 'J7', 'J20', 'J21', 'J22', 'J23', 'J24', 'J25') + tuple(f'J{k}' for k in range(31, 37)):
     q = pad(r, 1); up = body[r][3] - body[r][1] > body[r][2] - body[r][0] and r not in ('J2', 'J22')   # upright header: above pin 1
     label('1', q, 0.8, reach=2.2, turn=(0,), at=((q[0] + q[2]) / 2 + 0.6, q[1] - 1.2) if up else None)
-PINS = {'J6': 'TX GND RX', 'J7': 'UPDI GND 3V3', 'J19': 'TX GND RX', 'J20': 'GND 3V3 SCL SDA', 'J21': 'GND 3V3 SCL SDA', 'J23': '- +',
+PINS = {'J6': 'TX GND RX', 'J7': 'UPDI GND 3V3', 'J19': 'TX GND RX', 'J20': 'GND 3V3 SCL SDA', 'J21': 'GND 3V3 SCL SDA', 'J23': '- +', 'J24': '- +', 'J25': '- +',
         'J11': 'IN OUT GND', 'J12': 'IN OUT GND'}
 for r, names in PINS.items():
     for n, s in enumerate(names.split(), 1):
@@ -281,7 +281,7 @@ for r, names in PINS.items():
         c = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2
         label(s, own, 0.8, reach=1.2, turn=(0,), at=(body[r][2] + 1.5, c[1]) if tall else (c[0], body[r][3] + 0.8), must=False) or missed.append(f'{r} pin {s}')
 for r, s in (('J1', 'USB-C TO PI'), ('J6', 'PI CONSOLE'), ('J7', 'UPDI'), ('J11', '5V CONV'), ('J12', '3V3 CONV'), ('J13', 'HUB 3V3'),
-             ('J19', 'MCU UART'), ('J20', 'I2C'), ('J21', 'I2C'), ('J22', 'QWIIC'), ('J23', 'FAN 24V')):
+             ('J19', 'MCU UART'), ('J20', 'I2C'), ('J21', 'I2C'), ('J22', 'QWIIC'), ('J23', 'FAN 24V'), ('J24', 'FAN 24V'), ('J25', 'FAN 24V')):
     label(s, body[r], 1.0, reach=6, but=(r,), at=(183.0, 67.5) if r == 'J19' else None)
 label('RASPBERRY PI', body['J2'], 1.2, reach=4, at=(161.8, 74), turn=(90,), stroke=0.18)
 # --- lamps, solder jumpers, test points
@@ -336,7 +336,7 @@ for r in order:
 
 # ---------------------------------------------------------------- bottom: pin names at the pins, tables in the open areas
 NAMES = {'J10': 'A+ 24V|GND|B+ 24V', 'J11': '24V IN|TO 5V CONV|GND', 'J12': '24V IN|TO 3V3 CONV|GND', 'J13': '3V3 IN|HUB|GND', 'J6': 'PI TX|GND|PI RX', 'J7': 'UPDI|GND|3V3 MCU',
-         'J19': 'MCU TX|GND|MCU RX', 'J20': 'GND|3V3|SCL|SDA', 'J21': 'GND|3V3|SCL|SDA', 'J23': 'GND|+24V'}
+         'J19': 'MCU TX|GND|MCU RX', 'J20': 'GND|3V3|SCL|SDA', 'J21': 'GND|3V3|SCL|SDA', 'J23': 'GND|+24V', 'J24': 'GND|+24V', 'J25': 'GND|+24V'}
 NAMES.update({f'J{k}': f'3V3 IN|C{k - 30}|GND' for k in range(31, 37)})
 for r, names in NAMES.items():
     q0, q1 = pad(r, 1), pad(r, 2); row = abs(q0[1] - q1[1]) < 0.5         # pins side by side: turn the names
@@ -350,7 +350,7 @@ for i, rx in enumerate((106.0, 225.0, 344.0)):
         label(f'P{n + 2:02d} / P{n + 1:02d}', around(*at), 1.2, B, 12, at, (0,))
 BLOCKS = [
     ((330, 60), 1.8, ['48-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'48 x RS-232, 6 x CH348L, {len(todo) - 10 - 42} parts']),
-    ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse', 'J23  fan, 24V',
+    ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse', 'J23 J24 J25  fans, 24V, 0.3A for all three together',
                       '5V feeds the Pi through J2. Do not power the Pi from its USB-C as well.']),
     ((225, 75), 1.2, ['SUPPLY JUMPERS   pin 1-2 joined = on', 'J11  5V converter      J12  3.3V converter', 'J13  USB hub 3.3V', 'J31 to J36  UART groups C1 to C6 3.3V',
                       'C1 P01-P08   C2 P09-P16   C3 P17-P24', 'C4 P25-P32   C5 P33-P40   C6 P41-P48']),
