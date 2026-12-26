@@ -390,7 +390,7 @@ def login():
 def test_layers():
     d = Diagram(PI, "test-layers", "How it is tested")
     d.zone("z-pc", 40, 80, 1240, 330, "On a PC: no board needed", ZONE_GREEN)
-    for i, (e, s) in enumerate((("w", "Pi software\n875 tests: login, roles,\nsettings, SSH, port names,\nroot helper, web scripts"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
+    for i, (e, s) in enumerate((("w", "Pi software\n882 tests: login, roles,\nsettings, SSH, port names,\nroot helper, web scripts"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
                                 ("k", "Boards in KiCad\nrules and clearances,\nnetlist against the design,\n230 V distances measured"), ("o", "Order files\ncompared with the board\nbefore they are written"))):
         d.box(e, 70 + 300 * i, 150, 270, 160, s, GREEN, 16)
     d.note(70, 345, "Last run 2026-12-26: all passed.")

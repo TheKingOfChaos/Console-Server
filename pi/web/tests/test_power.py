@@ -109,11 +109,12 @@ def app(settings):
 @pytest.fixture
 def web(app, monkeypatch):
     """login(role) -> (client, csrf, calls)"""
-    def login(role, run=None):
+    def login(role, run=None, search=None):
         run = run or runner(board(1))
         real_read, real_command = power.read_boards, power._command
         monkeypatch.setattr(power, "read_boards", lambda s, r=None: real_read(s, run))
         monkeypatch.setattr(power, "_command", lambda s, b, a, r: real_command(s, b, a, run))
+        app.state.power.start = search or (lambda job: None)    # no background search unless the test wants it
         c = TestClient(app, base_url="https://testserver")
         app.state.users.create("u", PW, role)
         c.post("/login", data={"username": "u", "password": PW})
@@ -177,6 +178,61 @@ def test_setup_of_silent_board_saves_names_only(web, settings):
     assert "Saved." in c.post("/power/2/setup", data={"csrf": csrf, "name1": "sw"}).text
     assert power.load(settings)[2][0] == "sw" and all(a == ["--json"] for a in calls)
     assert c.get("/power/4/setup", follow_redirects=False).status_code == 303
+
+
+# ---- no board: no Power in the web interface
+MENU = 'href="/power"'
+
+
+@pytest.mark.parametrize("run", [runner(), runner(exc=FileNotFoundError("x"))])
+def test_hidden_without_a_board(web, run):
+    c, _, _ = web(Role.ADMIN, run, search=lambda job: job())
+    for path in ("/status", "/ports", "/housekeeping", "/settings", "/users", "/account"):
+        r = c.get(path)
+        assert r.status_code == 200 and MENU not in r.text, path
+    for path in ("/power", "/power/1/setup"):
+        r = c.get(path)
+        assert r.url.path == "/status" and MENU not in r.text
+    assert MENU not in TestClient(c.app, base_url="https://testserver").get("/login").text
+
+
+def test_shown_when_a_board_is_found(web):
+    c, _, _ = web(Role.VIEWER, search=lambda job: job())
+    assert MENU in c.get("/status").text
+
+
+def test_opening_the_page_finds_a_new_board(web):
+    c, _, _ = web(Role.VIEWER)          # the background search has not run
+    assert MENU not in c.get("/status").text
+    r = c.get("/power")
+    assert r.url.path == "/power" and MENU in r.text and MENU in c.get("/status").text
+
+
+def test_silent_board_stays_until_removed(web, settings):
+    power.save_names(settings, 1, [""] * 16)
+    c, csrf, _ = web(Role.ADMIN, runner(), search=lambda job: job())
+    assert MENU in c.get("/status").text and c.get("/power").url.path == "/power"
+    assert c.post("/api/power/1/forget", headers={"x-csrf": csrf}).status_code == 200
+    assert MENU not in c.get("/status").text and c.get("/power").url.path == "/status"
+
+
+def test_found_board_is_shown_when_names_cannot_be_saved(web, settings):
+    settings.power_json.write_text("broken")
+    c, _, _ = web(Role.VIEWER, search=lambda job: job())
+    assert MENU in c.get("/status").text and c.get("/power").url.path == "/power"
+
+
+def test_search_is_in_the_background_and_not_on_every_page(settings):
+    now, jobs = [100.0], []
+    f = power.Finder(settings, every=30, clock=lambda: now[0])
+    f.start = jobs.append
+    assert [f.visible() for _ in range(5)] == [False] * 5 and len(jobs) == 1
+    now[0] += 30
+    f.visible()
+    assert len(jobs) == 2
+    power.save_names(settings, 1, [""] * 16)
+    now[0] += 30
+    assert f.visible() and len(jobs) == 2      # known: no search
 
 
 # ---- power-switch itself, against a board in Python

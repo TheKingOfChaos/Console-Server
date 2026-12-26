@@ -33,6 +33,9 @@ def register(app, page) -> None:
 
     @app.get("/power", include_in_schema=False)
     def power_page(request: Request, user: User = Depends(viewer), s: auth.Session = Depends(auth.current_session)):
+        # Without a known board, look now: opening /power finds a new board at once.
+        if not power.load(settings) and not app.state.power.scan():
+            return RedirectResponse("/status", status_code=303)
         return page(request, "power.html", user=s.user, csrf=s.csrf)
 
     @app.get("/api/power", include_in_schema=False)
@@ -47,6 +50,7 @@ def register(app, page) -> None:
     @app.post("/api/power/{board}/forget", include_in_schema=False)
     def power_forget(request: Request, board: Board, s: auth.Session = Depends(admin_csrf)):
         do(request, s, "power_forget", {"board": board}, lambda: power.forget(settings, board))
+        app.state.power.forgotten()
         return {"ok": True}
 
     @app.post("/api/power/{board}/{output}/{action}", include_in_schema=False)

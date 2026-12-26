@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import threading
+import time
 
 from . import validate
 
@@ -115,6 +116,38 @@ def read_boards(settings, run=subprocess.run) -> dict:
         elif b in names:
             out.append({"board": b, "names": names[b], "error": error or "not answering"})
     return {"boards": out, "error": None if out else error}
+
+
+class Finder:
+    """Is there anything to show on the Power page? If not, the web interface hides the page.
+    A board that was found once is in power.json and always counts, also when it is silent: its outputs may
+    still be on. While none is known, the bus is searched in the background, so no page waits for it."""
+
+    def __init__(self, settings, every=30.0, clock=time.monotonic):
+        self._settings, self._every, self._clock = settings, every, clock
+        self._lock = threading.Lock()
+        self._next = 0.0
+        self._found = False      # for a board whose name file cannot be saved
+        self.start = lambda job: threading.Thread(target=job, daemon=True).start()
+
+    def scan(self) -> bool:
+        self._found = bool(read_boards(self._settings)["boards"])
+        return self._found
+
+    def visible(self) -> bool:
+        if load(self._settings):
+            return True
+        with self._lock:
+            now = self._clock()
+            due = now >= self._next
+            if due:
+                self._next = now + self._every
+        if due:
+            self.start(self.scan)
+        return self._found
+
+    def forgotten(self) -> None:
+        self._found = False
 
 
 def _command(settings, board: int, args, run) -> None:

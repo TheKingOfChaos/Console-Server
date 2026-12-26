@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import (audit, auth, identity, routes_hk, routes_ports, routes_power, routes_settings, routes_status,
+from . import (audit, auth, identity, power, routes_hk, routes_ports, routes_power, routes_settings, routes_status,
                routes_users)
 from .bodylimit import BodyLimit
 from .config import Settings, get_settings
@@ -43,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.users = UserStore(settings.users_db)
     app.state.sessions = auth.SessionManager()
     app.state.throttle = auth.LoginThrottle()
+    app.state.power = power.Finder(settings)
 
     def ldap_login_cb(username: str, password: str) -> User | None:
         cfg = load_config(settings)  # fresh each call: admin edits apply at once
@@ -70,6 +71,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Side-menu name plate: the same board-count model as SNMP and LLDP.
         ctx.setdefault("device_model", identity.model(
             identity.board_count(settings.rs232_dir)))
+        # No Power in the menu until a Power Switch 16 has been found.
+        ctx.setdefault("has_power", bool(ctx.get("user")) and app.state.power.visible())
         return app.state.templates.TemplateResponse(
             request, name, ctx, status_code=status)
 

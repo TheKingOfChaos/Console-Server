@@ -64,7 +64,7 @@ voltage to the Pi.
 
 ### Power
 
-Only with the add-on [Power Switch 16](../power-16/README.md).
+Only with the add-on [Power Switch 16](../power-16/README.md). Without one, **Power** is not in the menu.
 
 ![Power page](img/web-power.png)
 

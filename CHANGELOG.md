@@ -10,7 +10,7 @@ Finished files for the 16-port board are on the [releases page](https://github.c
 - **Console Server 48**: 48 ports on one board with six CH348L. Board, order files, 3D files, guides, and its own firmware **0x01**.
 - **Power Switch 16**: add-on with 16 switched 230 V outputs. Board, order files, 3D files, guides and firmware.
 - Pi software: the CH348L driver, port names and pages for Console Server 48.
-- Pi software: the **Power** page and the `power-switch` command.
+- Pi software: the **Power** page and the `power-switch` command. **Power** is in the menu only when a board has been found.
 - Parts maps and parts lists for Rev C1 and Rev D.
 - For every product: user manual, reference, development guide and editable diagrams. For the project: testing guide, this changelog and a security page.
 - The [MIT license](LICENSE).
