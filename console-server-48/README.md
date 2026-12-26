@@ -71,9 +71,9 @@ Solved at full load with `tools/check_rails.sh`:
 | J12 to J11 | 1.25 A | 27 mΩ | 34 mV |
 | J11 to the 5 V converter | 1.25 A | 36 mΩ | 44 mV |
 
-**Heat**, worst case in still air with estimated part losses: D1 about 70 °C above the air, U8 50 to 60 °C, hub U40 25 to 35 °C.
-`tools/d1_copper.py` joins D1 solid to the ground pour with 59 vias to the ground layers. That took only about 4 °C off (72 to 68 °C). If the Pi really draws 5 A,
-D1 needs moving air (about 49 °C) or a second B560C in parallel (about 52 °C, not fitted). At about 3 A the hottest point is about 42 °C above the air. `adom-fields` misses some vias in the 5 V pour and shows a neck
+**Heat**, calculated, above the air, still air, Pi at 5 A: D1 about 53 °C, D29 about 50 °C, U8 50 to 60 °C, hub U40 25 to 35 °C. D29 is the same
+diode in parallel with D1 (`tools/d1_copper.py`, also 90 vias to the ground layers); with D1 alone it was 68 °C. The figures take 0.95 W in each diode (estimated); if
+they share the current badly (1.3 W and 0.65 W) D1 reaches about 56 °C. Moving air takes off another 17 °C or so. `adom-fields` misses some vias in the 5 V pour and shows a neck
 there that is not real; `tools/rail_path.py` and `tools/rail_solve.py` both show the vias carry the current.
 
 ## Silkscreen
@@ -137,7 +137,7 @@ both high). On another board it does not write the hub memory. The PC tests pass
 ## Before ordering
 
 1. **Test a CH348 module on the Pi** with the driver: all 8 ports, unplug and replug, a reboot, a kernel update.
-2. Decide on cooling for D1 (fan or a second diode), then the JLCPCB order files.
+2. The JLCPCB order files.
 3. Add CH348L support to the Pi software: port names, `hk-status`, web pages.
 
 ## Rebuild

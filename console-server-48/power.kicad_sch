@@ -23247,6 +23247,189 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 165.1 236.22 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d4b36e12-480b-5d34-bf49-235c99939772")
+		(property "Reference" "D29"
+			(at 170.306 234.95 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "B560C"
+			(at 171.406 237.49 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMC"
+			(at 165.1 236.22 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 236.22 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Schottky diode"
+			(at 165.1 236.22 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C85100"
+			(at 165.1 236.22 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "in parallel with D1, shares its heat"
+			(at 165.1 236.22 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f56434b6-c72e-58bb-8ca5-342ebaa9c619")
+		)
+		(pin "2"
+			(uuid "f27a5cc3-1fe1-5bf8-938e-9052369acf08")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "D29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 240.03)
+			(xy 165.1 242.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d62fd34d-0fcb-58c9-b399-aa1261a6bb0a")
+	)
+	(label "SW5"
+		(at 165.1 242.57 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d4f67f5b-0c38-5339-843d-33b56cf88587")
+	)
+	(wire
+		(pts
+			(xy 165.1 232.41)
+			(xy 165.1 229.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f10e163-6a8e-5f43-a3b7-f70d9363fcef")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 165.1 229.87 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e5b04e11-d107-5e76-b8a6-0466fbc61b6e")
+		(property "Reference" "#PWR0098"
+			(at 165.1 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 165.1 226.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 165.1 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "37640248-e59e-58fa-b41c-4f120e7dfb67")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0098")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(text "24 V INPUT PROTECTION\nOrder: fuse -> high-side P-FET (reverse block) -> TVS -> bulk.\nFET drain faces the supply; nothing in the ground path (I2C between boards references GND).\nOne board, no chain: +24V_RAW is only the joint of the two feeds.\nSMAJ26A clamps at 42.1 V worst case: below the LM317 40 V in-out limit with 3.3 V out,\nand inside the 60 V rating of both bucks."
 		(exclude_from_sim no)
 		(at 20 22 0)

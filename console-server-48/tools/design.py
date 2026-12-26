@@ -644,6 +644,9 @@ r.L('10uH', '24V_REV', '24V_FILT', 'L:SRP7028A', 'Inductor_SMD:L_Bourns_SRP7028A
 for ref, x in (('J24', 355), ('J25', 385)):                   # two more fans, same socket as J23
     pw.add('Connector_Generic:Conn_01x02', (x, 243), ref, 'FAN 24V', {'1': 'GND', '2': '+24V'},
            fp='Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', fields=flds('J:XH2'), rot=180)
+# second diode for the 5 V converter: halves the heat in D1 (tools/d1_copper.py)
+pw.add('Device:D_Schottky', (165, 236), 'D29', 'B560C', {'1': 'SW5', '2': 'GND'}, rot=90, fp='Diode_SMD:D_SMC',
+       fields=flds('D:B560C', Note='in parallel with D1, shares its heat'))
 r = Row(mc, 75, 185)
 r.C('100nF', 'FEED_SENSE', 'GND', ref='C176')
 mc.text('FEED_SENSE: which 24 V feeds are alive, weighted sum on PA7 (AIN7).', (72, 200), 1.27)
