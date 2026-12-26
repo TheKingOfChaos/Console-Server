@@ -1,0 +1,8 @@
+LCSC Part Number,Qty per board,Footprint,Designators
+C2977589,1,PinSocket_2x20_P2.54mm_Vertical,J2
+C49257,12,PinHeader_1x03_P2.54mm_Vertical,J6 J7 J11 J12 J13 J19 J31 J32 J33 J34 J35 J36
+C72334,1,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",J10
+C124378,2,PinHeader_1x04_P2.54mm_Vertical,J20 J21
+C158012,3,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,J23 J24 J25
+C46261623,3,RJ45_HC-RJ45-059D-2x8,J51 J52 J53
+C100114,9,2.54 mm jumper cap,pins 1-2 of J11 J12 J13 J31 J32 J33 J34 J35 J36

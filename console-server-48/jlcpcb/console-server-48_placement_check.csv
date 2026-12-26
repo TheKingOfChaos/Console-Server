@@ -1,0 +1,87 @@
+Check,Designator,Footprint,Look for,Must be at,Rotation in the file
+FIRST: rotation not certain,J22,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,pin 1,top right,270
+FIRST: rotation not certain,Q2,TO-252-3_L6.5-W6.1-P4.58-LS9.9-BR,pin 1,bottom right,0
+FIRST: rotation not certain,U8,Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias,pin 1,top left,270
+FIRST: rotation not certain,U9,TI_SO-PowerPAD-8_ThermalVias,pin 1,top left,270
+FIRST: rotation not certain,U40,USB2517I-JZX,pin 1,bottom left,90
+FIRST: rotation not certain,U43,SOT-23-6,pin 1,top left,180
+FIRST: rotation not certain,U46,SOT886_L1.5-W1.0-P0.50-LS1.00-BL,pin 1,bottom left,0
+FIRST: rotation not certain,U47,SOT-23-8,pin 1,top left,180
+FIRST: rotation not certain,U48,SOT-23-8,pin 1,top left,180
+normal,C27,CP_Elec_6.3x7.7,+,bottom,270
+normal,C28,CP_Elec_6.3x5.4,+,bottom,270
+normal,C46,CP_Elec_10x10.5,+,left,180
+normal,D1,D_SMC,cathode,left,0
+normal,D2,D_SMA,cathode,left,0
+normal,D3,D_SMA,cathode,left,0
+normal,D4,D_SOD-123,cathode,left,0
+normal,D5,LED_0603_1608Metric,cathode,left,0
+normal,D6,LED_0603_1608Metric,cathode,left,0
+normal,D7,LED_0603_1608Metric,cathode,left,0
+normal,D8,LED_0603_1608Metric,cathode,left,0
+normal,D9,D_SMA,cathode,bottom,90
+normal,D10,LED_0603_1608Metric,cathode,bottom,90
+normal,D11,LED_0603_1608Metric,cathode,left,0
+normal,D12,LED_0603_1608Metric,cathode,bottom,90
+normal,D13,LED_0603_1608Metric,cathode,left,0
+normal,D14,LED_0603_1608Metric,cathode,left,0
+normal,D15,LED_0603_1608Metric,cathode,left,0
+normal,D16,LED_0603_1608Metric,cathode,left,0
+normal,D17,D_SMC,cathode,top,270
+normal,D18,D_SMC,cathode,top,270
+normal,D19,LED_0603_1608Metric,cathode,right,180
+normal,D20,LED_0603_1608Metric,cathode,right,180
+normal,D21,LED_0603_1608Metric,cathode,left,0
+normal,D22,LED_0603_1608Metric,cathode,left,0
+normal,D23,LED_0603_1608Metric,cathode,left,0
+normal,D24,LED_0603_1608Metric,cathode,left,0
+normal,D25,LED_0603_1608Metric,cathode,left,0
+normal,D26,LED_0603_1608Metric,cathode,left,0
+normal,D27,LED_0603_1608Metric,cathode,left,0
+normal,D28,LED_0603_1608Metric,cathode,left,0
+normal,D29,D_SMC,cathode,left,0
+normal,J1,USB_C_Receptacle_HRO_TYPE-C-31-M-12,USB-C opening,top (board edge),0
+normal,Q1,SOIC-8_3.9x4.9mm_P1.27mm,pin 1,bottom left,0
+normal,U1,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
+normal,U2,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
+normal,U3,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
+normal,U4,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
+normal,U5,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
+normal,U6,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
+normal,U7,SOT-223-3_TabPin2,pin 1,top left,180
+normal,U11,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U12,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U13,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U14,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U15,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U16,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U17,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U18,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U19,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U20,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U21,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U22,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U23,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U24,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U25,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U26,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U27,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U28,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U29,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U30,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U31,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U32,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U33,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U34,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,bottom left,0
+normal,U41,SOIC-20W_7.5x12.8mm_P1.27mm,pin 1,top left,270
+normal,U42,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,top left,270
+normal,U44,SOIC-8_3.9x4.9mm_P1.27mm,pin 1,bottom left,0
+normal,U45,SOIC-8_3.9x4.9mm_P1.27mm,pin 1,top left,270
+normal,U49,MSOP-10_3x3mm_P0.5mm,pin 1,bottom left,0
+normal,X1,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom left,0
+normal,X2,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom right,90
+normal,X3,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom right,90
+normal,X4,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom right,90
+normal,X5,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom right,90
+normal,X6,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom right,90
+normal,X7,Crystal_SMD_3225-4Pin_3.2x2.5mm,pin 1,bottom right,90
