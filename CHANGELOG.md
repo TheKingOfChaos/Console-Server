@@ -14,6 +14,7 @@ Finished files for the 16-port board are on the [releases page](https://github.c
 - Parts maps and parts lists for Rev C1 and Rev D.
 - For every product: user manual, reference, development guide and editable diagrams. For the project: testing guide, this changelog and a security page.
 - The [MIT license](LICENSE).
+- Security problems can be reported [privately on GitHub](SECURITY.md#report-a-problem).
 
 ### Changed
 - One folder for each product. `rev-B/`, `rev-C1/`, `rev-D/` and `firmware/` are now in `console-server-16/`, and the command line tools of the Pi in `pi/tools/`.

@@ -6,10 +6,11 @@ Only the newest version on the `main` branch gets fixes. [Update](docs/pi-instal
 
 ## Report a problem
 
-**Do not write the details in a public issue.** Open an [issue](https://github.com/TheKingOfChaos/Console-Server/issues) that says only that you have found a
-security problem and want a private way to send it. Leave out what the problem is.
+**Do not open a public issue for a security problem.** Use the
+[private report form](https://github.com/TheKingOfChaos/Console-Server/security/advisories/new) on GitHub. You need a GitHub account. Only the maintainers and you
+can see the report.
 
-When you have a private way, send:
+Write:
 
 - which board and which part: web page, SSH, root helper, firmware
 - what somebody needs to use it (network access, a login, physical access) and what they gain
