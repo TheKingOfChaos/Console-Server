@@ -5,7 +5,7 @@ folder above and shares no files with them.
 
 **Status: schematic, firmware, placement and routing done. Nothing has been built or tested on hardware.**
 
-![The routed board, without the ground pours](docs/routing.png)
+![The board with a Raspberry Pi 5](3d/console-server-48-with-pi5-iso.png)
 
 (Picture from 2026-12-25, before the copper near the Pi's screws was changed.)
 
@@ -112,6 +112,18 @@ C301 and C302 (10 µF 50 V) on the cable side, L3 (10 µH, the same part as L2),
 
 C46 damps the filter with its own resistance: do not replace it with a low-ESR part. L3 loses about 0.2 W at full load.
 The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in these figures; only a measurement shows it.
+
+## 3D files and pictures
+
+In `3d/`, made on 2026-12-26 with `tools/make_3d.sh`:
+
+- `console-server-48.step.zip`: the board with its parts, for enclosure design. `console-server-48.glb`: the same for 3D viewers.
+- `console-server-48-with-pi5.step.zip`: with a Raspberry Pi 5 on J2, 11 mm standoffs (197 MB unpacked), made with `tools/pi5_3d.py`. Its smallest parts are left out.
+- Pictures: top, bottom, both at an angle, and two with the Pi.
+
+Checked in the model: apart from J2 no board part touches the Pi, the smallest gap is 5.8 mm. The Pi's USB and Ethernet jacks stick out 23 mm past the top edge and
+reach 3.6 mm below the underside of the board, so leave room there in an enclosure. The highest parts, the RJ45 blocks, are 25.25 mm above the board; their model is a simplified
+box made from the datasheet drawing. `docs/` holds two older pictures, from before the fans, the input filter and the second diode.
 
 ## Power budget (calculated)
 
