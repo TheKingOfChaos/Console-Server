@@ -31,6 +31,7 @@ CL_W = 57.5
 CL_X = [x + s * 28.75 for x in RJ_X for s in (-1, 1)]         # cluster centres
 Y_CH, Y_MAX = 95.0, 118.5
 HUB = (195.0, 25.0)
+FILTER = {'L3': (42.4, 62.0, 0), 'C301': (39.3, 68.3, 270), 'C302': (42.5, 68.3, 270)}     # 24 V input filter, copper in input_filter.py
 mm, to = pcbnew.FromMM, pcbnew.ToMM
 
 
@@ -161,7 +162,11 @@ def place_revd(bd):
     for ref, c in bd.comps.items():
         if c['sheet'].split('/')[1] not in ('Power', 'Pi', 'Housekeeping MCU'):
             continue
-        got = pool[signature(c['value'], bd.pins[ref])]
+        if ref in FILTER:
+            bd.place(ref, *FILTER[ref]); continue
+        # the 24 V filter changed three capacitor values and R68's supply net
+        value = '2.2uF' if ref in ('C2', 'C3', 'C12') else c['value']
+        got = pool[signature(value, {p: n.replace('24V_FILT', '24V_REV') for p, n in bd.pins[ref].items()} if ref == 'R68' else bd.pins[ref])]
         same = [g for g in got if g['ref'] == ref] or got
         if same:
             g = same[0]; got.remove(g)

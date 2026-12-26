@@ -31,6 +31,8 @@ LCSC = {
     'J:TB3_508': 'C72334', 'F:0440005': 'C1972666', 'D:SS510C': 'C3014037',
     # --- Console Server 48 (JLCPCB stock 2026-12-25: 601, 2480, 1738)
     'U:CH348L': 'C2979160', 'U:USB2517I': 'C478081', 'X:8M': 'C7424753',
+    # --- 24 V input filter (JLCPCB stock 147527 on 2026-12-26)
+    'C:10uF50': 'C138687',
     # --- passives (basic unless noted)
     'C:100nF': 'C14663', 'C:100nF50': 'C14663', 'C:1uF': 'C29936', 'C:1uF50': 'C91185', 'C:10uF': 'C15850',
     'C:4.7uF': 'C1779', 'C:22uF': 'C77091', 'C:2.2uF100': 'C153036', 'C:33pF': 'C1663', 'C:15pF': 'C1644',
@@ -45,7 +47,7 @@ LCSC = {
 
 SPEC = {
     'C:100nF': '50V X7R', 'C:100nF50': '50V X7R', 'C:1uF': '25V X7R', 'C:1uF50': '50V X7R', 'C:10uF': '25V X5R',
-    'C:4.7uF': '25V X5R', 'C:22uF': '25V X5R', 'C:2.2uF100': '100V X7R',
+    'C:4.7uF': '25V X5R', 'C:22uF': '25V X5R', 'C:2.2uF100': '100V X7R', 'C:10uF50': '50V X7R',
     'C:33pF': '50V C0G', 'C:15pF': '50V C0G', 'C:47pF': '50V C0G', 'C:4.7nF': '50V X7R',
     'C:100uF63': '63V electrolytic 10x10.5', 'C:470uF10': '10V electrolytic 6.3x7.7',
     'C:220uF10': '10V electrolytic 6.3x5.4', 'R:12k': '1%', 'R:0': 'jumper',

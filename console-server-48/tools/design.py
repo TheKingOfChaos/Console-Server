@@ -120,8 +120,8 @@ pw.add('Regulator_Switching:TPS54560BDDA', (70, 175), 'U8', 'TPS54560BDDAR',
        fp='Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias', fields=flds('U:TPS54560B'), label_len=5.08)
 pw.text('EN left open: internal pull-up enables the part.', (40, 195), 1.27)
 r = Row(pw, 20, 215)
-r.C('2.2uF', '24V_BUCK5', 'GND', key='C:2.2uF100', fp=FP['C1210'])
-r.C('2.2uF', '24V_BUCK5', 'GND', key='C:2.2uF100', fp=FP['C1210'])
+r.C('10uF', '24V_BUCK5', 'GND', key='C:10uF50', fp=FP['C1210'])
+r.C('10uF', '24V_BUCK5', 'GND', key='C:10uF50', fp=FP['C1210'])
 r.C('100nF', '24V_BUCK5', 'GND')
 r.R('243k', 'RT5', 'GND')
 r.R('16.9k', 'COMP5', 'COMP5_RC')
@@ -146,7 +146,7 @@ pw.add('Regulator_Switching:TPS54360DDA', (270, 175), 'U9', 'TPS54360BDDAR',
        {'1': 'BOOT3', '2': '24V_BUCK3', '3': None, '4': 'RT3', '5': 'FB3', '6': 'COMP3', '7': 'GND', '8': 'SW3', '9': 'GND'},
        fp='Package_SO:TI_SO-PowerPAD-8_ThermalVias', fields=flds('U:TPS54360B'), label_len=5.08)
 r = Row(pw, 220, 215)
-r.C('2.2uF', '24V_BUCK3', 'GND', key='C:2.2uF100', fp=FP['C1210'])
+r.C('10uF', '24V_BUCK3', 'GND', key='C:10uF50', fp=FP['C1210'])
 r.C('100nF', '24V_BUCK3', 'GND')
 r.R('243k', 'RT3', 'GND')
 r.R('16.9k', 'COMP3', 'COMP3_RC')
@@ -561,10 +561,10 @@ for pt in port_sheets:
 # of symbols on a sheet, and appending keeps every Rev B part linked to its footprint.
 # =====================================================================
 pw.text('24 V INPUT CURRENT\n'
-        'R68 10 mOhm Kelvin shunt after the reverse block and TVS; U49 INA237 (85 V, 16-bit; INA228 is a\n'
+        'R68 10 mOhm Kelvin shunt after the reverse block, TVS and L3; U49 INA237 (85 V, 16-bit; INA228 is a\n'
         'pin-compatible 20-bit drop-in) at 0x42 (A1 = GND, A0 = SDA) on the INA bus. VBUS from the load side.\n'
         'ADCRANGE = 1 (+-40.96 mV): 4 A full scale. The 47k/4.3k ADC divider stays as a backup reading.', (145, 20), 1.27)
-pw.add('Device:R_Shunt', (165, 48), 'R68', '10m', {'1': '24V_REV', '2': 'ISNS24_P', '3': 'ISNS24_N', '4': '+24V'},
+pw.add('Device:R_Shunt', (165, 48), 'R68', '10m', {'1': '24V_FILT', '2': 'ISNS24_P', '3': 'ISNS24_N', '4': '+24V'},
        fp='console_server:R_1206_Kelvin', fields=flds('R:10m1206', Note='+24V input shunt, Kelvin'))
 pw.add('Sensor_Energy:INA228', (215, 54), 'U49', 'INA237AIDGSR',
        {'1': 'GND', '2': 'INA_SDA', '3': None, '4': 'INA_SDA', '5': 'INA_SCL', '6': '+3V3_MCU', '7': 'GND',
@@ -631,6 +631,16 @@ r.R('2.2k', 'FEED_SENSE', 'GND', ref='R74')
 for i, (ref, f) in enumerate((('D19', 'A'), ('D20', 'B'))):
     pw.add('Device:LED', (242 + 13 * i, 276), ref, 'green', {'2': f'LEDA_FEED_{f}', '1': 'GND'}, rot=90, fp=FP['LED'],
            fields=flds('D:LED_G', Note=f'feed {f} present'))
+# 24 V input filter (Console Server 48, 2026-12-26). Without it the converters' 400 kHz input ripple reaches the supply cable
+# about 48 dB over CISPR 32 class B. Figures: tools/emc_conducted.py (noise), tools/filter_check.py (stability, plug-in).
+pw.text('24 V INPUT FILTER: C301, C302 on the cable side, L3, then C46 and the converters\' own 10 uF.\n'
+        'Calculated 16 dB under CISPR 32 class B at full load. C46 (100 uF, 0.35 ohm) damps it: do not\n'
+        'replace it with a low-ESR part. L3 is L2\'s part: 6 A saturation, 3.5 A rms, 75 mOhm.', (25, 45), 1.27)
+r = Row(pw, 40, 75, dx=16)
+for ref in ('C301', 'C302'):
+    r.C('10uF', '24V_REV', 'GND', key='C:10uF50', fp=FP['C1210'], ref=ref, extra={'Note': 'line side of L3'})
+r.L('10uH', '24V_REV', '24V_FILT', 'L:SRP7028A', 'Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm', ref='L3',
+    extra={'MPN': 'SRP7028A-100M', 'Note': 'Isat 6 A, Irms 3.5 A; 24 V input filter'})
 r = Row(mc, 75, 185)
 r.C('100nF', 'FEED_SENSE', 'GND', ref='C176')
 mc.text('FEED_SENSE: which 24 V feeds are alive, weighted sum on PA7 (AIN7).', (72, 200), 1.27)

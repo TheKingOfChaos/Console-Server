@@ -7215,8 +7215,8 @@
 				)
 			)
 		)
-		(property "Value" "2.2uF"
-			(at 25.864 215.9 0)
+		(property "Value" "10uF"
+			(at 25.314 215.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7250,7 +7250,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C153036"
+		(property "LCSC" "C138687"
 			(at 20.32 214.63 0)
 			(effects
 				(font
@@ -7259,7 +7259,7 @@
 				(hide yes)
 			)
 		)
-		(property "Spec" "100V X7R"
+		(property "Spec" "50V X7R"
 			(at 20.32 214.63 0)
 			(effects
 				(font
@@ -7398,8 +7398,8 @@
 				)
 			)
 		)
-		(property "Value" "2.2uF"
-			(at 36.024 215.9 0)
+		(property "Value" "10uF"
+			(at 35.474 215.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7433,7 +7433,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C153036"
+		(property "LCSC" "C138687"
 			(at 30.48 214.63 0)
 			(effects
 				(font
@@ -7442,7 +7442,7 @@
 				(hide yes)
 			)
 		)
-		(property "Spec" "100V X7R"
+		(property "Spec" "50V X7R"
 			(at 30.48 214.63 0)
 			(effects
 				(font
@@ -10402,8 +10402,8 @@
 				)
 			)
 		)
-		(property "Value" "2.2uF"
-			(at 225.254 215.9 0)
+		(property "Value" "10uF"
+			(at 224.704 215.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10437,7 +10437,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C153036"
+		(property "LCSC" "C138687"
 			(at 219.71 214.63 0)
 			(effects
 				(font
@@ -10446,7 +10446,7 @@
 				(hide yes)
 			)
 		)
-		(property "Spec" "100V X7R"
+		(property "Spec" "50V X7R"
 			(at 219.71 214.63 0)
 			(effects
 				(font
@@ -19415,7 +19415,7 @@
 		)
 		(uuid "29840b0d-8e24-55e3-a5da-cb6c94ce3c7f")
 	)
-	(label "24V_REV"
+	(label "24V_FILT"
 		(at 165.1 40.64 90)
 		(fields_autoplaced yes)
 		(effects
@@ -22251,6 +22251,528 @@
 		)
 		(uuid "0978d218-4b02-5d89-816a-fa1a97de1a42")
 	)
+	(symbol
+		(lib_id "Device:C")
+		(at 39.37 74.93 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7f5f332e-1b51-5588-92fe-a6a1859a88a8")
+		(property "Reference" "C301"
+			(at 44.364 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10uF"
+			(at 44.364 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 40.3352 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 39.37 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 39.37 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C138687"
+			(at 39.37 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "50V X7R"
+			(at 39.37 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "line side of L3"
+			(at 39.37 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b8690ca6-ff2b-593a-960b-9ce5c0b0f127")
+		)
+		(pin "2"
+			(uuid "cd1f5da5-f53f-5ffe-8aac-f804ba0647f7")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "C301")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 39.37 71.12)
+			(xy 39.37 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3aed82fe-d197-55d2-8e57-0398354a8bf0")
+	)
+	(label "24V_REV"
+		(at 39.37 68.58 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a116ae52-cd5f-59d0-85b0-819130e4fa7d")
+	)
+	(wire
+		(pts
+			(xy 39.37 78.74)
+			(xy 39.37 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "36c0a0f8-fa9f-518c-9352-d6024bbeda05")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 39.37 81.28 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5b126f3f-c47e-5e1d-9283-cc83bc9e8bb4")
+		(property "Reference" "#PWR0092"
+			(at 39.37 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 39.37 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 39.37 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 39.37 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 39.37 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2c50130f-ade1-5a9f-adb2-97d20a6b40f0")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0092")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 55.88 74.93 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "aeaa2fc8-f70b-5fcc-8bef-be57f12b08e5")
+		(property "Reference" "C302"
+			(at 60.874 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10uF"
+			(at 60.874 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 56.8452 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 55.88 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C138687"
+			(at 55.88 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Spec" "50V X7R"
+			(at 55.88 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "line side of L3"
+			(at 55.88 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4c0fe85f-b811-592e-bf54-be3c415e7889")
+		)
+		(pin "2"
+			(uuid "5bb43e17-c1f5-50ad-ae45-45e0b94eb313")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "C302")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 55.88 71.12)
+			(xy 55.88 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ce69d2f-9b32-50b2-bde2-63066b96b309")
+	)
+	(label "24V_REV"
+		(at 55.88 68.58 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "036f79ce-74f5-5252-be01-4295948ca026")
+	)
+	(wire
+		(pts
+			(xy 55.88 78.74)
+			(xy 55.88 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5760358f-9c18-5ec1-90bc-a9f343d05163")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 55.88 81.28 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e146aa78-b353-58fc-8569-ee53ab6a2509")
+		(property "Reference" "#PWR0093"
+			(at 55.88 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 55.88 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 55.88 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 55.88 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b9b11532-2fc8-5a65-92a5-5e66fb98d366")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "#PWR0093")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:L")
+		(at 72.39 74.93 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "18ee6529-5480-5eb6-9b54-9cb00606e865")
+		(property "Reference" "L3"
+			(at 76.284 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10uH"
+			(at 77.384 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm"
+			(at 72.39 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 72.39 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Inductor"
+			(at 72.39 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2687402"
+			(at 72.39 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SRP7028A-100M"
+			(at 72.39 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Note" "Isat 6 A, Irms 3.5 A; 24 V input filter"
+			(at 72.39 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2ade9f5b-62ea-5993-8391-2a9d11274156")
+		)
+		(pin "2"
+			(uuid "35814c41-f11a-52ae-a090-262cbe56907c")
+		)
+		(instances
+			(project "console-server-48"
+				(path "/8bfdcfed-0ad8-5549-b680-946451598683/3aa0d095-8b4b-5406-837a-d3a789b39d5a"
+					(reference "L3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 72.39 71.12)
+			(xy 72.39 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "901975fb-bf14-5e90-a501-647d677edf06")
+	)
+	(label "24V_REV"
+		(at 72.39 68.58 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d07db8d2-cf01-5edb-99df-8d138da76b32")
+	)
+	(wire
+		(pts
+			(xy 72.39 78.74)
+			(xy 72.39 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2eef68a1-b283-58cb-bad4-7f8f7ee610ae")
+	)
+	(label "24V_FILT"
+		(at 72.39 81.28 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bd350827-d059-5d5c-815c-2e77d82f13ef")
+	)
 	(text "24 V INPUT PROTECTION\nOrder: fuse -> high-side P-FET (reverse block) -> TVS -> bulk.\nFET drain faces the supply; nothing in the ground path (I2C between boards references GND).\nOne board, no chain: +24V_RAW is only the joint of the two feeds.\nSMAJ26A clamps at 42.1 V worst case: below the LM317 40 V in-out limit with 3.3 V out,\nand inside the 60 V rating of both bucks."
 		(exclude_from_sim no)
 		(at 20 22 0)
@@ -22361,7 +22883,7 @@
 		)
 		(uuid "0aab6c19-563e-5c12-a28c-4dab5128d3ae")
 	)
-	(text "24 V INPUT CURRENT\nR68 10 mOhm Kelvin shunt after the reverse block and TVS; U49 INA237 (85 V, 16-bit; INA228 is a\npin-compatible 20-bit drop-in) at 0x42 (A1 = GND, A0 = SDA) on the INA bus. VBUS from the load side.\nADCRANGE = 1 (+-40.96 mV): 4 A full scale. The 47k/4.3k ADC divider stays as a backup reading."
+	(text "24 V INPUT CURRENT\nR68 10 mOhm Kelvin shunt after the reverse block, TVS and L3; U49 INA237 (85 V, 16-bit; INA228 is a\npin-compatible 20-bit drop-in) at 0x42 (A1 = GND, A0 = SDA) on the INA bus. VBUS from the load side.\nADCRANGE = 1 (+-40.96 mV): 4 A full scale. The 47k/4.3k ADC divider stays as a backup reading."
 		(exclude_from_sim no)
 		(at 145 20 0)
 		(effects
@@ -22393,6 +22915,17 @@
 			(justify left top)
 		)
 		(uuid "5967956e-9d12-5279-9d19-e0656668b2b2")
+	)
+	(text "24 V INPUT FILTER: C301, C302 on the cable side, L3, then C46 and the converters' own 10 uF.\nCalculated 16 dB under CISPR 32 class B at full load. C46 (100 uF, 0.35 ohm) damps it: do not\nreplace it with a low-ESR part. L3 is L2's part: 6 A saturation, 3.5 A rms, 75 mOhm."
+		(exclude_from_sim no)
+		(at 25 45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "f80b876c-5690-54bb-8412-8111b434b372")
 	)
 	(embedded_fonts no)
 )

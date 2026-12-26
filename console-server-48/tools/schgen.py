@@ -43,7 +43,7 @@ class Placed:
         self.dnp, self.in_bom, self.on_board = dnp, in_bom, on_board
         self.label_len = label_len
         self.field_side = field_side
-        self.uuid = uid(f'{sheet.file}/sym/{len(sheet.symbols)}/{lib_id}/{ref}/{unit}')
+        self.uuid = uid(f'{sheet.file}/sym/{len(sheet.symbols)}/{lib_id}/{ref(0) if callable(ref) else ref}/{unit}')
         self.refs = {}   # instance path -> reference
 
     def pin_points(self, pins):

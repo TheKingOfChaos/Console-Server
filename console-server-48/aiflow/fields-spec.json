@@ -122,6 +122,10 @@
   "/C6/VCC3": {
    "amps": 0.09,
    "maxRiseC": 20
+  },
+  "/Power/24V_FILT": {
+   "amps": 1.65,
+   "maxRiseC": 20
   }
  },
  "sources": {
@@ -187,6 +191,9 @@
   ],
   "/C6/VCC3": [
    "J36"
+  ],
+  "/Power/24V_FILT": [
+   "L3"
   ]
  },
  "hot": {

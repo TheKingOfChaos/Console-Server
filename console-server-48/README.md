@@ -90,22 +90,26 @@ Assumed: 8 ns switching edges, 2 m supply cable, 0.3 m USB cable, 3 m RJ45 cable
 
 | Check | Result |
 |---|---|
-| Noise into the 24 V cable | **Likely fail**: about 40 to 50 dB over the limit at 400 kHz. There is no input filter |
+| Noise into the 24 V cable | Pass with the input filter, 16 dB margin at full load (48 dB over the limit without it) |
 | Radiated by the cables (RJ45, supply, USB) | **At risk**: from about 14 dB over to 6 dB under for the RJ45 cables. The model is an upper bound |
 | Radiated by the 5 V converter itself | Pass, 29 dB margin |
 | USB pairs | 98 Ω in this tool, 90 Ω by the JLC stackup; within USB's ±15 % |
 | ESD | USB data has a protection chip; RJ45 lines rely on the MAX3232E's own protection |
 
-`tools/emc_conducted.py` calculates the noise into the supply with C46 included. At full load (5 A at 5 V, 1 A at 3.3 V):
+### 24 V input filter
 
-| Input filter | Worst margin |
-|---|---|
-| None (as designed) | −48 dB |
-| 10 µH, 2 × 4.7 µF | +3 dB |
-| 10 µH, 2 × 4.7 µF, and 2 × 4.7 µF more at U8 | +10 dB |
-| 22 µH, 2 × 4.7 µF, and 2 × 4.7 µF more at U8 | +17 dB |
+C301 and C302 (10 µF 50 V) on the cable side, L3 (10 µH, the same part as L2), then C46 and the converters. C2, C3 and C12 are now the same
+10 µF 50 V part instead of 2.2 µF 100 V. It sits between the surge diode D3 and the current shunt R68. `tools/input_filter.py` puts it on the board.
 
-Common-mode noise is not in these figures, and the filter's stability with the converters has not been checked.
+| Check | Result | Script |
+|---|---|---|
+| Noise, full load | 16 dB under the limit; 6 dB if capacitors are 40 % and the coil 20 % lower | `tools/emc_conducted.py` |
+| Stability with the converters | at least 26 dB, 19 dB with a worn-out C46 | `tools/filter_check.py` |
+| Plugging in a live 26 V supply | 37 V at the 50 V capacitors, 29 V at the converters, F2 holds | `tools/filter_check.py` |
+| Copper, Q2 to L3 | 2.7 mΩ, 4 mV at 1.65 A | `tools/check_rails.sh` |
+
+C46 damps the filter with its own resistance: do not replace it with a low-ESR part. L3 loses about 0.2 W at full load.
+The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in these figures; only a measurement shows it.
 
 ## Power budget (calculated)
 
@@ -128,9 +132,8 @@ both high). On another board it does not write the hub memory. The PC tests pass
 ## Before ordering
 
 1. **Test a CH348 module on the Pi** with the driver: all 8 ports, unplug and replug, a reboot, a kernel update.
-2. Decide on an input filter for the 24 V supply (see the EMC check).
-3. Decide on cooling for D1, then the JLCPCB order files.
-4. Add CH348L support to the Pi software: port names, `hk-status`, web pages.
+2. Decide on cooling for D1, then the JLCPCB order files.
+3. Add CH348L support to the Pi software: port names, `hk-status`, web pages.
 
 ## Rebuild
 
@@ -143,3 +146,6 @@ tools/route_all.sh                # places and routes from the start, about 12 m
 tools/drc.sh console-server-48.kicad_pcb; python3 tools/open_nets.py; python3 tools/pairs.py   # board checks
 python3 tools/bom.py 10           # parts list with today's stock and prices, for 10 boards
 ```
+
+`route_all.sh` has not been run end to end. Known problem: since 2026-12-26 Rev D has its own wide 5 V and 24 V pours, and `revd_copper.py`
+copies them, so three of them overlap the ones from `power_paths.py`. Leave them out there before routing again. The board in this folder is not affected.
