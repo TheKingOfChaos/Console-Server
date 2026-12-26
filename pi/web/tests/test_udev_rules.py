@@ -12,7 +12,12 @@ pytestmark = pytest.mark.skipif(not RULES.exists(), reason="not in the repo")
 TOKEN = re.compile(r'([A-Z]+)(?:\{([^}]+)\})?(==|!=|\+=|=)"([^"]*)"')
 
 
-def names(env, parents):
+def like(value, pattern):
+    """udev patterns: shell wildcards, with | between alternatives."""
+    return any(fnmatchcase(value, p) for p in pattern.split("|"))
+
+
+def names(env, parents, kernel="ttyUSB0"):
     env, links, goto = dict(env), [], None
     for line in RULES.read_text().splitlines():
         if not line or line[0] == "#":
@@ -23,11 +28,11 @@ def names(env, parents):
             if toks[0][0] == "LABEL" and toks[0][3] == goto:
                 goto = None
             continue
-        own = {"SUBSYSTEM": "tty"}
-        ok = all((fnmatchcase(env.get(a, "") if k == "ENV" else own[k], v)) == (o == "==")
-                 for k, a, o, v in toks if o in ("==", "!=") and k in ("ENV", "SUBSYSTEM"))
+        own = {"SUBSYSTEM": "tty", "KERNEL": kernel}
+        ok = all((like(env.get(a, "") if k == "ENV" else own[k], v)) == (o == "==")
+                 for k, a, o, v in toks if o in ("==", "!=") and k in ("ENV", "SUBSYSTEM", "KERNEL"))
         up = [(k, a, v) for k, a, o, v in toks if o == "==" and k in ("KERNELS", "SUBSYSTEMS", "ATTRS")]
-        ok = ok and (not up or any(all(fnmatchcase(p.get(a or k, ""), v) for k, a, v in up) for p in parents))
+        ok = ok and (not up or any(all(like(p.get(a or k, ""), v) for k, a, v in up) for p in parents))
         if not ok:
             continue
         for k, a, o, v in toks:
@@ -87,3 +92,48 @@ def test_same_strings_as_the_firmware():
     for b in (1, 2, 3):
         assert (f'ATTRS{{manufacturer}}=="{d["HUB_MFR"]}", ATTRS{{product}}=="{d["HUB_PRODUCT"]}", '
                 f'ATTRS{{serial}}=="{d["HUB_SERIAL"]}{b}"') in RULES.read_text()
+
+
+# ---- Console Server 48
+HUB48_H = Path(__file__).resolve().parents[3] / "console-server-48/firmware/housekeeping/src/hub.h"
+DESIGN48 = Path(__file__).resolve().parents[3] / "console-server-48/tools/design.py"
+
+
+def port48(hub_path, hub_port, tty, product="Console Server 48", serial="HUB1"):
+    chip = f"{hub_path}.{hub_port}"
+    parents = [{"KERNELS": f"{chip}:1.0", "SUBSYSTEMS": "usb"}, {"KERNELS": chip, "SUBSYSTEMS": "usb"},
+               {"KERNELS": hub_path, "SUBSYSTEMS": "usb", "manufacturer": "TKOC Computer And Design",
+                "product": product, "serial": serial},
+               {"KERNELS": "usb1", "SUBSYSTEMS": "usb"}]
+    return names({"ID_USB_VENDOR_ID": "1a86"}, parents, kernel=f"ttyCH9344USB{tty}")
+
+
+@pytest.mark.parametrize("path", ["1-1", "1-1.3", "3-2", "1-1.6"])
+@pytest.mark.parametrize("first", [0, 3, 26])                   # the driver numbers the chips as they turn up
+def test_48_every_jack_as_on_the_schematic(path, first):
+    src = DESIGN48.read_text()
+    uarts = eval(re.search(r"^UART_OF_JACK = (\(.*?\))", src, re.M)[1])
+    hub_ports = eval(re.search(r"^HUB_PORT = (\{.*?\})", src, re.M)[1])
+    seen = set()
+    for c in range(1, 7):
+        for j, uart in enumerate(uarts):
+            n = 8 * (c - 1) + j + 1                             # jack P01-P48 = serial1-serial48
+            tty = 8 * (first + 6 - c) + uart
+            assert port48(path, hub_ports[c], tty) == [
+                f"rs232/b{(n - 1) // 16 + 1}p{(n - 1) % 16 + 1:02d} rs232-48/p{n:02d}"]
+            seen.add(n)
+    assert seen == set(range(1, 49))
+
+
+def test_48_only_on_our_board():
+    assert port48("1-1", 6, 5, product="USB Console Server") == []
+    assert port48("1-1", 6, 5, serial="HUB2") == []
+    assert port48("1-1", 7, 5) == []                            # hub port 7 is not used
+    # a CH348 module on its own
+    assert names({"ID_USB_VENDOR_ID": "1a86"}, [{"KERNELS": "1-1:1.0", "SUBSYSTEMS": "usb"}], kernel="ttyCH9344USB0") == []
+
+
+def test_48_same_strings_as_the_firmware():
+    d = dict(re.findall(r'#define (HUB_\w+)\s+"([^"]*)"', HUB48_H.read_text()))
+    assert (f'ATTRS{{manufacturer}}=="{d["HUB_MFR"]}", ATTRS{{product}}=="{d["HUB_PRODUCT"]}", '
+            f'ATTRS{{serial}}=="{d["HUB_SERIAL"]}"') in RULES.read_text()

@@ -11,6 +11,7 @@ from . import identity
 
 SERVICES = ["conserver-server", "snmpd", "console-web", "console-hk.timer"]
 RS232 = "/dev/rs232"
+RS232_48 = "/dev/rs232-48"  # only on a Console Server 48
 BOARDS = (1, 2, 3)
 _NOW = {0: "under-voltage", 1: "arm freq capped", 2: "throttled", 3: "soft temp limit"}
 
@@ -33,6 +34,12 @@ def usb_boards(names) -> dict:
     return {b: len(s) for b, s in found.items() if s or b == 1}
 
 
+def usb_chips48(names) -> dict | None:
+    """CH348L chips with a port, of the six on a Console Server 48; None on other boards."""
+    jacks = identity.jacks48_in(names)
+    return {"found": len({(j - 1) // 8 for j in jacks}), "of": 6} if jacks else None
+
+
 def _safe(fn):
     try:
         return fn()
@@ -48,9 +55,14 @@ def collect(run=subprocess.run, read=Path.read_text, listdir=os.listdir) -> dict
         r = run(list(args), capture_output=True, text=True, timeout=3)
         return r.stdout or ""
 
+    chips48 = _safe(lambda: usb_chips48(listdir(RS232_48)))
+
+    def usb():
+        return {"boards": {}, "chips": chips48} if chips48 else {"boards": usb_boards(listdir(RS232))}
+
     def model():
         """The product model from the boards present (as SNMP and LLDP report it), not the Pi's."""
-        return identity.model(len(identity.boards_in(listdir(RS232)))) or None
+        return identity.model(3 if chips48 else len(identity.boards_in(listdir(RS232)))) or None
 
     def os_name():
         m = re.search(r'^PRETTY_NAME="?([^"\n]*)"?', rd("/etc/os-release"), re.M)
@@ -114,5 +126,5 @@ def collect(run=subprocess.run, read=Path.read_text, listdir=os.listdir) -> dict
         "ntp_synced": _safe(lambda: cmd("timedatectl", "show", "-p", "NTPSynchronized")
                             .strip().split("=")[1] == "yes"),
         "services": _safe(services),
-        "usb": _safe(lambda: {"boards": usb_boards(listdir(RS232))}),
+        "usb": _safe(usb),
     }

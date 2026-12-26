@@ -13,9 +13,11 @@ Board numbers (firmware 0x06+), also while two new boards share a number:
   hk-status swap-boards 1 2
   hk-status set-board 3fa2 auto         # forget the number, use the ID straps again
 
+On a Console Server 48 (one board, always 0x30) set-board and swap-boards do not apply.
+
 Serial number (firmware 0x07+), the one written on the board. It can be set only once, and never changed:
 
-  hk-status set-serial 3fa2 TKOC-D-0001
+  hk-status set-serial 3fa2 TKOC-D-0001     # Console Server 48: TKOC-48-0001
 
   hk-status --json list                 # these five also answer in JSON (for the web UI)
 
@@ -33,16 +35,27 @@ import time
 
 ST = ['V24_LOW', 'V24_HIGH', 'V5_BAD', 'V33_BAD', 'INA5_FAIL', 'INA33_FAIL', 'RESET_REQ', 'ALERT']
 ST2 = ['INA24_FAIL', 'PWR_IMPLAUSIBLE', 'FEED_LOST']
-CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'clear-alert': 0x10, 'write-hub': 0x20}
+CMDS = {'reset': 0x01, 'reset-hub': 0x02, 'reset-ftdi': 0x03, 'reset-uart': 0x03, 'clear-alert': 0x10, 'write-hub': 0x20}
 HUB = ['not checked (no power on the hub, J13?)', 'ok', 'foreign (not written by this firmware)', 'error']
 HUB_CODES = ('unchecked', 'ok', 'foreign', 'error')
 ADDRS = (0x30, 0x31, 0x32, 0x33)
-REG_UID, REG_SERIAL, REG_SELECT = 0x26, 0x30, 0x40
+REG_UID, REG_SERIAL, REG_MODEL, REG_SELECT = 0x26, 0x30, 0x33, 0x40
 SEL_BOARD, SEL_BLINK, SEL_QUIET, SEL_SERIAL = 1, 2, 3, 0x80
 
 
 class HkError(Exception):
     pass
+
+
+def model(r):
+    """48 on a Console Server 48, None on the 16-port boards: their registers end before REG_MODEL and read 0xFF."""
+    return 48 if len(r) > REG_MODEL and r[REG_MODEL] == 48 else None
+
+
+def level(r):
+    """The 16-port firmware version with the same registers. The 48-port firmware counts from 0x01 but
+    has everything of 0x07."""
+    return max(r[1], 0x07) if model(r) else r[1]
 
 
 def xfer(addr, *msgs):
@@ -75,6 +88,9 @@ def _read_regs(addr):
     r = xfer(addr, f'w1@0x{addr:02x}', '0x00', f'r32')
     if r[0] != 0xC5:
         raise HkError(f'0x{addr:02x} answers but WHO_AM_I is 0x{r[0]:02x}, not 0xC5')
+    m = xfer(addr, f'w1@0x{addr:02x}', hex(REG_MODEL), 'r1')
+    if m[0] == 48:                                           # Console Server 48, any firmware
+        return r + xfer(addr, f'w1@0x{addr:02x}', '0x20', 'r19') + m
     if r[1] >= 0x04:                                         # fw 0x04+: 4 more registers
         r += xfer(addr, f'w1@0x{addr:02x}', '0x20',
                   'r19' if r[1] >= 0x07 else 'r16' if r[1] >= 0x06 else 'r4')
@@ -106,17 +122,17 @@ def _scan():
     for addr in ADDRS:
         for _ in range(3 * len(ADDRS)):
             try:                                             # one transfer: all bytes from the same board
-                r = xfer(addr, f'w1@0x{addr:02x}', '0x00', 'r51')
+                r = xfer(addr, f'w1@0x{addr:02x}', '0x00', 'r52')
             except HkError:
                 break
             if r[0] != 0xC5:
                 break
-            uid = r[REG_UID:REG_UID + 10] if r[1] >= 0x06 else None
+            uid = r[REG_UID:REG_UID + 10] if level(r) >= 0x06 else None
             if uid and any(b['uid'] == uid for b in found):  # it was busy and is not quiet yet
                 select(addr, uid, SEL_QUIET, 100)
                 time.sleep(0.1)
                 continue
-            found.append({'addr': addr, 'fw': r[1], 'uid': uid, 'id': board_id(uid) if uid else '-',
+            found.append({'addr': addr, 'fw': r[1], 'model': model(r), 'uid': uid, 'id': board_id(uid) if uid else '-',
                           'set': bool(uid and r[0x24]), 'hub': HUB_CODES[min(r[0x25], 3)] if uid else None,
                           'rev': hw_rev(r), 'serial': serial_no(r)})
             if not uid:
@@ -142,6 +158,12 @@ def pick(boards, name):
     if not hits[0]['uid']:
         raise HkError(f'board {name} has firmware 0x{hits[0]["fw"]:02x}: this needs 0x06 or later')
     return hits[0]
+
+
+def numbered(b):
+    if b['model']:
+        raise HkError(f'board {b["id"]} is a Console Server {b["model"]}: it has no board number')
+    return b
 
 
 def set_board(b, number):
@@ -183,7 +205,7 @@ def cmd_list(args):
     print('board  id    address  revision  firmware  serial number  number from  USB hub memory')
     for b in boards:
         src = ('set' if b['set'] else 'straps') if b['uid'] else '-'
-        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {b["rev"] or "?":<8}  0x{b["fw"]:02x}      {b["serial"] or "-":<13}  {src:<11}  '
+        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {("48 " if b["model"] else "") + (b["rev"] or "?"):<8}  0x{b["fw"]:02x}      {b["serial"] or "-":<13}  {src:<11}  '
               + (HUB[HUB_CODES.index(b['hub'])] if b['hub'] else '-'))
     for a in sorted({b['addr'] for b in boards}):
         same = [b['id'] for b in boards if b['addr'] == a]
@@ -191,7 +213,8 @@ def cmd_list(args):
             print(f'\n{len(same)} boards are board {a - 0x2F}. Give one another number, for example: '
                   f'hk-status set-board {same[-1]} 2')
     return [{'board': b['addr'] - 0x2F, 'addr': f'0x{b["addr"]:02x}', 'id': b['id'] if b['uid'] else None,
-             'hw_rev': b['rev'], 'fw': b['fw'], 'serial_no': b['serial'], 'board_set': b['set'], 'hub': b['hub']} for b in boards]
+             'hw_rev': b['rev'], 'fw': b['fw'], 'serial_no': b['serial'], 'board_set': b['set'], 'hub': b['hub'],
+             **({'model': b['model']} if b['model'] else {})} for b in boards]
 
 
 def cmd_blink(args):
@@ -203,7 +226,7 @@ def cmd_blink(args):
 
 def cmd_set_board(args):
     boards = scan()
-    b = pick(boards, args[0])
+    b = numbered(pick(boards, args[0]))
     if args[1] not in ('1', '2', '3', 'auto'):
         raise HkError('the board number is 1, 2, 3 or auto')
     n = 0 if args[1] == 'auto' else int(args[1])
@@ -218,7 +241,7 @@ def cmd_set_board(args):
 
 def cmd_swap_boards(args):
     boards = scan()
-    a, b = pick(boards, args[0]), pick(boards, args[1])
+    a, b = numbered(pick(boards, args[0])), numbered(pick(boards, args[1]))
     if a['addr'] == b['addr']:
         raise HkError('these two have the same number: use set-board')
     if 0x33 in (a['addr'], b['addr']):
@@ -234,18 +257,18 @@ def cmd_swap_boards(args):
 
 
 def cmd_set_serial(args):
-    m = re.fullmatch(r'TKOC-([A-Z]1?)-(\d{4})', args[1], re.ASCII)
+    m = re.fullmatch(r'TKOC-([A-Z]1?|48)-(\d{4})', args[1], re.ASCII)
     if not m or m[2] == '0000':
         raise HkError('give the whole serial number as on the board, for example TKOC-D-0001')
     boards = scan()
     b = pick(boards, args[0])
-    if b['fw'] < 0x07:
+    if b['fw'] < 0x07 and not b['model']:
         raise HkError(f'board {args[0]} has firmware 0x{b["fw"]:02x}: a serial number needs 0x07 or later')
     if b['serial']:
         raise HkError(f'board {b["id"]} already is {b["serial"]}. A serial number cannot be changed.')
-    rev = serial_rev(b['rev'])
+    rev = '48' if b['model'] else serial_rev(b['rev'])
     if m[1] != rev:
-        raise HkError(f'board {b["id"]} is a Rev {rev}: its serial number starts with TKOC-{rev}-')
+        raise HkError(f'board {b["id"]} is a {"Console Server" if b["model"] else "Rev"} {rev}: its serial number starts with TKOC-{rev}-')
     if any(x['serial'] == args[1] for x in boards):
         raise HkError(f'another board already is {args[1]}')
     n = int(m[2])
@@ -279,9 +302,9 @@ def names(v, table):
 def hw_rev(r):
     """fw 0x03+: board revision (HW_REV, 0x19), or None when unknown. Firmware 0x03 only knows a marked
     board (USERROW); 0x05 also detects an unmarked B, C1 or D from the resistor on PA7."""
-    if r[1] < 0x03 or not 0x41 <= r[0x19] <= 0x5A:
+    if level(r) < 0x03 or not 0x41 <= r[0x19] <= 0x5A:
         return None
-    return chr(r[0x19]) + ('1' if r[1] >= 0x05 and r[0x19] == 0x43 and r[0x21] & 0x04 else '')
+    return chr(r[0x19]) + ('1' if level(r) >= 0x05 and r[0x19] == 0x43 and r[0x21] & 0x04 else '')
 
 
 def serial_rev(rev):
@@ -291,9 +314,9 @@ def serial_rev(rev):
 
 def serial_no(r):
     """fw 0x07+: 'TKOC-D-0001', or None when it is not set."""
-    if r[1] < 0x07 or not r[REG_SERIAL]:
+    if level(r) < 0x07 or not r[REG_SERIAL]:
         return None
-    return f'TKOC-{serial_rev(chr(r[REG_SERIAL]))}-{u16(r, REG_SERIAL + 1):04d}'
+    return f'TKOC-{model(r) or serial_rev(chr(r[REG_SERIAL]))}-{u16(r, REG_SERIAL + 1):04d}'
 
 
 def u35_state(r):
@@ -306,20 +329,20 @@ def u35_state(r):
 
 def hw_info(r):
     """fw 0x04+: (where the revision comes from, whether the mark disagrees with the hardware)."""
-    return ('marked' if r[0x21] & 0x01 else 'detected' if hw_rev(r) else None), bool(r[0x21] & 0x02)
+    return (None if model(r) else 'marked' if r[0x21] & 0x01 else 'detected' if hw_rev(r) else None), bool(r[0x21] & 0x02)
 
 
 def feeds(r):
     """fw 0x04+ on Rev D: the two 24 V supplies on this board's J10; None without a feed monitor.
     Both off is normal on a board that gets its 24 V over the chain."""
-    if r[1] < 0x04 or not r[0x20] & 0x80:
+    if level(r) < 0x04 or not r[0x20] & 0x80:
         return None
     return {'a': bool(r[0x20] & 0x01), 'b': bool(r[0x20] & 0x02), 'sense_mv': u16(r, 0x22)}
 
 
 def decode(r, addr):
     """Register bytes (32; more from fw 0x04) -> JSON-ready dict."""
-    rev_c = r[1] >= 0x02                                     # fw 0x02+: U35 on the 24 V input
+    rev_c = level(r) >= 0x02                                 # fw 0x02+: U35 on the 24 V input
     in24 = None
     if rev_c and r[0x17]:
         in24 = {'v': u16(r, 0x1A) / 1000, 'ma': s16(r, 0x1C), 'w': u16(r, 0x1E) / 100}
@@ -341,17 +364,19 @@ def decode(r, addr):
         'alert_mask': names(r[5], ST),
         'status2': names(r[0x16], ST2) if rev_c else [],
     }
-    if r[1] >= 0x03:
+    if model(r):
+        d['model'] = model(r)
+    if level(r) >= 0x03:
         d['hw_rev'] = hw_rev(r)
         d['u35'] = u35_state(r)
-    if r[1] >= 0x04:
+    if level(r) >= 0x04:
         d['hw_rev_from'], d['hw_mismatch'] = hw_info(r)
         d['feeds'] = feeds(r)
-    if r[1] >= 0x06:
+    if level(r) >= 0x06:
         d['id'] = board_id(r[REG_UID:REG_UID + 10])
         d['board_set'] = bool(r[0x24])
         d['hub'] = HUB_CODES[min(r[0x25], 3)]
-    if r[1] >= 0x07:
+    if level(r) >= 0x07:
         d['serial_no'] = serial_no(r)
     return d
 
@@ -396,31 +421,34 @@ def main():
         sys.exit(str(e))
     flags = lambda v: ' '.join(names(v, ST)) or '-'
     print(f'board {r[2] + 1} at 0x{addr:02x}, firmware 0x{r[1]:02x}, up {r[16] | r[17] << 8 | r[18] << 16 | r[19] << 24} s, '
-          f'reset cause 0x{r[21]:02x}, {r[20]} hub/FTDI resets')
+          f'reset cause 0x{r[21]:02x}, {r[20]} hub/{"serial chip" if model(r) else "FTDI"} resets')
     print(f'  +24V  {u16(r, 6) / 1000:6.2f} V')
     print(f'  +5V   {u16(r, 8) / 1000:6.3f} V  {s16(r, 10):5d} mA')
     print(f'  +3.3V {u16(r, 12) / 1000:6.3f} V  {s16(r, 14):5d} mA')
-    if r[1] >= 0x03:
-        src, wrong = hw_info(r) if r[1] >= 0x04 else (None, False)
-        print(f'  hardware: Rev {hw_rev(r) or "? (USERROW not set)"}' + (' (detected, not marked)' if src == 'detected' else '')
-              + ('  WARNING: the mark does not match the board' if wrong else ''))
-    if r[1] >= 0x06:
-        print(f'  board number: {"set" if r[0x24] else "from the ID straps"} (id {board_id(r[REG_UID:REG_UID + 10])})'
+    if level(r) >= 0x03:
+        src, wrong = hw_info(r) if level(r) >= 0x04 else (None, False)
+        print(f'  hardware: {"Console Server 48, " if model(r) else ""}Rev {hw_rev(r) or "? (USERROW not set)"}'
+              + (' (detected, not marked)' if src == 'detected' else '')
+              + ('' if not wrong else '  WARNING: this firmware is for another board' if model(r) else
+                 '  WARNING: the mark does not match the board'))
+    if level(r) >= 0x06:
+        number = '' if model(r) else f'board number: {"set" if r[0x24] else "from the ID straps"} '
+        print(f'  {number}(id {board_id(r[REG_UID:REG_UID + 10])})'
               f'   USB hub memory: {HUB[min(r[0x25], 3)]}')
-    if r[1] >= 0x07:
+    if level(r) >= 0x07:
         print(f'  serial number: {serial_no(r) or "not set"}')
     if feeds(r):
         f = feeds(r)
         print(f'  24V feeds: A {"on" if f["a"] else "off"}  B {"on" if f["b"] else "off"}  (sense {f["sense_mv"]} mV)')
-    if r[1] >= 0x02:                                         # fw 0x02+: U35 on the 24 V input
+    if level(r) >= 0x02:                                     # fw 0x02+: U35 (U49) on the 24 V input
         if r[0x17]:
             print(f'  24V in {u16(r, 0x1A) / 1000:6.2f} V  {s16(r, 0x1C):5d} mA  {u16(r, 0x1E) / 100:6.2f} W  (INA2{r[0x17]:02x})')
-        elif r[1] >= 0x03 and not r[0x16] & 0x01:
+        elif level(r) >= 0x03 and not r[0x16] & 0x01:
             print('  24V in: U35 not fitted')
         else:
-            print('  24V in: U35 not found (normal on an unmarked Rev B)')
+            print(f'  24V in: {"U49 not found" if model(r) else "U35 not found (normal on an unmarked Rev B)"}')
     print(f'  status: {flags(r[3])}   alert latch: {flags(r[4])}   alert mask: {flags(r[5])}')
-    if r[1] >= 0x02:
+    if level(r) >= 0x02:
         print('  status2: ' + (' '.join(names(r[0x16], ST2)) or '-'))
 
 

@@ -2,6 +2,7 @@
 # Console Server: set up the Raspberry Pi (Raspberry Pi OS / Debian 13). Safe to run again.
 #   git archive HEAD pi tools/hk_status.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 #   ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
+# Console Server 48: it also builds the CH348 driver when it sees such a chip; add --ch348 to force that.
 # Expects tools/hk_status.py next to this folder (../hk_status.py or ../tools/hk_status.py) or in it.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)"; exit 1; }
@@ -39,6 +40,13 @@ install -m 644 "$HERE/99-console-server.rules" /etc/udev/rules.d/
 udevadm control --reload
 udevadm trigger --subsystem-match=tty --action=add
 udevadm settle
+
+# Console Server 48: its serial chips need a driver that is not in the kernel. A failure does not stop the rest.
+CH348=
+if [ "${1:-}" = --ch348 ] || grep -qsx 55d9 /sys/bus/usb/devices/*/idProduct; then
+    echo "== CH348 driver"
+    if sh "$HERE/ch348-driver.sh"; then CH348=ok; else CH348=failed; fi
+fi
 
 echo "== conserver"
 [ -f /etc/conserver/conserver.cf.dist ] || cp /etc/conserver/conserver.cf /etc/conserver/conserver.cf.dist
@@ -156,6 +164,7 @@ ADMIN_PW=$(/usr/local/sbin/console-web-admin create-admin admin --if-no-admin)
 
 echo
 echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console serial1"
+[ "$CH348" != failed ] || echo "WARNING: the CH348 driver was not installed, so the 48-port board has no ports. See above, then run setup again."
 echo "A reboot is needed only if config.txt changed."
 echo "SSH-PORT-KEY: $(ssh-keygen -lf $ETC/ssh_host_ed25519_key.pub)"
 echo "Web interface: https://$(hostname).local/  (or https://<address>/)"

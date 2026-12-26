@@ -120,7 +120,7 @@
             </div>
           </div>
           <p class="mb-2"><span class="material-icons text-body-secondary" aria-hidden="true">developer_board</span>
-            Model: {% if model %}{{ model }} ({{ boards }} board{{ "s" if boards != 1 }}){% else %}none detected (no boards under /dev/rs232){% endif %}</p>
+            Model: {% if model %}{{ model }} ({% if single48 %}one 48-port board{% else %}{{ boards }} board{{ "s" if boards != 1 }}{% endif %}){% else %}none detected (no boards under /dev/rs232){% endif %}</p>
           <div class="mb-3">
             <label class="form-label" for="snmp-descr">Device description</label>
             <input class="form-control" id="snmp-descr" name="sys_descr" value="{{ snmp.sys_descr or '' }}" placeholder="{{ auto_description }}" maxlength="64" aria-describedby="snmp-descr-help">

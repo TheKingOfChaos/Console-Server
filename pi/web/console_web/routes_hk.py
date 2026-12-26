@@ -8,7 +8,7 @@ from .users import Role, User
 
 
 BoardId = Annotated[str, Path(pattern="^[0-9a-f]{4}$")]
-SerialNo = Annotated[str, Path(pattern="^TKOC-[A-Z]1?-[0-9]{4}$")]
+SerialNo = Annotated[str, Path(pattern="^TKOC-([A-Z]1?|48)-[0-9]{4}$")]
 
 
 def register(app, page) -> None:

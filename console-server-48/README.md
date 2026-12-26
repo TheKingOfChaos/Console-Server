@@ -21,7 +21,7 @@ folder above and shares no files with them.
 ## Limits of the CH348L
 
 - 8 data bits only (no 7-bit devices) and 1200 baud or faster. MAX3232E: up to 250 kbit/s.
-- Its Linux driver is not part of the standard kernel. It has to be built on the Pi.
+- Its Linux driver is not part of the standard kernel. [`pi/ch348-driver.sh`](../pi/ch348-driver.sh) builds it on the Pi, again for every new kernel.
 
 ## Port map
 
@@ -136,9 +136,9 @@ both high). On another board it does not write the hub memory. The PC tests pass
 
 ## Before ordering
 
-1. **Test a CH348 module on the Pi** with the driver: all 8 ports, unplug and replug, a reboot, a kernel update.
+1. **Test a CH348 module on the Pi** with the driver ([how](../pi/README.md#console-server-48)): all 8 ports, unplug and replug, a reboot, a kernel update.
 2. In JLCPCB's placement preview, check the parts in `jlcpcb/console-server-48_placement_check.csv` (see below).
-3. Add CH348L support to the Pi software: port names, `hk-status`, web pages.
+3. Pi software: port names, `hk-status`, web pages and the driver install are written and pass their tests on a PC. Try them on a Pi with the module.
 
 ## Ordering from JLCPCB
 

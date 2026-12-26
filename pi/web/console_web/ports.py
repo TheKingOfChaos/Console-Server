@@ -70,7 +70,9 @@ def parse_console_u(text: str) -> dict:
 def port_table(settings, run=None) -> list:
     """One row per port for /api/ports, for the boards connected (ports under /dev/rs232, the
     same rule as the model number). Board 1 is always listed, so a missing first board shows as
-    not connected rather than an empty page. state is "unknown" when console -u fails."""
+    not connected rather than an empty page. state is "unknown" when console -u fails.
+    On a Console Server 48 each row also has the title of its card ("group")."""
+    single = identity.single48(settings.rs232_dir)
     shown = identity.boards_present(settings.rs232_dir) | {1}
     run = run or subprocess.run
     try:
@@ -89,4 +91,7 @@ def port_table(settings, run=None) -> list:
             st = live.get(p, {"state": "down", "users": []})
         rows.append({"port": p, "board": portnames.board(p), "label": cfg[p]["label"],
                      "baud": cfg[p]["baud"], "state": st["state"], "users": st["users"]})
+        if single:
+            last = 16 * portnames.board(p)
+            rows[-1]["group"] = f"Ports P{last - 15:02d}-P{last}"
     return rows

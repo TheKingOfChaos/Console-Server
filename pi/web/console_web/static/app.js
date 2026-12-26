@@ -174,7 +174,9 @@ function escHtml(s) {
         row(u, val(d.services[u]), d.services[u] === "active" ? "" : "bad");
       });
     } else { row("Services", "n/a"); }
-    if (d.usb) {
+    if (d.usb && d.usb.chips) {
+      row("USB serial chips", d.usb.chips.found + " of " + d.usb.chips.of, d.usb.chips.found === d.usb.chips.of ? "" : "bad");
+    } else if (d.usb) {
       Object.keys(d.usb.boards).sort().forEach(function (b) {
         var n = d.usb.boards[b];
         row("USB board " + b, n + " of 4 ports", n === 4 ? "" : "muted");
@@ -233,7 +235,7 @@ function hubText(h) {
     if (!admin) { return ""; }
     var out = "";
     // The resets drop every console port on the board, so they are red; clearing the alert is not.
-    [["reset", "Reset board"], ["reset-hub", "Reset hub"], ["reset-ftdi", "Reset FTDI"],
+    [["reset", "Reset board"], ["reset-hub", "Reset hub"], ["reset-ftdi", b.model === 48 ? "Reset serial chips" : "Reset FTDI"],
      ["clear-alert", "Clear alert"]].forEach(function (c) {
       out += '<button type="button" class="btn btn-sm ' +
              (c[0] === "clear-alert" ? "btn-outline-secondary" : "btn-outline-danger") +
@@ -258,7 +260,7 @@ function hubText(h) {
         ((b.status && b.status.length) || (b.alert_latch && b.alert_latch.length) ? "out of range" :
          (b.status2 && b.status2.indexOf("FEED_LOST") >= 0 ? "24 V supply lost" :
           (b.status2 && b.status2.length ? "sensor fault" : "")));
-    var h = head("Board " + na(b.board), na(b.addr), alarm);
+    var h = head(b.model === 48 ? "48-port board" : "Board " + na(b.board), na(b.addr), alarm);
     if (b.error) {
       return h + '<div class="card-body"><p class="mb-0 text-danger-emphasis">Not answering: ' +
              esc(b.error) + "</p></div></section></div>";
@@ -268,18 +270,19 @@ function hubText(h) {
     if (b.u35 !== undefined) {  // fw 0x03+: board identity (fw 0x04+ also detects it)
       r.push(row("Hardware", (b.hw_rev ? "Rev " + b.hw_rev : "Rev not set") +
                  (b.hw_rev_from === "detected" ? " (detected)" : "") +
-                 (b.hw_mismatch ? ", mark does not match the board" : ""), b.hw_mismatch ? "cw-bad" : ""));
+                 (b.hw_mismatch ? (b.model === 48 ? ", this firmware is for another board" : ", mark does not match the board") : ""), b.hw_mismatch ? "cw-bad" : ""));
       r.push(row("24 V input sensor", b.u35, b.u35 === "missing" ? "cw-bad" : ""));
     }
     if (b.id) {  // fw 0x06+: board number by command, and the USB hub's memory
-      r.push(row("Board number", na(b.board) + (b.board_set ? "" : " (not set)") + ", id " + b.id));
+      r.push(b.model === 48 ? row("Id", b.id) :
+             row("Board number", na(b.board) + (b.board_set ? "" : " (not set)") + ", id " + b.id));
       r.push(row("USB hub memory", hubText(b.hub), b.hub === "error" ? "cw-bad" : ""));
     }
     if (b.serial_no !== undefined) {  // fw 0x07+
       r.push(row("Serial number", b.serial_no || "not set"));
     }
     r.push(row("Uptime", na(b.uptime_s, dur)));
-    r.push(row("Reset cause", na(b.reset_cause, hex2) + " (" + na(b.resets) + " hub/FTDI resets)"));
+    r.push(row("Reset cause", na(b.reset_cause, hex2) + " (" + na(b.resets) + (b.model === 48 ? " hub/serial chip resets)" : " hub/FTDI resets)")));
     r.push(row("+24V", na(b.v24, function (v) { return num(v, 2) + " V"; })));
     r.push(row("+5V", na(b.v5, function (v) { return num(v, 3) + " V"; }) + ", " +
                na(b.i5_ma, function (v) { return v + " mA"; })));
@@ -349,10 +352,10 @@ function hubText(h) {
     msg.className = "mb-0 small " + (failed ? "text-danger-emphasis" : "text-body-secondary");
   }
   function same(n) { return boards.filter(function (b) { return b.board === n; }); }
-  function prefix(b) { return "TKOC-" + (b.hw_rev === "C" ? "C1" : b.hw_rev) + "-"; }
+  function prefix(b) { return "TKOC-" + (b.model === 48 ? "48" : b.hw_rev === "C" ? "C1" : b.hw_rev) + "-"; }
   function serialCell(b) {
     if (b.serial_no) { return '<span class="font-monospace">' + esc(b.serial_no) + "</span>"; }
-    if (!b.id || b.fw < 7 || !b.hw_rev) { return "-"; }
+    if (!b.id || (b.fw < 7 && b.model !== 48) || !b.hw_rev) { return "-"; }
     return '<div class="d-flex align-items-center gap-1"><span class="font-monospace text-nowrap">' + esc(prefix(b)) +
       '</span><input class="form-control form-control-sm font-monospace" style="width: 4.5rem" maxlength="4" ' +
       'inputmode="numeric" autocomplete="off" placeholder="0001" aria-label="Last 4 digits of the serial number of board ' +
@@ -366,7 +369,9 @@ function hubText(h) {
       '<th scope="col">Serial number</th><th scope="col">USB hub memory</th><th scope="col">New board number</th></tr></thead><tbody>' +
       boards.map(function (b) {
         var twice = same(b.board).length > 1, act = "Needs firmware 0x06 or later";
-        if (b.id) {
+        if (b.model === 48) {
+          act = '<button type="button" class="btn btn-sm btn-outline-secondary" data-act="blink" data-id="' + esc(b.id) + '">Blink</button>';
+        } else if (b.id) {
           act = '<div class="d-flex flex-wrap gap-2"><select class="form-select form-select-sm w-auto" ' +
             'aria-label="New number for board ' + esc(b.id) + '">' + [1, 2, 3].map(function (n) {
               return "<option" + (n === b.board ? " selected" : "") + ">" + n + "</option>";
@@ -376,7 +381,7 @@ function hubText(h) {
         }
         return "<tr><td>" + esc(b.board) + (twice ? ' <span class="badge text-bg-danger">same number</span>' : "") +
           '</td><td class="font-monospace">' + esc(b.id || "-") + "</td><td>" +
-          esc(b.hw_rev ? "Rev " + b.hw_rev : "-") + "</td><td>" + serialCell(b) + "</td><td>" +
+          esc((b.model === 48 ? "48-port, " : "") + (b.hw_rev ? "Rev " + b.hw_rev : "-")) + "</td><td>" + serialCell(b) + "</td><td>" +
           esc(b.id ? hubText(b.hub) : "-") + "</td><td>" + act + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
@@ -507,16 +512,15 @@ function hubText(h) {
     var allDown = list.every(function (p) { return p.state === "down"; });
     var shown = list.filter(function (p) { return matches(p, q); });
     if (q && !shown.length) { return ""; }
-    var out = [];
+    var out = [], title = list[0].group || "Board " + b;  // a Console Server 48 is one board: cards of 16 jacks
     if (allDown && !q) {
       out.push('<tr class="board-row cw-fold" data-board="' + esc(b) + '"><td colspan="5">' +
-               (expanded[b] ? "\u25be " : "\u25b8 ") + "Board " + esc(b) +
-               " not connected (" + list.length + " ports)</td></tr>");
+               (expanded[b] ? "\u25be " : "\u25b8 ") + esc(title) + (list[0].group ? " are down (" : " not connected (") + list.length + " ports)</td></tr>");
     }
     if (!allDown || q || expanded[b]) { shown.forEach(function (p) { out.push(row(p)); }); }
     return '<div class="col-12 col-md-6 col-xl-4"><section class="card">' +
            '<div class="card-header"><span class="material-icons text-body-secondary" aria-hidden="true">developer_board</span>' +
-           '<h2 class="h6 mb-0">Board ' + esc(b) + "</h2>" +
+           '<h2 class="h6 mb-0">' + esc(title) + "</h2>" +
            '<span class="ms-auto small text-body-secondary">' + up + " of " + list.length + " up</span></div>" +
            '<table class="table table-sm table-hover"><thead><tr>' +
            '<th class="c-port" scope="col">Port</th><th class="c-label" scope="col">Label</th>' +

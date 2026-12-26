@@ -152,13 +152,14 @@ def test_decode_fw5_rev_c1():
 
 
 def test_read_regs_asks_for_the_extra_registers_only_from_fw4(monkeypatch):
-    for regs_, calls_wanted in ((fw3(), 1), (fw4(), 2)):
+    for regs_, calls_wanted in ((fw3(), 2), (fw4(), 3)):
         calls = []
 
         def xfer(addr, *msgs):
             calls.append(msgs)
             start = int(msgs[1], 16)
-            return regs_[start:start + int(msgs[2][1:])]
+            n = int(msgs[2][1:])
+            return (regs_[start:] + [0xFF] * n)[:n]           # past the end reads 0xFF: not a Console Server 48
         monkeypatch.setattr(hk_status, "xfer", xfer)
         assert hk_status.read_regs(0x30) == regs_ and len(calls) == calls_wanted
 

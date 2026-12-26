@@ -15,6 +15,9 @@ ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 ```
 
 `git archive` sends the committed files with LF line ends (a Windows checkout may have CRLF).
+**Console Server 48** (one 48-port board, CH348L chips): the same two commands. setup.sh then also builds the chips' driver, see
+[below](#console-server-48). Not tried on hardware yet.
+
 The script is safe to run again. Reboot only if it changed `/boot/firmware/config.txt`.
 On the first run it prints the web interface's first admin password on a line
 `FIRST-ADMIN-PASSWORD: ...` (see [Web interface](#web-interface)).
@@ -27,6 +30,7 @@ On the first run it prints the web interface's first admin password on a line
 | `config.txt` | `enable_uart=1`, UPDI UART (`uart5` on Pi 4, `uart4-pi5` on Pi 5), software I2C on GPIO2/3 (REV-C-NOTES.md) |
 | `99-console-server.rules` | `/dev/rs232/b<board>p<jack>`, e.g. `b1p01` = board 1 jack P01. Keyed on the serial number of the USB hub (`HUB<board>`, written by housekeeping firmware 0x06), the hub port and the channel, so names follow the jack. Hubs without it: the FT4232H EEPROM serial `HUB<board>-P<cluster>`. Conserver and the web interface name the ports `serial1`…`serial48` (`serial5` = `b1p05`). |
 | `conserver.cf` | 48 consoles `serial1`…`serial48`, 9600 8N1, every port logged to `/var/log/conserver/serialN.log`. Ports on boards that are not chained show as `down`; the web Ports page lists only the boards connected (board 1 always). |
+| `ch348-driver.sh` | only with a CH348 chip connected (or `setup.sh --ch348`): WCH's driver, built by DKMS |
 | `console-hk.timer` | every 5 min logs the MCU readings of boards 1–3 (0x30–0x32) to the journal |
 | `hk-status`, `pymcuprog` | on the PATH, in `/usr/local/bin` |
 | `console-web.service` | the web interface on https (443), a redirect on http (80) and [per-port SSH](#per-port-ssh) on 3001–3048, user `consoleweb`; code in `/opt/console-web`, config `/etc/console-web`, users `/var/lib/console-web` |
@@ -65,6 +69,25 @@ Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216
 
 Conserver listens for clients from 127.0.0.1 and trusts them, so the gates are SSH and the web
 interface (its own users and roles, below).
+
+## Console Server 48
+
+One board with 48 ports instead of three with 16. What differs from the other boards:
+
+- **Driver.** The CH348L's driver is not in the Linux kernel. `ch348-driver.sh` gets
+  [WCH's driver](https://github.com/WCHSoftGroup/ch9344ser_linux) V2.3 at one fixed commit and lets DKMS build it, now and for every
+  new kernel. It needs internet the first time. If the build fails after a kernel update, all 48 ports are gone until it is fixed:
+  check with `dkms status`, and run `sudo sh ch348-driver.sh` again. Try kernel updates on a spare Pi first.
+- **Names.** Jacks P01-P48 are `serial1`-`serial48`, SSH ports 3001-3048. Under `/dev/rs232` they have the names of three 16-port boards
+  (P17 = `b2p01`), so conserver's settings are the same. `/dev/rs232-48/p17` also exists, and tells the web interface that this is one board.
+- **Web pages.** Ports shows the cards P01-P16, P17-P32 and P33-P48. Status shows how many of the six serial chips are found.
+  Housekeeping shows one board without a board number.
+- **`hk-status`** knows the board from register 0x33. There is no `set-board`; the serial number is `TKOC-48-0001`.
+- **Limits.** 8 data bits only, 1200 baud or faster. Do not connect 16-port boards to the same Pi: their names would clash.
+
+To test a CH348 module on its own, before there is a board: `sudo sh ch348-driver.sh`. Its ports are `/dev/ttyCH9344USB0` to
+`/dev/ttyCH9344USB7` = UART 0 to 7 of the chip. They get no `/dev/rs232` names, since those belong to our board. Join TXD and RXD of a UART and run
+`picocom -b 115200 /dev/ttyCH9344USB0`: what you type must come back.
 
 ## Per-port SSH
 
