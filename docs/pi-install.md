@@ -16,7 +16,7 @@ The examples use the user `admin` on the Pi. Put the Pi's address in place of `<
 1. From the repository folder on your PC, copy the files to the Pi:
 
    ```
-   git archive HEAD pi tools/hk_status.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
+   git archive HEAD pi tools/hk_status.py power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
    ```
 
 2. Run the script:

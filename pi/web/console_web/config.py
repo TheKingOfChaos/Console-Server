@@ -8,6 +8,7 @@ class Settings:
     root: Path = Path("/")
     helper: Path = Path("/usr/local/sbin/console-web-helper")
     hk_status: Path = Path("/usr/local/bin/hk-status")
+    power_switch: Path = Path("/usr/local/bin/power-switch")
 
     @property
     def data_dir(self) -> Path:
@@ -20,6 +21,10 @@ class Settings:
     @property
     def users_db(self) -> Path:
         return self.data_dir / "users.db"
+
+    @property
+    def power_json(self) -> Path:
+        return self.data_dir / "power.json"
 
     @property
     def ldap_json(self) -> Path:

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Power - Console server{% endblock %}
+{% block page_title %}Power{% endblock %}
+{% block content %}
+<div id="power-msg" class="alert alert-danger py-2" role="alert" hidden></div>
+<div id="power-cards" data-poll="/api/power" data-csrf="{{ csrf }}"
+     data-operator="{{ 1 if user.role >= Role.OPERATOR else 0 }}" data-admin="{{ 1 if user.role >= Role.ADMIN else 0 }}">
+  <p class="text-body-secondary">Loading...</p>
+</div>
+<p class="cw-updated mt-3" id="power-updated" role="status"></p>
+<div class="modal fade" id="power-ask" tabindex="-1" aria-labelledby="power-ask-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="power-ask-title"></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel"></button>
+      </div>
+      <div class="modal-body"><p class="mb-0" id="power-ask-text"></p></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="power-ask-ok"></button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/power.js"></script>{% endblock %}

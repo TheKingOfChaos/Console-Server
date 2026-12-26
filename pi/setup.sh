@@ -1,13 +1,15 @@
 #!/bin/sh
 # Console Server: set up the Raspberry Pi (Raspberry Pi OS / Debian 13). Safe to run again.
-#   git archive HEAD pi tools/hk_status.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
+#   git archive HEAD pi tools/hk_status.py power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 #   ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 # Console Server 48: it also builds the CH348 driver when it sees such a chip; add --ch348 to force that.
+# power-16/tools/pwr.py (the Power page, for Power Switch 16) is found the same way; without it that page finds no boards.
 # Expects tools/hk_status.py next to this folder (../hk_status.py or ../tools/hk_status.py) or in it.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)"; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 HK=$HERE/hk_status.py; [ -f "$HK" ] || HK=$HERE/../hk_status.py; [ -f "$HK" ] || HK=$HERE/../tools/hk_status.py
+PWR=$HERE/pwr.py; [ -f "$PWR" ] || PWR=$HERE/../pwr.py; [ -f "$PWR" ] || PWR=$HERE/../power-16/tools/pwr.py
 USER_NAME=${SUDO_USER:-admin}
 WEB=$HERE/web
 OPT=/opt/console-web
@@ -69,6 +71,12 @@ systemctl restart conserver-server
 echo "== housekeeping logger"
 { echo '#!/usr/bin/python3'; tr -d '\r' < "$HK"; } > /usr/local/bin/hk-status
 chmod 755 /usr/local/bin/hk-status
+if [ -f "$PWR" ]; then
+    { echo '#!/usr/bin/python3'; tr -d '\r' < "$PWR"; } > /usr/local/bin/power-switch
+    chmod 755 /usr/local/bin/power-switch
+else
+    echo "   power-16/tools/pwr.py is not here: the Power page will not work"
+fi
 install -m 755 "$HERE/console-hk-log" /usr/local/bin/
 install -m 644 "$HERE/console-hk.service" "$HERE/console-hk.timer" /etc/systemd/system/
 systemctl daemon-reload
@@ -96,6 +104,7 @@ install -d -o root -g root -m 755 $OPT $OPT/tools
 rm -rf $OPT/console_web $OPT/tests
 cp -r "$WEB/console_web" "$WEB/tests" $OPT/
 install -o root -g root -m 644 "$HK" $OPT/tools/hk_status.py
+[ ! -f "$PWR" ] || install -o root -g root -m 644 "$PWR" $OPT/tools/pwr.py
 install -o root -g root -m 644 "$HERE/conserver.cf" $OPT/conserver.cf
 chown -R root:root $OPT
 chmod -R u=rwX,go=rX $OPT

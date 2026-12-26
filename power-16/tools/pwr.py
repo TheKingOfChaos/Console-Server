@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Power Switch 16 from the Raspberry Pi.
 
+On a console server it is installed as power-switch, and the web interface has a Power page.
+
   pwr.py                         status of every board that answers (0x34-0x37)
   pwr.py on 3 7 12               turn outputs on, one by one
   pwr.py off 3        /  off all
@@ -15,11 +17,13 @@
 
 Uses only i2ctransfer from i2c-tools. Registers: firmware/README.md.
 """
+import fcntl
 import json
 import subprocess
 import sys
 import time
 
+BUS = '/dev/i2c-1'
 OPS = {'on': 1, 'off': 2, 'cycle': 3, 'set': 4, 'blink': 5}
 SETTINGS = {'delay': (0, 10), 'restore': (1, 1), 'boot': (2, 1), 'limit': (3, 10)}
 RESTORE = ('off', 'last', 'all')
@@ -66,7 +70,14 @@ def decode(r, addr):
 
 
 def send(addr, f):
-    """Send, then make sure that this board took it. A command that got lost is sent again; doing it twice does no harm."""
+    """Send, then make sure that this board took it. A command that got lost is sent again; doing it twice does no harm.
+    One sender at a time, also between this command line and the web page: the lock goes when the file is closed."""
+    with open(BUS) as bus:
+        fcntl.flock(bus, fcntl.LOCK_EX)
+        return send_locked(addr, f)
+
+
+def send_locked(addr, f):
     for _ in range(3):
         n = read(addr)[0x14]
         try:

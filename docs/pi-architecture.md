@@ -168,6 +168,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `routes_*.py` | the pages and their `/api/…` data |
 | `terminal.py`, `sshserver.py` | consoles in the browser and over SSH |
 | `ports.py`, `portnames.py`, `identity.py` | port list, names, model |
+| `power.py` | Power Switch 16 boards, through `power-switch` |
 | `status.py`, `housekeeping.py`, `lldp.py`, `ntp.py` | read the system and the boards |
 | `acme.py`, `render.py`, `validate.py` | certificate settings, config files, input checks |
 | `helper_client.py`, [`../helper/console-web-helper`](../pi/web/helper/console-web-helper) | both ends of the root helper |
@@ -181,6 +182,10 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `/api/housekeeping` | viewer | board readings |
 | `/api/housekeeping/{address}/{command}` (POST) | admin | reset or clear alert |
 | `/api/housekeeping/boards/…` (POST) | admin | find boards, blink, set or exchange board numbers |
+| `/api/power` | viewer | power boards and their outputs |
+| `/api/power/{board}/{output}/{on, off or cycle}` (POST) | operator | switch one output |
+| `/api/power/{board}/blink` (POST) | operator | flash the LED |
+| `/api/power/{board}/forget` (POST) | admin | remove a silent board from the page |
 | `/api/acme/status` | admin | state of a certificate request |
 | `/ws/port/{port}` | viewer | WebSocket console |
 

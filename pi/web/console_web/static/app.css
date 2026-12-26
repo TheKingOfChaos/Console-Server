@@ -198,3 +198,16 @@ body.cw-term { height: 100vh; overflow: hidden; display: flex; flex-direction: c
 .cw-contents { display: contents; }
 .row > .cw-contents > * { flex-shrink: 0; max-width: 100%; padding-right: calc(var(--bs-gutter-x) * .5);
                           padding-left: calc(var(--bs-gutter-x) * .5); margin-top: var(--bs-gutter-y); }
+
+/* Power: 16 outputs per board, eight for each input. */
+.cw-power { margin: .25rem 0 0; table-layout: fixed; }
+.cw-power td { padding: .25rem .35rem; vertical-align: middle; }
+.cw-power .c-out { width: 2.2rem; text-align: right; color: var(--bs-secondary-color); }
+.cw-power .c-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-power .c-added { width: 5.4rem; text-align: right; font-size: .8125rem; color: var(--bs-secondary-color); white-space: nowrap; }
+.cw-power .c-st { width: 5.8rem; }
+.cw-power .c-do { width: 8.2rem; text-align: right; white-space: nowrap; }
+.cw-power .btn-sm { --bs-btn-padding-y: .1rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: .8125rem; }
+.cw-power tr:last-child > * { border-bottom: 0; }
+.cw-out { min-width: 2.6rem; justify-content: flex-end; }
+@media (max-width: 575.98px) { .cw-power .c-added { display: none; } }

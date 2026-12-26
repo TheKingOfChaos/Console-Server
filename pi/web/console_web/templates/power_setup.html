@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Power board {{ board }} - Console server{% endblock %}
+{% block page_title %}Power board {{ board }}{% endblock %}
+{% block content %}
+{% if error %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endif %}
+{% if message %}<div class="alert alert-success py-2" role="status">{{ message }}</div>{% endif %}
+<form method="post" action="/power/{{ board }}/setup">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="card mb-3">
+    <div class="card-header"><h2 class="h6 mb-0">What is connected</h2></div>
+    <div class="card-body">
+      <div class="row g-2">
+        {% for start in (0, 8) %}
+        <div class="col-12 col-md-6">
+          <p class="mb-2 text-body-secondary">Input {{ "AB"[start // 8] }}</p>
+          {% for i in range(start, start + 8) %}
+          <div class="input-group input-group-sm mb-1">
+            <label class="input-group-text cw-out" for="name{{ i + 1 }}">{{ i + 1 }}</label>
+            <input class="form-control" id="name{{ i + 1 }}" name="name{{ i + 1 }}" value="{{ form.names[i] }}" maxlength="32"
+                   pattern="[A-Za-z0-9 ._\/\-]*" title="Letters, digits, space and . _ / -" autocomplete="off">
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-text">Letters, digits, space and . _ / -</div>
+    </div>
+  </section>
+  <section class="card mb-3">
+    <div class="card-header"><h2 class="h6 mb-0">Settings</h2></div>
+    <div class="card-body">
+      {% if form.silent %}
+      <p class="mb-0">The board does not answer, so only the names can be saved.</p>
+      {% else %}
+      <div class="row g-3">
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label" for="restore">After a power cut</label>
+          <select class="form-select form-select-sm" id="restore" name="restore">
+            {% for v, t in (("last", "Turn on what was on"), ("off", "Keep everything off"), ("all", "Turn everything on")) %}
+            <option value="{{ v }}"{% if form.restore == v %} selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label" for="boot">Wait after a power cut (seconds)</label>
+          <input class="form-control form-control-sm" id="boot" name="boot_s" value="{{ form.boot_s }}" inputmode="numeric" required>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label" for="delay">Time between two outputs (seconds)</label>
+          <input class="form-control form-control-sm" id="delay" name="delay_s" value="{{ form.delay_s }}" inputmode="decimal" required>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label" for="limit">Limit for each input (A)</label>
+          <input class="form-control form-control-sm" id="limit" name="limit_a" value="{{ form.limit_a }}" inputmode="decimal"
+                 required aria-describedby="limit-help">
+          <div class="form-text" id="limit-help">At or above this, no more outputs turn on. Nothing is turned off.</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  <button class="btn btn-primary btn-sm" type="submit">Save</button>
+  <a class="btn btn-outline-secondary btn-sm" href="/power">Back</a>
+</form>
+{% endblock %}

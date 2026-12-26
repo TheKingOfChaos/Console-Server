@@ -25,7 +25,7 @@ The firmware knows that a relay has been told to switch, not that it did. The on
 
 ## From the Pi
 
-`i2c-tools` must be installed.
+Use the [Power page](../../docs/pi-user-guide.md#power), or the shell. `setup.sh` installs this tool as `power-switch`.
 
 ```
 python3 pwr.py                   # status

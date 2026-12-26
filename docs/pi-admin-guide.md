@@ -209,11 +209,28 @@ hk-status set-board b71c 2   # change a board number, see the hardware reference
 hk-status set-serial b71c TKOC-D-0002   # only once for each board
 ```
 
+## Power Switch 16
+
+The Power page finds the boards by itself. Press **Names and settings** on a board to write what is connected to each output, and to
+choose:
+
+| Setting | Default |
+|---|---|
+| After a power cut | turn on what was on |
+| Wait after a power cut | 5 seconds |
+| Time between two outputs | 1 second |
+| Limit for each input | 14.0 A. At or above this, no more outputs turn on. Nothing is turned off. |
+
+- The names are saved on the Pi (`/var/lib/console-web/power.json`), the settings in the board.
+- A board that stops answering stays on the page as an error. **Its outputs may still be on.** Press **Remove** if you took it away.
+- Every on, off and restart is in the [audit log](#logs) with the user's name.
+- From the shell (not in the log): `power-switch`, `power-switch on 3`, `power-switch -b 2 off 5`, `power-switch cycle 5 10`.
+
 ## Logs
 
 | What | Command or file |
 |---|---|
-| Logins and changes in the web interface | `journalctl -t console-web` |
+| Logins and changes in the web interface, power outputs switched there | `journalctl -t console-web` |
 | Board readings and warnings | `journalctl -t console-hk` |
 | Only the warnings | `journalctl -t console-hk -p warning` |
 | Certificate requests | `journalctl -u console-web-acme` |

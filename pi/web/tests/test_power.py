@@ -1,0 +1,236 @@
+"""Power page: Power Switch 16 boards through power-switch (power-16/tools/pwr.py)."""
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from console_web import power
+from console_web.app import create_app
+from console_web.users import Role
+
+PW = "correct-horse-battery"
+WEB = Path(__file__).resolve().parents[1]
+PWR = next((p for p in (WEB / "tools/pwr.py", WEB.parents[1] / "power-16/tools/pwr.py") if p.is_file()), None)
+
+
+def board(n=1, **kw):
+    return {"board": n, "on": [], "wanted": [], "cycling": [], "status": [], "delay_s": 1.0, "restore": "last",
+            "boot_s": 5, "limit_a": 14.0, **kw}
+
+
+def runner(*boards, rc=0, out="ok", exc=None):
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd[1:])
+        if exc:
+            raise exc
+        if cmd[1:] == ["--json"]:
+            return SimpleNamespace(returncode=0 if boards else 1, stdout=json.dumps(boards), stderr="")
+        return SimpleNamespace(returncode=rc, stdout=out, stderr="")
+    run.calls = calls
+    return run
+
+
+# ---- the module
+def test_seen_board_that_goes_silent_is_an_error(settings):
+    assert power.read_boards(settings, runner()) == {"boards": [], "error": None}
+    assert [b["board"] for b in power.read_boards(settings, runner(board(1), board(2)))["boards"]] == [1, 2]
+    got = power.read_boards(settings, runner(board(1)))["boards"]
+    assert "error" not in got[0] and got[1]["board"] == 2 and got[1]["error"] == "not answering"
+    power.forget(settings, 2)
+    assert len(power.read_boards(settings, runner(board(1)))["boards"]) == 1
+
+
+@pytest.mark.parametrize("exc", [subprocess.TimeoutExpired("x", 8), FileNotFoundError("x")])
+def test_no_tool_or_timeout(settings, exc):
+    assert power.read_boards(settings, runner(exc=exc))["error"]
+    power.save_names(settings, 1, ["sw"] + [""] * 15)
+    got = power.read_boards(settings, runner(exc=exc))
+    assert got["error"] is None and got["boards"][0]["error"] and got["boards"][0]["names"][0] == "sw"
+
+
+@pytest.mark.parametrize("out", ["", "x", "{}", "[1]", '[{"board": 9}]', "null"])
+def test_odd_answers(settings, out):
+    def run(cmd, **kw):
+        return SimpleNamespace(returncode=0, stdout=out, stderr="")
+    assert power.read_boards(settings, run)["boards"] == []
+
+
+def test_names_kept_and_bad_file_never_overwritten(settings):
+    power.save_names(settings, 2, ["core-sw"] + [""] * 15)
+    power.read_boards(settings, runner(board(1), board(2)))
+    assert power.load(settings)[2][0] == "core-sw" and power.load(settings)[1] == [""] * 16
+    settings.power_json.write_text("{broken")
+    with pytest.raises(power.PowerError):
+        power.save_names(settings, 1, [""] * 16)
+    power.read_boards(settings, runner(board(1)))
+    assert settings.power_json.read_text() == "{broken"
+    settings.power_json.write_text(json.dumps({"1": ["<b>", 5, "ok"], "7": ["x"], "2": "x"}))
+    assert power.load(settings) == {1: ["", "", "ok"] + [""] * 13}
+
+
+def test_commands(settings):
+    run = runner()
+    power.switch(settings, 2, [5], "off", run)
+    power.switch(settings, 1, [5], "cycle", run)
+    assert run.calls == [["-b", "2", "off", "5"], ["-b", "1", "cycle", "5", "10"]]
+    with pytest.raises(power.PowerError, match="did not take"):
+        power.switch(settings, 1, [1], "on", runner(rc=1, out="the board did not take the command"))
+
+
+@pytest.mark.parametrize("args", [("0.1", "last", "5", "14"), ("nan", "last", "5", "14"), ("1", "x", "5", "14"),
+                                  ("1", "last", "256", "14"), ("1", "last", "5.5", "14"), ("1", "last", "5", "14.6"),
+                                  ("1", "last", "5", ""), ("inf", "last", "5", "14"), ("1", "last", "-1", "14")])
+def test_settings_refused(args):
+    with pytest.raises(ValueError):
+        power.parse_settings(*args)
+
+
+def test_settings_only_changes_are_sent(settings):
+    run = runner(board(1))
+    new = power.parse_settings("1,5", "last", "5", "13")
+    assert power.apply_settings(settings, 1, new, run) == ["delay=1.5", "limit=13.0"]
+    assert run.calls[1:] == [["-b", "1", "set", "delay", "1.5"], ["-b", "1", "set", "limit", "13.0"]]
+    with pytest.raises(power.PowerError):
+        power.apply_settings(settings, 3, new, run)
+
+
+# ---- the pages
+@pytest.fixture
+def app(settings):
+    return create_app(settings)
+
+
+@pytest.fixture
+def web(app, monkeypatch):
+    """login(role) -> (client, csrf, calls)"""
+    def login(role, run=None):
+        run = run or runner(board(1))
+        real_read, real_command = power.read_boards, power._command
+        monkeypatch.setattr(power, "read_boards", lambda s, r=None: real_read(s, run))
+        monkeypatch.setattr(power, "_command", lambda s, b, a, r: real_command(s, b, a, run))
+        c = TestClient(app, base_url="https://testserver")
+        app.state.users.create("u", PW, role)
+        c.post("/login", data={"username": "u", "password": PW})
+        return c, next(iter(app.state.sessions._s.values())).csrf, run.calls
+    return login
+
+
+def test_needs_login(app):
+    c = TestClient(app, base_url="https://testserver")
+    assert c.get("/api/power").status_code == 401 and c.post("/api/power/1/1/off").status_code == 401
+    assert c.get("/power/1/setup").status_code == 401
+
+
+@pytest.mark.parametrize("role,switch,setup", [(Role.VIEWER, 403, 403), (Role.OPERATOR, 200, 403), (Role.ADMIN, 200, 200)])
+def test_roles(web, role, switch, setup):
+    c, csrf, calls = web(role)
+    h = {"x-csrf": csrf}
+    assert c.get("/power").status_code == 200 and c.get("/api/power").json()["boards"][0]["board"] == 1
+    sent = len(calls)
+    for path in ("1/3/on", "1/3/off", "1/3/cycle", "1/blink"):
+        assert c.post(f"/api/power/{path}", headers=h).status_code == switch
+        assert c.post(f"/api/power/{path}").status_code == 403          # no CSRF token
+    assert len(calls) - sent == (4 if switch == 200 else 0)
+    assert c.get("/power/1/setup").status_code == setup
+    assert c.post("/power/1/setup", data={"csrf": csrf}, follow_redirects=False).status_code == (303 if setup == 200 else 403)
+    assert c.post("/api/power/1/forget", headers=h).status_code == setup
+
+
+@pytest.mark.parametrize("path", ["0/1/on", "5/1/on", "1/0/on", "1/17/on", "1/1/toggle", "1/all/off", "1/-1/on"])
+def test_unknown_targets_send_nothing(web, path):
+    c, csrf, calls = web(Role.ADMIN)
+    assert c.post(f"/api/power/{path}", headers={"x-csrf": csrf}).status_code in (404, 422)
+    assert calls == []
+
+
+def test_audit_and_failure(web, settings, caplog):
+    power.save_names(settings, 1, ["", "", "core-sw"] + [""] * 13)
+    c, csrf, _ = web(Role.OPERATOR, runner(board(1), rc=1, out="the board did not take the command"))
+    with caplog.at_level("INFO", logger="console_web.audit"):
+        r = c.post("/api/power/1/3/off", headers={"x-csrf": csrf})
+    assert r.status_code == 502 and "did not take" in r.text
+    assert all(w in caplog.text for w in ("action=power ", "output=3", "cmd=off", "name=core-sw", "result=failed", "user=u"))
+
+
+def test_setup_saves(web, settings):
+    c, csrf, calls = web(Role.ADMIN)
+    form = {"csrf": csrf, "name3": " core-sw ", "delay_s": "2", "restore": "off", "boot_s": "5", "limit_a": "14.0"}
+    r = c.post("/power/1/setup", data=form)
+    assert "Saved." in r.text and 'value="core-sw"' in r.text
+    assert [a for a in calls if a != ["--json"]] == [["-b", "1", "set", "delay", "2.0"], ["-b", "1", "set", "restore", "off"]]
+    r = c.post("/power/1/setup", data={**form, "name4": "<script>"})
+    assert r.status_code == 400 and "<script>\"" not in r.text and "&lt;script&gt;" in r.text
+    r = c.post("/power/1/setup", data={**form, "limit_a": "99"})
+    assert r.status_code == 400 and 'value="99"' in r.text and power.load(settings)[1][2] == "core-sw"
+
+
+def test_setup_of_silent_board_saves_names_only(web, settings):
+    power.save_names(settings, 2, [""] * 16)
+    c, csrf, calls = web(Role.ADMIN)
+    assert "does not answer" in c.get("/power/2/setup").text
+    assert "Saved." in c.post("/power/2/setup", data={"csrf": csrf, "name1": "sw"}).text
+    assert power.load(settings)[2][0] == "sw" and all(a == ["--json"] for a in calls)
+    assert c.get("/power/4/setup", follow_redirects=False).status_code == 303
+
+
+# ---- power-switch itself, against a board in Python
+@pytest.fixture
+def pwr(monkeypatch, tmp_path):
+    if PWR is None:
+        pytest.skip("pwr.py is not here")
+    spec = importlib.util.spec_from_file_location("pwr", PWR)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    (tmp_path / "bus").touch()
+    monkeypatch.setattr(m, "BUS", str(tmp_path / "bus"))
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    return m
+
+
+def fake_bus(pwr, monkeypatch, lose=0, result=1):
+    regs, got = [0] * 58, []
+    regs[0], regs[0x19] = 0xC6, 1
+
+    def transfer(*a):
+        if a[-1] == "r58":
+            return list(regs)
+        got.append([int(x, 16) for x in a[2:]])
+        if len(got) > lose:
+            regs[0x14], regs[0x15] = (regs[0x14] + 1) % 256, result
+        return []
+    monkeypatch.setattr(pwr, "transfer", transfer)
+    return got
+
+
+def test_pwr_check_value(pwr):
+    assert pwr.crc8(b"123456789") == 0xF4                # the same value is in the firmware's own test
+    f = pwr.frame(0x34, "on", 0x0844)
+    assert f[:4] == [1, 0x44, 0x08, 0] and pwr.crc8([0x34] + f) == 0
+
+
+@pytest.mark.parametrize("lose,result,answer,sent", [(0, 1, "ok", 1), (2, 1, "ok", 3), (9, 1, "the board did not take the command", 3),
+                                                     (0, 3, "not accepted", 1), (0, 2, "the board did not take the command", 3)])
+def test_pwr_sends_again_until_taken(pwr, monkeypatch, lose, result, answer, sent):
+    got = fake_bus(pwr, monkeypatch, lose, result)
+    assert pwr.send(0x34, pwr.frame(0x34, "off", 1)) == answer and len(got) == sent
+
+
+@pytest.mark.parametrize("args", [["on", "0"], ["on", "17"], ["on"], ["off", "x"], ["cycle", "1", "1"], ["set", "delay"], ["jump"]])
+def test_pwr_refuses(pwr, args):
+    with pytest.raises(SystemExit):
+        pwr.parse(args, 0x34)
+
+
+def test_json_has_what_the_page_reads(pwr):
+    d = pwr.decode([0xC6] + [0] * 57, 0x34)
+    src = (WEB / "console_web/static/power.js").read_text(encoding="utf-8")
+    for key in ("on", "wanted", "cycling", "rise_ma", "input_a_ma", "input_b_ma", "limit_a", "status", "board"):
+        assert key in d and f"b.{key}" in src
+    for word in ("V24_LOW", "DRIVER_FAULT", "LIMIT_A", "LIMIT_B", "WAITING"):
+        assert word in pwr.STATUS and word in src

@@ -5,7 +5,7 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 **DANGER: 230 V.** The board must be in a closed, earthed metal box. A qualified electrician must check it before it is connected. An output that is off is
 **not** safe to touch: only L is switched.
 
-> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. No web page on the Pi yet, nothing ordered or built.**
+> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. The [Power page](../docs/pi-user-guide.md#power) of the web interface is tested against a simulated board. Nothing is ordered or built.**
 
 ![Board from above](docs/board-top.png)
 
@@ -35,7 +35,7 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 - After a power cut, the outputs that were on come back one by one. Can be set to stay off, or to turn all on.
 - They stay as they are while the Pi or the console server restarts. They drop out while the ATtiny itself gets new firmware.
 - Nothing more is turned on at an input that measures 14 A or more (can be set).
-- When an output turns on, the current of its input should rise. `tools/pwr.py` shows by how much. Devices under about 10 W may be too small to see.
+- When an output turns on, the current of its input should rise. The Power page and `tools/pwr.py` show by how much. Devices under about 10 W may be too small to see.
 
 ## Distances
 

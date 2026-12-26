@@ -16,10 +16,11 @@ What you can do depends on your role:
 
 | | Viewer | Operator | Admin |
 |---|---|---|---|
-| See status and ports | ✔ | ✔ | ✔ |
+| See status, ports and power outputs | ✔ | ✔ | ✔ |
 | Watch a console | ✔ | ✔ | ✔ |
 | Type in a console, send a break | | ✔ | ✔ |
 | Download a port's log | | ✔ | ✔ |
+| Turn power outputs on and off | | ✔ | ✔ |
 | Name ports, set speed, reset boards | | | ✔ |
 | Settings and users | | | ✔ |
 
@@ -60,6 +61,23 @@ After five wrong passwords your name is locked for 15 minutes. You are logged ou
 voltage to the Pi.
 
 **Housekeeping** shows the voltages and currents of each board, and on Rev D the two 24 V supplies. Problems are in red.
+
+### Power
+
+Only with the add-on [Power Switch 16](../power-16/README.md).
+
+![Power page](img/web-power.png)
+
+| Button | Does |
+|---|---|
+| On | turns the output on. If several are waiting, they come on one by one. |
+| Off | cuts the power until somebody turns it on again. **Do not turn off the switch or router that your own connection goes through.** |
+| Restart | off for 10 seconds, then on again by itself, also if you lose the connection |
+
+You need the Operator role for the buttons. **+0.35 A** is how much the current of the input rose when that output came on. "No change"
+can mean a very small device, a blown fuse, or nothing connected.
+
+"On" means that the relay was told to turn on. The board cannot measure each output.
 
 ### Your account
 

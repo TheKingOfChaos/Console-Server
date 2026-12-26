@@ -10,7 +10,7 @@ housekeeping logger. Tested on a Pi 4 with Raspberry Pi OS (Debian 13 trixie), b
 From the repo root on your PC:
 
 ```
-git archive HEAD pi tools/hk_status.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
+git archive HEAD pi tools/hk_status.py power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 ```
 
@@ -63,6 +63,8 @@ console serial3 { include rs232; device /dev/rs232/b1p03; baud 115200; }
 
 Once the web interface is installed, setup.sh no longer copies `pi/conserver.cf` over it, and hand edits
 to `/etc/conserver/conserver.cf` are lost at the next save on the Ports page.
+
+Power Switch 16: `power-switch` (`power-switch -h` lists the commands).
 
 Housekeeping: `hk-status` (board 1), `hk-status 0x31` (board 2), `journalctl -t console-hk` for the history.
 Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ping` (Pi 4).
@@ -152,9 +154,9 @@ itself, so the interface works on a network without internet access.
 
 | Role | Can |
 |---|---|
-| Viewer | Status, Housekeeping, Ports, watch a terminal (read only, `console -s`) |
-| Operator | as Viewer, plus type into terminals (break, disconnect) and read port logs |
-| Admin | everything: port labels and baud rates, Settings (hostname, network, SNMP, LLDP, certificate, LDAP) and Users |
+| Viewer | Status, Housekeeping, Power, Ports, watch a terminal (read only, `console -s`) |
+| Operator | as Viewer, plus type into terminals (break, disconnect), read port logs, and turn outputs on the Power page on, off or restart them |
+| Admin | everything: port labels and baud rates, names and settings of the power outputs, Settings (hostname, network, SNMP, LLDP, certificate, LDAP) and Users |
 
 **LDAP** (Settings → LDAP login settings). Local users are always checked first and keep working
 when the directory is down. Use `ldaps://` (or StartTLS) and upload the directory's CA certificate.
