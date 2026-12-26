@@ -19,7 +19,7 @@ below are for both.
 | look up a connector, jumper, LED or test point | [Hardware reference](hardware.md) |
 | find a part on the board, for example R45 | [Parts map](parts.md) |
 | wire, build or check the **48-port board** | [Console Server 48](../console-server-48/docs/README.md) |
-| switch **230 V outputs** | [Power Switch 16](../power-16/README.md) |
+| switch **230 V outputs** | [Power Switch 16](../power-16/README.md), its [guides](../power-16/docs/README.md) |
 | install the software on the Pi | [Pi: installation](pi-install.md) |
 | open a console port | [Pi: user guide](pi-user-guide.md) |
 | manage users, network, certificates, SNMP, backups | [Pi: administrator guide](pi-admin-guide.md) |

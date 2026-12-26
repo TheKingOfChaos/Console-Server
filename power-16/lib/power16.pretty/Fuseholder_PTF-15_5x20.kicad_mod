@@ -11,4 +11,5 @@
  (fp_line (start 24.50 4.40) (end 24.50 -4.40) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start 24.50 -4.40) (end -1.90 -4.40) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start -1.90 -4.40) (end -1.90 4.40) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+ (model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

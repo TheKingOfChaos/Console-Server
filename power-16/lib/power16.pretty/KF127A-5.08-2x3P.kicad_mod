@@ -19,4 +19,5 @@
  (fp_line (start -4.83 -13.60) (end -4.83 -4.85) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start -4.83 -4.85) (end -2.29 -4.85) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start -2.29 -4.85) (end -2.29 3.95) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+ (model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

@@ -268,6 +268,17 @@
 			(uuid "9d7e032d-08b4-41d9-ac71-0287acc10eee")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -723,6 +734,17 @@
 			(uuid "a74a27ba-0056-49b0-87aa-f8f94462d83d")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -905,6 +927,17 @@
 			(uuid "87133f46-a8dd-4e11-96fe-b832e4fe525c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -1087,6 +1120,17 @@
 			(uuid "5ee17d77-528f-4240-9980-cff0af3fff9c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -1642,6 +1686,17 @@
 			(uuid "2a1bfd91-a58b-4e50-955f-634802154ef2")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -1824,6 +1879,17 @@
 			(uuid "fed6ec8e-3326-4033-b408-456f1e151951")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 		(layer "F.Cu")
@@ -3208,6 +3274,17 @@
 			(uuid "b6ea5f62-9835-441e-a403-15563fa932ca")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Relay_HF46F-G"
 		(layer "F.Cu")
@@ -3394,6 +3471,17 @@
 			(uuid "7b4c43c3-a6de-4d8e-8bde-f9ed2cbced26")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -3576,6 +3664,17 @@
 			(uuid "b5c275f5-b8fe-441d-8088-1503fa254588")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -3952,6 +4051,17 @@
 			(uuid "9aedc719-5010-496f-9072-2b4a08e383a5")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/HB9500M-9.5-3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 		(layer "F.Cu")
@@ -4664,6 +4774,17 @@
 			(uuid "2829803e-38f8-4183-888d-9dbf29010eeb")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -5264,6 +5385,17 @@
 			(uuid "e7cb85fc-1856-463e-80f0-45182657b265")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:CT_ZHTM104B"
 		(layer "F.Cu")
@@ -5450,6 +5582,17 @@
 			(uuid "c137d5cf-f2c5-4591-b706-6b51a7914fba")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/CT_ZHTM104B.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Relay_HF46F-G"
 		(layer "F.Cu")
@@ -5636,6 +5779,17 @@
 			(uuid "c978a649-fdc1-4ebe-9e96-36b6d20e2589")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -7274,6 +7428,17 @@
 			(uuid "098c9cdd-5191-4226-a555-d4a36327d4a4")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Relay_HF46F-G"
 		(layer "F.Cu")
@@ -7460,6 +7625,17 @@
 			(uuid "34bb4f21-df0c-4dbf-a72d-5e2389e31949")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -7642,6 +7818,17 @@
 			(uuid "3174104e-57fc-4fa2-b65f-08c3cead0774")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "TestPoint:TestPoint_Pad_D1.5mm"
 		(layer "F.Cu")
@@ -8133,6 +8320,17 @@
 			(uuid "d93751b0-e1f1-4a55-8661-a0bbcaa54cfb")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
 		(layer "F.Cu")
@@ -8807,6 +9005,17 @@
 			(uuid "36131040-393a-46b9-b9c3-1b6ee03a8b09")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -9153,6 +9362,17 @@
 			(uuid "3899da29-8d25-4b21-aa93-e5c4c2b03843")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Relay_HF46F-G"
 		(layer "F.Cu")
@@ -9339,6 +9559,17 @@
 			(uuid "41091d7b-51f2-4883-80d3-6405fbbf7f33")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -9521,6 +9752,17 @@
 			(uuid "afd3b0a3-50b3-4326-88f6-0fd64afb4cde")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -10236,6 +10478,17 @@
 			(uuid "2a5619e2-c95e-49ad-8304-9bb19f8bb23e")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -10418,6 +10671,17 @@
 			(uuid "38d69d38-09c7-4849-821b-05360dc3f3a5")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -10764,6 +11028,17 @@
 			(uuid "d78c1498-9570-4627-87a8-f2000ac14a12")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -11688,6 +11963,17 @@
 			(uuid "a8abdd5d-d7da-4a19-9b47-51935051eb58")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
 		(layer "F.Cu")
@@ -12202,6 +12488,17 @@
 			(uuid "6a6d8b9c-1048-468a-9059-2a69129b0bd2")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -12963,6 +13260,17 @@
 			(uuid "b9c1fa64-b3b3-4d6f-95c2-0502e7887dbf")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/HB9500M-9.5-3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -13373,6 +13681,17 @@
 			(uuid "128d2dc1-942e-40d9-a0ad-834f9f30d3eb")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:KF127A-5.08-2x3P"
 		(layer "F.Cu")
@@ -13623,6 +13942,17 @@
 			(uuid "fd8cdea2-c86b-4de6-a62f-6c2e8bf28eec")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Diode_SMD:D_SMA"
 		(layer "F.Cu")
@@ -15695,6 +16025,17 @@
 			(uuid "8a121053-29a0-430f-bfc9-8a0a04c370a8")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/CT_ZHTM104B.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -18393,6 +18734,17 @@
 			(uuid "63c0fba7-c963-42db-a9b2-614f7a549d07")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -19324,6 +19676,17 @@
 			(uuid "3b236959-5978-49cf-bbbb-d8dba1ac4383")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
@@ -20054,6 +20417,17 @@
 			(uuid "fda87395-c27f-4c87-ad0f-1896f9f5bf72")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -20396,6 +20770,17 @@
 			(uuid "808551f0-cf22-4add-a746-ea28ee01f6fa")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Relay_HF46F-G"
 		(layer "F.Cu")
@@ -20582,6 +20967,17 @@
 			(uuid "453d24c1-4177-45a7-a50a-eca8e6d229e0")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
@@ -22283,6 +22679,17 @@
 			(uuid "5b2b67c9-d3a2-43ed-843f-749d36707e64")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
@@ -23107,6 +23514,17 @@
 			(uuid "6787c2ed-83a8-4c5c-a6be-965f6f98a623")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
@@ -23398,6 +23816,17 @@
 			(uuid "97e0e5d8-0924-455f-ac31-7359ec2c6197")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -23953,6 +24382,17 @@
 			(uuid "0ada4832-1a1c-488e-9051-ef55cfdc2cca")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm"
 		(layer "F.Cu")
@@ -24954,6 +25394,17 @@
 			(uuid "ae4b216a-a499-474c-a9c6-f7497204be9f")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_0603_1608Metric"
 		(layer "F.Cu")
@@ -25413,6 +25864,17 @@
 			(uuid "7b396249-eaf0-4c38-9fcf-2af1497c35c7")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/KF127A-5.08-2x3P.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Relay_HF46F-G"
 		(layer "F.Cu")
@@ -25599,6 +26061,17 @@
 			(uuid "ac588023-916d-4d68-823d-a26646fecbd7")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "power16:Fuseholder_PTF-15_5x20"
 		(layer "F.Cu")
@@ -25781,6 +26254,17 @@
 			(uuid "3cbf5012-c58b-4e4d-a23d-3529eb3cad42")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/power16.3dshapes/Fuseholder_PTF-15_5x20.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(gr_rect
 		(start 20 20)

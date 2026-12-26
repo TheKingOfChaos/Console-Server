@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 630" role="img"><title>Wiring of two linked boards</title>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-size:14px;fill:#111;text-anchor:middle}.s{font-size:12px;fill:#444}.h{font-weight:bold}.a{text-anchor:start}.x{fill:#fff;stroke:#555;stroke-width:1.5}.bd{fill:#eaf4ec;stroke:#2c5f3f;stroke-width:2}.t{fill:#f3b0a6;stroke:#a3281a}.l{fill:#f7c873;stroke:#8a5a00}.box{fill:#f6f6f6;stroke:#777;stroke-width:2;stroke-dasharray:8 5}path{fill:none;stroke-width:3}.m{stroke:#a3281a}.v{stroke:#d08a00}.i{stroke:#2f6fc0}</style>
+<rect width="900" height="630" fill="#fff"/><rect class="box" x="20" y="85" width="860" height="345" rx="8"/><text class="h" x="450" y="112">Closed, earthed metal box</text>
+<path class="m" d="M150 190V62"/>
+<path class="m" d="M235 190V62"/>
+<path class="m" d="M320 190V62"/>
+<rect class="bd" x="60" y="190" width="350" height="180" rx="3"/>
+<rect class="t" x="90" y="190" width="290" height="26" rx="3"/>
+<text class="" x="235" y="208">J11–J18: outputs 1 to 16</text>
+<text class="h" x="235" y="275">Board 1</text>
+<text class="s" x="235" y="294">address 0x34</text>
+<text class="" x="235" y="50">up to 16 devices, L + N + PE each</text>
+<rect class="t" x="68" y="338" width="60" height="32" rx="3"/>
+<text class="" x="98.0" y="359">J7</text>
+<rect class="l" x="138" y="338" width="44" height="32" rx="3"/>
+<text class="" x="160.0" y="359">J1</text>
+<rect class="l" x="188" y="338" width="44" height="32" rx="3"/>
+<text class="" x="210.0" y="359">J2</text>
+<rect class="l" x="238" y="338" width="44" height="32" rx="3"/>
+<text class="" x="260.0" y="359">J3</text>
+<rect class="l" x="288" y="338" width="44" height="32" rx="3"/>
+<text class="" x="310.0" y="359">J4</text>
+<rect class="t" x="342" y="338" width="60" height="32" rx="3"/>
+<text class="" x="372.0" y="359">J8</text>
+<path class="m" d="M98 370V570"/>
+<rect class="x" x="60" y="570" width="76" height="40" rx="3"/>
+<text class="h" x="98" y="587">16 A</text>
+<text class="s" x="98" y="603">input A</text>
+<path class="m" d="M372 370V570"/>
+<rect class="x" x="334" y="570" width="76" height="40" rx="3"/>
+<text class="h" x="372" y="587">16 A</text>
+<text class="s" x="372" y="603">input B</text>
+<path class="m" d="M580 190V62"/>
+<path class="m" d="M665 190V62"/>
+<path class="m" d="M750 190V62"/>
+<rect class="bd" x="490" y="190" width="350" height="180" rx="3"/>
+<rect class="t" x="520" y="190" width="290" height="26" rx="3"/>
+<text class="" x="665" y="208">J11–J18: outputs 1 to 16</text>
+<text class="h" x="665" y="275">Board 2</text>
+<text class="s" x="665" y="294">JP1 joined: address 0x35</text>
+<text class="" x="665" y="50">up to 16 devices, L + N + PE each</text>
+<rect class="t" x="498" y="338" width="60" height="32" rx="3"/>
+<text class="" x="528.0" y="359">J7</text>
+<rect class="l" x="568" y="338" width="44" height="32" rx="3"/>
+<text class="" x="590.0" y="359">J1</text>
+<rect class="l" x="618" y="338" width="44" height="32" rx="3"/>
+<text class="" x="640.0" y="359">J2</text>
+<rect class="l" x="668" y="338" width="44" height="32" rx="3"/>
+<text class="" x="690.0" y="359">J3</text>
+<rect class="l" x="718" y="338" width="44" height="32" rx="3"/>
+<text class="" x="740.0" y="359">J4</text>
+<rect class="t" x="772" y="338" width="60" height="32" rx="3"/>
+<text class="" x="802.0" y="359">J8</text>
+<path class="m" d="M528 370V570"/>
+<rect class="x" x="490" y="570" width="76" height="40" rx="3"/>
+<text class="h" x="528" y="587">16 A</text>
+<text class="s" x="528" y="603">input A</text>
+<path class="m" d="M802 370V570"/>
+<rect class="x" x="764" y="570" width="76" height="40" rx="3"/>
+<text class="h" x="802" y="587">16 A</text>
+<text class="s" x="802" y="603">input B</text>
+<path class="i" d="M210 370V390H590V370"/>
+<path class="v" d="M310 370V410H690V370"/>
+<path class="i" d="M160 370V480"/>
+<path class="v" d="M260 370V480"/>
+<rect class="x" x="108" y="480" width="112" height="56" rx="3"/>
+<text class="" x="164" y="503">Console server</text>
+<text class="s" x="164" y="522">J20 or J21</text>
+<rect class="x" x="228" y="480" width="122" height="56" rx="3"/>
+<text class="" x="289" y="503">24 V DC supply</text>
+<text class="s" x="289" y="522">0.5 A or more</text>
+<path class="m" d="M585 470h34"/>
+<text class="s a" x="628" y="474">230 V: L, N, PE</text>
+<path class="v" d="M585 492h34"/>
+<text class="s a" x="628" y="496">24 V: +, −</text>
+<path class="i" d="M585 514h34"/>
+<text class="s a" x="628" y="518">I²C: GND, 3.3 V, SCL, SDA</text>
+<text class="s" x="665" y="585">each input: its own</text>
+<text class="s" x="665" y="601">230 V circuit and breaker</text>
+</svg>

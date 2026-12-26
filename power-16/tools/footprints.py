@@ -40,6 +40,7 @@ def fp(name, descr, pads, body, front=None):
                 if (x, y) != run:
                     o.append(f' (fp_line (start {run[0]:.2f} {run[1]:.2f}) (end {x:.2f} {y:.2f}) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))')
                 run = None
+    o.append(f' (model "${{KIPRJMOD}}/lib/power16.3dshapes/{name}.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     open(os.path.join(D, name + '.kicad_mod'), 'w').write('\n'.join(o) + '\n)\n')
 
 

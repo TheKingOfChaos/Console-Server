@@ -5,9 +5,11 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 **DANGER: 230 V.** The board must be in a closed, earthed metal box. A qualified electrician must check it before it is connected. An output that is off is
 **not** safe to touch: only L is switched.
 
-> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. The [Power page](../docs/pi-user-guide.md#power) of the web interface is tested against a simulated board. The [order files](#ordering-from-jlcpcb) are ready. Nothing is ordered or built.**
+> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. The [Power page](../docs/pi-user-guide.md#power) of the web interface is tested against a simulated board. The [order files](#ordering-from-jlcpcb) and the [build guide](docs/build.md) are ready. Nothing is ordered or built.**
 
 ![Board from above](docs/board-top.png)
+
+**[Documentation](docs/README.md)**: [wiring and box](docs/wiring.md) · [build and first start](docs/build.md) · [troubleshooting](docs/troubleshooting.md) · [schematic](docs/schematic.pdf)
 
 [From below](docs/board-bottom.png) · [with the copper of both sides](docs/layout.png)
 
@@ -84,6 +86,16 @@ Choose:
 
 The board keeps to JLCPCB's limits for 2 oz copper: tracks and gaps at least 0.2 mm (limit 0.16), ring around holes at least 0.26 mm (limit 0.254).
 
+## 3D files and pictures
+
+In `3d/`, made on 2026-12-26 with `tools/make_3d.sh`:
+
+- `power-16.step.zip`: the board with its parts, for designing a box. `power-16.glb`: the same for 3D viewers.
+- Pictures: [from above](3d/power-16-top.png), [below](3d/power-16-bottom.png), and both at an angle ([1](3d/power-16-iso.png), [2](3d/power-16-bottom-iso.png)).
+
+The relays, fuse holders, current sensors and 230 V terminals are simple blocks with the outside sizes from the makers' drawings (`tools/models.py`). The see-through
+blocks are the clear covers of the fuse holders and input terminals.
+
 ## Files
 
 ```
@@ -94,6 +106,10 @@ python3 tools/route.py        # routes the rest of the control side (4 to 8 minu
 python3 tools/silkscreen.py   # printed text, last step
 python3 tools/measure.py      # measures the 230 V distances from the copper itself
 python3 tools/jlc_export.py   # JLCPCB order files; stops if the board is not possible with 2 oz copper
+python3 tools/models.py       # simple 3D models of the 230 V parts
+tools/make_3d.sh              # 3D files and pictures
+python3 tools/docs.py         # maps, parts list and schematic PDF in docs/
+python3 tools/bom.py 10       # parts list with today's stock and prices, for 10 boards
 tools/erc.sh                  # electrical check
 tools/drc.sh power-16.kicad_pcb
 ```

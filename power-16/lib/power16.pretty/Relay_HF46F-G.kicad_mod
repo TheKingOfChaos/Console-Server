@@ -14,4 +14,5 @@
  (fp_line (start 19.35 -1.45) (end 19.35 -5.75) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start 19.35 -5.75) (end 1.25 -5.75) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start -0.95 -3.45) (end -0.95 -1.25) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
+ (model "${KIPRJMOD}/lib/power16.3dshapes/Relay_HF46F-G.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

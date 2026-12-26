@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 167 174" role="img"><title>Terminals, fuses, relays, chips and LEDs</title><style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{fill:#f4f7f4;stroke:#2c5f3f;stroke-width:.6}.p{fill:#dde4e8;stroke:#9aa7ae;stroke-width:.15}.c{fill:#f7c873;stroke:#8a5a00;stroke-width:.25}.j{fill:#8fc1e8;stroke:#1d5c8f;stroke-width:.25}.u{fill:#c9c3e6;stroke:#51459a;stroke-width:.25}.l{fill:#7fd18b;stroke:#1d7a2c;stroke-width:.25}.t{fill:#ffe04a;stroke:#7a6500;stroke-width:.25}.m{fill:#f3b0a6;stroke:#a3281a;stroke-width:.25}.w{fill:none;stroke:#555;stroke-width:.2}</style>
+<rect x="-6" y="-10" width="167" height="174" fill="#fff"/><rect class="b" width="155" height="150" rx="3"/>
+<rect class="p" x="27.9" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="127.0" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="35.5" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="95.3" y="137.0" width="3.5" height="2.1"/>
+<rect class="p" x="114.2" y="112.5" width="1.6" height="3.1"/>
+<rect class="p" x="41.3" y="119.5" width="3.5" height="2.1"/>
+<rect class="p" x="65.7" y="109.5" width="1.6" height="3.1"/>
+<rect class="p" x="65.7" y="113.0" width="1.6" height="3.1"/>
+<rect class="p" x="91.0" y="136.2" width="3.1" height="1.6"/>
+<rect class="p" x="68.7" y="123.1" width="1.6" height="3.1"/>
+<rect class="p" x="48.7" y="137.0" width="1.6" height="3.1"/>
+<rect class="p" x="81.2" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="39.2" y="112.5" width="1.5" height="3.1"/>
+<rect class="p" x="111.7" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="104.1" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="43.1" y="99.6" width="3.1" height="1.5"/>
+<rect class="p" x="20.3" y="99.6" width="3.1" height="1.5"/>
+<rect class="p" x="41.5" y="109.7" width="3.1" height="1.6"/>
+<rect class="p" x="41.5" y="115.2" width="3.1" height="1.6"/>
+<rect class="p" x="100.0" y="137.3" width="9.1" height="12.4"/>
+<rect class="p" x="49.2" y="121.0" width="1.6" height="3.1"/>
+<rect class="p" x="88.5" y="111.5" width="1.5" height="3.1"/>
+<rect class="p" x="66.0" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="41.5" y="117.2" width="3.1" height="1.6"/>
+<rect class="p" x="50.8" y="99.6" width="3.1" height="1.5"/>
+<rect class="p" x="110.5" y="109.7" width="3.1" height="1.6"/>
+<rect class="p" x="73.6" y="99.6" width="3.1" height="1.5"/>
+<rect class="p" x="104.2" y="121.0" width="1.6" height="3.1"/>
+<rect class="p" x="48.7" y="131.5" width="1.6" height="3.1"/>
+<rect class="p" x="134.6" y="99.6" width="3.1" height="1.5"/>
+<rect class="p" x="88.9" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="41.5" y="111.7" width="3.1" height="1.6"/>
+<rect class="p" x="106.0" y="130.3" width="2.1" height="3.5"/>
+<rect class="p" x="86.2" y="111.5" width="1.6" height="3.1"/>
+<rect class="p" x="91.0" y="134.2" width="3.1" height="1.6"/>
+<rect class="p" x="119.3" y="99.6" width="3.0" height="1.5"/>
+<rect class="p" x="65.7" y="106.0" width="1.6" height="3.1"/>
+<rect class="p" x="110.5" y="111.7" width="3.1" height="1.6"/>
+<rect class="p" x="59.7" y="131.5" width="1.6" height="3.1"/>
+<rect class="p" x="96.5" y="99.6" width="3.1" height="1.5"/>
+<rect class="p" x="62.0" y="131.5" width="1.5" height="3.1"/>
+<rect class="p" x="58.4" y="99.6" width="3.0" height="1.5"/>
+<rect class="m" x="17.6" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="32.8" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="48.1" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="63.3" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="78.5" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="93.8" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="109.0" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="124.3" y="-0.0" width="17.9" height="18.7" rx=".5"/>
+<rect class="m" x="8.5" y="133.6" width="30.3" height="16.3" rx=".5"/>
+<rect class="m" x="116.3" y="133.6" width="30.3" height="16.3" rx=".5"/>
+<rect class="m" x="17.4" y="107.4" width="20.6" height="17.3" rx=".5"/>
+<rect class="m" x="117.0" y="107.4" width="20.6" height="17.3" rx=".5"/>
+<rect class="m" x="18.1" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="25.7" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="33.3" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="40.9" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="48.5" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="56.2" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="63.8" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="71.4" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="79.0" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="86.6" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="94.3" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="101.9" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="109.5" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="117.1" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="124.7" y="23.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="132.4" y="50.0" width="9.3" height="26.9" rx=".5"/>
+<rect class="m" x="16.7" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="24.3" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="31.9" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="39.6" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="47.2" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="54.8" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="62.4" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="70.0" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="77.7" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="85.3" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="92.9" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="100.5" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="108.1" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="115.8" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="123.4" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="m" x="131.0" y="76.9" width="7.3" height="20.8" rx=".5"/>
+<rect class="c" x="42.2" y="144.7" width="11.2" height="3.6" rx=".5"/>
+<rect class="c" x="56.2" y="144.7" width="11.2" height="3.6" rx=".5"/>
+<rect class="c" x="71.4" y="138.4" width="11.3" height="10.9" rx=".5"/>
+<rect class="c" x="83.9" y="138.4" width="11.3" height="10.9" rx=".5"/>
+<rect class="c" x="86.7" y="127.7" width="8.7" height="3.6" rx=".5"/>
+<rect class="c" x="58.2" y="126.8" width="8.7" height="3.6" rx=".5"/>
+<rect class="u" x="52.3" y="132.3" width="5.5" height="7.5" rx=".5"/>
+<rect class="u" x="95.6" y="128.4" width="8.9" height="7.3" rx=".5"/>
+<rect class="u" x="70.8" y="107.0" width="13.4" height="11.9" rx=".5"/>
+<rect class="u" x="52.3" y="118.8" width="10.5" height="7.5" rx=".5"/>
+<rect class="u" x="92.3" y="118.8" width="10.5" height="7.5" rx=".5"/>
+<rect class="u" x="51.4" y="104.0" width="12.2" height="11.9" rx=".5"/>
+<rect class="u" x="91.4" y="104.0" width="12.2" height="11.9" rx=".5"/>
+<rect class="u" x="68.3" y="132.5" width="2.3" height="4.7" rx=".5"/>
+<rect class="u" x="72.0" y="133.7" width="7.1" height="3.6" rx=".5"/>
+<rect class="u" x="81.2" y="130.7" width="3.6" height="7.1" rx=".5"/>
+<rect class="t" x="74.4" y="120.9" width="2.2" height="2.2" rx=".5"/>
+<rect class="t" x="77.4" y="120.9" width="2.2" height="2.2" rx=".5"/>
+<rect class="t" x="71.5" y="119.5" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="17.4" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="25.0" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="32.6" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="40.3" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="47.9" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="55.5" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="63.1" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="70.7" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="78.4" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="86.0" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="93.6" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="101.2" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="108.8" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="116.5" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="124.1" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="131.7" y="99.3" width="2.2" height="2.2" rx=".5"/>
+<rect class="l" x="70.9" y="123.5" width="2.2" height="2.2" rx=".5"/>
+<rect class="m" x="0" y="155" width="5" height="4"/><text x="6.5" y="158.5" font-size="3.4">230 V</text>
+<rect class="c" x="20.75" y="155" width="5" height="4"/><text x="27.25" y="158.5" font-size="3.4">24 V, I2C</text>
+<rect class="u" x="48.5" y="155" width="5" height="4"/><text x="55.0" y="158.5" font-size="3.4">chip, protection</text>
+<rect class="t" x="88.5" y="155" width="5" height="4"/><text x="95.0" y="158.5" font-size="3.4">solder point</text>
+<rect class="l" x="121.5" y="155" width="5" height="4"/><text x="128.0" y="158.5" font-size="3.4">LED</text>
+<path class="w" d="M83.0 134.2L85.2 134.2"/>
+<path class="w" d="M69.5 134.8L67.9 134.8"/>
+<path class="w" d="M18.5 100.4L20.0 100.4"/>
+<path class="w" d="M26.1 100.4L27.6 100.4"/>
+<path class="w" d="M33.7 100.4L35.2 100.4"/>
+<path class="w" d="M41.4 100.4L42.9 100.4"/>
+<path class="w" d="M49.0 100.4L50.5 100.4"/>
+<path class="w" d="M56.6 100.4L58.1 100.4"/>
+<path class="w" d="M64.2 100.4L65.7 100.4"/>
+<path class="w" d="M75.5 122.0L77.0 123.5"/>
+<path class="w" d="M78.5 122.0L80.0 122.0"/>
+<path class="w" d="M72.6 120.6L71.1 120.6"/>
+<path class="w" d="M71.8 100.4L73.3 100.4"/>
+<path class="w" d="M79.5 100.4L81.0 100.4"/>
+<path class="w" d="M87.1 100.4L88.6 100.4"/>
+<path class="w" d="M94.7 100.4L96.2 100.4"/>
+<path class="w" d="M102.3 100.4L103.8 100.4"/>
+<path class="w" d="M109.9 100.4L111.4 100.4"/>
+<path class="w" d="M117.6 100.4L119.1 100.4"/>
+<path class="w" d="M125.2 100.4L126.7 100.4"/>
+<path class="w" d="M132.8 100.4L134.3 100.4"/>
+<path class="w" d="M72.0 124.6L70.5 124.6"/>
+<text x="23.6" y="142.7" font-size="3.0" text-anchor="middle">J7 IN A</text>
+<text x="131.4" y="142.7" font-size="3.0" text-anchor="middle">J8 IN B</text>
+<text x="127.3" y="117.0" font-size="3.0" text-anchor="middle">T2</text>
+<text x="27.7" y="117.0" font-size="3.0" text-anchor="middle">T1</text>
+<text x="41.8" y="10.3" font-size="3.0" text-anchor="middle">3 + 4</text>
+<text x="72.2" y="10.3" font-size="3.0" text-anchor="middle">7 + 8</text>
+<text x="87.5" y="10.3" font-size="3.0" text-anchor="middle">9 + 10</text>
+<text x="102.7" y="10.3" font-size="3.0" text-anchor="middle">11 + 12</text>
+<text x="117.9" y="10.3" font-size="3.0" text-anchor="middle">13 + 14</text>
+<text x="133.2" y="10.3" font-size="3.0" text-anchor="middle">15 + 16</text>
+<text x="26.5" y="10.3" font-size="3.0" text-anchor="middle">1 + 2</text>
+<text x="57.0" y="10.3" font-size="3.0" text-anchor="middle">5 + 6</text>
+<text x="77.5" y="114.0" font-size="3.0" text-anchor="middle">U3</text>
+<text x="57.5" y="111.0" font-size="3.0" text-anchor="middle">U6</text>
+<text x="97.5" y="111.0" font-size="3.0" text-anchor="middle">U7</text>
+<text x="77.0" y="144.9" font-size="3.0" text-anchor="middle">J3</text>
+<text x="89.5" y="144.9" font-size="3.0" text-anchor="middle">J4</text>
+<text x="47.8" y="147.5" font-size="3.0" text-anchor="middle">J1</text>
+<text x="61.8" y="147.5" font-size="3.0" text-anchor="middle">J2</text>
+<text x="57.5" y="123.5" font-size="3.0" text-anchor="middle">U4</text>
+<text x="97.5" y="123.5" font-size="3.0" text-anchor="middle">U5</text>
+<text x="137.0" y="64.4" font-size="3.0" text-anchor="middle">F16</text>
+<text x="30.3" y="64.4" font-size="3.0" text-anchor="middle">F2</text>
+<text x="53.2" y="37.4" font-size="3.0" text-anchor="middle">F5</text>
+<text x="76.0" y="64.4" font-size="3.0" text-anchor="middle">F8</text>
+<text x="83.7" y="37.4" font-size="3.0" text-anchor="middle">F9</text>
+<text x="98.9" y="37.4" font-size="3.0" text-anchor="middle">F11</text>
+<text x="22.7" y="37.4" font-size="3.0" text-anchor="middle">F1</text>
+<text x="37.9" y="37.4" font-size="3.0" text-anchor="middle">F3</text>
+<text x="45.6" y="64.4" font-size="3.0" text-anchor="middle">F4</text>
+<text x="60.8" y="64.4" font-size="3.0" text-anchor="middle">F6</text>
+<text x="68.4" y="37.4" font-size="3.0" text-anchor="middle">F7</text>
+<text x="91.3" y="64.4" font-size="3.0" text-anchor="middle">F10</text>
+<text x="106.5" y="64.4" font-size="3.0" text-anchor="middle">F12</text>
+<text x="114.1" y="37.4" font-size="3.0" text-anchor="middle">F13</text>
+<text x="121.8" y="64.4" font-size="3.0" text-anchor="middle">F14</text>
+<text x="129.4" y="37.4" font-size="3.0" text-anchor="middle">F15</text>
+<text x="100.0" y="133.0" font-size="3.0" text-anchor="middle">U2</text>
+<text x="91.0" y="130.5" font-size="3.0" text-anchor="middle">J5</text>
+<text x="62.5" y="129.6" font-size="3.0" text-anchor="middle">J6</text>
+<text x="119.4" y="88.3" font-size="3.0" text-anchor="middle">K14</text>
+<text x="127.0" y="88.3" font-size="3.0" text-anchor="middle">K15</text>
+<text x="43.2" y="88.3" font-size="3.0" text-anchor="middle">K4</text>
+<text x="66.1" y="88.3" font-size="3.0" text-anchor="middle">K7</text>
+<text x="88.9" y="88.3" font-size="3.0" text-anchor="middle">K10</text>
+<text x="20.3" y="88.3" font-size="3.0" text-anchor="middle">K1</text>
+<text x="28.0" y="88.3" font-size="3.0" text-anchor="middle">K2</text>
+<text x="35.6" y="88.3" font-size="3.0" text-anchor="middle">K3</text>
+<text x="50.8" y="88.3" font-size="3.0" text-anchor="middle">K5</text>
+<text x="58.5" y="88.3" font-size="3.0" text-anchor="middle">K6</text>
+<text x="73.7" y="88.3" font-size="3.0" text-anchor="middle">K8</text>
+<text x="81.3" y="88.3" font-size="3.0" text-anchor="middle">K9</text>
+<text x="96.5" y="88.3" font-size="3.0" text-anchor="middle">K11</text>
+<text x="104.2" y="88.3" font-size="3.0" text-anchor="middle">K12</text>
+<text x="111.8" y="88.3" font-size="3.0" text-anchor="middle">K13</text>
+<text x="134.6" y="88.3" font-size="3.0" text-anchor="middle">K16</text>
+<text x="75.5" y="136.5" font-size="3.0" text-anchor="middle">D34</text>
+<text x="55.0" y="137.0" font-size="3.0" text-anchor="middle">U1</text>
+<text x="87.9" y="135.2" font-size="3.0" text-anchor="middle">D35</text>
+<text x="65.2" y="135.8" font-size="3.0" text-anchor="middle">F33</text>
+<text x="21.0" y="101.4" font-size="3.0" text-anchor="middle">1</text>
+<text x="28.7" y="101.4" font-size="3.0" text-anchor="middle">2</text>
+<text x="36.3" y="101.4" font-size="3.0" text-anchor="middle">3</text>
+<text x="43.9" y="101.4" font-size="3.0" text-anchor="middle">4</text>
+<text x="51.5" y="101.4" font-size="3.0" text-anchor="middle">5</text>
+<text x="59.1" y="101.4" font-size="3.0" text-anchor="middle">6</text>
+<text x="66.8" y="101.4" font-size="3.0" text-anchor="middle">7</text>
+<text x="79.7" y="125.9" font-size="3.0" text-anchor="middle">JP1</text>
+<text x="82.7" y="123.0" font-size="3.0" text-anchor="middle">JP2</text>
+<text x="68.4" y="121.6" font-size="3.0" text-anchor="middle">TP1</text>
+<text x="74.4" y="101.4" font-size="3.0" text-anchor="middle">8</text>
+<text x="82.0" y="101.4" font-size="3.0" text-anchor="middle">9</text>
+<text x="90.5" y="101.4" font-size="3.0" text-anchor="middle">10</text>
+<text x="98.1" y="101.4" font-size="3.0" text-anchor="middle">11</text>
+<text x="105.7" y="101.4" font-size="3.0" text-anchor="middle">12</text>
+<text x="113.3" y="101.4" font-size="3.0" text-anchor="middle">13</text>
+<text x="120.9" y="101.4" font-size="3.0" text-anchor="middle">14</text>
+<text x="128.6" y="101.4" font-size="3.0" text-anchor="middle">15</text>
+<text x="136.2" y="101.4" font-size="3.0" text-anchor="middle">16</text>
+<text x="67.8" y="125.6" font-size="3.0" text-anchor="middle">D33</text>
+</svg>
