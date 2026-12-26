@@ -1,0 +1,17 @@
+(version 1)
+# 230 V rules. Later rules win. Reinforced insulation between mains and the control side: 8 mm.
+(rule "mains to control"
+  (condition "A.hasNetclass('Mains') && A.NetName != 'PE' && A.NetName != '/PE' && !B.hasNetclass('Mains')")
+  (constraint clearance (min 8mm)))
+# T1 and T2: 5 mm is given by the pins of the current transformer
+(rule "current transformer"
+  (condition "A.hasNetclass('Mains') && !B.hasNetclass('Mains') && (A.memberOfFootprint('T1') || A.memberOfFootprint('T2') || B.memberOfFootprint('T1') || B.memberOfFootprint('T2'))")
+  (constraint clearance (min 5mm)))
+# the two contacts of one relay: 2.5 mm, given by the 5.04 mm pin spacing
+(rule "relay contacts"
+  (condition "A.NetName == '*/LF*' && B.NetName == '*/LO*'")
+  (constraint clearance (min 2.5mm)))
+# both ends of the current transformer's bar: the same conductor
+(rule "before and after the sensor"
+  (condition "A.NetName == '*/LA' && B.NetName == '*/LA_IN' || A.NetName == '*/LB' && B.NetName == '*/LB_IN'")
+  (constraint clearance (min 0.5mm)))

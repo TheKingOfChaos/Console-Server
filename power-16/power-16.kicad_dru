@@ -1,0 +1,17 @@
+(version 1)
+# 230 V rules. Later rules win. Reinforced insulation between mains and the control side: 8 mm.
+(rule "mains to control"
+  (condition "A.hasNetclass('Mains') && A.NetName != 'PE' && A.NetName != '/PE' && !B.hasNetclass('Mains')")
+  (constraint clearance (min 8mm)))
+# T1 and T2: 5 mm is given by the pins of the current transformer
+(rule "current transformer"
+  (condition "A.hasNetclass('Mains') && !B.hasNetclass('Mains') && (B.memberOfFootprint('T1') || B.memberOfFootprint('T2') || B.intersectsCourtyard('T1') || B.intersectsCourtyard('T2'))")
+  (constraint clearance (min 5mm)))
+# pins of the two-level terminals: 2.5 mm, given by their 5.08 mm pitch (terminal rated 250 V, III/3)
+(rule "output terminals"
+  (condition "A.hasNetclass('Mains') && B.hasNetclass('Mains') && (A.memberOfFootprint('J1?') || B.memberOfFootprint('J1?'))")
+  (constraint clearance (min 2.5mm)))
+# both ends of the current transformer's bar: the same conductor
+(rule "before and after the sensor"
+  (condition "A.NetName == '*/LA' && B.NetName == '*/LA_IN' || A.NetName == '*/LB' && B.NetName == '*/LB_IN'")
+  (constraint clearance (min 0.5mm)))

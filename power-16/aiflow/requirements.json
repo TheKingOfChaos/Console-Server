@@ -1,0 +1,77 @@
+{
+ "prompt": {
+  "utc": "2026-12-26T12:17:07Z",
+  "text": "addon board using i2c there can control 16 power output, each output is 300w at 230v, turn them on 1 by 1, input on one side and output on the other"
+ },
+ "brief": {
+  "source": "chat",
+  "kind": "message",
+  "quotes": [
+   "i do not need all 16 on at once i will like to be able to turn them on 1 by 1 and input on one side and output on the other",
+   "two 16 A inputs, screw terminals, only network equipment the output is just terminals on the board",
+   "i only want it on the inputes (current sensing)",
+   "can we make so we can link two boards",
+   "can we make it the same size as the REV C-D board with 16 outputs",
+   "yes, draw it with 16 narrow relays"
+  ],
+  "reproduce": null
+ },
+ "inputs": [
+  {
+   "name": "230V A / B",
+   "nominal_V": 230,
+   "I_A": 16,
+   "note": "16 A breaker each in the installation"
+  },
+  {
+   "name": "24V",
+   "nominal_V": 24,
+   "range_V": [
+    20,
+    26
+   ],
+   "I_A": 0.3,
+   "assumed": true,
+   "why": "same supply as the console server"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "OUT1-OUT16",
+   "V": 230,
+   "I_A": 1.3
+  }
+ ],
+ "interfaces": {
+  "control": "I2C 3.3 V at 0x34-0x37, isolated, with link connector"
+ },
+ "formFactor": {
+  "kind": "board",
+  "width_mm": 155,
+  "depth_mm": 150,
+  "note": "same outline and corner holes as Rev C/D, turned a quarter"
+ },
+ "testFixture": {
+  "mode": "manual-bench"
+ },
+ "fab": {
+  "target": "jlcpcb",
+  "layers": 2,
+  "thickness_mm": 1.6,
+  "copper_oz": 2
+ },
+ "sourcing": {
+  "profile": "jlcpcb"
+ },
+ "deliverables": [
+  "schematic",
+  "board",
+  "firmware",
+  "Pi software",
+  "order files",
+  "guides"
+ ],
+ "assumptions": [
+  "behaviour after a power cut: outputs that were on come back one by one"
+ ]
+}
