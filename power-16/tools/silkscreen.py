@@ -35,7 +35,7 @@ for f in b.GetFootprints():
 
 
 def text(s, x, y, h, a=0, layer=pcbnew.F_SilkS, must=True):
-    q = pcbnew.PCB_TEXT(b); q.SetText(s); q.SetLayer(layer); q.SetTextSize(pcbnew.VECTOR2I(mm(h), mm(h))); q.SetTextThickness(mm(max(.12, h * .15))); q.SetTextAngleDegrees(a); q.SetPosition(V(x, y))
+    q = pcbnew.PCB_TEXT(b); q.SetText(s); q.SetLayer(layer); q.SetTextSize(pcbnew.VECTOR2I(mm(h), mm(h))); q.SetTextThickness(mm(max(.15, h * .15))); q.SetTextAngleDegrees(a); q.SetPosition(V(x, y))
     if layer == pcbnew.B_SilkS:
         q.SetMirrored(True)
     elif must and not free(box(q)):
@@ -79,9 +79,9 @@ for f in sorted(b.GetFootprints(), key=order):
     done = False
     m = re.fullmatch(r'([DR])(\d+)', ref); k = int(m[2]) - 20 * (m[1] == 'R') if m else 0
     if 1 <= k <= 16:                                        # LED and resistor of an output: name right below
-        t.SetTextSize(pcbnew.VECTOR2I(mm(.8), mm(.8))); t.SetTextThickness(mm(.12)); t.SetTextAngleDegrees(0); t.SetPosition(V(f.GetPosition().x / 1e6 - OX, 101.95)); boxes.append(box(t, .08)); continue
+        t.SetTextSize(pcbnew.VECTOR2I(mm(.8), mm(.8))); t.SetTextThickness(mm(.15)); t.SetTextAngleDegrees(0); t.SetPosition(V(f.GetPosition().x / 1e6 - OX, 101.95)); boxes.append(box(t, .08)); continue
     for h in ((1.2, 1, .8) if big else (.8, .7)):
-        t.SetTextSize(pcbnew.VECTOR2I(mm(h), mm(h))); t.SetTextThickness(mm(.12 if h < 1 else .15))
+        t.SetTextSize(pcbnew.VECTOR2I(mm(h), mm(h))); t.SetTextThickness(mm(.15))
         cand = [(0, 0, 90 if ref[0] in 'KF' else 0)] if big or ref[0] == 'U' else []
         cr = f.GetCourtyard(pcbnew.F_CrtYd).BBox(); w2, h2 = cr.GetWidth() / 2e6, cr.GetHeight() / 2e6; cc = cr.GetCenter()
         L = h * len(ref) * .5

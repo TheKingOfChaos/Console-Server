@@ -5,7 +5,7 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 **DANGER: 230 V.** The board must be in a closed, earthed metal box. A qualified electrician must check it before it is connected. An output that is off is
 **not** safe to touch: only L is switched.
 
-> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. The [Power page](../docs/pi-user-guide.md#power) of the web interface is tested against a simulated board. Nothing is ordered or built.**
+> **Status 2026-12-26: the board is drawn and fully routed, and KiCad's checks show 0 errors and 0 warnings. The [firmware](firmware/README.md) is written and tested on a PC only. The [Power page](../docs/pi-user-guide.md#power) of the web interface is tested against a simulated board. The [order files](#ordering-from-jlcpcb) are ready. Nothing is ordered or built.**
 
 ![Board from above](docs/board-top.png)
 
@@ -56,15 +56,44 @@ The relay is the weak point: test one with the largest switch before ordering ma
 - Shift registers: QH of each chip drives its first output, QA its last. U4 = outputs 1–8, U5 = 9–16, U4 is first in the chain. This keeps the tracks from crossing.
 - `OE_N` is pulled up: all relays stay off until the firmware has cleared the registers.
 
+## Ordering from JLCPCB
+
+**First test one relay with your largest switch:** turn it on and off about 50 times, then check that it still turns off. The relay is the weak point.
+
+| File in `jlcpcb/` | Use |
+|---|---|
+| `power-16_gerbers.zip` | upload: the board |
+| `power-16_bom_jlc.csv`, `power-16_cpl_jlc.csv` | upload for assembly: 69 small parts on the top side |
+| `power-16_hand_solder.csv` | 50 through-hole parts and 16 fuses to buy and solder yourself |
+| `power-16_placement_check.csv` | compare with JLCPCB's preview before you pay |
+
+Choose:
+
+| Setting | Value |
+|---|---|
+| Layers, thickness | 2, 1.6 mm, FR-4 |
+| **Outer copper weight** | **2 oz. Not the default 1 oz: the 230 V copper is made for 2 oz.** |
+| Assembly | top side only |
+| Everything else | the default |
+
+- **Check the preview:** pin 1, + and cathode of every part in the check list. The rotations come from public tables and have not been tried in an order.
+- **ATtiny3216 (C1340355):** only 52 in stock at JLCPCB on 2026-12-26. All other parts have more than 1000.
+- **Fuses:** T3.15A H 250 V, 5 × 20 mm, **ceramic and slow**, for example Littelfuse 02153.15MXP. Do not use fast (F) or glass (L) fuses.
+- The parts cost about 35 USD for one board (prices for small numbers), without board, assembly, fuses, shipping and tax.
+- The ATtiny comes empty: [program it](firmware/README.md#programming) before 230 V is connected.
+
+The board keeps to JLCPCB's limits for 2 oz copper: tracks and gaps at least 0.2 mm (limit 0.16), ring around holes at least 0.26 mm (limit 0.254).
+
 ## Files
 
 ```
 python3 tools/design.py       # schematic
 python3 tools/footprints.py   # footprints from the makers' drawings
 python3 tools/build_pcb.py    # places the parts, draws the 230 V copper and the coil tracks (rewrites the board!)
-python3 tools/route.py        # routes the rest of the control side, pours the ground copper
+python3 tools/route.py        # routes the rest of the control side (4 to 8 minutes), pours the ground copper
 python3 tools/silkscreen.py   # printed text, last step
 python3 tools/measure.py      # measures the 230 V distances from the copper itself
+python3 tools/jlc_export.py   # JLCPCB order files; stops if the board is not possible with 2 oz copper
 tools/erc.sh                  # electrical check
 tools/drc.sh power-16.kicad_pcb
 ```

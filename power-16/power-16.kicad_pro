@@ -140,7 +140,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.127,
+        "min_clearance": 0.16,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.3,
         "min_groove_width": 0.0,
@@ -153,8 +153,8 @@
         "min_text_height": 0.6,
         "min_text_thickness": 0.1,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.127,
-        "min_via_annular_width": 0.1,
+        "min_track_width": 0.16,
+        "min_via_annular_width": 0.254,
         "min_via_diameter": 0.45,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
@@ -287,7 +287,7 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "tuning_profile": "",
-        "via_diameter": 0.6,
+        "via_diameter": 0.82,
         "via_drill": 0.3,
         "wire_width": 6
       },
@@ -306,7 +306,7 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 3.0,
         "tuning_profile": "",
-        "via_diameter": 0.6,
+        "via_diameter": 0.82,
         "via_drill": 0.3,
         "wire_width": 6
       }

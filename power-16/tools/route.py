@@ -1,8 +1,9 @@
 """Route the control side. Run after tools/build_pcb.py:   python3 tools/route.py
 
 prep    needs a fresh board from build_pcb.py; adds the ground areas and, for the router only, a no-go zone around all 230 V copper
-route   adom-aiflow-routing
+route   adom-aiflow-routing, 4 to 8 minutes. The result depends on the speed of the computer: check it with tools/drc.sh
 stitch  joins the ground areas of both layers
+heavy   2 oz copper: JLCPCB wants tracks and gaps of 0.16 mm and a ring of 0.254 mm around plated holes. Widens what the router made thinner
 finish  takes the no-go zone out again, copies the tracks into power-16.kicad_pcb and refills the copper
 """
 import json
@@ -97,7 +98,16 @@ def prep():
 
 
 def route():
-    subprocess.run(['adom-aiflow-routing', 'route', 'placed.kicad_pcb', '-o', 'routed.kicad_pcb', '--spec', 'spec.json', '--ai-thread', 'Power Switch 16', '--wall-limit', '55'], cwd=WORK, check=True)
+    # 2 oz copper at JLCPCB: tracks and gaps 0.16 mm or more, ring around plated holes 0.254 mm or more
+    size = os.environ.get('SIZE', '--clearance 0.2 --track 0.25 --neck 0.2 --via 0.82 --drill 0.3').split()
+    wall = os.environ.get('WALL', '240')
+    for a, c in (('placed', 'routed'), ('routed', 'pass2')):    # the second pass takes what the first left open
+        r = subprocess.run(['adom-aiflow-routing', 'route', a + '.kicad_pcb', *size, '-o', c + '.kicad_pcb', '--spec', 'spec.json', '--ai-thread', 'Power Switch 16', '--wall-limit', wall],
+                           cwd=WORK, check=True, capture_output=True, text=True)
+        n = re.search(r'(\d+) connection\(s\) are open', r.stdout + r.stderr); print(c, n[0] if n else 'nothing open')
+        if not n:
+            break
+    os.replace(os.path.join(WORK, c + '.kicad_pcb'), os.path.join(WORK, 'routed.kicad_pcb'))
 
 
 def finish():
@@ -128,7 +138,7 @@ def stitch():
             if z.GetZoneName() == name:
                 fill.setdefault(z.GetLayer(), pcbnew.SHAPE_POLY_SET()).BooleanAdd(pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(z.GetLayer()))); net = z.GetNet()
         both = pcbnew.SHAPE_POLY_SET(fill[pcbnew.F_Cu]); both.BooleanIntersection(fill[pcbnew.B_Cu])
-        both.Inflate(-mm(.32), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
+        both.Inflate(-mm(.38), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, 5000)
         holes = [(p.GetPosition(), p.GetDrillSize().x / 2) for p in b.GetPads() if p.GetDrillSize().x] + [(v.GetPosition(), v.GetDrillValue() / 2) for v in b.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
         spots, s = [], .5
         for ix in range(int(W / s)):
@@ -145,11 +155,53 @@ def stitch():
                     continue
                 done.add(k); put.append(p)
         for p in put:
-            v = pcbnew.PCB_VIA(b); v.SetPosition(p); v.SetDrill(mm(.3)); v.SetWidth(mm(.6)); v.SetNet(net); b.Add(v)
+            v = pcbnew.PCB_VIA(b); v.SetPosition(p); v.SetDrill(mm(.3)); v.SetWidth(mm(.82)); v.SetNet(net); b.Add(v)
         total += len(put)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(BOARD, b); print(total, 'ground vias')
 
 
+def heavy():
+    b = pcbnew.LoadBoard(BOARD)
+    GAP, RING, layers = mm(.2), .26, (pcbnew.F_Cu, pcbnew.B_Cu)
+    tracks = list(b.GetTracks()); vias = [v for v in tracks if v.Type() == pcbnew.PCB_VIA_T]
+
+    def room(i, grow):
+        """Is there GAP to all copper of other nets if this item gets wider by grow on each side?"""
+        box = i.GetBoundingBox(); box.Inflate(grow + GAP)
+        for o in near:
+            if o.GetNetCode() == i.GetNetCode() or not box.Intersects(o.GetBoundingBox()):
+                continue
+            for la in layers:
+                if i.IsOnLayer(la) and o.IsOnLayer(la) and i.GetEffectiveShape(la).Collide(o.GetEffectiveShape(la), int(grow + GAP - 1000)):
+                    return False
+        return True
+    near = list(b.GetPads()) + tracks
+    left, dead = [], []
+    for v in vias:                                          # vias first: tracks can live with less
+        need = int(v.GetDrillValue() + 2 * mm(RING)); now = v.GetWidth(pcbnew.F_Cu)
+        if now >= need:
+            continue
+        if room(v, (need - now) // 2):
+            v.SetWidth(need)
+        elif v.GetNetname().split('/')[-1] in ('GND', 'BUS_GND') and not any(o is not v and o.Type() != pcbnew.PCB_VIA_T and o.HitTest(v.GetPosition()) for o in tracks if o.GetNetCode() == v.GetNetCode()):
+            near = [o for o in near if o is not v]; dead.append(v)      # one of many ground vias
+        else:
+            left.append(f'via {v.GetNetname()} {pcbnew.ToMM(v.GetPosition())}')
+    n = 0
+    for i in tracks:
+        if i.Type() == pcbnew.PCB_VIA_T or i.GetWidth() >= mm(.2):
+            continue
+        for w in (.25, .2, .18):
+            if room(i, (mm(w) - i.GetWidth()) // 2):
+                i.SetWidth(mm(w)); n += 1; break
+        else:
+            left.append(f'track {i.GetNetname()} {b.GetLayerName(i.GetLayer())} {pcbnew.ToMM(i.GetStart())} {pcbnew.ToMM(i.GetEnd())}')
+    for v in dead:
+        b.Delete(v)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(BOARD, b)
+    print(f'{n} tracks wider, {len(dead)} ground vias removed, no room: {len(left)}', *left, sep='\n')
+
+
 if __name__ == '__main__':
-    for step in sys.argv[1:] or ('prep', 'route', 'finish', 'stitch'):
+    for step in sys.argv[1:] or ('prep', 'route', 'finish', 'stitch', 'heavy'):
         globals()[step]()

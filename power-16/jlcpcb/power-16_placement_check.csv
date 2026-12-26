@@ -1,0 +1,28 @@
+Check,Designator,Footprint,Look for,Must be at,Rotation in the file
+normal,C3,CP_Elec_8x10.5,+,bottom,270
+normal,D1,LED_0603_1608Metric,cathode,left,0
+normal,D2,LED_0603_1608Metric,cathode,left,0
+normal,D3,LED_0603_1608Metric,cathode,left,0
+normal,D4,LED_0603_1608Metric,cathode,left,0
+normal,D5,LED_0603_1608Metric,cathode,left,0
+normal,D6,LED_0603_1608Metric,cathode,left,0
+normal,D7,LED_0603_1608Metric,cathode,left,0
+normal,D8,LED_0603_1608Metric,cathode,left,0
+normal,D9,LED_0603_1608Metric,cathode,left,0
+normal,D10,LED_0603_1608Metric,cathode,left,0
+normal,D11,LED_0603_1608Metric,cathode,left,0
+normal,D12,LED_0603_1608Metric,cathode,left,0
+normal,D13,LED_0603_1608Metric,cathode,left,0
+normal,D14,LED_0603_1608Metric,cathode,left,0
+normal,D15,LED_0603_1608Metric,cathode,left,0
+normal,D16,LED_0603_1608Metric,cathode,left,0
+normal,D33,LED_0603_1608Metric,cathode,bottom,90
+normal,D34,D_SMA,cathode,left,0
+normal,D35,D_SMA,cathode,bottom,90
+normal,U1,SOIC-8_3.9x4.9mm_P1.27mm,pin 1,bottom left,0
+normal,U2,SOT-223-3_TabPin2,pin 1,top left,180
+normal,U3,SOIC-20W_7.5x12.8mm_P1.27mm,pin 1,top right,180
+normal,U4,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,top right,180
+normal,U5,SOIC-16_3.9x9.9mm_P1.27mm,pin 1,top right,180
+normal,U6,SOIC-18W_7.5x11.6mm_P1.27mm,pin 1,bottom left,0
+normal,U7,SOIC-18W_7.5x11.6mm_P1.27mm,pin 1,bottom left,0

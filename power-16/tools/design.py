@@ -102,7 +102,7 @@ for b, name in enumerate('AB'):
         k = 8 * b + i + 1
         x, y = 25 + 190 * (i // 4), 95 + 45 * (i % 4)
         s.add('Device:Fuse', (x, y), f'F{k}', 'T3.15A H 250V', {'1': f'LO{k}', '2': f'LF{k}'}, fp='power16:Fuseholder_PTF-15_5x20',
-              fields=part('holder', Fuse='5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 0215003.MXP', MPN='PTF-15'))
+              fields=part('holder', Fuse='5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP', MPN='PTF-15'))
         s.add('power16:HF46F-G', (x + 50, y), f'K{k}', 'HF46F-G/24-HS1T', {'A1': '+24V', 'A2': f'COIL{k}', '13': f'L{name}', '14': f'LF{k}'}, fields=part('relay'))
         if i % 2 == 0:
             s.add('Connector:Screw_Terminal_01x06', (x + 95, y), f'J{11 + (k - 1) // 2}', f'OUT {k} + {k + 1}', {'1': f'LO{k}', '2': f'LO{k + 1}', '3': 'PE', '4': f'N{name}', '5': f'N{name}', '6': 'PE'},
