@@ -51,6 +51,25 @@ The design files are in the repository root. Connectors, jumpers, LEDs and test 
 - If you have removed a supply on purpose, press **Clear alert** on the Housekeeping page to accept it.
 - `FEED_LOST` does not pull the ALERT line, and the MCU LED does not change.
 
+## 5 V and 24 V copper, fixed 2026-12-26
+
+Order files made before this date have a fault: the Pi's 5 V ran through one 0.15 mm trace, 83 mm long, and the board's own
+24 V through thin traces on an inner layer. **Do not order from them.**
+
+| Path | Before | Now | Loss now |
+|---|---|---|---|
+| 5 V, R10 to Q1 | about 270 mΩ | 6.7 mΩ | 33 mV at 5 A |
+| 5 V, Q1 to the Pi header J2 | 16 mΩ | 1.6 mΩ | 8 mV at 5 A |
+| 24 V, Q2 to R68 | 51 mΩ | 3.2 mΩ | 5 mV at 1.7 A |
+| 24 V, R68 to J12 | about 170 mΩ | 7.5 mΩ | 13 mV at 1.7 A |
+| 24 V, J12 to J11 | 22 to 28 mΩ | 4.3 mΩ | 5 mV at 1.25 A |
+| 24 V, J11 to U8 | 48 mΩ | 6.9 mΩ | 9 mV at 1.25 A |
+
+- `tools/fix_5v.py` and then `tools/fix_24v.py` made the change: wide areas on the bottom layer and more vias. PI_SDA, PI_SCL,
+  PI3.3, LED_A and INA_SDA partly moved to In2. No part moved, so the parts lists and placement files are the same.
+- These are calculated values (copper at about 70 °C). Nothing has been measured on a board.
+- **Check on a new board:** with the Pi running, TP3 to TP39 must be under 40 mV. The old layout gives about 0.27 V per amp.
+
 ## Order it
 
 The files are in [`jlcpcb/`](../jlcpcb/), and in the

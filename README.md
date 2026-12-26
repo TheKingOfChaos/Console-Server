@@ -186,6 +186,7 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
 3. **Power copper** carries the real current; the traces only guarantee connectivity:
    - pours on both buck switch nodes, both buck inputs, both buck outputs (up to the shunts) and the ideal-diode input;
    - a 7 mm-wide +5V band on In2 from the 5 V shunt to the Pi, stitched with vias at both ends;
+   - the Pi's 5 V itself runs in wide B.Cu areas from R10 to Q1, and in F.Cu and B.Cu areas from Q1 to J2 (`tools/fix_5v.py`, then `tools/fix_24v.py` for the board's 24 V, run last). Signals cut the In2 band in pieces, so it cannot carry the current;
    - an In2 pour per switched section (+3V3_HUB, each cluster's VCC3) over that section.
 4. **Ground stitching:** a 4 mm via grid across the board, and a via grid under each FT4232H and the hub.
 5. **Cleanup** (`close_gaps.py`), driven by KiCad's own DRC report:
