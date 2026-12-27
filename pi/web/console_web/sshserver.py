@@ -2,8 +2,8 @@
 
 The same users, passwords, lockout and roles as the web login (auth.authenticate and the
 shared LoginThrottle); the same `console` client and bridge limit as the browser terminal.
-Only password and keyboard-interactive logins, one console session per connection, nothing
-else: no shell or exec of its own, no SFTP or other subsystems, no forwarding.
+Local users can also log in with an SSH key they added in the web interface. One console session
+per connection, nothing else: no shell or exec of its own, no SFTP or other subsystems, no forwarding.
 
 The console client runs with the browser's private escape (-e M-~M-}); of the typed
 Ctrl-E c commands only disconnect, write access and break are translated to it (Viewers:
@@ -29,7 +29,7 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore", CryptographyDeprecationWarning)
     import asyncssh
 
-from . import audit, auth, identity, portnames, ports, terminal
+from . import audit, auth, identity, portnames, ports, sshkeys, terminal
 from .users import Role
 
 BASE_PORT = 3000          # serialN listens on BASE_PORT + N
@@ -182,10 +182,13 @@ class _Server(asyncssh.SSHServer):
         self.ctx, self.port = ctx, port
         self.ip = "unknown"
         self.user = None
+        self._conn = None
+        self._key = None       # (name as sent, user, fingerprint): allowed, not proved yet
         self.session_taken = False
         self._waiting = False  # holds a place in ctx.preauth
 
     def connection_made(self, conn):
+        self._conn = conn
         peer = conn.get_extra_info("peername")
         if peer:
             self.ip = str(peer[0])
@@ -201,6 +204,19 @@ class _Server(asyncssh.SSHServer):
 
     def auth_completed(self):
         self._leave_waiting()
+        if self.user is None and self._key is not None:
+            # Only now has the client signed with the key.
+            name, user, fingerprint = self._key
+            if name == self._conn.get_extra_info("username"):
+                self.user = user
+                audit.event("ssh_login", user.username, source=user.source, key=fingerprint, ip=self.ip, port=self.port)
+                asyncio.get_running_loop().run_in_executor(None, self._note_use, user.username, fingerprint)
+
+    def _note_use(self, username, fingerprint):
+        try:
+            self.ctx.app.state.users.key_used(username, fingerprint)
+        except Exception:
+            log.warning("ssh: could not save when a key was used")
 
     def connection_lost(self, exc):
         self._leave_waiting()
@@ -215,7 +231,22 @@ class _Server(asyncssh.SSHServer):
         return True
 
     def public_key_auth_supported(self):
-        return False
+        return True
+
+    async def validate_public_key(self, username, key):
+        """May this key log in as this user? Clients also ask this WITHOUT having the private key, so nobody
+        is logged in here: asyncssh checks the signature, then calls auth_completed. A refused key does not
+        count as a failed login, because clients offer all their keys one by one."""
+        self._key = None
+        try:
+            offered = sshkeys.describe(key)
+        except Exception:       # a type that is not allowed, or a key made to break the parser
+            return False
+        user = await asyncio.to_thread(self.ctx.app.state.users.key_user, auth.clean_name(username), offered)
+        if user is None:
+            return False
+        self._key = (username, user, offered.fingerprint)
+        return True
 
     def host_based_auth_supported(self):
         return False
@@ -449,7 +480,7 @@ async def start_listener(ctx: SshContext, serial: int, host_key, *,
         process_factory=functools.partial(_handle, ctx, port),
         sftp_factory=None, allow_scp=False,
         agent_forwarding=False, x11_forwarding=False,
-        public_key_auth=False, host_based_auth=False,
+        public_key_auth=True, host_based_auth=False,
         gss_host=None, gss_kex=False, gss_auth=False,
         password_auth=True, kbdint_auth=True,
         line_editor=False, encoding=None, login_timeout=LOGIN_TIMEOUT,

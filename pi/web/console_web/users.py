@@ -11,9 +11,12 @@ from pathlib import Path
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHash, VerificationError
 
+from .sshkeys import PublicKey
+
 USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
 MIN_PASSWORD = 10
 MAX_PASSWORD = 1024
+MAX_KEYS = 10             # SSH keys for one user
 
 
 class UserError(ValueError):
@@ -46,6 +49,15 @@ class User:
     last_login: float | None = None
 
 
+@dataclass
+class SshKey:
+    fingerprint: str
+    kind: str
+    comment: str
+    added: float
+    last_used: float | None
+
+
 _SCHEMA = """CREATE TABLE IF NOT EXISTS users (
     username TEXT PRIMARY KEY,
     hash TEXT,
@@ -53,6 +65,16 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS users (
     source TEXT NOT NULL,
     enabled INTEGER NOT NULL DEFAULT 1,
     last_login REAL
+)"""
+_KEYS_SCHEMA = """CREATE TABLE IF NOT EXISTS ssh_keys (
+    username TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    data TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    comment TEXT NOT NULL,
+    added REAL NOT NULL,
+    last_used REAL,
+    PRIMARY KEY (username, fingerprint)
 )"""
 _COLS = "username, role, source, enabled, last_login"
 
@@ -97,6 +119,7 @@ class UserStore:
                 raise
         with self._tx() as db:
             db.execute(_SCHEMA)
+            db.execute(_KEYS_SCHEMA)
 
     @contextmanager
     def _tx(self):
@@ -263,3 +286,54 @@ class UserStore:
         with self._tx() as db:
             self._guard_last_admin(db, name)
             db.execute("DELETE FROM users WHERE username=?", (name,))
+            db.execute("DELETE FROM ssh_keys WHERE username=?", (name,))
+
+    # ---- SSH keys, for local users only
+
+    def keys(self, username) -> "list[SshKey]":
+        with self._ro() as db:
+            rows = db.execute("SELECT fingerprint, kind, comment, added, last_used FROM ssh_keys "
+                              "WHERE username=? ORDER BY added, fingerprint", (_norm(username),)).fetchall()
+        return [SshKey(*r) for r in rows]
+
+    def add_key(self, username, key: PublicKey) -> PublicKey:
+        name = _norm(username)
+        with self._tx() as db:
+            r = self._fetch(db, name)
+            if r is None or r[2] != "local":
+                raise UserError("only local users have SSH keys")
+            have = [f for (f,) in db.execute("SELECT fingerprint FROM ssh_keys WHERE username=?", (name,))]
+            if key.fingerprint in have:
+                raise UserError("this key is already added")
+            if len(have) >= MAX_KEYS:
+                raise UserError(f"at most {MAX_KEYS} keys")
+            db.execute("INSERT INTO ssh_keys(username, fingerprint, data, kind, comment, added) VALUES (?,?,?,?,?,?)",
+                       (name, key.fingerprint, key.data, key.kind, key.comment, time.time()))
+        return key
+
+    def delete_key(self, username, fingerprint) -> None:
+        with self._tx() as db:
+            if db.execute("DELETE FROM ssh_keys WHERE username=? AND fingerprint=?",
+                          (_norm(username), fingerprint)).rowcount == 0:
+                raise UserError("no such key")
+
+    def key_user(self, username, key: PublicKey) -> User | None:
+        """The enabled local user this key belongs to. The caller must still see proof that the client has
+        the private key."""
+        try:
+            name = _norm(username)
+        except UserError:
+            return None
+        with self._ro() as db:
+            r = db.execute("SELECT 1 FROM ssh_keys WHERE username=? AND fingerprint=? AND data=?",
+                           (name, key.fingerprint, key.data)).fetchone()
+            u = self._fetch(db, name)
+        if r is None or u is None or u[2] != "local" or not u[3]:
+            return None
+        return _row(u)
+
+    def key_used(self, username, fingerprint) -> None:
+        now = time.time()
+        with self._tx() as db:
+            db.execute("UPDATE ssh_keys SET last_used=? WHERE username=? AND fingerprint=?", (now, username, fingerprint))
+            db.execute("UPDATE users SET last_login=? WHERE username=?", (now, username))

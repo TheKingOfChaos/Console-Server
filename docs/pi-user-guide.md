@@ -84,6 +84,22 @@ can mean a very small device, a blown fuse, or nothing connected.
 Open the menu with your name at the top right to change your password or log out. The button beside it switches between light and
 dark. A password from your company directory is changed there, not here.
 
+### SSH key
+
+With a key you do not type your password on the console ports. It is for local users, not for logins from your company directory.
+
+![SSH keys](img/web-ssh-keys.png)
+
+1. On your own computer, make a key if you have none: `ssh-keygen -t ed25519`. Give it a passphrase.
+2. Open **Account → Manage keys** and choose the file that ends in `.pub`, for example `.ssh/id_ed25519.pub` in your home folder.
+   You can also paste its text. A public key saved by PuTTYgen works too.
+3. Type your current password and press **Add key**.
+
+- **Never upload the file without `.pub`.** That is your private key. The page refuses it.
+- You can have 10 keys: Ed25519, ECDSA, RSA from 2048 bits, and security keys (FIDO2).
+- Lost a computer? Remove its key here. That stops new logins, but not a console that is already open.
+- The web page still asks for your password.
+
 ## With SSH
 
 ```
@@ -114,5 +130,5 @@ Host core-sw1
 
 - Every port is logged all the time, also when nobody is connected. **Passwords a device shows on screen end up in the log.**
 - Ports start at 9600 baud. If you get odd characters, ask an administrator to change the speed.
-- Copying files (`scp`, `sftp`) and SSH keys do not work on the console ports.
+- Copying files (`scp`, `sftp`) does not work on the console ports.
 - If a port does not respond, see [Troubleshooting](../console-server-16/docs/troubleshooting.md#a-console-port).

@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import (audit, auth, identity, power, routes_hk, routes_ports, routes_power, routes_settings, routes_status,
+from . import (audit, auth, identity, power, routes_hk, routes_keys, routes_ports, routes_power, routes_settings, routes_status,
                routes_users)
 from .bodylimit import BodyLimit
 from .config import Settings, get_settings
@@ -180,6 +180,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return resp
 
     routes_users.register(app, page)
+    routes_keys.register(app, page)
     routes_status.register(app, page)
     routes_hk.register(app, page)
     routes_ports.register(app, page)

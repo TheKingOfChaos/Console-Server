@@ -4,13 +4,21 @@ What changed, newest first. The boards have revisions and the firmware has numbe
 
 Finished files for the 16-port board are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
+## 2026-12-27
+
+### Added
+- **SSH keys** for local users: log in to the console ports without typing a password. Under **Account → Manage keys**.
+
+### Changed
+- **Power** is in the menu only when a Power Switch 16 has been found.
+
 ## 2026-12-26
 
 ### Added
 - **Console Server 48**: 48 ports on one board with six CH348L. Board, order files, 3D files, guides, and its own firmware **0x01**.
 - **Power Switch 16**: add-on with 16 switched 230 V outputs. Board, order files, 3D files, guides and firmware.
 - Pi software: the CH348L driver, port names and pages for Console Server 48.
-- Pi software: the **Power** page and the `power-switch` command. **Power** is in the menu only when a board has been found.
+- Pi software: the **Power** page and the `power-switch` command.
 - Parts maps and parts lists for Rev C1 and Rev D.
 - For every product: user manual, reference, development guide and editable diagrams. For the project: testing guide, this changelog and a security page.
 - The [MIT license](LICENSE).

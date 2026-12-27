@@ -30,6 +30,10 @@
 - A lower role applies from the next keystroke, also in open sessions.
 - The last local Admin that is enabled cannot be deleted, disabled or given a lower role.
 - Five wrong passwords for a name, or 20 from one address, lock it out for 15 minutes. This counts web and SSH together.
+- Local users can add [SSH keys](pi-user-guide.md#ssh-key) for the console ports. With **SSH keys** beside a user you can do it for them.
+- **A new password does not remove a user's keys.** If somebody else may have used the account, remove the keys too. Disabling the user
+  stops everything, also open consoles.
+- A key still works while the name is locked out after wrong passwords.
 
 **Locked out?** Log in to the Pi itself (SSH port 22) and run:
 

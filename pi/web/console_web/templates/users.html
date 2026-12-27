@@ -43,6 +43,7 @@
                   <button class="btn btn-sm btn-outline-secondary" type="submit">{{ "Disable" if u.enabled else "Enable" }}</button>
                 </form>
                 {% if u.source == "local" %}
+                <a class="btn btn-sm btn-outline-secondary text-nowrap" href="/users/{{ u.username }}/keys">SSH keys</a>
                 <form class="input-group input-group-sm cw-pw" method="post" action="/users/{{ u.username }}/password">
                   <input type="hidden" name="csrf" value="{{ csrf }}">
                   <input class="form-control" name="password" type="password" autocomplete="new-password" minlength="10" placeholder="New password" aria-label="New password for {{ u.username }}" required>

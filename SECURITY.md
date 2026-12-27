@@ -24,6 +24,7 @@ Never send passwords, keys, port logs or backups.
 |---|---|
 | Web page | HTTPS only. Port 80 only sends the browser to HTTPS and answers certificate checks. |
 | Login | Argon2 password hashes. Five wrong tries lock the name for 15 minutes, twenty lock the address. The same for SSH. |
+| SSH keys | public keys only, for local users on the console ports. Adding your own needs your password. |
 | Session | ends after 8 hours without activity, and after 24 hours in any case |
 | Roles | Viewer, Operator and Admin, checked again for each request and every 10 seconds in an open console |
 | Root | the web program has none. One small helper runs as root and checks every value again. |

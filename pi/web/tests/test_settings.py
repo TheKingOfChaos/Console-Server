@@ -556,7 +556,7 @@ def test_ntp_post_invalid(client, admin, helper_calls):
 
 ACME_FORM = {"names": " PI.Example.DK. \n\nb.example.dk\n", "email": "o@example.dk", "ca": "letsencrypt",
              "method": "pdns", "pdns_url": "https://dns.example.dk:8081", "pdns_server": "localhost",
-             "pdns_api_key": "K1"}
+             "pdns_api_key": "K1-top-secret"}
 
 
 def acme_calls(calls):
@@ -572,8 +572,8 @@ def test_acme_save_sends_config_and_secret_to_helper_only(client, admin, helper_
         "config": {"names": ["PI.Example.DK.", "b.example.dk"], "email": "o@example.dk", "ca": "letsencrypt",
                    "ca_url": "", "eab_kid": "", "method": "pdns", "pdns_url": "https://dns.example.dk:8081",
                    "pdns_server": "localhost", "acmedns_url": "", "dns_resolvers": []},
-        "secrets": {"pdns_api_key": "K1", "cloudflare_token": "", "eab_hmac": ""}, "clear": []})]
-    assert "acme_settings_saved" in caplog.text and "K1" not in caplog.text
+        "secrets": {"pdns_api_key": "K1-top-secret", "cloudflare_token": "", "eab_hmac": ""}, "clear": []})]
+    assert "acme_settings_saved" in caplog.text and "K1-top-secret" not in caplog.text
 
 
 def test_acme_request_runs_config_then_request(client, admin, helper_calls, caplog):
@@ -584,7 +584,7 @@ def test_acme_request_runs_config_then_request(client, admin, helper_calls, capl
     assert [c[0] for c in calls] == ["acme-config", "acme-request"]
     assert calls[0][1]["clear"] == ["eab_hmac"]
     assert calls[1][1] == {"force": True}
-    assert "acme_requested" in caplog.text and "K1" not in caplog.text
+    assert "acme_requested" in caplog.text and "K1-top-secret" not in caplog.text
 
 
 def test_acme_save_does_not_request(client, admin, helper_calls):
@@ -602,7 +602,7 @@ def test_acme_validation_error_rerenders_400_keeping_names_without_secret(client
     assert r.status_code == 400
     assert "not a valid fully qualified host name" in r.text
     assert "bad_name" in r.text and "b.example.dk" in r.text
-    assert "K1" not in r.text
+    assert "K1-top-secret" not in r.text
 
 
 def test_acme_already_running_error(client, admin, monkeypatch, helper_calls):
@@ -686,7 +686,7 @@ def test_acme_helper_failure_is_502_and_keeps_names(client, admin, monkeypatch, 
     monkeypatch.setattr(helper_client, "run", fake)
     r = post(client, "/settings/acme", admin, action="save", **ACME_FORM)
     assert r.status_code == 502 and "lego exploded" in r.text and "PI.Example.DK." in r.text
-    assert "K1" not in r.text
+    assert "K1-top-secret" not in r.text
 
 
 def test_acme_unrunnable_helper_is_502(client, admin, monkeypatch, helper_calls):

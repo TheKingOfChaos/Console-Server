@@ -19,6 +19,18 @@
         </form>
       </div>
     </section>
+    {% if user.source == "local" %}
+    <section class="card mb-3">
+      <div class="card-body d-flex align-items-center gap-3">
+        <span class="material-icons fs-1 text-body-secondary" aria-hidden="true">vpn_key</span>
+        <div>
+          <div><strong>SSH keys</strong></div>
+          <div class="text-body-secondary small">Log in to the console ports without typing a password.</div>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm ms-auto text-nowrap" href="/account/keys">Manage keys</a>
+      </div>
+    </section>
+    {% endif %}
     <section class="card">
       <div class="card-header"><h2 class="h6 mb-0">Change password</h2></div>
       <div class="card-body">

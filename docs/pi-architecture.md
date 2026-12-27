@@ -116,7 +116,7 @@ sequenceDiagram
 | `/etc/console-web/cert.pem`, `key.pem` | helper | the certificate in use |
 | `/etc/console-web/ssh_host_ed25519_key` | `setup.sh` | host key of the console ports |
 | `/etc/conserver/conserver.cf` | helper | made from `ports.json` |
-| `/var/lib/console-web/users.db` | console-web | users, passwords as Argon2 hashes (SQLite) |
+| `/var/lib/console-web/users.db` | console-web | users, passwords as Argon2 hashes, public SSH keys (SQLite) |
 | `/var/log/conserver/serialN.log` | conserver | port logs |
 
 Sessions and lockouts are only in memory. A restart of `console-web` logs everyone out.
@@ -132,6 +132,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `auth.py`, `users.py`, `ldap_auth.py` | sessions, roles, lockout, users, directory |
 | `bodylimit.py` | refuses requests over 256 KB before anything reads them |
 | `routes_*.py` | the pages and their `/api/…` data |
+| `sshkeys.py` | which public keys are accepted |
 | `terminal.py`, `sshserver.py` | consoles in the browser and over SSH |
 | `ports.py`, `portnames.py`, `identity.py` | port list, names, model |
 | `power.py` | Power Switch 16 boards, through `power-switch` |

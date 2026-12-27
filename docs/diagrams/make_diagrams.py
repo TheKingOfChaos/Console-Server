@@ -383,17 +383,18 @@ def login():
     d.arrow("dir", "right", "ok", "right", "accepted", via=[(1160, sum(d.shapes["loc"][1::2]) / 2), (1160, sum(d.shapes["ok"][1::2]) / 2)], lseg=1)
     d.arrow("dir", "bottom", "bad", "top", "refused")
     d.note(40, 1000, "Web: the login ends after 8 hours without activity, and after 24 hours in any case. The user and the role are looked up again\n"
-           "for every page, and every 10 seconds in an open console. A restart of the program logs everyone out.")
+           "for every page, and every 10 seconds in an open console. A restart of the program logs everyone out.\n"
+           "SSH only: a local user can also log in with an SSH key. Then the client must prove that it has the private key.")
     d.save()
 
 
 def test_layers():
     d = Diagram(PI, "test-layers", "How it is tested")
     d.zone("z-pc", 40, 80, 1240, 330, "On a PC: no board needed", ZONE_GREEN)
-    for i, (e, s) in enumerate((("w", "Pi software\n882 tests: login, roles,\nsettings, SSH, port names,\nroot helper, web scripts"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
+    for i, (e, s) in enumerate((("w", "Pi software\n900 tests: login, roles,\nsettings, SSH, port names,\nroot helper, web scripts"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
                                 ("k", "Boards in KiCad\nrules and clearances,\nnetlist against the design,\n230 V distances measured"), ("o", "Order files\ncompared with the board\nbefore they are written"))):
         d.box(e, 70 + 300 * i, 150, 270, 160, s, GREEN, 16)
-    d.note(70, 345, "Last run 2026-12-26: all passed.")
+    d.note(70, 345, "Last run 2026-12-27: all passed.")
     d.zone("z-hw", 40, 460, 1240, 300, "On real hardware", ZONE_ORANGE)
     d.box("b", 70, 530, 570, 150, "Console Server 16, Rev B: one board running\nwith a Raspberry Pi 4", GREEN, 16)
     d.box("n", 670, 530, 570, 150, "Not built yet, so not tested:\nConsole Server 16 Rev C1 and Rev D,\nConsole Server 48, Power Switch 16", RED, 16)

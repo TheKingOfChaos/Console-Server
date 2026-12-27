@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}SSH keys - Console server{% endblock %}
+{% block page_title %}SSH keys{% if not own %} of {{ target }}{% endif %}{% endblock %}
+{% block content %}
+{% if message %}<div class="alert alert-success py-2" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endif %}
+<section class="card mb-3">
+  <div class="card-header"><h2 class="h6 mb-0">Keys</h2></div>
+  {% if keys %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Fingerprint</th><th scope="col">Added</th><th scope="col">Last used</th><th scope="col"></th></tr></thead>
+      <tbody>
+      {% for k in keys %}
+      <tr>
+        <td class="fw-semibold">{{ k.comment or "(no name)" }}</td>
+        <td class="text-nowrap">{{ k.kind }}</td>
+        <td><code class="text-break">{{ k.fingerprint }}</code></td>
+        <td class="text-nowrap">{{ k.added|int|timestamp }}</td>
+        <td class="text-nowrap">{% if k.last_used %}{{ k.last_used|int|timestamp }}{% else %}<span class="text-body-secondary">never</span>{% endif %}</td>
+        <td class="text-end">
+          <form method="post" action="{{ base }}/remove" data-confirm="Remove the key {{ k.comment or k.fingerprint }}?" data-confirm-ok="Remove">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="fingerprint" value="{{ k.fingerprint }}">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body"><p class="mb-0 text-body-secondary">No keys yet. Without one, SSH asks for the password.</p></div>
+  {% endif %}
+</section>
+<section class="card mb-3">
+  <div class="card-header"><h2 class="h6 mb-0">Add a key</h2></div>
+  <div class="card-body">
+    <form method="post" action="{{ base }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="mb-3">
+        <label class="form-label" for="key-file">Public key file</label>
+        <input class="form-control" id="key-file" name="file" type="file" accept=".pub,.txt" aria-describedby="key-help">
+        <div class="form-text" id="key-help">The file that ends in .pub, for example id_ed25519.pub.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="key-text">Or paste it here</label>
+        <textarea class="form-control font-monospace" id="key-text" name="key" rows="3" spellcheck="false" autocomplete="off" placeholder="ssh-ed25519 AAAA... alice@laptop"></textarea>
+      </div>
+      {% if own %}
+      <div class="mb-3">
+        <label class="form-label" for="key-pw">Current password</label>
+        <input class="form-control" id="key-pw" name="current" type="password" autocomplete="current-password" required>
+      </div>
+      {% endif %}
+      <button class="btn btn-primary btn-sm" type="submit">Add key</button>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ '/account' if own else '/users' }}">Back</a>
+    </form>
+  </div>
+</section>
+<p class="small text-body-secondary">For the console ports only (<code>ssh -p 3005 {{ target }}@&lt;console-server&gt;</code>). The web page always asks for the password.</p>
+{% include "_confirm_modal.html" %}
+{% endblock %}
