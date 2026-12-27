@@ -1,0 +1,29 @@
+---
+# The same on all console servers. Copy to ansible/group_vars/console_servers.yml.
+# Leave out a setting to leave it as it is on the Pi.
+
+console_server_users:
+  - name: admin
+    role: admin
+    password: "{{ vault_admin_password }}"      # only used when the user is new
+  - name: kim
+    role: operator
+    ssh_keys:                                   # all the keys of this user; others are removed
+      - "{{ lookup('ansible.builtin.file', 'keys/kim.pub') }}"
+  - name: old-colleague
+    state: absent
+
+console_server_ntp:
+  - 192.0.2.1
+  - ntp.example.com
+
+console_server_lldp:
+  enabled: true
+
+console_server_snmp:
+  enabled: true
+  v3_enabled: true
+  v3_user: librenms
+  v3_auth_pass: "{{ vault_snmp_auth }}"
+  v3_priv_pass: "{{ vault_snmp_priv }}"
+  contact: Network team

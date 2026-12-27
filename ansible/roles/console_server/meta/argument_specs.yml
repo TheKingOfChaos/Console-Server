@@ -1,0 +1,18 @@
+---
+argument_specs:
+  main:
+    short_description: Install and set up a Console Server
+    # The Pi checks what is inside: before it changes anything, and without showing a password.
+    options:
+      console_server_install: {type: bool, default: true, description: Install or update the software}
+      console_server_version: {type: str, default: HEAD, description: "Branch, tag or commit to install"}
+      console_server_ch348: {type: bool, default: false, description: Always build the CH348 driver}
+      console_server_reboot: {type: bool, default: false, description: Reboot when the boot configuration changed}
+      console_server_hostname: {type: str, description: Host name without domain}
+      console_server_ports: {type: dict, description: "serialN: {label, baud}"}
+      console_server_users: {type: list, elements: dict, description: Local users}
+      console_server_extra_users: {type: list, elements: dict, description: "More local users, for one host or group"}
+      console_server_snmp: {type: dict, description: SNMP settings}
+      console_server_lldp: {type: dict, description: "enabled: true or false"}
+      console_server_ldap: {type: dict, description: LDAP login}
+      console_server_ntp: {type: list, elements: str, description: Time servers}

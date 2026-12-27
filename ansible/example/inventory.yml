@@ -1,0 +1,10 @@
+---
+# Copy to ansible/inventory.yml. Git ignores that file, and group_vars/ and host_vars/ next to it.
+console_servers:
+  hosts:
+    con-1:
+      ansible_host: 192.0.2.11
+    con-2:
+      ansible_host: 192.0.2.12
+  vars:
+    ansible_user: admin

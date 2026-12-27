@@ -1,0 +1,7 @@
+---
+# Where things are. The tests change these.
+console_server_repo: "{{ role_path }}/../../.."
+console_server_opt: /opt/console-web
+console_server_admin_command: /usr/local/sbin/console-web-admin
+console_server_boot_config: /boot/firmware/config.txt
+console_server_apt_update: true

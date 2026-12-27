@@ -2,6 +2,8 @@
 # console-web-admin: manage web users from the shell (run with sudo).
 #   sudo console-web-admin reset-password admin
 #   sudo console-web-admin create-admin <name>
+#   sudo console-web-admin export > settings.json
+#   sudo console-web-admin apply --check < settings.json
 # Runs as consoleweb so users.db keeps its owner.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }

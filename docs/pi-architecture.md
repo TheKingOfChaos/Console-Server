@@ -109,7 +109,7 @@ sequenceDiagram
 | Path | Written by | Holds |
 |---|---|---|
 | `/opt/console-web/` | `setup.sh` | the program, read-only for the service |
-| `/usr/local/sbin/console-web-helper`, `console-web-admin` | `setup.sh` | root helper, emergency tool |
+| `/usr/local/sbin/console-web-helper`, `console-web-admin` | `setup.sh` | root helper, tool for the shell and Ansible |
 | `/etc/console-web/ports.json` | helper | port names and speeds |
 | `/etc/console-web/snmp.json`, `lldp.json`, `ldap.json`, `acme.json` | helper | settings without secrets |
 | `/etc/console-web/snmp.secret`, `ldap.secret`, `acme-secret.json` | helper | the secrets |
@@ -140,6 +140,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `acme.py`, `render.py`, `validate.py` | certificate settings, config files, input checks |
 | `helper_client.py`, [`../helper/console-web-helper`](../pi/web/helper/console-web-helper) | both ends of the root helper |
 | `cli.py` | behind `console-web-admin` |
+| `manage.py` | `console-web-admin apply` and `export`: compares settings and users with what is wanted, and changes only the difference. Used by the [Ansible role](pi-ansible.md) |
 | `templates/`, `static/` | HTML, CSS and JavaScript, without a build step |
 
 | Address | Role | Gives |

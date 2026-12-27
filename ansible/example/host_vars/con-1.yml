@@ -1,0 +1,12 @@
+---
+# Only this console server. Copy to ansible/host_vars/con-1.yml.
+console_server_hostname: con-1
+
+console_server_ports:                           # a port that is not here stays as it is
+  serial1: {label: Core switch, baud: 9600}
+  serial2: {label: Firewall, baud: 115200}
+
+console_server_extra_users:                     # added to console_server_users
+  - name: site-tech
+    role: viewer
+    password: "{{ vault_site_tech_password }}"

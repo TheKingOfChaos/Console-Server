@@ -2,6 +2,7 @@
 # Console Server: set up the Raspberry Pi (Raspberry Pi OS / Debian 13). Safe to run again.
 #   git archive HEAD pi power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 #   ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
+# --no-admin: do not create the first Admin when there is none (the Ansible role does that itself).
 # Console Server 48: it also builds the CH348 driver when it sees such a chip; add --ch348 to force that.
 # power-16/tools/pwr.py (the Power page, for Power Switch 16) is found the same way; without it that page finds no boards.
 # hk_status.py is in tools/ here; next to this script or one folder up works too.
@@ -11,10 +12,20 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 HK=$HERE/tools/hk_status.py; [ -f "$HK" ] || HK=$HERE/hk_status.py; [ -f "$HK" ] || HK=$HERE/../hk_status.py
 PWR=$HERE/pwr.py; [ -f "$PWR" ] || PWR=$HERE/../pwr.py; [ -f "$PWR" ] || PWR=$HERE/../power-16/tools/pwr.py
 USER_NAME=${SUDO_USER:-admin}
+FORCE_CH348= NO_ADMIN=
+for a in "$@"; do
+    case $a in
+        --ch348) FORCE_CH348=1 ;;
+        --no-admin) NO_ADMIN=1 ;;
+        *) echo "unknown option: $a"; exit 1 ;;
+    esac
+done
 WEB=$HERE/web
 OPT=/opt/console-web
 ETC=/etc/console-web
 VAR=/var/lib/console-web
+# What is installed, if the sender told us (the Ansible role). Gone until this script has finished.
+rm -f $OPT/source-id
 
 echo "== packages"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
@@ -45,7 +56,7 @@ udevadm settle
 
 # Console Server 48: its serial chips need a driver that is not in the kernel. A failure does not stop the rest.
 CH348=
-if [ "${1:-}" = --ch348 ] || grep -qsx 55d9 /sys/bus/usb/devices/*/idProduct; then
+if [ -n "$FORCE_CH348" ] || grep -qsx 55d9 /sys/bus/usb/devices/*/idProduct; then
     echo "== CH348 driver"
     if sh "$HERE/ch348-driver.sh"; then CH348=ok; else CH348=failed; fi
 fi
@@ -169,7 +180,9 @@ systemctl enable --now console-web-acme-renew.timer
 systemctl enable --now avahi-daemon
 systemctl enable console-web
 systemctl restart console-web
-ADMIN_PW=$(/usr/local/sbin/console-web-admin create-admin admin --if-no-admin)
+ADMIN_PW=
+[ -n "$NO_ADMIN" ] || ADMIN_PW=$(/usr/local/sbin/console-web-admin create-admin admin --if-no-admin)
+[ ! -f "$HERE/source-id" ] || install -o root -g root -m 644 "$HERE/source-id" $OPT/source-id
 
 echo
 echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console serial1"

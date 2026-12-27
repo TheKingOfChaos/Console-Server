@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: console_server
+  author: TheKingOfChaos
+  description: Installs and sets up a Console Server (Raspberry Pi)
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Debian
+      versions: [trixie]
+dependencies: []

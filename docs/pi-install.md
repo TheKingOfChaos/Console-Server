@@ -1,6 +1,7 @@
 # Raspberry Pi: installation
 
 One script turns a Raspberry Pi into the console server. You can run it again at any time, for example to update.
+For several console servers, or to keep the settings in files, [use Ansible](pi-ansible.md): it runs the same script.
 
 You need:
 

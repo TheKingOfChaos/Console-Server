@@ -21,6 +21,7 @@ RS-232 console ports for network equipment, on a Raspberry Pi. You reach the por
 | Folder | What it is |
 |---|---|
 | [`pi/`](pi/README.md) | Software for the Raspberry Pi: ports, web page, SSH. Its command line tools are in `pi/tools/` |
+| [`ansible/`](ansible/README.md) | Installs and sets up many console servers from files on your PC |
 | [`docs/`](docs/README.md) | Guides for the Pi, and a list of all guides |
 
 ## Quick start

@@ -388,10 +388,28 @@ def login():
     d.save()
 
 
+def ansible():
+    d = Diagram(PI, "ansible", "Set up console servers with Ansible")
+    d.zone("z-pc", 40, 80, 420, 500, "Your PC", ZONE_BLUE)
+    d.box("f", 70, 140, 360, 170, "Your files\n\ninventory, users, SSH keys,\nports, settings, vault", VIOLET, 16)
+    d.box("r", 70, 390, 360, 150, "This repository\n\nplaybook and role,\nsoftware for the Pi", BLUE, 16)
+    d.zone("z-pi", 720, 80, 900, 500, "Each console server (Raspberry Pi)", ZONE_GREEN)
+    d.box("a", 750, 140, 380, 170, "console-web-admin apply\n\nchecks all values first,\nthen changes only what differs", GREEN, 16)
+    d.box("s", 750, 390, 380, 150, "setup.sh\n\nonly when the software\nis not the same", GREEN, 16)
+    d.box("u", 1290, 140, 300, 170, "Users, SSH keys, ports,\nSNMP, LDAP, LLDP, time", YELLOW, 16)
+    d.box("w", 1290, 390, 300, 150, "Web page, SSH,\nconserver", YELLOW, 16)
+    d.arrow("f", "right", "a", "left", "settings, over SSH")
+    d.arrow("r", "right", "s", "left", "software, over SSH")
+    d.arrow("a", "right", "u", "left")
+    d.arrow("s", "right", "w", "left")
+    d.note(40, 620, "With --check nothing is changed: you only see what would be. The firmware of the boards is never touched.")
+    d.save()
+
+
 def test_layers():
     d = Diagram(PI, "test-layers", "How it is tested")
     d.zone("z-pc", 40, 80, 1240, 330, "On a PC: no board needed", ZONE_GREEN)
-    for i, (e, s) in enumerate((("w", "Pi software\n900 tests: login, roles,\nsettings, SSH, port names,\nroot helper, web scripts"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
+    for i, (e, s) in enumerate((("w", "Pi software\n931 tests: login, roles,\nsettings, SSH, port names,\nroot helper, Ansible role"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
                                 ("k", "Boards in KiCad\nrules and clearances,\nnetlist against the design,\n230 V distances measured"), ("o", "Order files\ncompared with the board\nbefore they are written"))):
         d.box(e, 70 + 300 * i, 150, 270, 160, s, GREEN, 16)
     d.note(70, 345, "Last run 2026-12-27: all passed.")
@@ -402,7 +420,7 @@ def test_layers():
     d.save()
 
 
-ALL = [products, pi_software, login, test_layers, overview16, path16, power16, firmware16, board_number,
+ALL = [products, pi_software, login, ansible, test_layers, overview16, path16, power16, firmware16, board_number,
        overview48, path48, power48, firmware48, overview_pwr, output_path, turn_on, power_cut, command]
 if __name__ == "__main__":
     for f in ALL:

@@ -1,0 +1,49 @@
+---
+- name: Say that the settings cannot be compared yet
+  ansible.builtin.debug:
+    msg: The settings are compared after the software is installed. To compare them now, add -t settings.
+  when: ansible_check_mode and console_server_outdated | default(false)
+
+- name: Settings and users
+  when: not (ansible_check_mode and console_server_outdated | default(false))
+  block:
+    # The Pi compares, and changes only what differs. Its answer has no passwords in it.
+    - name: Send the settings
+      ansible.builtin.command:
+        argv: "{{ [console_server_admin_command, 'apply'] + (['--check'] if ansible_check_mode else []) }}"
+        stdin: "{{ console_server_spec | to_json(vault_to_text=true) }}"
+      vars:
+        console_server_spec: >-
+          {{ {}
+             | combine({'hostname': console_server_hostname} if console_server_hostname is defined else {})
+             | combine({'ports': console_server_ports} if console_server_ports is defined else {})
+             | combine({'users': console_server_users | default([]) + console_server_extra_users | default([])}
+                       if console_server_users is defined or console_server_extra_users is defined else {})
+             | combine({'snmp': console_server_snmp} if console_server_snmp is defined else {})
+             | combine({'lldp': console_server_lldp} if console_server_lldp is defined else {})
+             | combine({'ldap': console_server_ldap} if console_server_ldap is defined else {})
+             | combine({'ntp': console_server_ntp} if console_server_ntp is defined else {}) }}
+      register: console_server_apply
+      check_mode: false
+      changed_when: false
+      failed_when: false
+      no_log: true
+
+    - name: Stop if the Pi did not answer
+      ansible.builtin.fail:
+        msg: The settings could not be sent. Is there an undefined variable or a wrong vault password, or is the software on the Pi older than this role?
+      when: not (console_server_apply.stdout | default('')) is match('\{')
+
+    - name: Changes # noqa: no-handler
+      ansible.builtin.debug:
+        msg: "{{ console_server_answer.changes }}"
+      vars: &answer
+        console_server_answer: "{{ console_server_apply.stdout | from_json }}"
+      changed_when: console_server_answer.changed
+      when: console_server_answer.changed
+
+    - name: Stop at an error
+      ansible.builtin.fail:
+        msg: "{{ console_server_answer.error }}"
+      vars: *answer
+      when: console_server_answer.error is not none

@@ -1,0 +1,16 @@
+---
+# The software: installed when it is not the same as in this copy of the repository. That closes open console sessions.
+console_server_install: true
+console_server_version: HEAD            # a branch, tag or commit; changes that are not committed are not sent
+console_server_ch348: false             # build the CH348 driver also when no such chip is seen
+console_server_reboot: false            # reboot when the boot configuration changed; otherwise you are told to
+
+# Settings. None has a default: what you leave out stays as it is on the Pi. See docs/pi-ansible.md.
+# console_server_hostname: con-1
+# console_server_ports: {serial1: {label: Core switch, baud: 9600}}
+# console_server_users: []
+# console_server_extra_users: []
+# console_server_snmp: {}
+# console_server_lldp: {enabled: true}
+# console_server_ldap: {}
+# console_server_ntp: []

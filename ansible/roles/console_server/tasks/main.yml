@@ -1,0 +1,13 @@
+---
+- name: Install or update the software
+  ansible.builtin.include_tasks:
+    file: install.yml
+    apply: {tags: [install]}
+  when: console_server_install | bool
+  tags: [install]
+
+- name: Settings and users
+  ansible.builtin.include_tasks:
+    file: settings.yml
+    apply: {tags: [settings]}
+  tags: [settings]

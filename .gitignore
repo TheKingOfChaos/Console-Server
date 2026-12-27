@@ -23,3 +23,10 @@ console-server-16/firmware/housekeeping/bin/*.elf
 console-server-16/rev-D/3d/usb-console-server-with-pi5.step
 console-server-16/rev-D/3d/usb-console-server-*-boards-with-pi5.step
 console-server-16/firmware/housekeeping/bin/test_*
+# Ansible: your own console servers. This repository is public
+ansible/inventory*
+ansible/group_vars/
+ansible/host_vars/
+ansible/keys/
+ansible/files/
+ansible/*vault*

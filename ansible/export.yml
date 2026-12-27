@@ -1,0 +1,28 @@
+---
+# Write the settings a console server has now to host_vars/<name>.yml, as a start. No passwords are in it.
+# A file that is there already is not touched.
+#   ansible-playbook export.yml -K --limit con-1
+- name: Read the settings of console servers
+  hosts: console_servers
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the settings
+      ansible.builtin.command:
+        argv: ["{{ console_server_admin_command | default('/usr/local/sbin/console-web-admin') }}", export]
+      register: console_server_export
+      changed_when: false
+      check_mode: false
+
+    - name: Write them to host_vars
+      ansible.builtin.copy:
+        dest: "{{ inventory_dir }}/host_vars/{{ inventory_hostname }}.yml"
+        content: |
+          ---
+          {% for name, value in (console_server_export.stdout | from_json).items() %}
+          {{ {'console_server_' ~ name: value} | to_nice_yaml(indent=2, sort_keys=false) }}
+          {% endfor %}
+        mode: "0600"
+        force: false
+      delegate_to: localhost
+      become: false

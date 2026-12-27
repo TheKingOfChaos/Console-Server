@@ -28,6 +28,7 @@ Never send passwords, keys, port logs or backups.
 | Session | ends after 8 hours without activity, and after 24 hours in any case |
 | Roles | Viewer, Operator and Admin, checked again for each request and every 10 seconds in an open console |
 | Root | the web program has none. One small helper runs as root and checks every value again. |
+| Ansible | passwords are sent over SSH, and are not shown or logged by the role. Keep yours in an Ansible Vault file. |
 | conserver | listens only on the Pi itself |
 | Audit log | logins and changes, with the user's name |
 

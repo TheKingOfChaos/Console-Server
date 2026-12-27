@@ -47,6 +47,7 @@ class User:
     source: str  # "local" | "ldap"
     enabled: bool
     last_login: float | None = None
+    signed_out: float | None = None     # web sessions from before this time have ended
 
 
 @dataclass
@@ -64,7 +65,8 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS users (
     role INTEGER NOT NULL,
     source TEXT NOT NULL,
     enabled INTEGER NOT NULL DEFAULT 1,
-    last_login REAL
+    last_login REAL,
+    signed_out REAL
 )"""
 _KEYS_SCHEMA = """CREATE TABLE IF NOT EXISTS ssh_keys (
     username TEXT NOT NULL,
@@ -76,7 +78,7 @@ _KEYS_SCHEMA = """CREATE TABLE IF NOT EXISTS ssh_keys (
     last_used REAL,
     PRIMARY KEY (username, fingerprint)
 )"""
-_COLS = "username, role, source, enabled, last_login"
+_COLS = "username, role, source, enabled, last_login, signed_out"
 
 
 def _norm(username: str) -> str:
@@ -101,7 +103,7 @@ def _role(value) -> Role:
 
 
 def _row(r) -> User:
-    return User(r[0], Role(r[1]), r[2], bool(r[3]), r[4])
+    return User(r[0], Role(r[1]), r[2], bool(r[3]), r[4], r[5])
 
 
 class UserStore:
@@ -120,6 +122,8 @@ class UserStore:
         with self._tx() as db:
             db.execute(_SCHEMA)
             db.execute(_KEYS_SCHEMA)
+            if "signed_out" not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
+                db.execute("ALTER TABLE users ADD COLUMN signed_out REAL")      # users.db from before 2026-12-27
 
     @contextmanager
     def _tx(self):
@@ -262,6 +266,20 @@ class UserStore:
                 raise UserError("only local users have passwords")
             db.execute("UPDATE users SET hash=? WHERE username=?", (h, name))
 
+    def password_is(self, username, password) -> bool:
+        """Compare only: not a login."""
+        with self._ro() as db:
+            r = db.execute("SELECT hash FROM users WHERE username=? AND source='local'", (_norm(username),)).fetchone()
+        try:
+            return bool(r and r[0]) and self._ph.verify(r[0], password)
+        except (VerificationError, InvalidHash):
+            return False
+
+    def sign_out(self, username) -> None:
+        """End the user's web sessions from another process (console-web-admin)."""
+        with self._tx() as db:
+            db.execute("UPDATE users SET signed_out=? WHERE username=?", (time.time(), _norm(username)))
+
     def record_ldap_login(self, username, role) -> User:
         name = _norm(username)
         role = _role(role)
@@ -295,6 +313,13 @@ class UserStore:
             rows = db.execute("SELECT fingerprint, kind, comment, added, last_used FROM ssh_keys "
                               "WHERE username=? ORDER BY added, fingerprint", (_norm(username),)).fetchall()
         return [SshKey(*r) for r in rows]
+
+    def key_lines(self, username) -> "list[str]":
+        """The keys as in a .pub file."""
+        with self._ro() as db:
+            rows = db.execute("SELECT data, comment FROM ssh_keys WHERE username=? ORDER BY added, fingerprint",
+                              (_norm(username),)).fetchall()
+        return [f"{data} {comment}".strip() for data, comment in rows]
 
     def add_key(self, username, key: PublicKey) -> PublicKey:
         name = _norm(username)

@@ -5,6 +5,8 @@
 
 ## First hour
 
+All of this except the network and the certificate can also be done [with Ansible](pi-ansible.md).
+
 1. Log in as `admin` with the password from the installation, and change it under **Account**.
 2. **Users:** make an account for each person. Keep one extra local Admin for emergencies.
 3. **Settings → Hostname:** give the console server a name.
@@ -225,6 +227,7 @@ choose:
 | What | Command or file |
 |---|---|
 | Logins and changes in the web interface, power outputs switched there | `journalctl -t console-web` |
+| Changes from the command line or Ansible | `journalctl -t console-web-admin` |
 | Board readings and warnings | `journalctl -t console-hk` |
 | Only the warnings | `journalctl -t console-hk -p warning` |
 | Certificate requests | `journalctl -u console-web-acme` |
@@ -256,6 +259,8 @@ To move to a new card: run the [installation](pi-install.md), stop `console-web`
 1. Save one port on the Ports page. This writes the port names and speeds back to conserver.
 2. Save the SNMP and LLDP settings once.
 3. Set the hostname, the network address and the NTP servers again. They are not in the backup.
+
+`sudo console-web-admin export` shows the settings and users as text, without passwords. That is good to compare with, but it is not a backup.
 
 Try a restore on a spare card once, before you need it.
 

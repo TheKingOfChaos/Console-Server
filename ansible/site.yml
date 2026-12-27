@@ -1,0 +1,11 @@
+---
+# Install or update the console servers, and set them up.
+#   ansible-playbook site.yml -K --check      show what would change
+#   ansible-playbook site.yml -K              do it
+#   ansible-playbook site.yml -K -t settings  settings and users only, the software stays as it is
+- name: Console servers
+  hosts: console_servers
+  become: true
+  gather_facts: false
+  roles:
+    - console_server

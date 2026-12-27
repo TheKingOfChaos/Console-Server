@@ -152,7 +152,7 @@ def live_session(app, token: str | None, touch: bool = True) -> Session | None:
     if s is None:
         return None
     user = app.state.users.get(s.user.username)
-    if user is None or not user.enabled:
+    if user is None or not user.enabled or (user.signed_out or 0) > s.created:
         app.state.sessions.drop(token)
         return None
     s.user = user

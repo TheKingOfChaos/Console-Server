@@ -589,6 +589,8 @@ _ATTR_RE = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,63}")
 _LDAP_KEYS = {"enabled", "uris", "security", "verify_cert", "ca_file", "bind_dn", "base_dn",
               "profile", "user_attr", "group_mode", "group_viewer", "group_operator", "group_admin"}
 _DEFAULT_ATTR = {"ad": "sAMAccountName", "openldap": "uid"}
+_LDAP_UNSET = {"enabled": False, "uris": [], "security": "ldaps", "verify_cert": True, "profile": "ad",
+               "user_attr": "sAMAccountName", "group_mode": "memberof"}     # ldap.json before the first save
 
 
 def _bool(v, what):
@@ -610,7 +612,9 @@ def _secret(s):
 
 
 def verb_ldap_config(p):
-    _payload_keys(p, {"config", "secret"})
+    """check: true = change nothing, reply with the names of the settings that would change."""
+    _payload_keys(p, {"config", "secret", "check"})
+    check = _bool(p.get("check", False), "check")
     c = p.get("config")
     if not isinstance(c, dict):
         raise ValueError("config must be an object")
@@ -649,6 +653,14 @@ def verb_ldap_config(p):
            "group_viewer": _dn(c.get("group_viewer", ""), "group_viewer"),
            "group_operator": _dn(c.get("group_operator", ""), "group_operator"),
            "group_admin": _dn(c.get("group_admin", ""), "group_admin")}
+    if check:
+        old = _load_json(settings.ldap_json)
+        changes = [k for k, v in cfg.items() if k != "ca_file" and old.get(k, _LDAP_UNSET.get(k, "")) != v]
+        if not keep_ca and _read_nofollow(settings.ldap_ca) != ca_pem:
+            changes.append("ca_pem")
+        if secret and _read_nofollow(settings.ldap_secret) != secret:
+            changes.append("secret")
+        return {"changes": changes}
     if ca_pem:
         write_atomic(settings.ldap_ca, ca_pem, 0o644)
     elif not keep_ca:
@@ -732,9 +744,12 @@ def strip_usm_users(text, names):
 
 
 def verb_snmp_apply(p):
+    """check: true = change nothing, reply with the names of the settings that would change. The caller learns
+    whether a password it sends is the stored one, never the password itself."""
     fields = {"enabled", "v2c_enabled", "v3_enabled", "sys_name", "location", "contact", "sys_descr", "community",
-              "sources", "v3_user", "v3_auth_pass", "v3_priv_pass"}
+              "sources", "v3_user", "v3_auth_pass", "v3_priv_pass", "check"}
     _payload_keys(p, fields)
+    check = _bool(p.get("check", False), "check")
     settings = _settings()
     stored = _load_json(settings.snmp_secret)
     enabled = _bool(p.get("enabled", False), "enabled")
@@ -771,6 +786,18 @@ def verb_snmp_apply(p):
         contact=validate.snmp_text(p.get("contact", "")),
         sys_descr=desc, community=community, sources=sources, v3_user=user, v3_auth_pass=auth, v3_priv_pass=priv)
     conf = render.snmpd_conf(cfg)
+    public = {"enabled": enabled, "v2c_enabled": v2c, "v3_enabled": v3, "sys_name": cfg.sys_name,
+              "location": cfg.location, "contact": cfg.contact, "sys_descr": override,
+              "sources": sources, "v3_user": user,
+              "community_set": bool(community), "v3_auth_set": bool(auth), "v3_priv_set": bool(priv)}
+    secret = {"community": community, "v3_user": user, "v3_auth_pass": auth, "v3_priv_pass": priv}
+    if check:
+        was = _load_json(settings.snmp_json)
+        changes = [k for k, v in public.items() if not k.endswith("_set") and was.get(k, type(v)()) != v]
+        changes += [k for k, v in secret.items() if k != "v3_user" and stored.get(k, "") != v]
+        if not changes and enabled and _read_nofollow(settings.snmp_conf) != conf:
+            changes.append("snmpd.conf")
+        return {"changes": changes}
     old = (stored.get("v3_user", ""), stored.get("v3_auth_pass", ""), stored.get("v3_priv_pass", ""))
     v3_changed = old != (user, auth, priv) and (old[0] or user)
     stopped = False
@@ -791,15 +818,9 @@ def verb_snmp_apply(p):
             write_atomic(dist, original, 0o600)
         write_atomic(settings.snmp_conf, conf, 0o600)
         settings.snmp_dropin.unlink(missing_ok=True)
-        write_atomic(settings.snmp_json, json.dumps(
-            {"enabled": enabled, "v2c_enabled": v2c, "v3_enabled": v3, "sys_name": cfg.sys_name,
-             "location": cfg.location, "contact": cfg.contact, "sys_descr": override,
-             "sources": sources, "v3_user": user,
-             "community_set": bool(community), "v3_auth_set": bool(auth), "v3_priv_set": bool(priv)},
-            indent=2) + "\n", 0o640, GROUP)
+        write_atomic(settings.snmp_json, json.dumps(public, indent=2) + "\n", 0o640, GROUP)
         # The secrets file goes last: a failure above leaves the stored secrets untouched.
-        write_atomic(settings.snmp_secret, json.dumps({"community": community, "v3_user": user,
-                                                       "v3_auth_pass": auth, "v3_priv_pass": priv}), 0o600)
+        write_atomic(settings.snmp_secret, json.dumps(secret), 0o600)
         if enabled:
             run(["systemctl", "enable", "snmpd"])
             run(["systemctl", "restart", "snmpd"])
