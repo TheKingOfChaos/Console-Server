@@ -21,6 +21,7 @@ For people who change or debug the software. Installation and use are in the [ot
 | `console-web-acme-renew.timer` → `console-web-acme` | root | daily certificate check, and requests from the web page |
 | `console-web-identity` | root | at start: model and description from the boards present |
 | `console-web-identity.path` → `-update` | root | the same, when boards appear or disappear |
+| `console-snmp` | `consoleweb` | reads the boards, ports and power outputs every minute for SNMP. Runs together with `snmpd` |
 | `snmpd`, `lldpd`, `avahi-daemon` | Debian's | monitoring and `<hostname>.local` |
 
 ## From USB to a port name
@@ -109,6 +110,7 @@ sequenceDiagram
 | Path | Written by | Holds |
 |---|---|---|
 | `/opt/console-web/` | `setup.sh` | the program, read-only for the service |
+| `/usr/local/bin/console-snmp-pass` | `setup.sh` | answers `snmpd` from the last readings in `/run/console-snmp/` |
 | `/usr/local/sbin/console-web-helper`, `console-web-admin` | `setup.sh` | root helper, tool for the shell and Ansible |
 | `/etc/console-web/ports.json` | helper | port names and speeds |
 | `/etc/console-web/snmp.json`, `lldp.json`, `ldap.json`, `acme.json` | helper | settings without secrets |
@@ -140,6 +142,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `acme.py`, `render.py`, `validate.py` | certificate settings, config files, input checks |
 | `helper_client.py`, [`../helper/console-web-helper`](../pi/web/helper/console-web-helper) | both ends of the root helper |
 | `cli.py` | behind `console-web-admin` |
+| `snmp_objects.py`, `snmp_data.py` | the list of SNMP values, and the program that reads them. `pi/snmp/gen_mib.py` makes the MIB file from the list. Only add new values: LibreNMS keeps its history by the numbers |
 | `manage.py` | `console-web-admin apply` and `export`: compares settings and users with what is wanted, and changes only the difference. Used by the [Ansible role](pi-ansible.md) |
 | `templates/`, `static/` | HTML, CSS and JavaScript, without a build step |
 

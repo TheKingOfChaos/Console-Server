@@ -406,10 +406,29 @@ def ansible():
     d.save()
 
 
+def librenms():
+    d = Diagram(PI, "librenms", "Console servers in LibreNMS")
+    d.zone("z-pi", 40, 80, 1000, 500, "Console server (Raspberry Pi)", ZONE_GREEN)
+    d.box("b", 70, 140, 380, 170, "Boards, console ports,\nPower Switch 16, Pi\n\nvoltages, supplies, states", YELLOW, 16)
+    d.box("c", 640, 140, 370, 170, "console-snmp\n\nreads everything\nonce a minute", GREEN, 16)
+    d.box("s", 640, 390, 370, 150, "snmpd\n\nanswers, read only", GREEN, 16)
+    d.box("l", 70, 390, 380, 150, "lldpd\n\nswitch and port", GRAY, 16)
+    d.zone("z-nms", 1300, 80, 420, 500, "LibreNMS", ZONE_BLUE)
+    d.box("a", 1330, 140, 360, 170, "Alert rules\n\nmade by alert_rules.py", VIOLET, 16)
+    d.box("n", 1330, 390, 360, 150, "Sensors, graphs, inventory\n\nwith the files in librenms/", BLUE, 16)
+    d.arrow("b", "right", "c", "left", "I2C, USB")
+    d.arrow("c", "bottom", "s", "top")
+    d.arrow("l", "right", "s", "left", "neighbour")
+    d.arrow("n", "left", "s", "right", "asks every 5 min")
+    d.arrow("n", "top", "a", "bottom")
+    d.note(40, 620, "The console server sends nothing by itself: LibreNMS asks. An alert can come up to about 6 minutes after the fault.")
+    d.save()
+
+
 def test_layers():
     d = Diagram(PI, "test-layers", "How it is tested")
     d.zone("z-pc", 40, 80, 1240, 330, "On a PC: no board needed", ZONE_GREEN)
-    for i, (e, s) in enumerate((("w", "Pi software\n931 tests: login, roles,\nsettings, SSH, port names,\nroot helper, Ansible role"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
+    for i, (e, s) in enumerate((("w", "Pi software\n954 tests: login, roles,\nsettings, SSH, port names,\nSNMP, LibreNMS, Ansible"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
                                 ("k", "Boards in KiCad\nrules and clearances,\nnetlist against the design,\n230 V distances measured"), ("o", "Order files\ncompared with the board\nbefore they are written"))):
         d.box(e, 70 + 300 * i, 150, 270, 160, s, GREEN, 16)
     d.note(70, 345, "Last run 2026-12-27: all passed.")
@@ -420,7 +439,7 @@ def test_layers():
     d.save()
 
 
-ALL = [products, pi_software, login, ansible, test_layers, overview16, path16, power16, firmware16, board_number,
+ALL = [products, pi_software, login, ansible, librenms, test_layers, overview16, path16, power16, firmware16, board_number,
        overview48, path48, power48, firmware48, overview_pwr, output_path, turn_on, power_cut, command]
 if __name__ == "__main__":
     for f in ALL:

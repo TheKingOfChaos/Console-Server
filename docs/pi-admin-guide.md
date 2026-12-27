@@ -147,14 +147,16 @@ If your own DNS has a different version of the zone than the internet, fill in *
 |---|---|
 | SNMP v2c or v3 | Settings → SNMP. v2c needs a list of allowed networks. Use v3 if you can: it is encrypted. |
 | LLDP | Settings → LLDP. The switch sees the console server as a neighbour, and the Status page shows the switch. |
-| Board voltages | Housekeeping page, `hk-status`, and the log every 5 minutes |
+| Board voltages | Housekeeping page, `hk-status`, SNMP, and the log every 5 minutes |
 
 The device presents itself as `TKOC Computer And Design CON0148 console server`. The model follows the boards: CON0116, CON0132 or
 CON0148 for one, two or three. You can write your own text under **Device description**.
 
-LibreNMS finds the switch neighbour over SNMP when both SNMP and LLDP are on.
+**LibreNMS** shows voltages, lost 24 V supplies, console ports and the Power Switch 16, and sends alerts: see [LibreNMS](librenms.md). It finds the switch
+neighbour when both SNMP and LLDP are on.
 
-**Board voltages and lost 24 V supplies are not in SNMP.** Watch the journal for warnings from `console-hk` instead.
+For another SNMP system, use the MIB file [TKOC-CONSOLE-SERVER-MIB.txt](../pi/snmp/TKOC-CONSOLE-SERVER-MIB.txt). The readings are up to a minute old.
+The console server sends no SNMP traps.
 
 ## Boards
 
@@ -227,6 +229,7 @@ choose:
 | What | Command or file |
 |---|---|
 | Logins and changes in the web interface, power outputs switched there | `journalctl -t console-web` |
+| Readings for SNMP | `journalctl -u console-snmp` |
 | Changes from the command line or Ansible | `journalctl -t console-web-admin` |
 | Board readings and warnings | `journalctl -t console-hk` |
 | Only the warnings | `journalctl -t console-hk -p warning` |

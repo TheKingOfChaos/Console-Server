@@ -6,7 +6,8 @@
 
 | Layer | Covers | Last run |
 |---|---|---|
-| Pi software | login, roles, lockout, directory, port names, SSH, terminals, settings, root helper, certificates, power outputs, settings from a file, web scripts | 2026-12-27: 931 tests passed |
+| Pi software | login, roles, lockout, directory, port names, SSH, terminals, settings, root helper, certificates, power outputs, settings from a file, readings for SNMP, web scripts | 2026-12-27: 954 tests passed |
+| LibreNMS files | numbers against the MIB, alert rules, and a simulated console server with a real `snmpd` | 2026-12-27: 28 tests passed. Also tried by hand in LibreNMS 26.12.2 |
 | Ansible role | the real `ansible-playbook` with a simulated Pi: check, install, second run, errors, no passwords in the output | 2026-12-27: 9 tests passed with ansible-core 2.16, 2.19 and 2.21 |
 | Firmware, 16-port | lost supply, board revision, hub memory, board and serial number | 2026-12-26: about 38,900 checks passed |
 | Firmware, 48-port | the same for its own hub and board | 2026-12-26: about 32,700 checks passed |
@@ -32,6 +33,12 @@ python3 -m venv ~/venv-console && ~/venv-console/bin/pip install -r requirements
 ```
 ~/venv-console/bin/pip install ansible-core
 PATH=~/venv-console/bin:$PATH python -m pytest -q ansible/tests      # from the top folder, about 3 minutes
+```
+
+**LibreNMS files**, in the same environment, with `snmpd` and `snmp` from Debian:
+
+```
+~/venv-console/bin/python -m pytest -q librenms/test      # from the top folder
 ```
 
 **Firmware**, needs only `make` and `gcc`:
@@ -71,6 +78,7 @@ Two scripts test real ports from a PC, with the board's USB cable in the PC. The
 
 ## What no test covers
 
+- the readings for SNMP and LibreNMS on a real Pi: the console server was simulated
 - the Ansible role on a real Pi: `setup.sh` and the system commands are simulated in its tests
 - the CH348L driver on a real Pi, also after a kernel update
 - the relays of Power Switch 16 with real equipment. They can weld together at the switch-on current.

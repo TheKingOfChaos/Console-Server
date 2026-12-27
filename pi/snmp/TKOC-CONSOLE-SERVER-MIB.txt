@@ -1,0 +1,526 @@
+TKOC-CONSOLE-SERVER-MIB DEFINITIONS ::= BEGIN
+
+-- Made by pi/snmp/gen_mib.py from pi/web/console_web/snmp_objects.py. Do not edit.
+
+IMPORTS
+    MODULE-IDENTITY, OBJECT-TYPE, Integer32, Gauge32, TimeTicks, enterprises
+        FROM SNMPv2-SMI
+    DisplayString
+        FROM SNMPv2-TC
+    MODULE-COMPLIANCE, OBJECT-GROUP
+        FROM SNMPv2-CONF;
+
+tkocConsoleServer MODULE-IDENTITY
+    LAST-UPDATED "202612270000Z"
+    ORGANIZATION "TKOC Computer And Design"
+    CONTACT-INFO "https://github.com/TheKingOfChaos/Console-Server"
+    DESCRIPTION
+        "Console servers with 16 to 48 RS-232 ports on a Raspberry Pi, and
+         Power Switch 16. All objects are read-only. An object that a board
+         does not have is left out of its row. The readings are renewed
+         every minute."
+    REVISION "202612270000Z"
+    DESCRIPTION "First version."
+    ::= { enterprises 63050 100 }
+
+csSystem OBJECT IDENTIFIER ::= { tkocConsoleServer 1 }
+
+csModel OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Model: CON0116, CON0132 or CON0148 for 16, 32 or 48 ports. Empty
+         when no board is found."
+    ::= { csSystem 1 }
+
+csReadingAge OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "seconds"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Age of all other values. Above 300 the program that reads them has
+         stopped."
+    ::= { csSystem 2 }
+
+csCpuTemperature OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "0.1 degrees Celsius"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Temperature of the Raspberry Pi's processor."
+    ::= { csSystem 3 }
+
+csPiSupply OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), underVoltage(2) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The 5 V supply as the Raspberry Pi sees it, at this moment."
+    ::= { csSystem 4 }
+
+csPorts OBJECT IDENTIFIER ::= { tkocConsoleServer 2 }
+
+csPortsStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), someDown(2), serviceDown(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "All ports of the boards present are open; one or more are not; or
+         the console service (conserver) does not answer."
+    ::= { csPorts 1 }
+
+csPortsTotal OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Console ports of the boards present."
+    ::= { csPorts 2 }
+
+csPortsUp OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Console ports that conserver has open. It says nothing about the
+         device at the other end."
+    ::= { csPorts 3 }
+
+csPortsInUse OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Console ports with at least one user connected now."
+    ::= { csPorts 4 }
+
+csPortTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF CsPortEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "The console ports."
+    ::= { csPorts 5 }
+
+csPortEntry OBJECT-TYPE
+    SYNTAX      CsPortEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "One row."
+    INDEX       { csPortIndex }
+    ::= { csPortTable 1 }
+
+CsPortEntry ::= SEQUENCE {
+    csPortIndex             Integer32,
+    csPortName              DisplayString,
+    csPortLabel             DisplayString,
+    csPortStatus            INTEGER,
+    csPortBaud              Gauge32,
+    csPortUsers             Gauge32
+}
+
+csPortIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..48)
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Port number, as in serial5."
+    ::= { csPortEntry 1 }
+
+csPortName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Name of the port, for example serial5."
+    ::= { csPortEntry 2 }
+
+csPortLabel OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The name given on the Ports page, or empty."
+    ::= { csPortEntry 3 }
+
+csPortStatus OBJECT-TYPE
+    SYNTAX      INTEGER { up(1), down(2), unknown(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Open in conserver or not."
+    ::= { csPortEntry 4 }
+
+csPortBaud OBJECT-TYPE
+    SYNTAX      Gauge32
+    UNITS       "bit/s"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Speed."
+    ::= { csPortEntry 5 }
+
+csPortUsers OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Users connected now."
+    ::= { csPortEntry 6 }
+
+csBoards OBJECT IDENTIFIER ::= { tkocConsoleServer 3 }
+
+csBoardTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF CsBoardEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "The console server boards."
+    ::= { csBoards 1 }
+
+csBoardEntry OBJECT-TYPE
+    SYNTAX      CsBoardEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "One row."
+    INDEX       { csBoardIndex }
+    ::= { csBoardTable 1 }
+
+CsBoardEntry ::= SEQUENCE {
+    csBoardIndex            Integer32,
+    csBoardStatus           INTEGER,
+    csBoardRevision         DisplayString,
+    csBoardFirmware         DisplayString,
+    csBoardSerial           DisplayString,
+    csBoardUptime           TimeTicks,
+    csBoard24VStatus        INTEGER,
+    csBoard5VStatus         INTEGER,
+    csBoard33VStatus        INTEGER,
+    csBoardFeedStatus       INTEGER,
+    csBoardMeterStatus      INTEGER,
+    csBoard24V              Integer32,
+    csBoard5V               Integer32,
+    csBoard5VCurrent        Integer32,
+    csBoard33V              Integer32,
+    csBoard33VCurrent       Integer32,
+    csBoardInputCurrent     Integer32,
+    csBoardInputPower       Integer32
+}
+
+csBoardIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..3)
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Board number."
+    ::= { csBoardEntry 1 }
+
+csBoardStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), problem(2), notAnswering(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Sum of the other states of the board. notAnswering: board 1, or a
+         board that was there since the Raspberry Pi started."
+    ::= { csBoardEntry 2 }
+
+csBoardRevision OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Revision of the board, for example D."
+    ::= { csBoardEntry 3 }
+
+csBoardFirmware OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Firmware of the board, for example 0x07."
+    ::= { csBoardEntry 4 }
+
+csBoardSerial OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Serial number, for example TKOC-D-0001."
+    ::= { csBoardEntry 5 }
+
+csBoardUptime OBJECT-TYPE
+    SYNTAX      TimeTicks
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Time since the processor on the board started."
+    ::= { csBoardEntry 6 }
+
+csBoard24VStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), low(2), high(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "24 V: ok from 20 to 28 V."
+    ::= { csBoardEntry 7 }
+
+csBoard5VStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), bad(2) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "5 V: ok from 4.75 to 5.35 V."
+    ::= { csBoardEntry 8 }
+
+csBoard33VStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), bad(2) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "3.3 V: ok from 3.14 to 3.47 V."
+    ::= { csBoardEntry 9 }
+
+csBoardFeedStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), lost(2) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "lost: one of the two 24 V supplies of the board was on and is
+         gone. Only on boards that measure it."
+    ::= { csBoardEntry 10 }
+
+csBoardMeterStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), bad(2) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The measuring chips of the board answer, and their values fit
+         together."
+    ::= { csBoardEntry 11 }
+
+csBoard24V OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mV"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "24 V rail."
+    ::= { csBoardEntry 12 }
+
+csBoard5V OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mV"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "5 V rail."
+    ::= { csBoardEntry 13 }
+
+csBoard5VCurrent OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of the 5 V rail."
+    ::= { csBoardEntry 14 }
+
+csBoard33V OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mV"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "3.3 V rail."
+    ::= { csBoardEntry 15 }
+
+csBoard33VCurrent OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of the 3.3 V rail."
+    ::= { csBoardEntry 16 }
+
+csBoardInputCurrent OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of the 24 V input. Only on boards that measure it."
+    ::= { csBoardEntry 17 }
+
+csBoardInputPower OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mW"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Power of the 24 V input. Only on boards that measure it."
+    ::= { csBoardEntry 18 }
+
+csPower OBJECT IDENTIFIER ::= { tkocConsoleServer 4 }
+
+csPowerTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF CsPowerEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "Power Switch 16 boards."
+    ::= { csPower 1 }
+
+csPowerEntry OBJECT-TYPE
+    SYNTAX      CsPowerEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "One row."
+    INDEX       { csPowerIndex }
+    ::= { csPowerTable 1 }
+
+CsPowerEntry ::= SEQUENCE {
+    csPowerIndex            Integer32,
+    csPowerStatus           INTEGER,
+    csPowerLimitStatus      INTEGER,
+    csPowerFirmware         DisplayString,
+    csPowerInputA           Integer32,
+    csPowerInputB           Integer32,
+    csPowerLimit            Integer32,
+    csPowerOutputsOn        Gauge32,
+    csPower24V              Integer32
+}
+
+csPowerIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..4)
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "Board number."
+    ::= { csPowerEntry 1 }
+
+csPowerStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), problem(2), notAnswering(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "problem: its 24 V supply is low or a relay driver has a fault.
+         notAnswering: a board that was seen before."
+    ::= { csPowerEntry 2 }
+
+csPowerLimitStatus OBJECT-TYPE
+    SYNTAX      INTEGER { ok(1), reached(2) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "reached: an input is at its current limit, and no more outputs are
+         turned on there."
+    ::= { csPowerEntry 3 }
+
+csPowerFirmware OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Firmware of the board."
+    ::= { csPowerEntry 4 }
+
+csPowerInputA OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of input A (outputs 1 to 8)."
+    ::= { csPowerEntry 5 }
+
+csPowerInputB OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of input B (outputs 9 to 16)."
+    ::= { csPowerEntry 6 }
+
+csPowerLimit OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The current limit that is set for each input."
+    ::= { csPowerEntry 7 }
+
+csPowerOutputsOn OBJECT-TYPE
+    SYNTAX      Gauge32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Outputs that are on."
+    ::= { csPowerEntry 8 }
+
+csPower24V OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mV"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The 24 V supply of the board."
+    ::= { csPowerEntry 9 }
+
+csConformance OBJECT IDENTIFIER ::= { tkocConsoleServer 5 }
+
+csCompliance MODULE-COMPLIANCE
+    STATUS      current
+    DESCRIPTION "What an agent has."
+    MODULE
+        MANDATORY-GROUPS { csObjects }
+    ::= { csConformance 1 }
+
+csObjects OBJECT-GROUP
+    OBJECTS {
+        csModel,
+        csReadingAge,
+        csCpuTemperature,
+        csPiSupply,
+        csPortsStatus,
+        csPortsTotal,
+        csPortsUp,
+        csPortsInUse,
+        csPortName,
+        csPortLabel,
+        csPortStatus,
+        csPortBaud,
+        csPortUsers,
+        csBoardStatus,
+        csBoardRevision,
+        csBoardFirmware,
+        csBoardSerial,
+        csBoardUptime,
+        csBoard24VStatus,
+        csBoard5VStatus,
+        csBoard33VStatus,
+        csBoardFeedStatus,
+        csBoardMeterStatus,
+        csBoard24V,
+        csBoard5V,
+        csBoard5VCurrent,
+        csBoard33V,
+        csBoard33VCurrent,
+        csBoardInputCurrent,
+        csBoardInputPower,
+        csPowerStatus,
+        csPowerLimitStatus,
+        csPowerFirmware,
+        csPowerInputA,
+        csPowerInputB,
+        csPowerLimit,
+        csPowerOutputsOn,
+        csPower24V
+    }
+    STATUS      current
+    DESCRIPTION "All objects."
+    ::= { csConformance 2 }
+
+END

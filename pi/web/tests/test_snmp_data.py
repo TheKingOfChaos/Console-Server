@@ -1,0 +1,226 @@
+"""Readings for SNMP: the collector, and the script that answers snmpd."""
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+from fake_pi import FakePi, board
+
+from console_web import render, snmp_data, snmp_objects
+
+PI = Path(__file__).resolve().parents[2]
+PASS = PI / "snmp" / "console-snmp-pass"
+if not PASS.is_file():
+    PASS = Path("/usr/local/bin/console-snmp-pass")
+MIB = PI / "snmp" / "TKOC-CONSOLE-SERVER-MIB.txt"
+
+
+@pytest.fixture
+def pi(tmp_path):
+    return FakePi(tmp_path)
+
+
+def get(a, name, index=0):
+    oid, obj = snmp_objects.OIDS[name]
+    row = a.rows.get(oid + (index,))
+    if row is None:
+        return None
+    return {v: k for k, v in obj.syntax.items()}[row[1]] if isinstance(obj.syntax, dict) else row[1]
+
+
+def test_numbers_never_change():
+    """LibreNMS keeps history by these numbers: only add new ones."""
+    num = {n: ".".join(map(str, oid[8:])) for n, (oid, _) in snmp_objects.OIDS.items()}
+    assert snmp_objects.BASE == (1, 3, 6, 1, 4, 1, 63050, 100)
+    assert list(num.items())[:8] == [("csModel", "1.1"), ("csReadingAge", "1.2"), ("csCpuTemperature", "1.3"), ("csPiSupply", "1.4"),
+                                     ("csPortsStatus", "2.1"), ("csPortsTotal", "2.2"), ("csPortsUp", "2.3"), ("csPortsInUse", "2.4")]
+    assert (num["csPortIndex"], num["csPortUsers"]) == ("2.5.1.1", "2.5.1.6")
+    assert (num["csBoardIndex"], num["csBoardFeedStatus"], num["csBoardInputPower"]) == ("3.1.1.1", "3.1.1.10", "3.1.1.18")
+    assert (num["csPowerIndex"], num["csPower24V"]) == ("4.1.1.1", "4.1.1.9")
+
+
+@pytest.mark.skipif(not MIB.is_file(), reason="only in the repository")
+def test_mib_file_is_up_to_date():
+    out = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import gen_mib; sys.stdout.write(gen_mib.mib())",
+                          str(MIB.parent)], capture_output=True, text=True, check=True).stdout
+    assert out == MIB.read_text(encoding="utf-8"), "run pi/snmp/gen_mib.py"
+
+
+def test_all_well(pi):
+    a = pi.collect(set())
+    assert get(a, "csModel") == "CON0132" and get(a, "csPiSupply") == "ok" and get(a, "csCpuTemperature") == 483
+    assert (get(a, "csPortsStatus"), get(a, "csPortsTotal"), get(a, "csPortsUp"), get(a, "csPortsInUse")) == ("ok", 32, 32, 1)
+    assert get(a, "csPortLabel", 1) == "Core switch" and get(a, "csPortBaud", 1) == 115200 and get(a, "csPortUsers", 3) == 1
+    assert get(a, "csPortName", 33) is None
+    for n in (1, 2):
+        for s in ("Status", "24VStatus", "5VStatus", "33VStatus", "FeedStatus", "MeterStatus"):
+            assert get(a, "csBoard" + s, n) == "ok"
+    assert (get(a, "csBoard24V", 1), get(a, "csBoard5V", 1), get(a, "csBoard33V", 1)) == (24100, 5080, 3310)
+    assert (get(a, "csBoardInputCurrent", 1), get(a, "csBoardInputPower", 1), get(a, "csBoardUptime", 1)) == (480, 11570, 8640000)
+    assert (get(a, "csPowerStatus", 1), get(a, "csPowerInputA", 1), get(a, "csPowerLimit", 1), get(a, "csPowerOutputsOn", 1)) == ("ok", 3200, 14000, 3)
+    assert a.rows[snmp_data.ENTITY + (11, 11)] == ("string", "TKOC-D-0001")
+
+
+@pytest.mark.parametrize("change,name,value", [
+    ({"status": ["V24_LOW"]}, "24VStatus", "low"), ({"status": ["V24_HIGH"]}, "24VStatus", "high"),
+    ({"status": ["V5_BAD"]}, "5VStatus", "bad"), ({"status": ["V33_BAD"]}, "33VStatus", "bad"),
+    ({"status2": ["FEED_LOST"]}, "FeedStatus", "lost"), ({"status2": ["PWR_IMPLAUSIBLE"]}, "MeterStatus", "bad"),
+    ({"status2": ["INA24_FAIL"]}, "MeterStatus", "bad"),
+])
+def test_problems_of_a_board(pi, change, name, value):
+    pi.boards["0x31"].update(change)
+    a = pi.collect(set())
+    assert get(a, "csBoard" + name, 2) == value and get(a, "csBoardStatus", 2) == "problem" and get(a, "csBoardStatus", 1) == "ok"
+
+
+def test_normal_flags_are_not_a_problem(pi):
+    pi.boards["0x30"].update(status=["RESET_REQ", "ALERT"], feeds={"a": False, "b": True, "sense_mv": 0})
+    assert get(pi.collect(set()), "csBoardStatus", 1) == "ok"
+
+
+def test_no_measurement_is_left_out_not_zero(pi):
+    pi.boards["0x30"].update(status=["INA5_FAIL", "INA33_FAIL"], v5=0, v33=0)
+    a = pi.collect(set())
+    assert get(a, "csBoard5V", 1) is None and get(a, "csBoard33VCurrent", 1) is None and get(a, "csBoard24V", 1) == 24100
+
+
+def test_old_board_without_the_newer_values(pi):
+    """Rev B with firmware 0x03."""
+    d = board(1, fw=3, hw_rev=None, in24=None)
+    for k in ("feeds", "serial_no"):
+        del d[k]
+    pi.boards["0x30"] = d
+    a = pi.collect(set())
+    assert get(a, "csBoardStatus", 1) == "ok" and get(a, "csBoardFirmware", 1) == "0x03"
+    for name in ("csBoardFeedStatus", "csBoardInputPower", "csBoardSerial", "csBoardRevision"):
+        assert get(a, name, 1) is None
+
+
+def test_silent_boards(pi):
+    seen = set()
+    pi.collect(seen)
+    del pi.boards["0x31"]
+    assert get(pi.collect(seen), "csBoardStatus", 2) == "notAnswering"
+    assert get(pi.collect(set()), "csBoardStatus", 2) is None            # never seen since the start
+    del pi.boards["0x30"]
+    assert get(pi.collect(set()), "csBoardStatus", 1) == "notAnswering"  # board 1 must be there
+
+
+def test_ports(pi):
+    pi.down = {20}
+    a = pi.collect(set())
+    assert get(a, "csPortsStatus") == "someDown" and get(a, "csPortsUp") == 31 and get(a, "csPortStatus", 20) == "down"
+    pi.down = set(range(1, 49))
+    assert get(pi.collect(set()), "csPortsStatus") == "someDown"
+    pi.conserver = False
+    a = pi.collect(set())
+    assert get(a, "csPortsStatus") == "serviceDown" and get(a, "csPortStatus", 1) == "unknown" and get(a, "csPortsUp") == 0
+
+
+def test_pi_and_power(pi):
+    pi.throttled, pi.temp = "0x50000", "x"
+    a = pi.collect(set())
+    assert get(a, "csPiSupply") == "ok" and get(a, "csCpuTemperature") is None    # it was low earlier, not now
+    pi.throttled = "0x50001"
+    pi.power[0]["status"] = ["LIMIT_B"]
+    a = pi.collect(set())
+    assert get(a, "csPiSupply") == "underVoltage" and get(a, "csPowerLimitStatus", 1) == "reached" and get(a, "csPowerStatus", 1) == "ok"
+    pi.power[0]["status"] = ["DRIVER_FAULT"]
+    assert get(pi.collect(set()), "csPowerStatus", 1) == "problem"
+    pi.power = []                                                       # seen before, silent now
+    assert get(pi.collect(set()), "csPowerStatus", 1) == "notAnswering"
+
+
+def test_text_is_plain_ascii(pi):
+    pi.boards["0x30"]["serial_no"] = "TKOC\nX\u00e6"
+    assert get(pi.collect(set()), "csBoardSerial", 1) == "TKOC?X?"
+
+
+# ---- the script for snmpd
+
+def ask(path, text):
+    r = subprocess.run([sys.executable, "-IS", str(PASS), str(path)], input=text, capture_output=True, text=True, timeout=20)
+    assert r.returncode == 0 and r.stderr == "", r.stderr
+    return r.stdout.splitlines()
+
+
+def test_pass_get_and_errors(pi):
+    pi.write(set())
+    f, base = pi.root / "oids.json", ".1.3.6.1.4.1.63050.100"
+    assert ask(f, "PING\n") == ["PONG"]
+    assert ask(f, f"get\n{base}.1.1.0\n") == [f"{base}.1.1.0", "string", "CON0132"]
+    assert ask(f, f"getnext\n{base}\n")[0] == f"{base}.1.1.0"
+    assert ask(f, f"get\n{base}\nget\nx\nget\n\ngetnext\n{base}.9\n") == ["NONE"] * 4
+    assert ask(f, f"set\n{base}.1.1.0\nstring x\nPING\n") == ["not-writable", "PONG"]
+    assert ask(pi.root / "missing", f"get\n{base}.1.1.0\nPING\n") == ["NONE", "PONG"]
+
+
+def test_pass_walks_everything_once_in_order(pi):
+    pi.write(set())
+    rows = json.loads((pi.root / "oids.json").read_text())["rows"]
+    oids = [tuple(map(int, r[0].split("."))) for r in rows] + [(1, 3, 6, 1, 4, 1, 63050, 100, 1, 2, 0)]
+    text = "".join("getnext\n." + ".".join(map(str, o)) + "\n" for o in [(1, 3)] + sorted(oids))
+    out = ask(pi.root / "oids.json", text)
+    assert out[-1] == "NONE" and [tuple(map(int, x.strip(".").split("."))) for x in out[:-1:3]] == sorted(oids)
+
+
+def test_pass_age_and_new_readings(pi):
+    f = pi.root / "oids.json"
+    pi.write(set(), age=400)
+    q = "get\n.1.3.6.1.4.1.63050.100.1.2.0\n"
+    assert 400 <= int(ask(f, q)[2]) < 420
+    p = subprocess.Popen([sys.executable, "-IS", str(PASS), str(f)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        def read():
+            p.stdin.write(q)
+            p.stdin.flush()
+            return int([p.stdout.readline() for _ in range(3)][2])
+        assert read() >= 400
+        pi.write(set())
+        assert read() < 20                                              # the same process sees the new file
+        f.write_text("{broken")
+        assert read() < 20                                              # and keeps the last good one
+    finally:
+        p.kill()
+        p.wait()
+
+
+def test_file_is_readable_for_snmpd_and_never_half(pi):
+    old = os.umask(0o077)
+    try:
+        pi.write(set())
+    finally:
+        os.umask(old)
+    assert (pi.root / "oids.json").stat().st_mode & 0o777 == 0o644 and not (pi.root / "oids.new").exists()
+
+
+def test_loop_goes_on_after_an_error(pi, monkeypatch, caplog):
+    n, real = [], snmp_data.collect
+
+    class Stop(BaseException):
+        pass
+
+    def collect(settings, seen):
+        n.append(1)
+        if len(n) < 3:
+            raise RuntimeError("bus")
+        return real(pi.settings, seen, pi.run, lambda path: pi.temp)
+
+    def sleep(s):
+        assert 5 <= s <= 60
+        if len(n) == 3:
+            raise Stop
+    monkeypatch.setattr(snmp_data, "collect", collect)
+    monkeypatch.setattr(snmp_data, "OUT", pi.root / "oids.json")
+    monkeypatch.setattr(time, "sleep", sleep)
+    with pytest.raises(Stop):
+        snmp_data.main()
+    assert (pi.root / "oids.json").exists() and caplog.text.count("reading failed") == 1
+
+
+def test_snmpd_conf_points_to_the_script():
+    conf = render.snmpd_conf(render.SnmpConfig())
+    assert "pass_persist .1.3.6.1.4.1.63050.100 /usr/local/bin/console-snmp-pass" in conf and "sysObjectID .1.3.6.1.4.1.63050.100" in conf

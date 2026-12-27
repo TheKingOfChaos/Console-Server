@@ -1,0 +1,271 @@
+mib: TKOC-CONSOLE-SERVER-MIB
+modules:
+    os:
+        hardware: TKOC-CONSOLE-SERVER-MIB::csModel.0
+        # of board 1: the software on the Pi has no version number
+        version: TKOC-CONSOLE-SERVER-MIB::csBoardFirmware.1
+        serial: TKOC-CONSOLE-SERVER-MIB::csBoardSerial.1
+    sensors:
+        state:
+            data:
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPortsStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.2.1.{{ $index }}'
+                    descr: 'Console ports'
+                    index: 'csPortsStatus.{{ $index }}'
+                    state_name: csPortsStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: someDown, value: 2, generic: 1 }
+                        - { descr: serviceDown, value: 3, generic: 2 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPiSupply
+                    num_oid: '.1.3.6.1.4.1.63050.100.1.4.{{ $index }}'
+                    descr: 'Raspberry Pi supply'
+                    index: 'csPiSupply.{{ $index }}'
+                    state_name: csPiSupply
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: underVoltage, value: 2, generic: 1 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoardStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.2.{{ $index }}'
+                    descr: 'Board {{ $index }}'
+                    index: 'csBoardStatus.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    state_name: csBoardStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: problem, value: 2, generic: 1 }
+                        - { descr: notAnswering, value: 3, generic: 2 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard24VStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.7.{{ $index }}'
+                    descr: 'Board {{ $index }} 24 V'
+                    index: 'csBoard24VStatus.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    state_name: csBoard24VStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: low, value: 2, generic: 2 }
+                        - { descr: high, value: 3, generic: 2 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard5VStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.8.{{ $index }}'
+                    descr: 'Board {{ $index }} 5 V'
+                    index: 'csBoard5VStatus.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    state_name: csBoard5VStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: bad, value: 2, generic: 2 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard33VStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.9.{{ $index }}'
+                    descr: 'Board {{ $index }} 3.3 V'
+                    index: 'csBoard33VStatus.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    state_name: csBoard33VStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: bad, value: 2, generic: 2 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoardFeedStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.10.{{ $index }}'
+                    descr: 'Board {{ $index }} 24 V supplies'
+                    index: 'csBoardFeedStatus.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    state_name: csBoardFeedStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: lost, value: 2, generic: 1 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoardMeterStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.11.{{ $index }}'
+                    descr: 'Board {{ $index }} measuring'
+                    index: 'csBoardMeterStatus.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    state_name: csBoardMeterStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: bad, value: 2, generic: 1 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.2.{{ $index }}'
+                    descr: 'Power Switch {{ $index }}'
+                    index: 'csPowerStatus.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    state_name: csPowerStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: problem, value: 2, generic: 2 }
+                        - { descr: notAnswering, value: 3, generic: 2 }
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerLimitStatus
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.3.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} current limit'
+                    index: 'csPowerLimitStatus.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    state_name: csPowerLimitStatus
+                    states:
+                        - { descr: ok, value: 1, generic: 0 }
+                        - { descr: reached, value: 2, generic: 1 }
+        voltage:
+            data:
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard24V
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.12.{{ $index }}'
+                    descr: 'Board {{ $index }} 24 V'
+                    index: 'csBoard24V.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: 20
+                    high_limit: 28
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard5V
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.13.{{ $index }}'
+                    descr: 'Board {{ $index }} 5 V'
+                    index: 'csBoard5V.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: 4.75
+                    high_limit: 5.35
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard33V
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.15.{{ $index }}'
+                    descr: 'Board {{ $index }} 3.3 V'
+                    index: 'csBoard33V.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: 3.14
+                    high_limit: 3.47
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPower24V
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.9.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} 24 V'
+                    index: 'csPower24V.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    divisor: 1000
+                    low_limit: 20
+                    high_limit: 28
+        current:
+            data:
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoardInputCurrent
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.17.{{ $index }}'
+                    descr: 'Board {{ $index }} 24 V input'
+                    index: 'csBoardInputCurrent.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    high_limit: 5
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard5VCurrent
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.14.{{ $index }}'
+                    descr: 'Board {{ $index }} 5 V'
+                    index: 'csBoard5VCurrent.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    high_limit: 6
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoard33VCurrent
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.16.{{ $index }}'
+                    descr: 'Board {{ $index }} 3.3 V'
+                    index: 'csBoard33VCurrent.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    high_limit: 3
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerInputA
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.5.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} input A'
+                    index: 'csPowerInputA.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    warn_limit: 14
+                    high_limit: 16
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerInputB
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.6.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} input B'
+                    index: 'csPowerInputB.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    warn_limit: 14
+                    high_limit: 16
+        power:
+            data:
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csBoardTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csBoardInputPower
+                    num_oid: '.1.3.6.1.4.1.63050.100.3.1.1.18.{{ $index }}'
+                    descr: 'Board {{ $index }} 24 V input'
+                    index: 'csBoardInputPower.{{ $index }}'
+                    group: 'Board {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    high_limit: 120
+        temperature:
+            data:
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csCpuTemperature
+                    num_oid: '.1.3.6.1.4.1.63050.100.1.3.{{ $index }}'
+                    descr: 'Raspberry Pi CPU'
+                    index: 'csCpuTemperature.{{ $index }}'
+                    divisor: 10
+                    low_limit: -20
+                    warn_limit: 75
+                    high_limit: 82
+        count:
+            data:
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPortsUp
+                    num_oid: '.1.3.6.1.4.1.63050.100.2.3.{{ $index }}'
+                    descr: 'Console ports open'
+                    index: 'csPortsUp.{{ $index }}'
+                    low_limit: 0
+                    high_limit: 48
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPortsInUse
+                    num_oid: '.1.3.6.1.4.1.63050.100.2.4.{{ $index }}'
+                    descr: 'Console ports in use'
+                    index: 'csPortsInUse.{{ $index }}'
+                    low_limit: 0
+                    high_limit: 48
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerOutputsOn
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.8.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} outputs on'
+                    index: 'csPowerOutputsOn.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    low_limit: 0
+                    high_limit: 16
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csReadingAge
+                    num_oid: '.1.3.6.1.4.1.63050.100.1.2.{{ $index }}'
+                    descr: 'Age of the readings (s)'
+                    index: 'csReadingAge.{{ $index }}'
+                    low_limit: 0
+                    high_limit: 300

@@ -1,0 +1,27 @@
+[Unit]
+Description=Console Server: readings for SNMP
+After=snmpd.service conserver-server.service
+PartOf=snmpd.service
+
+[Service]
+Type=simple
+User=consoleweb
+Group=consoleweb
+SupplementaryGroups=i2c video
+RuntimeDirectory=console-snmp
+RuntimeDirectoryMode=0755
+WorkingDirectory=/opt/console-web
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m console_web.snmp_data
+SyslogIdentifier=console-snmp
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# power.json: which Power Switch 16 boards have been seen
+ReadWritePaths=/var/lib/console-web
+
+[Install]
+WantedBy=snmpd.service

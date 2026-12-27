@@ -9,10 +9,12 @@ Finished files for the 16-port board are on the [releases page](https://github.c
 ### Added
 - **SSH keys** for local users: log in to the console ports without typing a password. Under **Account → Manage keys**.
 - **Ansible**: install the software and set up users, SSH keys, ports, SNMP, LDAP, LLDP and time servers from files. See [the guide](docs/pi-ansible.md).
+- **LibreNMS** and other SNMP systems: voltages, currents, lost supplies, console ports and Power Switch 16, with ten alert rules. See [the guide](docs/librenms.md).
 - `console-web-admin export` and `apply`: the same settings as text, from the shell of the Pi.
 
 ### Changed
 - **Power** is in the menu only when a Power Switch 16 has been found.
+- SNMP presents the device as a console server, not as Linux (`sysObjectID`). Add the files to LibreNMS **before** you update the Pi.
 - `console-web-admin reset-password` also logs the user out of the web page.
 
 ## 2026-12-26

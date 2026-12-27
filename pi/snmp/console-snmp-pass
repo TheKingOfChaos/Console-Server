@@ -1,0 +1,78 @@
+#!/usr/bin/python3 -IS
+"""Answers snmpd (pass_persist) from the file that console-snmp.service writes every minute. It only reads.
+
+    printf 'get\n.1.3.6.1.4.1.63050.100.1.1.0\n' | console-snmp-pass
+"""
+import bisect
+import json
+import os
+import sys
+import time
+
+FILE = "/run/console-snmp/oids.json"
+AGE = (1, 3, 6, 1, 4, 1, 63050, 100, 1, 2, 0)      # csReadingAge
+
+
+class Data:
+    def __init__(self, path):
+        self.path, self.stamp, self.time, self.oids, self.rows = path, None, 0, [], {}
+
+    def load(self):
+        try:
+            st = os.stat(self.path)
+            stamp = (st.st_ino, st.st_mtime_ns)
+            if stamp == self.stamp:
+                return
+            with open(self.path, encoding="utf-8") as f:
+                d = json.load(f)
+            rows = {parse(o): (t, v) for o, t, v in d["rows"]}
+            rows[AGE] = ("gauge", None)
+            self.rows, self.oids, self.time, self.stamp = rows, sorted(rows), float(d["time"]), stamp
+        except (OSError, ValueError, KeyError, TypeError):
+            pass                                    # keep what we have: its age grows
+
+    def answer(self, command, oid):
+        self.load()
+        if command == "getnext":
+            i = bisect.bisect_right(self.oids, oid)
+            if i == len(self.oids):
+                return None
+            oid = self.oids[i]
+        if oid not in self.rows:
+            return None
+        kind, value = self.rows[oid]
+        if oid == AGE:
+            value = max(0, int(time.clock_gettime(time.CLOCK_BOOTTIME) - self.time))
+        return "." + ".".join(map(str, oid)), kind, value
+
+
+def parse(text):
+    return tuple(int(x) for x in text.strip().strip(".").split("."))
+
+
+def main():
+    data = Data(sys.argv[1] if len(sys.argv) > 1 else FILE)
+    while True:
+        line = sys.stdin.readline()
+        if not line:
+            return
+        command = line.strip().lower()
+        if command == "ping":
+            print("PONG", flush=True)
+            continue
+        if command not in ("get", "getnext", "set"):
+            continue
+        try:
+            oid = parse(sys.stdin.readline())
+        except ValueError:
+            oid = None
+        if command == "set":
+            sys.stdin.readline()
+            print("not-writable", flush=True)
+            continue
+        found = data.answer(command, oid) if oid else None
+        print(*(found or ("NONE",)), sep="\n", flush=True)
+
+
+if __name__ == "__main__":
+    main()

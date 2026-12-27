@@ -41,7 +41,7 @@ The MCU LED flashes fast when the 24 V is, or was, too low. It keeps flashing un
 `FEED_LOST` means that one of two 24 V supplies is gone. The board runs on the other one. The LED does not flash fast for this. It is on the Housekeeping page and
 in the log: `journalctl -t console-hk -p warning`.
 
-**Nobody gets a message by itself.** The voltages are not in SNMP. Let your log system watch for warnings from `console-hk`.
+**Nobody gets a message by itself.** Add the console server to [LibreNMS](../../docs/librenms.md), or let your log system watch for warnings from `console-hk`.
 
 ## Restart
 

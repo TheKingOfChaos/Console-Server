@@ -194,8 +194,8 @@ Station as *available* capabilities whatever the hardware; only Station is sent 
 the Settings → SNMP field *Device description*; left empty it is automatic, e.g.
 `TKOC Computer And Design CON0148 console server`. The same text is the SNMP `sysDescr` and the
 LLDP system description; the LLDP-MED inventory says manufacturer `TKOC Computer And Design` and
-the model, so nothing announces a Raspberry Pi (`sysObjectID` stays Net-SNMP's Linux OID, so
-LibreNMS keeps its Linux graphs). `console-web-identity.service` recomputes it at boot, after udev,
+the model, so nothing announces a Raspberry Pi (`sysObjectID` is `1.3.6.1.4.1.63050.100`, by which
+[LibreNMS](../docs/librenms.md) knows the device). `console-web-identity.service` recomputes it at boot, after udev,
 and restarts snmpd/lldpd only if the text changed. `console-web-identity.path` watches `/dev/rs232`
 and refreshes it about 5 s after a board's ports appear or disappear, so a board that enumerates late
 or is added later is counted without a reboot.

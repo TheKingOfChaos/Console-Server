@@ -10,6 +10,7 @@ Every drawing is two files: `.excalidraw`, which you can edit, and `.svg`, the p
 | [products](products.svg) | how the products, the Pi and the network fit together | [front page](../../README.md), [guides](../README.md) |
 | [pi-software](pi-software.svg) | the programs on the Pi, and who talks to whom | [How the software works](../pi-architecture.md) |
 | [login](login.svg) | lockout, local user, directory, role | [How the software works](../pi-architecture.md#logging-in), [administrator guide](../pi-admin-guide.md) |
+| [librenms](librenms.svg) | from the boards to LibreNMS and its alerts | [LibreNMS](../librenms.md) |
 | [ansible](ansible.svg) | from your files to the console servers | [Ansible](../pi-ansible.md) |
 | [test-layers](test-layers.svg) | what is tested on a PC and on hardware | [Testing](../testing.md) |
 

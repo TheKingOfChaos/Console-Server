@@ -2,10 +2,15 @@
 from dataclasses import dataclass, field
 
 from . import identity, portnames, validate
+from .snmp_objects import BASE
 
 _HEAD = '# conserver: one console per RS-232 jack, serial1-serial48 (board 1 = serial1-16, see 99-console-server.rules).\n# Default 9600 8N1, no flow control. Change one port with e.g.:  console serial3 { baud 115200; }\n# Every port is logged to /var/log/conserver/<name>.log all the time.\n\nconfig * {\n\treinitcheck 1;\n}\n\ndefault full {\n\trw *;\n}\n\ndefault * {\n\tmaster localhost;\n\tlogfile /var/log/conserver/&.log;\n\ttimestamp 1hab;\n\tinclude full;\n}\n\ndefault rs232 {\n\ttype device;\n\tbaud 9600;\n\tparity none;\n\tbreak 1;\n}\n\n'
 
 _TAIL = '# Only local users (log in to the Pi over SSH, then run `console`). SSH is the gate,\n# so localhost is trusted and needs no conserver password.\naccess * {\n\ttrusted 127.0.0.1;\n}\n'
+
+MIB = "." + ".".join(map(str, BASE))
+ENTITY_MIB = ".1.3.6.1.2.1.47.1.1.1"
+PASS = "/usr/local/bin/console-snmp-pass"
 
 
 @dataclass
@@ -51,7 +56,8 @@ def snmpd_conf(cfg):
     community, no views, no includeDir."""
     lines = ["# Managed by console-web. Changes are overwritten.",
              "agentaddress udp:161,udp6:161" if cfg.enabled else "agentaddress 127.0.0.1,[::1]",
-             # The device description, not the Pi's uname; sysObjectID stays Net-SNMP Linux.
+             # The console server, not the Pi: our own object ID (LibreNMS knows the device by it) and description.
+             f"sysObjectID {MIB}",
              "sysDescr " + (validate.snmp_text(cfg.sys_descr) or identity.description("", ""))]
     if cfg.sys_name:
         lines.append("sysName " + validate.snmp_text(cfg.sys_name))
@@ -69,6 +75,8 @@ def snmpd_conf(cfg):
         priv = validate.snmp_v3_pass(cfg.v3_priv_pass)
         lines.append(f'createUser {user} SHA "{auth}" AES "{priv}"')
         lines.append(f"rouser {user} authPriv")
+    # Board voltages, ports and power (TKOC-CONSOLE-SERVER-MIB), and the boards in ENTITY-MIB.
+    lines += [f"pass_persist {MIB} {PASS}", f"pass_persist {ENTITY_MIB} {PASS}"]
     # Always on, so lldpd (-x) can attach and serve LLDP-MIB whenever snmpd runs.
     lines += ["master agentx", "agentXSocket unix:/var/agentx/master",
               "agentXPerms 0660 0550 root _lldpd"]

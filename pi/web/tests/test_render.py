@@ -98,7 +98,10 @@ def test_snmpd_conf_exact_disabled():
     assert render.snmpd_conf(cfg(enabled=False, sys_name="", location="", contact="")) == (
         "# Managed by console-web. Changes are overwritten.\n"
         "agentaddress 127.0.0.1,[::1]\n"
+        "sysObjectID .1.3.6.1.4.1.63050.100\n"
         "sysDescr TKOC Computer And Design console server\n"
+        "pass_persist .1.3.6.1.4.1.63050.100 /usr/local/bin/console-snmp-pass\n"
+        "pass_persist .1.3.6.1.2.1.47.1.1.1 /usr/local/bin/console-snmp-pass\n"
         "master agentx\n"
         "agentXSocket unix:/var/agentx/master\n"
         "agentXPerms 0660 0550 root _lldpd\n")

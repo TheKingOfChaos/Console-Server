@@ -28,6 +28,7 @@ The same software runs with all the boards.
 | I want to… | Read |
 |---|---|
 | install the software on the Pi | [Installation](pi-install.md) |
+| watch the console servers and get alerts | [LibreNMS](librenms.md) |
 | install and set up one or many with Ansible | [Ansible](pi-ansible.md) |
 | open a console port, or switch a power output | [User guide](pi-user-guide.md) |
 | manage users, network, certificates, SNMP, backups | [Administrator guide](pi-admin-guide.md) |

@@ -74,6 +74,8 @@ If something is missing, see [Troubleshooting](../console-server-16/docs/trouble
 
 ## Update
 
+**Do you use LibreNMS?** [Add the files to LibreNMS](librenms.md#install) before you update a console server that is already in it.
+
 Get the new version on your PC with `git pull`, then do steps 1 and 2 again. Open console sessions in the browser and over SSH are
 closed when the web service restarts, and all sessions when conserver restarts. The devices themselves are not affected.
 

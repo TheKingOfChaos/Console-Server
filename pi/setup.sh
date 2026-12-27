@@ -163,6 +163,12 @@ chmod 644 $ETC/ssh_host_ed25519_key.pub
 LLDP_ON=true
 grep -qs '"enabled": *false' $ETC/lldp.json && LLDP_ON=false
 printf '{"enabled": %s}\n' $LLDP_ON | /usr/local/sbin/console-web-helper lldp-apply >/dev/null
+# Board readings over SNMP (LibreNMS): runs together with snmpd. Installed before identity-refresh, which brings
+# an older snmpd.conf up to date and restarts snmpd.
+install -m 755 "$HERE/snmp/console-snmp-pass" /usr/local/bin/
+install -m 644 "$WEB/console-snmp.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable console-snmp.service
 # Device identity (model from the boards present, sysDescr, LLDP description): at every boot, now,
 # and again whenever a board's ports appear or disappear under /dev/rs232 (late USB enumeration,
 # a board added or removed). This also brings an older snmpd.conf up to date (AgentX lines, sysDescr).
@@ -180,6 +186,8 @@ systemctl enable --now console-web-acme-renew.timer
 systemctl enable --now avahi-daemon
 systemctl enable console-web
 systemctl restart console-web
+# the new program, when snmpd was running already
+systemctl try-restart console-snmp.service
 ADMIN_PW=
 [ -n "$NO_ADMIN" ] || ADMIN_PW=$(/usr/local/sbin/console-web-admin create-admin admin --if-no-admin)
 [ ! -f "$HERE/source-id" ] || install -o root -g root -m 644 "$HERE/source-id" $OPT/source-id
