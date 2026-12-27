@@ -68,9 +68,11 @@ def rects():
 
 
 def main():
-    net = tempfile.mktemp('.net')
-    subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(ROOT, 'power-16.kicad_sch')], check=True, capture_output=True)
-    t = parse(open(net).read())
+    with tempfile.TemporaryDirectory() as tmp:
+        net = os.path.join(tmp, 'power-16.net')
+        subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(ROOT, 'power-16.kicad_sch')], check=True, capture_output=True)
+        with open(net) as f:
+            t = parse(f.read())
     comps = {first(c, 'ref')[1]: c for c in find(first(t, 'components'), 'comp')}
     pads = {}
     for n in find(first(t, 'nets'), 'net'):
