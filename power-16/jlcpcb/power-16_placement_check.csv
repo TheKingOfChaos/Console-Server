@@ -1,4 +1,54 @@
 Check,Designator,Footprint,Look for,Must be at,Rotation in the file
+FIRST: position and rotation not certain,F1,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F2,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F3,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F4,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F5,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F6,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F7,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F8,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F9,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F10,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F11,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F12,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F13,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F14,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F15,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,F16,Fuseholder_PTF-15_5x20,long side,top to bottom,270
+FIRST: position and rotation not certain,J1,PinHeader_1x04_P2.54mm_Vertical,row of pins,left to right,90
+FIRST: position and rotation not certain,J2,PinHeader_1x04_P2.54mm_Vertical,row of pins,left to right,90
+FIRST: position and rotation not certain,J3,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",wire side,bottom (board edge),0
+FIRST: position and rotation not certain,J4,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",wire side,bottom (board edge),0
+FIRST: position and rotation not certain,J5,PinHeader_1x03_P2.54mm_Vertical,row of pins,left to right,90
+FIRST: position and rotation not certain,J6,PinHeader_1x03_P2.54mm_Vertical,row of pins,left to right,90
+FIRST: position and rotation not certain,J7,HB9500M-9.5-3P,wire side,bottom (board edge),0
+FIRST: position and rotation not certain,J8,HB9500M-9.5-3P,wire side,bottom (board edge),0
+FIRST: position and rotation not certain,J11,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J12,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J13,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J14,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J15,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J16,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J17,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,J18,KF127A-5.08-2x3P,"wire side, low level",top (board edge),0
+FIRST: position and rotation not certain,K1,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K2,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K3,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K4,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K5,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K6,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K7,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K8,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K9,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K10,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K11,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K12,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K13,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K14,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K15,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,K16,Relay_HF46F-G,the two coil pins side by side,bottom,90
+FIRST: position and rotation not certain,T1,CT_ZHTM104B,the two large pins,left,90
+FIRST: position and rotation not certain,T2,CT_ZHTM104B,the two large pins,right,270
 normal,C3,CP_Elec_8x10.5,+,bottom,270
 normal,D1,LED_0603_1608Metric,cathode,left,0
 normal,D2,LED_0603_1608Metric,cathode,left,0

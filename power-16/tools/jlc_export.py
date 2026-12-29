@@ -1,13 +1,13 @@
 """JLCPCB order files: tools/jlc_export.py   -> jlcpcb/
 
-JLCPCB fits the SMD parts; the through-hole parts (all of the 230 V side) go on the hand-solder list.
+JLCPCB fits all parts, also the through-hole ones. Only the 16 fuses are bought loose.
 Everything is read from the board. Not fitted: test points, holes, solder jumpers.
 
   power-16_gerbers.zip          the PCB
   power-16_bom_jlc.csv          assembly BOM
   power-16_cpl_jlc.csv          pick-and-place, with JLCPCB's rotations (ROT below)
   power-16_placement_check.csv  not uploaded: where pin 1, + or the cathode must be in JLCPCB's preview
-  power-16_hand_solder.csv      not uploaded: through-hole parts and fuses to buy
+  power-16_loose_parts.csv      not uploaded: the fuses to buy
 
 It stops if the board breaks JLCPCB's limits for 2 oz copper, if the parts in the files and on the board do not match, or if a drill
 file does not have the board's holes.
@@ -35,6 +35,11 @@ JLC_BASIC = {'C22548': 'C21190', 'C91185': 'C28323'}
 # JLCPCB's zero rotation against KiCad's: footprint, degrees to add, sure. Sure = in a public table for KiCad users
 # (matthewlai/JLCKicadTools, bennymeg/JLC-Plugin-for-KiCad) and not contradicted in the other.
 ROT = [(r'LQFP-', 270, True), (r'SOIC-', 270, True), (r'MSOP-', 270, True), (r'SOT-223', 180, True), (r'CP_Elec_', 180, True)]
+# through-hole parts: what to look for in the preview, and where it must be. Position = the middle of the pins, rotation = KiCad's: JLCPCB's own
+# zero for these parts is not known, so all of them are first in the check list
+THT = [(r'J1[1-8]$', 'wire side, low level', 'top (board edge)'), (r'J[3478]$', 'wire side', 'bottom (board edge)'),
+       (r'J[1256]$', 'row of pins', 'left to right'), (r'F', 'long side', 'top to bottom'), (r'K', 'the two coil pins side by side', 'bottom'),
+       (r'T1$', 'the two large pins', 'left'), (r'T2$', 'the two large pins', 'right')]
 mm = 1e6
 
 
@@ -49,6 +54,13 @@ def refkey(r):
 
 def field(f, n):
     return f.GetFieldText(n).strip() if f.HasField(n) else ''
+
+
+def middle(f):
+    box = pcbnew.BOX2I(next(iter(f.Pads())).GetPosition())
+    for p in f.Pads():
+        box.Merge(p.GetPosition())
+    return box.Centre()
 
 
 def where(f):
@@ -78,7 +90,7 @@ if thin or ring:
 missing = [r for r, f in buy.items() if not field(f, 'LCSC')]
 if missing:
     sys.exit('no LCSC number: ' + ' '.join(missing))
-fit = {r: f for r, f in buy.items() if r not in tht}
+fit = buy
 
 with tempfile.TemporaryDirectory() as td:
     g = os.path.join(td, 'g'); os.makedirs(g)
@@ -119,22 +131,22 @@ with open(os.path.join(OUT, f'{NAME}_cpl_jlc.csv'), 'w', newline='') as fh:
         p, name = placed[r], fit[r].GetFPIDAsString().split(':')[-1]
         add, sure = next(((a, s) for k, a, s in ROT if re.match(k, name)), (0, True))
         rot = (float(p['Rot']) + add) % 360
-        w.writerow([r, f"{float(p['PosX']):.4f}mm", f"{float(p['PosY']):.4f}mm", 'Top' if p['Side'].lower().startswith('top') else 'Bottom', f'{rot:.1f}'])
-        if r[0] in 'UDQXJ' or 'CP_Elec' in name:
+        x, y = float(p['PosX']), float(p['PosY'])
+        if r in tht:                                          # KiCad gives pin 1
+            c = middle(fit[r])
+            x, y = c.x / mm, -c.y / mm
+            check.append((False, r, name, *next((a, s) for k, a, s in THT if re.match(k, r)), f'{rot:.0f}'))
+        w.writerow([r, f'{x:.4f}mm', f'{y:.4f}mm', 'Top' if p['Side'].lower().startswith('top') else 'Bottom', f'{rot:.1f}'])
+        if r not in tht and (r[0] in 'UDQXJ' or 'CP_Elec' in name):
             check.append((sure, r, name, *where(fit[r]), f'{rot:.0f}'))
 with open(os.path.join(OUT, f'{NAME}_placement_check.csv'), 'w', newline='') as fh:
     w = csv.writer(fh); w.writerow(['Check', 'Designator', 'Footprint', 'Look for', 'Must be at', 'Rotation in the file'])
     for sure, *row in sorted(check, key=lambda k: (k[0], refkey(k[1]))):
-        w.writerow(['normal' if sure else 'FIRST: rotation not certain', *row])
+        w.writerow(['normal' if sure else 'FIRST: position and rotation not certain', *row])
 
-hand = collections.defaultdict(list)
-for r in sorted(tht, key=refkey):
-    hand[(field(buy[r], 'LCSC'), buy[r].GetFPIDAsString().split(':')[-1])].append(r)
-with open(os.path.join(OUT, NAME + '_hand_solder.csv'), 'w', newline='') as fh:
-    w = csv.writer(fh); w.writerow(['LCSC Part Number', 'Qty per board', 'Footprint', 'Designators'])
-    for (c, fp), refs in hand.items():
-        w.writerow([c, len(refs), fp, ' '.join(refs)])
-    w.writerow([*FUSES, 'in F1-F16'])
+with open(os.path.join(OUT, NAME + '_loose_parts.csv'), 'w', newline='') as fh:
+    w = csv.writer(fh); w.writerow(['LCSC Part Number', 'Qty per board', 'Part', 'Goes in'])
+    w.writerow([*FUSES, 'F1-F16'])
 s = b.GetBoardEdgesBoundingBox()
 print(f'board {s.GetWidth() / mm:.1f} x {s.GetHeight() / mm:.1f} mm, {b.GetCopperLayerCount()} layers; zip {len(files)} files; holes {holes}')
-print(f'BOM {len(groups)} lines, {len(fit)} parts, {sum(placed[r]["Side"].lower() != "top" for r in fit)} on the bottom; by hand {len(tht)}')
+print(f'BOM {len(groups)} lines, {len(fit)} parts, {len(tht)} of them through-hole, {sum(placed[r]["Side"].lower() != "top" for r in fit)} on the bottom')

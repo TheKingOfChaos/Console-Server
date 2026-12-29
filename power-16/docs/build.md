@@ -11,19 +11,20 @@ Names and places are on the [board map](img/board-map.svg).
 ## 1. Look and solder
 
 1. Compare the board with [`power-16_placement_check.csv`](../jlcpcb/power-16_placement_check.csv): pin 1, + and cathode of every part with a direction. Look at U1–U7, C3, D34 and D35 first.
-2. Solder the parts in [`power-16_hand_solder.csv`](../jlcpcb/power-16_hand_solder.csv) in this order:
+2. Check the through-hole parts. JLCPCB fits them if you uploaded the files as they are. If some are missing, solder them in this order:
 
 | | Parts | Watch out for |
 |---|---|---|
 | 1 | pin headers J1, J2, J5, J6 | |
 | 2 | 24 V terminals J3, J4 | wire side to the board edge |
 | 3 | relays K1–K16 | they fit only one way. Press them flat to the board. |
-| 4 | fuse holders F1–F16 | leave the fuses out for now |
+| 4 | fuse holders F1–F16 | |
 | 5 | current sensors T1, T2 | they fit only one way |
 | 6 | output terminals J11–J18 | low level to the board edge |
 | 7 | input terminals J7, J8 | wire side to the board edge |
 
-3. The 2 oz copper takes away heat, most of all at J7, J8, T1 and T2. Use a large tip. The solder must fill the hole: these joints carry up to 16 A.
+   Leave the fuses out for now.
+3. **Look at the joints of J7, J8, T1 and T2, also if JLCPCB made them.** The 2 oz copper takes away heat. Use a large tip if you solder them. The solder must fill the hole: these joints carry up to 16 A.
 4. Remove flux and solder balls between the 230 V pins. Look at them with a magnifier.
 5. For board 2 to 4: join the [address jumpers](wiring.md#address).
 
