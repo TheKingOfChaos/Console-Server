@@ -21,7 +21,7 @@ _WORDS = (r"encrypted-password|plain-text-password-value|authentication-key|auth
           r"password|community|privacy-key|key-string|shared-secret")
 _SECRETS = [(re.compile(r'"?\$[0-9a-z]{1,6}\$[^\s;"]*"?'), HIDDEN),
             (re.compile(rf'\b({_WORDS})(\s+)(?!\[hidden\]|<\*>|ascii-text\b|hexadecimal\b)("(?:\\.|[^"\\])*"?|[^\s;{{]+)'), rf"\1\2{HIDDEN}"),
-            (re.compile(r"(://[^:/@\s]+:)[^\s/\"]*@"), rf"\1{HIDDEN}@"),
+            (re.compile(r"(://[^:/@\s]+:)[^\s\"]*@"), rf"\1{HIDDEN}@"),
             (re.compile(r"-----BEGIN.*|^\s*[A-Za-z0-9+/=]{40,}$"), HIDDEN)]
 _QUOTED = re.compile(r'"(?:\\.|[^"\\])*"?')
 

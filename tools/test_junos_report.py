@@ -78,7 +78,7 @@ class Report(unittest.TestCase):
             self.assertIn("odd-word [hidden]", text)
 
     def test_other_secret_shapes(self):
-        for line in ('x "ftp://bob:S3@CR3T@host/";', 'secret "a\\"S3CR3T";', 'k "-----BEGIN RSA PRIVATE KEY-----\\nS3CR3T";'):
+        for line in ('x "ftp://bob:S3@CR3T@host/";', 'x "ftp://bob:S3/CR3T@host/";', "x ftp://bob:S3/@CR3T@host/a;", 'secret "a\\"S3CR3T";', 'k "-----BEGIN RSA PRIVATE KEY-----\\nS3CR3T";'):
             for part in ("S3CR3T", "CR3T"):
                 self.assertNotIn(part, jr.redact(line), line)
 
