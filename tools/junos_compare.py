@@ -335,7 +335,9 @@ def main(argv=None):
         else:
             user, password = a.user, getpass.getpass(f"Juniper password for {a.user}: ")
         print(f"Reading the config on serial{a.port} ({'set' if set_format else 'curly-brace'} format). "
-              "At 9600 baud this takes about 2 minutes per 100 KB.", file=sys.stderr)
+              "At 9600 baud this takes about 2 minutes per 100 KB.\n"
+              "NOTE: the console server logs the config, with its secrets, in "
+              f"/var/log/conserver/serial{a.port}.log.", file=sys.stderr)
         command = ["ssh", "-tt", "-e", "none", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
                    a.host, "console", f"serial{a.port}"]
         text, count = fetch(command, a.port, user, password, set_format, sys.stderr.isatty())

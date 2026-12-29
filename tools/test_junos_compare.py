@@ -74,7 +74,7 @@ def play(mode, log):
             out("\n\nmx104 (ttyu0)\n\nlogin: ") if not s else out(s + "\nPassword:")
             state = "password" if s else "login"
         elif state == "password":
-            if s != "secret":
+            if s != "Pw-7731":
                 out("\nLogin incorrect\nlogin: ")
                 state = "login"
             else:
@@ -156,7 +156,7 @@ class Text(unittest.TestCase):
 
 
 class Run(unittest.TestCase):
-    def go(self, mode, backup=CURLY, password="secret", extra=()):
+    def go(self, mode, backup=CURLY, password="Pw-7731", extra=()):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.dir = Path(d.name)
@@ -181,7 +181,7 @@ class Run(unittest.TestCase):
         self.assertNotIn("WARNING", err)
         self.assertEqual(self.command[-2:], ["console", "serial3"])
         self.assertEqual(self.sent[-2:], ["exit", "DISCONNECT"])
-        self.assertNotIn("secret", out + err)
+        self.assertNotIn("Pw-7731", out + err)
 
     def test_logout_waits_after_ctrl_c(self):
         con = mock.Mock()

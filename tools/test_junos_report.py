@@ -69,6 +69,19 @@ class Report(unittest.TestCase):
             self.assertNotIn("S3CR3T", jr.redact(line), line)
         self.assertEqual(jr.redact("description core;"), "description core;")
 
+    def test_secrets_junos_marked_are_hidden_whatever_the_keyword(self):
+        for a, b in (('odd-word "S3CR3T one"; ## SECRET-DATA', 'odd-word "S3CR3T \\" two";'),
+                     ("odd-word S3CR3T1; ## SECRET-DATA", "odd-word S3CR3T2;")):
+            text, kind = self.make(CURLY + a + "\n", CURLY + b + "\n")      # the marker is on one side only
+            self.assertEqual(kind, "fail")
+            self.assertNotIn("S3CR3T", text)
+            self.assertIn("odd-word [hidden]", text)
+
+    def test_other_secret_shapes(self):
+        for line in ('x "ftp://bob:S3@CR3T@host/";', 'secret "a\\"S3CR3T";', 'k "-----BEGIN RSA PRIVATE KEY-----\\nS3CR3T";'):
+            for part in ("S3CR3T", "CR3T"):
+                self.assertNotIn(part, jr.redact(line), line)
+
     def test_html_is_escaped(self):
         self.assertNotIn("<script>", self.make(CURLY, CURLY.replace("core", "<script>"))[0])
 

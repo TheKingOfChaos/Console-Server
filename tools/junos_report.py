@@ -20,11 +20,27 @@ _WORDS = (r"encrypted-password|plain-text-password-value|authentication-key|auth
           r"authentication-key-chain-secret|md5-key|simple-password|pre-shared-key|ascii-text|hexadecimal|secret|"
           r"password|community|privacy-key|key-string|shared-secret")
 _SECRETS = [(re.compile(r'"?\$[0-9a-z]{1,6}\$[^\s;"]*"?'), HIDDEN),
-            (re.compile(rf'\b({_WORDS})(\s+)(?!\[hidden\]|<\*>|ascii-text\b|hexadecimal\b)("[^"]*"|[^\s;{{]+)'), rf"\1\2{HIDDEN}"),
-            (re.compile(r"(://[^:/@\s]+:)[^@\s]+@"), rf"\1{HIDDEN}@")]
+            (re.compile(rf'\b({_WORDS})(\s+)(?!\[hidden\]|<\*>|ascii-text\b|hexadecimal\b)("(?:\\.|[^"\\])*"?|[^\s;{{]+)'), rf"\1\2{HIDDEN}"),
+            (re.compile(r"(://[^:/@\s]+:)[^\s/\"]*@"), rf"\1{HIDDEN}@"),
+            (re.compile(r"-----BEGIN.*|^\s*[A-Za-z0-9+/=]{40,}$"), HIDDEN)]
+_QUOTED = re.compile(r'"(?:\\.|[^"\\])*"?')
 
 
-def redact(line):
+def _before_secret(line):
+    """A line up to its value: the first quoted text, or else the last word."""
+    line = line.strip()
+    return line[:line.index('"')] if '"' in line else line.rstrip(";").rpartition(" ")[0] + " "
+
+
+def marked(*texts):
+    """What comes before the value on every line that Junos itself marked as secret."""
+    return {_before_secret(m) for t in texts for m in re.findall(r"^(.*\S)\s*## SECRET-DATA", t, re.M)}
+
+
+def redact(line, secret=frozenset()):
+    """secret: from marked(). Those values are hidden whatever the keyword is, on both sides of a comparison."""
+    if _before_secret(line) in secret:
+        line = _QUOTED.sub(HIDDEN, line) if '"' in line else re.sub(r"[^\s;]+(;?)$", rf"{HIDDEN}\1", line)
     for pattern, new in _SECRETS:
         line = pattern.sub(new, line)
     return line
@@ -111,7 +127,8 @@ pre span{display:block}.add{background:#e5f5eb}.del{background:#fcebe6}.at{color
 def build(backup, running, port=None, host=None, warnings=()):
     backup, running, e = Path(backup), Path(running), html.escape
     raw = jc.read_backup(running)
-    old, new = jc.normalize(jc.read_backup(backup)), jc.normalize(raw)
+    backup_raw = jc.read_backup(backup)
+    old, new, secret = jc.normalize(backup_raw), jc.normalize(raw), marked(backup_raw, raw)
     if not old or not new:
         raise jc.Error("one of the files has no config in it")
     if jc.is_set_format(old) != jc.is_set_format(new):
@@ -173,7 +190,7 @@ def build(backup, running, port=None, host=None, warnings=()):
         "because the header lines differ; any other differences are listed below.</p>")
     if diff:
         def rows(items, what):
-            return "".join(f"<tr><td>{what}</td><td><code>{e(redact(s)) or 'top level'}</code></td><td><code>{e(redact(x))}</code></td></tr>"
+            return "".join(f"<tr><td>{what}</td><td><code>{e(redact(s, secret)) or 'top level'}</code></td><td><code>{e(redact(x, secret))}</code></td></tr>"
                            for s, x in items)
         out.append('<h2>Missing, changed or added lines</h2>' + (
             "<table><thead><tr><th>Found</th><th>Section</th><th>Line</th></tr></thead>" + rows(missing, "only in backup")
@@ -182,18 +199,18 @@ def build(backup, running, port=None, host=None, warnings=()):
             out.append("<p>Junos writes the <code>version</code> line itself: it is the installed software version, not a setting.</p>")
         if moved:
             out.append("<h2>Same lines in another order</h2><table><thead><tr><th>Section</th><th>Effect</th></tr></thead>" + "".join(
-                f"<tr><td><code>{e(redact(s)) or 'top level'}</code></td><td>"
+                f"<tr><td><code>{e(redact(s, secret)) or 'top level'}</code></td><td>"
                 + ("None: Junos finds prefix lists by name and static routes by destination" if free else "<b>Order can matter here: check it</b>")
                 + "</td></tr>" for s, free in moved) + "</table>")
         out.append("<h2>Full line-by-line comparison</h2><p>Lines with &minus; are only in the backup, lines with + are only on the router. "
                    f"Secrets are shown as {HIDDEN}; a line that looks the same on both sides was moved, or its hidden value differs.</p><pre>")
         cls = {"-": "del", "+": "add", "@": "at"}
         for x in diff[2:]:
-            out.append(f'<span class="{cls.get(x[0], "")}">{e(redact(x))}</span>')
+            out.append(f'<span class="{cls.get(x[0], "")}">{x[0]}{e(redact(x[1:], secret))}</span>')
         out.append("</pre>")
     out.append('<h2>Result by section</h2><table><thead><tr><th>Section</th><th class="n">Backup lines</th><th class="n">Router lines</th>'
                '<th class="n">Changed lines</th></tr></thead>' + "".join(
-        f'<tr><td><code>{e(redact(n))}</code></td><td class="n">{a:,}</td><td class="n">{b:,}</td><td class="n">{c:,}</td></tr>'
+        f'<tr><td><code>{e(redact(n, secret))}</code></td><td class="n">{a:,}</td><td class="n">{b:,}</td><td class="n">{c:,}</td></tr>'
         for n, a, b, c in sections(old, new)) + "</table>")
     out.append("""<h2>Method</h2><ol>
 <li>A script logged in to the router and ran <code>show configuration</code>. It did not change the configuration.</li>
