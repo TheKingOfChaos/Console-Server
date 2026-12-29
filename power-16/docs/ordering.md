@@ -22,8 +22,8 @@ Choose:
 
 - **Check the preview:** pin 1, + and cathode of every part in the check list. The rotations come from public tables and have not been tried in an order.
 - **ATtiny3216 (C1340355):** only 52 in stock at JLCPCB on 2026-12-26. All other parts have more than 1000.
-- **Fuses:** T3.15A H 250 V, 5 × 20 mm, **ceramic and slow**, for example Littelfuse 02153.15MXP. Do not use fast (F) or glass (L) fuses.
-- The parts cost about 35 USD for one board (prices for small numbers), without board, assembly, fuses, shipping and tax.
+- **Fuses:** T3.15A H 250 V, 5 × 20 mm, **ceramic and slow**: Littelfuse 02153.15MXP, C142723 at LCSC and JLCPCB. Do not use fast (F) or glass (L) fuses.
+- The parts and fuses cost about 37 USD for one board, or 29 USD each for 10 boards (JLCPCB, 2026-12-29), without board, assembly, shipping and tax.
 - The ATtiny comes empty: [program it](../firmware/README.md#programming) before 230 V is connected.
 
 The board keeps to JLCPCB's limits for 2 oz copper: tracks and gaps at least 0.2 mm (limit 0.16), ring around holes at least 0.26 mm (limit 0.254).

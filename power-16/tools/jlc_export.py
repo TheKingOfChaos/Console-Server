@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = 'power-16'
 PCB, OUT = os.path.join(ROOT, NAME + '.kicad_pcb'), os.path.join(ROOT, 'jlcpcb')
 LAYERS = 'F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
-FUSES = ('02153.15MXP', '16 + spares', 'fuse 5x20 mm ceramic, slow, T3.15A H 250 V (Littelfuse 0215 series; from Mouser or DigiKey)')
+FUSES = ('C142723', '16 + spares', 'fuse 5x20 mm ceramic, slow, T3.15A H 250 V (Littelfuse 02153.15MXP)')
 # https://jlcpcb.com/capabilities/pcb-capabilities 2026-12-26, 2 layers, 2 oz: track and gap, ring around plated holes
 TRACK, RING = .16, .254
 # same spec, JLCPCB "basic" part: no extended-part fee

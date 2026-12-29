@@ -1,9 +1,10 @@
 """Parts list with today's JLCPCB stock and price: tools/bom.py [boards, default 10] -> bom/power-16_bom.csv
-Read from the board's footprints. The 16 fuses are added by hand: JLCPCB does not sell them."""
+Read from the board's footprints. The 16 fuses are not on the board, so they are added here."""
 import collections, concurrent.futures as cf, csv, datetime, json, os, re, subprocess, sys
 import pcbnew
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+FUSE = 'C142723'   # Littelfuse 02153.15MXP: T3.15A H 250 V, ceramic, slow, breaks 1500 A
 
 def part(c):
     for _ in range(3):
@@ -19,9 +20,10 @@ for f in b.GetFootprints():
         continue
     d = dict(f.GetFieldsText())
     g[(d.get('LCSC', ''), f.GetValue(), f.GetFPIDAsString(), d.get('Spec', ''))].append(f.GetReference())
+g[(FUSE, 'T3.15A H 250V', '5x20 mm', 'ceramic, slow')] = [f'in F{n}' for n in range(1, 17)]
 with cf.ThreadPoolExecutor(6) as ex:
     info = {c: (i, l) for c, i, l in ex.map(part, sorted({k[0] for k in g if k[0]}))}
-key = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r)))
+key = lambda r: (r.startswith('in '), re.sub(r'\d', '', r), int(re.sub(r'\D', '', r)))   # the fuses last
 total, day = 0, datetime.date.today().isoformat()
 with open(os.path.join(P, 'bom/power-16_bom.csv'), 'w', newline='') as fh:
     w = csv.writer(fh)
@@ -33,9 +35,8 @@ with open(os.path.join(P, 'bom/power-16_bom.csv'), 'w', newline='') as fh:
         need = N * len(refs)
         usd = next((t['usd'] for t in reversed(i['price_tiers']) if t['from'] <= need), i['price_tiers'][0]['usd']) if i and i.get('price_tiers') else 0
         total += usd * len(refs)
-        w.writerow([','.join(sorted(refs, key=key)), len(refs), v, fp, sp, i['mfr'] if i else '', 'JLCPCB', c, stock, day, usd,
+        w.writerow(['in F1-F16' if c == FUSE else ','.join(sorted(refs, key=key)), len(refs), v, fp, sp, i['mfr'] if i else '', 'JLCPCB', c, stock, day, usd,
                     'basic' if i and i['is_basic'] else 'extended'])
         if not i or stock < need * 2 or usd * len(refs) > 4:
             print(('LOW ' if stock < need else 'thin' if stock < need * 2 else '    '), c, v, i['mfr'] if i else 'NOT FOUND', 'x', len(refs), 'stock', stock, f'${usd * len(refs):.2f} a board')
-    w.writerow(['in F1-F16', 16, 'T3.15A H 250V', '5x20 mm', 'ceramic, slow', '02153.15MXP', 'Mouser or DigiKey', '', '', '', '', ''])
 print(len(g), 'lines,', sum(map(len, g.values())), f'parts; ${total:.0f} a board in parts at {N} boards')
