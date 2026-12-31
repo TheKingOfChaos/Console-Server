@@ -469,11 +469,10 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 |---|---|---|---|---|
 | H1 | M3 slot | Root | 5 | 5 |
 | H2 | M3 slot | Root | 5 | 150 |
-| H3 | M3 slot | Root | 305 | 150 |
-| H4 | M3 slot | Root | 305 | 5 |
+| H3 | M3 slot | Root | 260 | 150 |
+| H4 | M3 slot | Root | 260 | 5 |
 | H5 | M2.5 Pi | Root | 136 | 62 |
 | H6 | M2.5 Pi | Root | 136 | 4 |
 | H7 | M2.5 Pi | Root | 88 | 62 |
 | H8 | M2.5 Pi | Root | 88 | 4 |
-| H9 | M3 slot | Root | 235 | 5 |
 | H10 | M3 slot | Root | 257 | 66 |

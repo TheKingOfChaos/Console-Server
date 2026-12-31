@@ -1,8 +1,8 @@
 """Make the board from the finished Console Server 48 board. Run after design.py:  tools/run.sh design.py; python3 tools/build_pcb.py
 
-../console-server-48/console-server-48.kicad_pcb is cut off at 310 mm. The serial chips C5 and C6 and ports 33-48 all lie to the right of
+../console-server-48/console-server-48.kicad_pcb is cut off at 265 mm. The serial chips C5 and C6 and ports 33-48 all lie to the right of
 CUT, so they go with their copper. Everything else stays where it was, with the same names and the same routed copper.
-The two right corner slots move to x 305 mm: the four corners are those of Power Switch 32. A second USB-C socket, J27, goes on hub port 5,
+The two right corner slots move to x 260 mm, just right of the last RJ45 block. A second USB-C socket, J27, goes on hub port 5,
 which C6 leaves free. The print is made by tools/run.sh silkscreen.py.
 """
 import os
@@ -21,7 +21,7 @@ from usb_sockets import Edit, cell, pair  # noqa: E402
 
 mm, OUT = pcbnew.FromMM, os.path.join(ROOT, 'console-server-32.kicad_pcb')
 OX = OY = 30.0
-W, W48, CUT = 310.0, 390.0, 253.6
+W, W48, CUT = 265.0, 390.0, 253.6
 X = lambda v: pcbnew.ToMM(v) - OX
 P = lambda x, y: pcbnew.VECTOR2I(mm(x + OX), mm(y + OY))
 GONE = re.compile(r'/?(C5|C6)/|/?USB_C[56]_D|/?P(3[3-9]|4\d)_|/?Ports 33-48/')
@@ -51,7 +51,7 @@ root = '/' + design.root.uuid
 for f in list(b.GetFootprints()):
     r = f.GetReference()
     if r not in want:
-        assert X(f.GetPosition().x) > CUT, r
+        assert X(f.GetPosition().x) > CUT or r == 'H9', r      # H9 would stand 25 mm from H4
         b.Delete(f)
         continue
     if f.GetPath().AsString().count('/') == 1:                # parts of the top sheet
@@ -66,7 +66,7 @@ for f in list(b.GetFootprints()):
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 assert set(want) - set(fps) == SECOND and set(fps) < set(want), set(fps) ^ set(want)
 next(f for f in fps['R45'].GetFields() if f.GetName() == 'Note').SetText('one pull-up for all four CH348L')
-fps['H3'].SetPosition(P(305, 150)); fps['H4'].SetPosition(P(305, 5))
+fps['H3'].SetPosition(P(W - 5, 150)); fps['H4'].SetPosition(P(W - 5, 5))
 
 # copper: the parts' own copper goes, the 7 mm grid of ground vias stays
 def grid(t):
@@ -77,7 +77,7 @@ near = lambda t, x, y, r: (t.GetPosition() - P(x, y)).EuclideanNorm() < mm(r)
 for t in list(b.GetTracks()):
     n, xs = t.GetNetname(), (X(t.GetStart().x), X(t.GetEnd().x))
     if GONE.match(n) or (n == 'UART_RST_N' and rst(max(xs), X(t.GetStart().y))) or (max(xs) > CUT + 3 and not (n == 'GND' and grid(t))) \
-            or (n == 'GND' and t.GetClass() == 'PCB_VIA' and (near(t, 305, 5, 4.2) or near(t, 305, 150, 4.2))):
+            or (n == 'GND' and t.GetClass() == 'PCB_VIA' and (near(t, W - 5, 5, 4.2) or near(t, W - 5, 150, 4.2))):
         b.Delete(t)
 have = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == 'PCB_VIA']
 gnd = b.FindNet('GND')
@@ -87,10 +87,10 @@ for t in b.GetTracks():
 q = {p.GetNumber(): p.GetPosition() for p in fps['U41'].Pads()}
 t = pcbnew.PCB_TRACK(b); t.SetStart(q['6']); t.SetEnd(q['7']); t.SetWidth(mm(.25)); t.SetLayer(pcbnew.F_Cu); t.SetNet(b.FindNet(ID[1])); b.Add(t)
 box = [f.GetBoundingBox(False) for f in b.GetFootprints() if X(f.GetPosition().x) > 240 or f.GetReference() == 'J52']
-for x in [255 + 7 * k for k in range(8)] + [307]:
-    for y in [3 + 7 * k for k in range(22)]:
+for x in (231, 238, 255, 262):
+    for y in [3 + 7 * k for k in range(22 if x > 250 else 2)]:   # 231 and 238: where H9 was
         p = P(x, y)
-        if (x == 307 and y < 10) or (x > 300 and y > 145) or (x > 300 and y < 9) or any((p - q).EuclideanNorm() < mm(3) for q in have) or any(q.GetInflated(mm(.6)).Contains(p) for q in box):
+        if (x > W - 10 and not 9 < y < 145) or any((p - q).EuclideanNorm() < mm(3) for q in have) or any(q.GetInflated(mm(.6)).Contains(p) for q in box):
             continue
         v = pcbnew.PCB_VIA(b); v.SetPosition(p); v.SetWidth(mm(.5)); v.SetDrill(mm(.25)); v.SetNet(gnd); b.Add(v)
 

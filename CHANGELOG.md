@@ -11,7 +11,7 @@ Finished files for the console servers and power switches are on the [releases p
   Boards ordered with older files do not have them.
 - **Firmware 0x03 for Console Server 48 and 32**, for these sockets. Run `setup.sh` on the Pi again too: on the 32, a serial adapter in J27 must not get the name of a console port.
 - **Releases** with the order files, 3D models and firmware of [Console Server 48 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A), [Console Server 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-32-rev-A), [Power Switch 16 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-16-rev-A) and [Power Switch 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-32-rev-A).
-- **Console Server 32**: 32 ports on one board of 310 × 155 mm, the size of Power Switch 32, with the same corner holes. It is Console Server 48 without ports 33 to 48. Board, order files, 3D files and guides.
+- **Console Server 32**: 32 ports on one board. It is Console Server 48 without ports 33 to 48. Board, order files, 3D files and guides.
 - **Firmware 0x02 for Console Server 48 and 32**: one file for both, `housekeeping-48-32.hex`. It finds out which board it is on. It replaces `housekeeping-48.hex`.
 - Pi software knows Console Server 32: port names, web pages, `hk-status`, SNMP and serial numbers `TKOC-32-…`.
 - **Power Switch 32**: 32 switched 230 V outputs on one board. Board, order files, 3D files and guides.
@@ -20,6 +20,8 @@ Finished files for the console servers and power switches are on the [releases p
 - Pictures of the web pages of Console Server 48, Console Server 32 and Power Switch 32 in the guides.
 
 ### Changed
+- **Console Server 32 is 45 mm shorter: 265 × 155 mm instead of 310 × 155 mm.** The empty strip to the right of the RJ45 blocks is gone. The two right corner slots moved from 305 to 260 mm, so they no longer match those of Power Switch 32. The slot H9 at the rear edge is gone, as it would be only 25 mm from a corner slot.
+  The circuit is the same. New order files and 3D files.
 - **Console Server 48: the memory of the USB hub (U44) is now 24C02/TR (C316692)**. JLCPCB had only 6 pieces left of 24LC02B-I/SN. Either part works on the board.
 - **Console Server 16, Rev C1 and Rev D: the memory of the USB hub (U20) is now 24C02/TR (C316692) too.** Only the parts lists and the schematic changed: the Gerber files and the firmware are the same. Rev B keeps the old part.
 - Console Server 48 and 32: the title blocks of the schematics now say Rev A. They said Rev D, from the 16-port board. The circuit is the same.

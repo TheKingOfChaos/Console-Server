@@ -708,6 +708,8 @@ root.text('H1-H4: slotted chassis mounts .\n'
           'H5-H8: Raspberry Pi HAT pattern, 58 x 49 mm.', (30, 255), 1.27)
 
 for i, y in enumerate((9, 10)):                       # a board this wide needs support between the corners
+    if y == 9 and PORTS == 32:                        # there it would stand 25 mm from the corner slot H4
+        continue
     root.add('Mechanical:MountingHole', (140 + 12 * i, 270), f'H{y}', 'M3 slot', fp='console_server:MountingSlot_3.2x6mm',
              in_bom=False)
 sheets = [('Power', pw), ('Pi', pi), ('USB hub', hub), ('Housekeeping MCU', mc)] + [

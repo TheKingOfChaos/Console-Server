@@ -2,8 +2,8 @@
 
 32 RS-232 console ports on one board, with a Raspberry Pi. You reach the ports from a browser or with SSH.
 
-It is [Console Server 48](../console-server-48/README.md) without ports 33 to 48, on a board of the same size as [Power Switch 32](../power-32/README.md): 32 ports and 32
-switched outputs. The two boards do not fit beside each other in a 19 inch box, so each needs its own.
+It is [Console Server 48](../console-server-48/README.md) without ports 33 to 48, on a shorter board. [Power Switch 32](../power-32/README.md) has 32 switched outputs to go with
+the 32 ports. The two boards do not fit beside each other in a 19 inch box, so each needs its own.
 
 ![The board with a Raspberry Pi 5](3d/console-server-32-with-pi5-iso.png)
 
@@ -13,7 +13,7 @@ switched outputs. The two boards do not fit beside each other in a 19 inch box, 
 
 | | |
 |---|---|
-| Size | 310 × 155 mm, 4 layers, as Power Switch 32. The four corner holes are at the same places. The Pi's plugs need about 23 mm more at the top edge |
+| Size | 265 × 155 mm, 4 layers. 45 mm shorter than Power Switch 32, so the two right corner holes are not at the same places. The Pi's plugs need about 23 mm more at the top edge |
 | Ports | P01–P32, two 2×8 RJ45 blocks, RxD / TxD / GND, Cisco console pinout, shared ground |
 | Serial | 4 × CH348L (8 ports each) → 16 × MAX3232E |
 | USB | One USB-C cable to the Pi, USB2517I hub. **Two free USB-C sockets** for your own devices, 5 V 0.5 A each |

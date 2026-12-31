@@ -3,7 +3,7 @@
 set -e; T=$(cd "$(dirname "$0")" && pwd); N=console-server-${CONSOLE_PORTS:-48}; cd "$T/../../$N"; mkdir -p 3d
 C=$("$T/stock.sh"); export KICAD_CONFIG_HOME="$C/cfg"
 W=/usr/share/kicad/3dmodels; [ -d "$W" ] || W="/mnt/c/Program Files/KiCad/10.0/share/kicad/3dmodels"
-H=1400 Z=2.2; [ "$N" = console-server-32 ] && H=1700 Z=1.8      # the 32 fills more of the picture
+H=1400 Z=2.2; [ "$N" = console-server-32 ] && H=1900 Z=1.6      # the 32 fills more of the picture
 P=$N.kicad_pcb; t=$(mktemp -d); trap 'rm -rf $t' EXIT
 export KICAD10_3DMODEL_DIR=$C/3dmodels           # a copy of the stock models used: the Windows disk is slow to read
 grep -o '(model "${KICAD10_3DMODEL_DIR}/[^"]*' $P | sed 's/.*DIR}.//' | sort -u | while read -r f; do

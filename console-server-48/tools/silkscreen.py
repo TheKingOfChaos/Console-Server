@@ -239,7 +239,7 @@ logo.SetFPID(pcbnew.LIB_ID('console_server', 'TKOC_Full_25mm')); logo.SetReferen
 ps = [bbox(g) for g in logo.GraphicalItems() if g.GetLayer() == F]
 le = min(q[0] for q in ps), min(q[1] for q in ps), max(q[2] for q in ps), max(q[3] for q in ps)
 lw, lh = le[2] - le[0], le[3] - le[1]
-NAME_AT = {48: (330, 60), 32: (312, 60)}[PORTS]              # middle of the logo
+NAME_AT = {48: (330, 60), 32: (271, 50)}[PORTS]              # middle of the logo
 r = reserve(lw, lh, NAME_AT, 60, 2.3)
 if r:
     x, y = r[0] + 2.3, r[1] + 2.3; b.Add(logo); logo.SetPosition(V(x - le[0], y - le[1])); fill(hard[F], x, y, x + lw, y + lh, 2.3)
@@ -356,13 +356,13 @@ for i, rx in enumerate((106.0, 225.0, 344.0)[:SETS]):
         n = 16 * i + 2 * j; at = (rx - 48.9 + 13.97 * j, 165.0)
         label(f'P{n + 2:02d} / P{n + 1:02d}', around(*at), 1.2, B, 12, at, (0,))
 BLOCKS = [
-    ({48: (330, 60), 32: (302, 60)}[PORTS], 1.8, [f'{PORTS}-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'{PORTS} x RS-232, {CLUSTERS} x CH348L, {sum(r[0] != "H" and r[:2] != "TP" for r in todo)} parts']),
+    ({48: (330, 60), 32: (262, 50)}[PORTS], 1.8, [f'{PORTS}-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'{PORTS} x RS-232, {CLUSTERS} x CH348L, {sum(r[0] != "H" and r[:2] != "TP" for r in todo)} parts']),
     ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse 3A', 'J23 J24 J25  fans, 24V, 0.5A for all three together',
                       'J26  USB-C socket, 5V 0.5A' if PORTS == 48 else 'J26 J27  USB-C sockets, 5V 0.5A each',
                       '5V feeds the Pi through J2. Do not power the Pi from its USB-C as well.']),
     ((225, 75), 1.2, ['SUPPLY JUMPERS   pin 1-2 joined = on', 'J11  5V converter      J12  3.3V converter', 'J13  USB hub 3.3V', f'J31 to J{30 + CLUSTERS}  UART groups C1 to C{CLUSTERS} 3.3V',
                       *(['C1 P01-P08   C2 P09-P16   C3 P17-P24', 'C4 P25-P32   C5 P33-P40   C6 P41-P48'] if PORTS == 48 else ['C1 P01-P08   C2 P09-P16', 'C3 P17-P24   C4 P25-P32'])]),
-    ({48: (345, 95), 32: (312, 95)}[PORTS], 1.2, ['RJ45 PORTS   RS-232, Cisco console', '3  RXD  in      6  TXD  out', '4, 5  GND', '1, 2, 7, 8  not used', 'All ports share the board ground.']),
+    ({48: (345, 95), 32: (268, 118)}[PORTS], 1.2, ['RJ45 PORTS   RS-232, Cisco console', '3  RXD  in      6  TXD  out', '4, 5  GND', '1, 2, 7, 8  not used', 'All ports share the board ground.']),
     ((100, 80), 1.2, ['HEADERS   3.3V logic', 'J6  Pi console      J7  MCU programming (UPDI)', 'J19  MCU serial', 'J20 J21  I2C      J22  Qwiic', 'JP1  open: Pi ID EEPROM write-protected',
                       'JP2  24V reading filter: 1-2 100nF, 2-3 22uF']),
 ]

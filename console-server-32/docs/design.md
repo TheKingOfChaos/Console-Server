@@ -2,7 +2,7 @@
 
 Why the board is made as it is. For people who change it. **Nothing has been built, so nothing here is measured on a board.**
 
-The board is [Console Server 48](../../console-server-48/README.md) cut off at 310 mm. Its [design notes](../../console-server-48/docs/design.md) are valid here too: the limits
+The board is [Console Server 48](../../console-server-48/README.md) cut off at 265 mm. Its [design notes](../../console-server-48/docs/design.md) are valid here too: the limits
 of the CH348L, the supply paths, heat, the 24 V input filter and the noise check. This page has only what is different.
 
 ![From the jack to the user](diagrams/console-path.svg)
@@ -11,10 +11,11 @@ of the CH348L, the supply paths, heat, the 24 V input filter and the noise check
 
 | | Console Server 48 | Console Server 32 |
 |---|---|---|
-| Size | 390 × 155 mm | 310 × 155 mm |
+| Size | 390 × 155 mm | 265 × 155 mm |
 | Ports, RJ45 blocks | 48, three | 32, two |
 | Serial chips | six CH348L, 24 MAX3232E | four CH348L, 16 MAX3232E |
-| Corner slots on the right | 385 mm from the left | 305 mm, as on Power Switch 32 |
+| Corner slots on the right | 385 mm from the left | 260 mm, close beside the last RJ45 block |
+| Slot H9 at the rear edge | yes | no: it would be 25 mm from the corner slot H4 |
 | Hub port 4 | C5 | nothing connected |
 | Hub port 5 | C6 | second USB-C socket, J27 |
 | ID pins of the ATtiny (U41, pins 6 and 7) | separate, each with its own pull-up | joined by a track |

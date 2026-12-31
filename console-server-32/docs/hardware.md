@@ -161,9 +161,9 @@ All on the top side. They can be reached with the Pi fitted. Measure against a G
 
 ## Size and mounting
 
-- 310 × 155 mm, 1.6 mm thick. The RJ45 blocks are the highest parts, 25.25 mm above the board.
-- Six M3 slots. Four near the corners, 5 mm from the edges, at the **same places as the corner holes of Power Switch 32**. One at the top edge 235 mm from the left, and one
-  257 mm from the left and 66 mm from the top. These two have no counterpart on Power Switch 32. Use all six: you push plugs into the board.
+- 265 × 155 mm, 1.6 mm thick. The RJ45 blocks are the highest parts, 25.25 mm above the board.
+- Five M3 slots. Four near the corners, 5 mm from the edges, and one
+  257 mm from the left and 66 mm from the top. The two left corner slots are at the same places as on Power Switch 32, the two right ones are 45 mm further in. Use all five: you push plugs into the board.
 - The Pi sits face down on four M2.5 × 11 mm standoffs. Its plugs stick out 23 mm past the top edge and reach 3.6 mm below the underside of the board.
 - **1U box Adam Hall 87407V** (listed outside size 484 × 44.5 × 250 mm): the board with the plugs of the Pi is 178 mm deep and by the drawing about 31 mm high, standoffs under it not
   included. The inside of the box is not published and **nobody has tried it**: measure it first. The front plate needs an opening for the RJ45 blocks, the rear one for
