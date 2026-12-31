@@ -1,0 +1,7552 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "eaddc1d6-b21b-52bc-a578-5207ef7eb113")
+	(paper "A3")
+	(title_block
+		(title "Outputs 17-24, input C")
+		(date "2026-12-26")
+		(rev "A")
+		(company "TKOC")
+		(comment 1 "Power Switch 16: 16 switched 230 V outputs, controlled over I2C")
+		(comment 2 "Generated from the design record by tools/design.py")
+	)
+	(lib_symbols
+		(symbol "Connector:Screw_Terminal_01x03"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Screw_Terminal_01x03"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "screw terminal"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TerminalBlock*:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Screw_Terminal_01x03_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 2.8702)
+						(xy 0.3302 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 0.3302)
+						(xy 0.3302 -0.508)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -2.2098)
+						(xy 0.3302 -3.048)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 3.048)
+						(xy 0.508 2.2098)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 0.508)
+						(xy 0.508 -0.3302)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -2.032)
+						(xy 0.508 -2.8702)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 0)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector:Screw_Terminal_01x06"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Screw_Terminal_01x06"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic screw terminal, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "screw terminal"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TerminalBlock*:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Screw_Terminal_01x06_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -8.89)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 5.4102)
+						(xy 0.3302 4.572)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 2.8702)
+						(xy 0.3302 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 0.3302)
+						(xy 0.3302 -0.508)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -2.2098)
+						(xy 0.3302 -3.048)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -4.7498)
+						(xy 0.3302 -5.588)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -7.2898)
+						(xy 0.3302 -8.128)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 5.588)
+						(xy 0.508 4.7498)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 3.048)
+						(xy 0.508 2.2098)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 0.508)
+						(xy 0.508 -0.3302)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -2.032)
+						(xy 0.508 -2.8702)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -4.572)
+						(xy 0.508 -5.4102)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -7.112)
+						(xy 0.508 -7.9502)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 5.08)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 0)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -5.08)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -7.62)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762)
+						(xy -4.572 -2.286)
+						(xy -3.81 -2.286)
+						(xy -4.572 -2.286)
+						(xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762)
+						(xy -3.302 -2.286)
+						(xy -2.54 -2.286)
+						(xy -3.302 -2.286)
+						(xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0)
+						(xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+						(xy -1.27 0)
+						(xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power16:HF46F-G"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "K"
+				(at 0 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "HF46F-G/24-HS1T"
+				(at 0 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "power16:Relay_HF46F-G"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "HF46F-G_0_1"
+				(rectangle
+					(start -6.35 5.08)
+					(end 6.35 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "HF46F-G_1_1"
+				(pin passive line
+					(at -8.89 2.54 0)
+					(length 2.54)
+					(name "+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -2.54 0)
+					(length 2.54)
+					(name "-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 8.89 2.54 180)
+					(length 2.54)
+					(name "COM"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 8.89 -2.54 180)
+					(length 2.54)
+					(name "NO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "power16:ZHTM104B"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "T"
+				(at 0 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "ZHTM104B"
+				(at 0 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "power16:CT_ZHTM104B"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/product-detail/C2985662.html"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Current transformer 20 A, 2000:1, 3.2 kV, 100 ohm max load"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "ZHTM104B_0_1"
+				(rectangle
+					(start -6.35 5.08)
+					(end 6.35 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "ZHTM104B_1_1"
+				(pin passive line
+					(at -8.89 2.54 0)
+					(length 2.54)
+					(name "P1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "P1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -8.89 -2.54 0)
+					(length 2.54)
+					(name "P2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "P2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 8.89 2.54 180)
+					(length 2.54)
+					(name "S1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "S1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 8.89 -2.54 180)
+					(length 2.54)
+					(name "S2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "S2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:Screw_Terminal_01x03")
+		(at 35.56 54.61 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "33e0ca15-e558-5c55-86ce-38ed90206fc7")
+		(property "Reference" "J9"
+			(at 35.56 49.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "230V IN C"
+			(at 35.56 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:HB9500M-9.5-3P"
+			(at 35.56 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 35.56 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 35.56 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C162697"
+			(at 35.56 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3e4c9196-b6fc-571e-84f4-7f2b6edd9225")
+		)
+		(pin "2"
+			(uuid "034769ca-ccc0-5871-9608-e3c084113c25")
+		)
+		(pin "3"
+			(uuid "afb6437a-be30-52e5-acd1-e85fb4653aab")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "J9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 30.48 52.07)
+			(xy 27.94 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6834c6a2-5326-5823-b7a4-18867b727c33")
+	)
+	(label "LC_IN"
+		(at 27.94 52.07 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8d950736-fe45-585a-a145-24836204915b")
+	)
+	(wire
+		(pts
+			(xy 30.48 54.61)
+			(xy 27.94 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "74ff00bc-1f31-5589-999f-2a1f518608d7")
+	)
+	(label "NC"
+		(at 27.94 54.61 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0acb8d27-9566-5789-bb05-5464094ee08d")
+	)
+	(wire
+		(pts
+			(xy 30.48 57.15)
+			(xy 27.94 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea469361-af90-5511-b2cf-39bc8497d91f")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 27.94 57.15 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "484eca46-f646-5142-a84e-40bec6302e5a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 27.94 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power16:ZHTM104B")
+		(at 90.17 54.61 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "73140013-9fae-5797-9fac-838f77ef60bf")
+		(property "Reference" "T3"
+			(at 90.17 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "ZHTM104B"
+			(at 90.17 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:CT_ZHTM104B"
+			(at 90.17 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C2985662.html"
+			(at 90.17 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Current transformer 20 A, 2000:1, 3.2 kV, 100 ohm max load"
+			(at 90.17 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2985662"
+			(at 90.17 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "P1"
+			(uuid "873c6cb2-a02c-5687-974a-077f6d9ceb97")
+		)
+		(pin "P2"
+			(uuid "6731b3ed-2156-57b5-9903-6f3478ddcef0")
+		)
+		(pin "S1"
+			(uuid "99e59bb0-1133-5c6c-9f70-60725c51f196")
+		)
+		(pin "S2"
+			(uuid "11bf6a89-26dc-56e2-9a3c-4be50ba01286")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "T3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 81.28 52.07)
+			(xy 78.74 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ba2183c-2198-5ea5-876c-458fe1980d1a")
+	)
+	(label "LC"
+		(at 78.74 52.07 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "017b3782-8373-5628-beec-bcb48c531b4f")
+	)
+	(wire
+		(pts
+			(xy 81.28 57.15)
+			(xy 78.74 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dbb35fc2-3c80-5c5f-8c62-12c025dcb116")
+	)
+	(label "LC_IN"
+		(at 78.74 57.15 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f70477b7-6c8a-5cfa-bdac-d4ce43f01fe2")
+	)
+	(wire
+		(pts
+			(xy 99.06 52.07)
+			(xy 101.6 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fc5139a-03a6-5942-a7ef-4085f568717a")
+	)
+	(global_label "CTC_S"
+		(shape bidirectional)
+		(at 101.6 52.07 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1ba490e6-5257-50b7-a187-57491f1601c6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 101.6 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 99.06 57.15)
+			(xy 101.6 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b458374-7c66-584c-9dca-3484924f487d")
+	)
+	(global_label "VMID_2"
+		(shape bidirectional)
+		(at 101.6 57.15 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "cb081fb9-d578-59cc-aede-d93b9c7b15fd")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 101.6 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 25.4 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "68c2e325-f528-56ae-8031-f7261925f35e")
+		(property "Reference" "F17"
+			(at 29.844 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 35.344 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 23.622 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 25.4 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 25.4 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 25.4 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 25.4 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "33ac829d-bb63-5ef2-a6f6-23a18fcc6873")
+		)
+		(pin "2"
+			(uuid "8cc87dd8-2fc0-50ac-8589-fd67dd9af2c0")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 25.4 91.44)
+			(xy 25.4 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7ce48e3-dcf4-5349-a55a-4d381accff65")
+	)
+	(label "LO17"
+		(at 25.4 88.9 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9deaedfe-9842-5a8f-ba80-0afb55cb2eb0")
+	)
+	(wire
+		(pts
+			(xy 25.4 99.06)
+			(xy 25.4 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc66cca1-db24-5c56-80bb-45adef52ab07")
+	)
+	(label "LF17"
+		(at 25.4 101.6 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0ec05912-1447-5187-b54e-132c66718b74")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 74.93 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "eab97633-6935-514e-9ae9-56c7df7fe37f")
+		(property "Reference" "K17"
+			(at 74.93 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 74.93 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 74.93 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 74.93 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 74.93 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 74.93 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "ba8ba8f6-df75-59b2-a0cc-a3583c6e8bc0")
+		)
+		(pin "A2"
+			(uuid "d85f7845-4758-53b2-a4b1-61472b5b2956")
+		)
+		(pin "13"
+			(uuid "250cc20b-588e-57dd-9876-dae760618c29")
+		)
+		(pin "14"
+			(uuid "9918aa37-3862-5e65-afb1-514d802d75e7")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 92.71)
+			(xy 63.5 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64cc1d72-12e4-53ef-947d-8e35620660b2")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 63.5 92.71 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6b68ad0a-8d8b-56cd-b2ba-d1da1aaf1256")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 97.79)
+			(xy 63.5 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a3543222-97de-57ba-a8db-62ed827b9188")
+	)
+	(global_label "COIL17"
+		(shape bidirectional)
+		(at 63.5 97.79 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a744d9c7-403a-53c1-9e4a-ed837ccdc7a1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 97.79 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 83.82 92.71)
+			(xy 86.36 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14115337-91eb-5d34-bf98-bad0dd5c8094")
+	)
+	(label "LC"
+		(at 86.36 92.71 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "61f09e0a-99ad-59e6-a44c-dcdeb57ce228")
+	)
+	(wire
+		(pts
+			(xy 83.82 97.79)
+			(xy 86.36 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c993975a-4258-5847-aebd-fb13f06a0196")
+	)
+	(label "LF17"
+		(at 86.36 97.79 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a6669bd1-8d30-533b-9f5b-4868ab7c4f83")
+	)
+	(symbol
+		(lib_id "Connector:Screw_Terminal_01x06")
+		(at 119.38 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6ede330c-f838-5be0-93e0-3f043177a0be")
+		(property "Reference" "J19"
+			(at 119.38 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "OUT 17 + 18"
+			(at 119.38 105.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:KF127A-5.08-2x3P"
+			(at 119.38 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic screw terminal, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 119.38 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C474915"
+			(at 119.38 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Pins" "1-3 upper level L, L, PE; 4-6 lower level N, N, PE"
+			(at 119.38 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "51b59bfd-a31b-5bbc-8e9d-fe62fc290c26")
+		)
+		(pin "2"
+			(uuid "655cb7ff-219b-50ff-a0e1-749077545970")
+		)
+		(pin "3"
+			(uuid "979f45da-4f11-5733-84a5-711d56f855f0")
+		)
+		(pin "4"
+			(uuid "0eccc3c1-8c38-5dcb-add3-2985439a1890")
+		)
+		(pin "5"
+			(uuid "c0cdb5d4-60f8-537b-b7c6-b6acca91fcd4")
+		)
+		(pin "6"
+			(uuid "cd509a15-dd52-538a-b2bc-2a9edc399fe7")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "J19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 114.3 90.17)
+			(xy 111.76 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "929306d2-2c12-578a-aa6b-09eaf20ab157")
+	)
+	(label "LO17"
+		(at 111.76 90.17 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bca8f91d-9702-5e16-a978-03a94ff30f1a")
+	)
+	(wire
+		(pts
+			(xy 114.3 92.71)
+			(xy 111.76 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c184f8df-9201-5ef9-b553-5be9a5c9ac91")
+	)
+	(label "LO18"
+		(at 111.76 92.71 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "43d22738-7137-5232-bcf0-576d51b4718b")
+	)
+	(wire
+		(pts
+			(xy 114.3 95.25)
+			(xy 111.76 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9bad77f7-9138-5512-8942-b98f66d97cbd")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 111.76 95.25 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8a9a708e-3949-5b56-868b-7c6881061fd9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 111.76 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 114.3 97.79)
+			(xy 111.76 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b9019c6c-5184-50aa-8a12-c1a3f15dcdeb")
+	)
+	(label "NC"
+		(at 111.76 97.79 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f26db2a2-fde5-52bf-866e-8016b502e57b")
+	)
+	(wire
+		(pts
+			(xy 114.3 100.33)
+			(xy 111.76 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bf6d1367-f8ba-5e66-a7bd-e6bc2e7d85c5")
+	)
+	(label "NC"
+		(at 111.76 100.33 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "59aa3cae-0ebc-5d77-9d55-931cd61684b1")
+	)
+	(wire
+		(pts
+			(xy 114.3 102.87)
+			(xy 111.76 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83fbd309-36e1-5b25-b670-a522b0e86ee7")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 111.76 102.87 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d2aa5589-510a-52bc-b4d8-3da08d9a0b27")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 111.76 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 144.78 95.25 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "26aeb18e-95fb-5beb-98ee-3ca555097dec")
+		(property "Reference" "D17"
+			(at 149.986 93.98 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 151.086 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 144.78 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 144.78 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 144.78 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2bdf1003-0dd8-5d52-83fe-9fe4afcadd87")
+		)
+		(pin "2"
+			(uuid "cd031eb0-29be-5726-9d5d-0cbe71e2fbb6")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 99.06)
+			(xy 144.78 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e53b53ce-215b-5bec-8e2d-2d9e1cc4d4b6")
+	)
+	(global_label "COIL17"
+		(shape bidirectional)
+		(at 144.78 101.6 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "590907c0-8b83-50c8-85af-f27cbe00ef08")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 144.78 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 91.44)
+			(xy 144.78 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "562b2634-b6f7-5444-8a6d-60a662f19ccc")
+	)
+	(label "LEDA17"
+		(at 144.78 88.9 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1844c9b1-80fc-58f5-96d7-fc5c4c7d78a5")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 165.1 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b626cda3-6a62-539e-bd35-1477dbbaa93d")
+		(property "Reference" "R37"
+			(at 169.544 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 169.544 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 163.322 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.1 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 165.1 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d0bed0e6-7bb5-529a-b05c-db81f019a57e")
+		)
+		(pin "2"
+			(uuid "1096ee8a-e99d-5db1-a15f-945906046236")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 91.44)
+			(xy 165.1 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "abe2c343-57a2-55db-b63f-85326486e9e2")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 165.1 88.9 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6ca27c3d-3a3d-5dcd-a2ea-b4d25fd7690c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 99.06)
+			(xy 165.1 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa692ac9-0502-5d10-98b2-df43e4b48de9")
+	)
+	(label "LEDA17"
+		(at 165.1 101.6 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "64d2ef77-f98d-5afa-8b74-aca2b0b1ba1f")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 25.4 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0d61a9a5-51cf-56da-aa1f-cd678ddcf97b")
+		(property "Reference" "F18"
+			(at 29.844 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 35.344 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 23.622 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 25.4 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 25.4 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 25.4 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 25.4 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a0fa72ce-8eca-514a-a116-115c8e63e834")
+		)
+		(pin "2"
+			(uuid "c09aec83-6b90-5ca0-8430-2ed8075629e4")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 25.4 135.89)
+			(xy 25.4 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "807b5a71-0e81-567b-808a-b20163682440")
+	)
+	(label "LO18"
+		(at 25.4 133.35 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0f40fc7-f39e-5e4f-967d-f19bc571c4da")
+	)
+	(wire
+		(pts
+			(xy 25.4 143.51)
+			(xy 25.4 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d92d4775-7876-52d2-ad5e-fd66ed36539f")
+	)
+	(label "LF18"
+		(at 25.4 146.05 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e024d7e3-80b5-5c41-8124-be03d67941fc")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 74.93 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "387f6fd8-b8a3-50aa-9a22-df3f6b923106")
+		(property "Reference" "K18"
+			(at 74.93 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 74.93 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 74.93 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 74.93 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 74.93 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 74.93 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "77b3fd8a-1960-592b-aace-9721ffcc32f3")
+		)
+		(pin "A2"
+			(uuid "e795d9ce-ec52-526f-822c-db01330b458f")
+		)
+		(pin "13"
+			(uuid "dcbd37bb-216a-5c35-b6e8-7f69e08403a7")
+		)
+		(pin "14"
+			(uuid "1314569a-68a4-5511-9f9f-52704c6c0d4a")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 137.16)
+			(xy 63.5 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d91f7b2-6771-540f-9d73-8b1d4177f013")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 63.5 137.16 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d612ecf7-7b45-5e05-bab1-e590d3a85a26")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 142.24)
+			(xy 63.5 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a0476044-4d7c-5496-beb3-c5f48c89ebeb")
+	)
+	(global_label "COIL18"
+		(shape bidirectional)
+		(at 63.5 142.24 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "21d0cae0-ba3a-58f8-be78-642200d5b022")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 83.82 137.16)
+			(xy 86.36 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1596410-583b-54af-8f60-a1f42276a634")
+	)
+	(label "LC"
+		(at 86.36 137.16 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "99979274-119c-533d-9e23-adf19d78f6d0")
+	)
+	(wire
+		(pts
+			(xy 83.82 142.24)
+			(xy 86.36 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ffb8c910-52b4-502a-9bb2-9effc3c07ffd")
+	)
+	(label "LF18"
+		(at 86.36 142.24 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1e0e6bf1-76a8-5102-b10b-567bde81429d")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 144.78 139.7 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5e4fc451-0151-5f5f-a3a4-000274c04922")
+		(property "Reference" "D18"
+			(at 149.986 138.43 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 151.086 140.97 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 144.78 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 144.78 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 144.78 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2d428d2d-e006-59ce-9941-893321888d7a")
+		)
+		(pin "2"
+			(uuid "69891a41-84ca-507e-ab05-46c7185ca6d9")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 143.51)
+			(xy 144.78 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ee5f61c-a939-562b-8939-870532f1eea8")
+	)
+	(global_label "COIL18"
+		(shape bidirectional)
+		(at 144.78 146.05 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e198999a-b5dc-5e5b-94bb-c870eaacfc15")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 144.78 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 135.89)
+			(xy 144.78 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c375d56-1c0a-559c-b25d-71260890b746")
+	)
+	(label "LEDA18"
+		(at 144.78 133.35 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "73098f91-4cd0-5175-9287-61ffce1e2369")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 165.1 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b6eafdae-59ff-50b0-b275-c82ade265b68")
+		(property "Reference" "R38"
+			(at 169.544 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 169.544 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 163.322 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.1 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 165.1 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "efd5d2cc-2022-5b8c-bcb1-6fbedd6dc07a")
+		)
+		(pin "2"
+			(uuid "b2625de9-f1f0-588f-b421-4821b0a3339b")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 135.89)
+			(xy 165.1 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97926414-8d8b-5981-8d11-553a535df4a0")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 165.1 133.35 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "aecce75c-fefe-5795-b017-2faca4e73856")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 143.51)
+			(xy 165.1 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "66963f18-d416-5c61-89b7-8b001506e0db")
+	)
+	(label "LEDA18"
+		(at 165.1 146.05 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b9a89a87-9466-5ccf-a19d-9f868296dc8c")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 25.4 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2c76b4e6-abbf-5fbb-b215-7a6806bf6f7d")
+		(property "Reference" "F19"
+			(at 29.844 184.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 35.344 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 23.622 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 25.4 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 25.4 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 25.4 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 25.4 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3804830a-c0ce-5fc2-80cf-fc9a3a24d69d")
+		)
+		(pin "2"
+			(uuid "3fad6f17-a258-56d0-9f5d-fdab4ecc2ce9")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 25.4 181.61)
+			(xy 25.4 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c884a50-b55e-593e-a3ba-cf762751bb56")
+	)
+	(label "LO19"
+		(at 25.4 179.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8c270aa0-8163-5c79-8c73-a4080f8e88af")
+	)
+	(wire
+		(pts
+			(xy 25.4 189.23)
+			(xy 25.4 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "beb79464-7fe7-5c09-90b6-0d9cbdcf3698")
+	)
+	(label "LF19"
+		(at 25.4 191.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fad93232-9f9f-50a0-8df8-6ec6d68f94ee")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 74.93 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a7306456-14a1-5744-b947-327a4fa54a1f")
+		(property "Reference" "K19"
+			(at 74.93 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 74.93 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 74.93 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 74.93 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 74.93 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 74.93 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "8e7ea1d1-9efe-56b3-9fb6-e3e13bb21594")
+		)
+		(pin "A2"
+			(uuid "5660a2de-d8e1-5591-87d7-b32dd761ae07")
+		)
+		(pin "13"
+			(uuid "5e9dc6b2-3a70-5949-a716-851a0e867b1b")
+		)
+		(pin "14"
+			(uuid "e4e39347-500b-58da-9284-ef9e7c414022")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 182.88)
+			(xy 63.5 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b99f2821-e017-55b0-a7dd-2e2b20a9f07a")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 63.5 182.88 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d9d2aba6-3de6-52c5-8172-5984d47ed003")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 187.96)
+			(xy 63.5 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e8c02255-88b8-5762-b435-379edd64d25e")
+	)
+	(global_label "COIL19"
+		(shape bidirectional)
+		(at 63.5 187.96 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "186e0755-5e6c-5937-9d7d-5c177cdebf0c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 83.82 182.88)
+			(xy 86.36 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8df7de3-de0b-54a7-9bf7-07087958e4b1")
+	)
+	(label "LC"
+		(at 86.36 182.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fd643099-be90-5530-b0f8-22fd41713f3d")
+	)
+	(wire
+		(pts
+			(xy 83.82 187.96)
+			(xy 86.36 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56a96be2-e2e7-528f-9d70-784e63c866d7")
+	)
+	(label "LF19"
+		(at 86.36 187.96 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2953f132-fcc6-5bec-b374-f3449989f4f1")
+	)
+	(symbol
+		(lib_id "Connector:Screw_Terminal_01x06")
+		(at 119.38 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5e323f7f-2851-57c2-91d8-8a14b07d4ca2")
+		(property "Reference" "J20"
+			(at 119.38 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "OUT 19 + 20"
+			(at 119.38 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:KF127A-5.08-2x3P"
+			(at 119.38 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic screw terminal, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 119.38 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C474915"
+			(at 119.38 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Pins" "1-3 upper level L, L, PE; 4-6 lower level N, N, PE"
+			(at 119.38 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5872a77d-a3ff-534b-92b7-b21f99b0b085")
+		)
+		(pin "2"
+			(uuid "7de75cdd-bde7-5e14-b79a-3907eba3519d")
+		)
+		(pin "3"
+			(uuid "2a1083a8-0985-5235-835e-8dfc6e5e99e5")
+		)
+		(pin "4"
+			(uuid "4de43e53-f859-545a-946d-8ab76a7c97ce")
+		)
+		(pin "5"
+			(uuid "18be9544-d5be-55d6-aa2b-44da021d34b1")
+		)
+		(pin "6"
+			(uuid "fb2ea4cc-4c59-5883-9408-6389a36acb9b")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "J20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 114.3 180.34)
+			(xy 111.76 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb04a94f-e3a2-5794-abe3-bd290e01a972")
+	)
+	(label "LO19"
+		(at 111.76 180.34 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "70c5b230-ccc3-5ecf-8267-283feb6996cc")
+	)
+	(wire
+		(pts
+			(xy 114.3 182.88)
+			(xy 111.76 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4944233-5a28-5514-94dc-153832a51dc8")
+	)
+	(label "LO20"
+		(at 111.76 182.88 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "cf279a66-9b3b-5689-bbef-cb0dba249579")
+	)
+	(wire
+		(pts
+			(xy 114.3 185.42)
+			(xy 111.76 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32a48dae-7091-5b09-bef8-733d2d209f08")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 111.76 185.42 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ae7a54e6-7f1b-51e6-ad3e-9cfa2931cf27")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 111.76 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 114.3 187.96)
+			(xy 111.76 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "31a62247-b73a-5b4c-9d6d-2353c41ba5ec")
+	)
+	(label "NC"
+		(at 111.76 187.96 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9acd3716-d18e-5b8e-b18d-5256d6718823")
+	)
+	(wire
+		(pts
+			(xy 114.3 190.5)
+			(xy 111.76 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d8e935f2-f084-5a79-9c77-3b8e5516300f")
+	)
+	(label "NC"
+		(at 111.76 190.5 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f1e9b626-1d70-5fb8-b40d-ef1c98e8497c")
+	)
+	(wire
+		(pts
+			(xy 114.3 193.04)
+			(xy 111.76 193.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b12957bf-b5cf-525c-a9d2-0b21a169744f")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 111.76 193.04 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4db04111-1d9d-5fe0-9b14-d35ad0c4f159")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 111.76 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 144.78 185.42 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e9af2e2f-cac5-5027-b90f-ba7759db7c2a")
+		(property "Reference" "D19"
+			(at 149.986 184.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 151.086 186.69 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 144.78 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 144.78 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 144.78 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ffb85c47-aa3f-5be1-8b17-b8764a5fc020")
+		)
+		(pin "2"
+			(uuid "5e01f894-bfe1-51f0-a452-388ca44ef4f9")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 189.23)
+			(xy 144.78 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d36da850-1a15-5675-8e8c-9bddb706d734")
+	)
+	(global_label "COIL19"
+		(shape bidirectional)
+		(at 144.78 191.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "eae615c1-55ad-56f8-9ad9-a06a4316b37d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 144.78 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 181.61)
+			(xy 144.78 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fdf1cff1-e556-59f7-98ad-4a44ce2a4029")
+	)
+	(label "LEDA19"
+		(at 144.78 179.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8ad5a94d-0a43-5464-b42b-12d61a3f9e48")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 165.1 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "db34847b-d9d7-511b-9ba9-ee64f6fefe4a")
+		(property "Reference" "R39"
+			(at 169.544 184.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 169.544 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 163.322 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.1 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 165.1 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6cd56d2a-a64a-542c-9d77-93741859603d")
+		)
+		(pin "2"
+			(uuid "e7d8fed5-7af6-5980-8a32-4758fc51d1c8")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R39")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 181.61)
+			(xy 165.1 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6925f4bd-e7dc-5f57-94b8-79396c4b3c42")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 165.1 179.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ae8001c0-949f-541b-aa0d-e977c2215737")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 189.23)
+			(xy 165.1 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "394ece0d-a956-5b1b-a246-0ab8fab9f89a")
+	)
+	(label "LEDA19"
+		(at 165.1 191.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5d4cfbad-dbb0-5c57-a513-c05bf8cec477")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 25.4 229.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3b958c5b-cca6-5491-a780-edf61145f039")
+		(property "Reference" "F20"
+			(at 29.844 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 35.344 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 23.622 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 25.4 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 25.4 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 25.4 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 25.4 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3434520a-ac1f-5c5f-b902-7374ddd5e4e9")
+		)
+		(pin "2"
+			(uuid "020e203b-b732-51f5-9013-0fc398dc08bb")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 25.4 226.06)
+			(xy 25.4 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "30ec1737-284a-5038-b106-f66969f3418d")
+	)
+	(label "LO20"
+		(at 25.4 223.52 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e7dce2df-3236-5c0f-acd7-7bb4a0840c21")
+	)
+	(wire
+		(pts
+			(xy 25.4 233.68)
+			(xy 25.4 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5e62a42d-72f7-5682-859c-eba3fc1638bb")
+	)
+	(label "LF20"
+		(at 25.4 236.22 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4d05aae5-e926-5ce0-8ae9-dbb252cc8247")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 74.93 229.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d4e43a25-e742-54d4-aa8c-b0b074e683f9")
+		(property "Reference" "K20"
+			(at 74.93 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 74.93 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 74.93 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 74.93 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 74.93 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 74.93 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "9bdac19e-ba45-5d1c-8333-3c82ef0ee74e")
+		)
+		(pin "A2"
+			(uuid "e24be9cd-f12d-53fb-b7ae-87b0c90f6f17")
+		)
+		(pin "13"
+			(uuid "c958d50d-9a69-54fa-b4e9-ae664ea57553")
+		)
+		(pin "14"
+			(uuid "ddf53a1a-df77-59d9-94e4-72f477f5c281")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 227.33)
+			(xy 63.5 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0f573d54-451c-506e-967d-e95ca65f32f8")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 63.5 227.33 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "047de154-b443-544a-9299-faa49a1bbcb6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 227.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 232.41)
+			(xy 63.5 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1fe6c035-63d3-54d4-9b34-edefcf2de645")
+	)
+	(global_label "COIL20"
+		(shape bidirectional)
+		(at 63.5 232.41 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bdd7ebd6-1537-5cfd-b842-2ec358ed9778")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 63.5 232.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 83.82 227.33)
+			(xy 86.36 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1270fc9-e448-5cd5-8222-65f194f3cf69")
+	)
+	(label "LC"
+		(at 86.36 227.33 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a727eade-0619-558e-81ef-af21541997ce")
+	)
+	(wire
+		(pts
+			(xy 83.82 232.41)
+			(xy 86.36 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c0f06bc-2b28-5fb7-b3b8-7f5ca86089e2")
+	)
+	(label "LF20"
+		(at 86.36 232.41 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "de98d6f5-2251-5560-a26f-e9216a7afb47")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 144.78 229.87 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "50cf3d07-08fa-58f4-98b9-2cd1d168b4f3")
+		(property "Reference" "D20"
+			(at 149.986 228.6 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 151.086 231.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 144.78 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 144.78 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 144.78 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5f184b80-6566-5978-9731-093b687cf9d7")
+		)
+		(pin "2"
+			(uuid "76f2ce10-10d8-5da9-bcc0-a70382150eda")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 233.68)
+			(xy 144.78 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d219cbce-319d-586e-9599-b69ee91fc394")
+	)
+	(global_label "COIL20"
+		(shape bidirectional)
+		(at 144.78 236.22 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "197bfb8c-0f98-5516-83af-b4f2f41a99fe")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 144.78 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 144.78 226.06)
+			(xy 144.78 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e3cb2b57-1019-585f-976f-f3ce222aa4bc")
+	)
+	(label "LEDA20"
+		(at 144.78 223.52 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1a2eed2c-6fc6-56d2-b445-c8fd8a297ddf")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 165.1 229.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "13f31dd6-dae8-5fb2-9e38-79b97b3a4b1b")
+		(property "Reference" "R40"
+			(at 169.544 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 169.544 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 163.322 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.1 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 165.1 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "15d9bae1-4ce4-5c62-abf4-7636eaa03793")
+		)
+		(pin "2"
+			(uuid "d33d0c1a-57dc-517a-82da-fd04550976af")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R40")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 226.06)
+			(xy 165.1 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b3c7d7a9-be81-56d3-9b31-d61a21533eea")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 165.1 223.52 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2d122805-5fee-5743-a144-ac25ca5ff641")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 165.1 233.68)
+			(xy 165.1 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0d1d0e0d-797e-5a54-a9aa-847f21a19332")
+	)
+	(label "LEDA20"
+		(at 165.1 236.22 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3555e9e1-56db-5078-b816-fda3fa81391e")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 214.63 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "39919615-efbb-5018-9faf-263dc4c6cdb3")
+		(property "Reference" "F21"
+			(at 219.074 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 224.574 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 212.852 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 214.63 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 214.63 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 214.63 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 214.63 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 214.63 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6509886d-f990-5aa5-a8e8-5c1852d589ce")
+		)
+		(pin "2"
+			(uuid "d431b47e-9f71-503b-aa60-76aaabd365df")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 214.63 91.44)
+			(xy 214.63 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9769560a-0c0f-53f5-ab96-05887b2dfe20")
+	)
+	(label "LO21"
+		(at 214.63 88.9 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d595d359-056e-5740-b905-05bc5664780c")
+	)
+	(wire
+		(pts
+			(xy 214.63 99.06)
+			(xy 214.63 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a672b3a5-dbab-5d93-95a6-6bd1ec491c49")
+	)
+	(label "LF21"
+		(at 214.63 101.6 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6a51931e-c323-5abb-8906-4ff4637b2754")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 265.43 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f4aa1b38-ee40-5fbb-8d26-8f6ae93f1006")
+		(property "Reference" "K21"
+			(at 265.43 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 265.43 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 265.43 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 265.43 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 265.43 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 265.43 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "72276244-6527-594c-8658-527965fb133c")
+		)
+		(pin "A2"
+			(uuid "39fb2e0a-482a-574d-a982-de5c38f7ab28")
+		)
+		(pin "13"
+			(uuid "913ddb55-8a19-50e0-b235-fc4538254bd7")
+		)
+		(pin "14"
+			(uuid "79d4556d-5575-549d-993f-394c3b6b2aa7")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 92.71)
+			(xy 254 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b4c6883-3497-5b92-8c8e-391101f865dc")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 254 92.71 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cfa3f151-eb07-511f-a588-2581686e1f63")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 97.79)
+			(xy 254 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94bc27bf-c71f-5ae8-9c40-47c2d308012f")
+	)
+	(global_label "COIL21"
+		(shape bidirectional)
+		(at 254 97.79 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "048d14d6-e53b-5439-bb3b-2060deae5110")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 97.79 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 274.32 92.71)
+			(xy 276.86 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1e1cd9a-4e30-574e-b2b3-301c92d73966")
+	)
+	(label "LC"
+		(at 276.86 92.71 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "56f83bf0-5beb-5b98-a271-f246ded3fe3c")
+	)
+	(wire
+		(pts
+			(xy 274.32 97.79)
+			(xy 276.86 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47591e3a-1203-5e38-9055-c31205806513")
+	)
+	(label "LF21"
+		(at 276.86 97.79 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "23ffb017-43ac-5269-8210-f01f90e53732")
+	)
+	(symbol
+		(lib_id "Connector:Screw_Terminal_01x06")
+		(at 309.88 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f46a10a5-5c87-5f25-afd4-7c5cdd3c9554")
+		(property "Reference" "J21"
+			(at 309.88 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "OUT 21 + 22"
+			(at 309.88 105.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:KF127A-5.08-2x3P"
+			(at 309.88 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 309.88 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic screw terminal, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 309.88 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C474915"
+			(at 309.88 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Pins" "1-3 upper level L, L, PE; 4-6 lower level N, N, PE"
+			(at 309.88 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c577be04-b73f-5727-aefa-83addbca358e")
+		)
+		(pin "2"
+			(uuid "ba3d8196-e438-5f75-b1bb-93f6faa330c5")
+		)
+		(pin "3"
+			(uuid "458c4a9b-65bf-573b-a8b0-e16735642619")
+		)
+		(pin "4"
+			(uuid "5ee7552f-6a4f-5885-9a57-86b93a1a4c2e")
+		)
+		(pin "5"
+			(uuid "be11b91f-8fee-557a-a4d4-2ab88169bd90")
+		)
+		(pin "6"
+			(uuid "fa5d7306-d7ea-55ee-8571-808cafce7239")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "J21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 304.8 90.17)
+			(xy 302.26 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0133afd6-e73f-5872-bab8-12c10c233e9f")
+	)
+	(label "LO21"
+		(at 302.26 90.17 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0e553b3c-964a-588f-9f7d-6af29109cf45")
+	)
+	(wire
+		(pts
+			(xy 304.8 92.71)
+			(xy 302.26 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b44a472-6f8f-5217-b3c6-cadb5af4de0c")
+	)
+	(label "LO22"
+		(at 302.26 92.71 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1978b9da-692a-5eab-b83e-dcb520c02b0d")
+	)
+	(wire
+		(pts
+			(xy 304.8 95.25)
+			(xy 302.26 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99d0c575-e632-5800-99e9-bbe45da51445")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 302.26 95.25 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "81fd4780-f2b3-5bee-ab63-e853f83b5d82")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 302.26 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 304.8 97.79)
+			(xy 302.26 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5535637c-2cb4-5a79-90c7-9c95b09e0c3f")
+	)
+	(label "NC"
+		(at 302.26 97.79 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "943f85f3-ffc6-59b1-acaa-d5f41af033a4")
+	)
+	(wire
+		(pts
+			(xy 304.8 100.33)
+			(xy 302.26 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad799fb1-1063-59a4-a208-c62321111127")
+	)
+	(label "NC"
+		(at 302.26 100.33 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0998861d-856d-518a-8b38-41369d42409d")
+	)
+	(wire
+		(pts
+			(xy 304.8 102.87)
+			(xy 302.26 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28c491e2-9e4b-57f7-8f00-9e766ded939c")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 302.26 102.87 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "83dff73d-32fa-5a82-907e-2b82dddeacf3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 302.26 102.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 335.28 95.25 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a3f260c9-ab0f-5032-a979-468d7e92abe0")
+		(property "Reference" "D21"
+			(at 340.486 93.98 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 341.586 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 335.28 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 335.28 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 335.28 95.25 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "04c76372-6734-5f20-88eb-fdd216a18831")
+		)
+		(pin "2"
+			(uuid "f5911975-8f81-5710-82a0-f96e2a3846c2")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 99.06)
+			(xy 335.28 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c896338-f341-5925-8c23-ff6af4db1de9")
+	)
+	(global_label "COIL21"
+		(shape bidirectional)
+		(at 335.28 101.6 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ed09b379-356a-5760-8808-ca15578d51e3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 335.28 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 91.44)
+			(xy 335.28 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fdc465f-4cb6-53d2-9fb4-497072cbcee9")
+	)
+	(label "LEDA21"
+		(at 335.28 88.9 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "16eb83f1-720c-5ec1-b239-f0d87552da71")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 355.6 95.25 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d483881b-125f-566b-ae53-75daa1d74d4a")
+		(property "Reference" "R41"
+			(at 360.044 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 360.044 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 353.822 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 355.6 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 355.6 95.25 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c0e6504e-aad2-53db-b61d-d1b5ea8ad02b")
+		)
+		(pin "2"
+			(uuid "e2affeaf-fa21-5e05-b3fe-8e64d1b6989e")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 91.44)
+			(xy 355.6 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "acd77d93-709f-54e5-bb4f-e0e56226baee")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 355.6 88.9 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "88625684-06c5-5cdd-855b-cd58cbd97764")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 99.06)
+			(xy 355.6 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "112d60ce-f102-558b-95c1-b3018c7b0a4e")
+	)
+	(label "LEDA21"
+		(at 355.6 101.6 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3c69f805-cf31-540c-a0c0-33138f572446")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 214.63 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2fae165f-7e3d-5449-bb3c-7b79f9144a46")
+		(property "Reference" "F22"
+			(at 219.074 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 224.574 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 212.852 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 214.63 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 214.63 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 214.63 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 214.63 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 214.63 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9c7a163d-a45d-56b1-a876-dac8e6b82847")
+		)
+		(pin "2"
+			(uuid "e27bf1a8-fa28-5c58-96e0-9dba389c362d")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 214.63 135.89)
+			(xy 214.63 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "50ce15bd-9ec0-5280-9496-588cecaf1fde")
+	)
+	(label "LO22"
+		(at 214.63 133.35 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b35c5155-8f0b-5cbe-a460-9fcfe302d14b")
+	)
+	(wire
+		(pts
+			(xy 214.63 143.51)
+			(xy 214.63 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c8c43a67-02ba-51cc-979a-c1957501c350")
+	)
+	(label "LF22"
+		(at 214.63 146.05 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ba38b7e2-7a0a-5eec-b38a-c5fe4e7246bc")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 265.43 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5f163b0c-f04a-52a3-8cd6-7af582bc6b03")
+		(property "Reference" "K22"
+			(at 265.43 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 265.43 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 265.43 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 265.43 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 265.43 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 265.43 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "d7783bb7-6d9a-5b8e-a1ac-44b332ee14ca")
+		)
+		(pin "A2"
+			(uuid "79bea89e-ecc1-5944-a209-61a4b408b4f4")
+		)
+		(pin "13"
+			(uuid "a56bca52-438e-5f12-a6b5-12d4fefd9d23")
+		)
+		(pin "14"
+			(uuid "968e73a9-8e18-51a1-8fb1-0f5a881a6777")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 137.16)
+			(xy 254 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b94b04e6-8024-57de-a7cf-3f4e3bd8b95b")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 254 137.16 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ee3ab987-5ba7-5802-88ed-aa69071df0e6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 142.24)
+			(xy 254 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9f0c8e1-c878-5585-884f-d1a00b8360bf")
+	)
+	(global_label "COIL22"
+		(shape bidirectional)
+		(at 254 142.24 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "caad9e28-3f9c-51ad-ba95-cd98da84ba7b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 274.32 137.16)
+			(xy 276.86 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65cc1eea-033a-51c8-bc08-2888aaa69a54")
+	)
+	(label "LC"
+		(at 276.86 137.16 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "02e6be0b-1c4e-5ab6-ae74-578c9a0c32dd")
+	)
+	(wire
+		(pts
+			(xy 274.32 142.24)
+			(xy 276.86 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c203d9c-71d8-5ed6-b785-c0bd3463a983")
+	)
+	(label "LF22"
+		(at 276.86 142.24 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "59fed975-3c24-5b80-875a-b1bc92a6ef39")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 335.28 139.7 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0498c81e-21fb-5cea-97ee-954ca2a87f75")
+		(property "Reference" "D22"
+			(at 340.486 138.43 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 341.586 140.97 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 335.28 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 335.28 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 335.28 139.7 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d6a37691-1ba6-575d-8bca-3786938b1715")
+		)
+		(pin "2"
+			(uuid "7500fe41-4a88-5d55-bfa3-3cea4cdf6700")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 143.51)
+			(xy 335.28 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29229285-ec3a-5267-849a-a28115b5b679")
+	)
+	(global_label "COIL22"
+		(shape bidirectional)
+		(at 335.28 146.05 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "94974a83-b895-551b-8ba0-f208e07b98be")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 335.28 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 135.89)
+			(xy 335.28 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0879627c-9f34-5367-aa7c-79f19cc44f8c")
+	)
+	(label "LEDA22"
+		(at 335.28 133.35 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4d7f4cec-2d67-5207-a7c5-5e695959531e")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 355.6 139.7 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "71494bce-fb3b-5ba8-92c0-7d256e93fcaf")
+		(property "Reference" "R42"
+			(at 360.044 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 360.044 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 353.822 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 355.6 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 355.6 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "921a7879-8441-5dc2-b28d-a36755403bc2")
+		)
+		(pin "2"
+			(uuid "1c6bf4bc-4ce5-5682-a60a-42bc61eae9e5")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R42")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 135.89)
+			(xy 355.6 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "875ddbc2-6fb4-5884-93b9-2378ccb0d7e5")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 355.6 133.35 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b5741932-67e1-5146-bda3-bb8c3332c6ee")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 143.51)
+			(xy 355.6 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f5a8024-1d1b-5f7d-a07b-2b7dde85d264")
+	)
+	(label "LEDA22"
+		(at 355.6 146.05 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1730d51a-4c02-5f34-b3d5-60e7ef155113")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 214.63 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "83657425-5062-51d2-926c-54ec2e2e5283")
+		(property "Reference" "F23"
+			(at 219.074 184.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 224.574 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 212.852 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 214.63 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 214.63 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 214.63 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 214.63 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 214.63 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5ef70e31-65e0-54d7-81f2-8513d2c0cfd6")
+		)
+		(pin "2"
+			(uuid "310af96b-ec38-57de-8528-94d12847da27")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 214.63 181.61)
+			(xy 214.63 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4c40e184-8678-5068-852a-c8a102e0fe19")
+	)
+	(label "LO23"
+		(at 214.63 179.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "861bcf7f-31cc-5e48-bb85-46006589258f")
+	)
+	(wire
+		(pts
+			(xy 214.63 189.23)
+			(xy 214.63 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cef02627-3f96-5a0e-b739-987a26822b69")
+	)
+	(label "LF23"
+		(at 214.63 191.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c3cae971-1d1b-5094-a9ff-0d9e6a635bda")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 265.43 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "099f6e99-5fd7-5b27-88c1-864073a973cf")
+		(property "Reference" "K23"
+			(at 265.43 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 265.43 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 265.43 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 265.43 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 265.43 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 265.43 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "c9c6c7ac-027d-55a0-b2fe-d7e832e5558b")
+		)
+		(pin "A2"
+			(uuid "b588bd47-e607-537d-9421-f1d063e49f4b")
+		)
+		(pin "13"
+			(uuid "a955aaaf-3e09-5247-9476-446553746889")
+		)
+		(pin "14"
+			(uuid "befe734c-b2aa-540d-9885-f6f3d9895979")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 182.88)
+			(xy 254 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "81c5dbb2-edd2-508b-a2e2-99db1d0b16ec")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 254 182.88 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fc2a593a-7019-5da8-acbc-c6a740ffee46")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 187.96)
+			(xy 254 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd45099b-2b8a-5151-bb7a-7c2ee9889e3f")
+	)
+	(global_label "COIL23"
+		(shape bidirectional)
+		(at 254 187.96 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3f0c2e35-0ad8-563a-9270-7853aa3a08d0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 274.32 182.88)
+			(xy 276.86 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f1c6e3d-64da-5418-a2a2-0274d5295f29")
+	)
+	(label "LC"
+		(at 276.86 182.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c6b16b55-0ca7-55d1-b1cb-0a1afd987135")
+	)
+	(wire
+		(pts
+			(xy 274.32 187.96)
+			(xy 276.86 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c39036c-149e-53a2-9363-8e84d32c01fc")
+	)
+	(label "LF23"
+		(at 276.86 187.96 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "877f227d-2113-5891-8aa6-15e582bb1d59")
+	)
+	(symbol
+		(lib_id "Connector:Screw_Terminal_01x06")
+		(at 309.88 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "06b81dda-f77a-5331-a379-98c1e8929fd4")
+		(property "Reference" "J22"
+			(at 309.88 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "OUT 23 + 24"
+			(at 309.88 195.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:KF127A-5.08-2x3P"
+			(at 309.88 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 309.88 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic screw terminal, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 309.88 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C474915"
+			(at 309.88 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Pins" "1-3 upper level L, L, PE; 4-6 lower level N, N, PE"
+			(at 309.88 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d0845c14-2629-548c-bff5-548e0d48bb18")
+		)
+		(pin "2"
+			(uuid "18912cac-a215-58c1-a462-6910dced2c77")
+		)
+		(pin "3"
+			(uuid "caf32616-56e1-5ef8-abac-7cc87fe0b83a")
+		)
+		(pin "4"
+			(uuid "920d76a8-a491-5c4e-ba15-0f800481ad84")
+		)
+		(pin "5"
+			(uuid "bd9e799c-1954-5070-9e38-5dc9162fe830")
+		)
+		(pin "6"
+			(uuid "93c677f0-54a4-56dc-8847-82d9e2ad5e91")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "J22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 304.8 180.34)
+			(xy 302.26 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "27729c21-5e7c-5c5f-99c5-e24fcd1c54cf")
+	)
+	(label "LO23"
+		(at 302.26 180.34 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4666b255-ad07-5643-9d4b-b9a63df5ce26")
+	)
+	(wire
+		(pts
+			(xy 304.8 182.88)
+			(xy 302.26 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a1c62a5d-707f-5045-bd21-999ba294f629")
+	)
+	(label "LO24"
+		(at 302.26 182.88 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a67afe3e-f148-5015-8f74-38cbacc55443")
+	)
+	(wire
+		(pts
+			(xy 304.8 185.42)
+			(xy 302.26 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7cb826c8-36fa-5045-a83e-abd604405f18")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 302.26 185.42 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "998ee3d8-c268-57cd-bc43-42b062e45196")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 302.26 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 304.8 187.96)
+			(xy 302.26 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "50f5b5b3-24db-50b4-8146-d41a563e86f0")
+	)
+	(label "NC"
+		(at 302.26 187.96 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b982fff4-0170-5ca3-bd1b-1cb41d545426")
+	)
+	(wire
+		(pts
+			(xy 304.8 190.5)
+			(xy 302.26 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ad8739f-2651-5a55-8ba5-cf0f889c7ebb")
+	)
+	(label "NC"
+		(at 302.26 190.5 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1de7f311-e853-5f6d-9af5-4cde6b7428a3")
+	)
+	(wire
+		(pts
+			(xy 304.8 193.04)
+			(xy 302.26 193.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95d6f22f-7b17-592c-974b-71f7e72428a5")
+	)
+	(global_label "PE"
+		(shape bidirectional)
+		(at 302.26 193.04 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9edd08d9-5dc4-5b06-afa5-625208598ebd")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 302.26 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 335.28 185.42 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "126e6714-f987-5f52-988b-6199471d657c")
+		(property "Reference" "D23"
+			(at 340.486 184.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 341.586 186.69 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 335.28 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 335.28 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 335.28 185.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cf7b0f94-f755-5a77-9eca-6cecfd04ebef")
+		)
+		(pin "2"
+			(uuid "80a2de22-0774-51da-8acb-6364b39fde1e")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 189.23)
+			(xy 335.28 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a96dad07-55fc-532b-a5f2-95ca003c65b6")
+	)
+	(global_label "COIL23"
+		(shape bidirectional)
+		(at 335.28 191.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ecefee85-b9a4-5544-a8b0-5b6821193eb3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 335.28 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 181.61)
+			(xy 335.28 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a611765e-1312-54b2-90f9-652646b58a09")
+	)
+	(label "LEDA23"
+		(at 335.28 179.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a32d78f1-4aa9-5a27-b823-64dba60e0249")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 355.6 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "825a6aab-8deb-5678-b39e-e0c3dc97ce77")
+		(property "Reference" "R43"
+			(at 360.044 184.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 360.044 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 353.822 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 355.6 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 355.6 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "bddc2be2-f177-55fc-adf7-8d526e204c1b")
+		)
+		(pin "2"
+			(uuid "cc481cf9-244c-5fe6-9d43-a0cede8b3ee9")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R43")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 181.61)
+			(xy 355.6 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c2d6b1a-97f6-51df-bd7c-16fe277f38f8")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 355.6 179.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a1aa859c-5366-5394-ae13-e7eddf9d854b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 189.23)
+			(xy 355.6 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "842be3a8-1400-504b-9c25-1549747f423a")
+	)
+	(label "LEDA23"
+		(at 355.6 191.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f47e8208-7009-5769-97e5-309eb9bf3d64")
+	)
+	(symbol
+		(lib_id "Device:Fuse")
+		(at 214.63 229.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c4848d85-8fd2-5ec9-86fb-f2850bc7239b")
+		(property "Reference" "F24"
+			(at 219.074 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "T3.15A H 250V"
+			(at 224.574 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Fuseholder_PTF-15_5x20"
+			(at 212.852 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 214.63 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Fuse"
+			(at 214.63 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C842712"
+			(at 214.63 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Fuse" "5x20 mm ceramic, slow, T3.15A H 250 V, for example Littelfuse 02153.15MXP"
+			(at 214.63 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "PTF-15"
+			(at 214.63 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3c64916d-051f-589e-8ad7-1ca41b3e4f8f")
+		)
+		(pin "2"
+			(uuid "20128047-c211-5726-ba94-18132bfe57e0")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "F24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 214.63 226.06)
+			(xy 214.63 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0dd9bcc4-7fc4-5dcf-8630-6f1b7ac0252b")
+	)
+	(label "LO24"
+		(at 214.63 223.52 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1f7a43d5-00ce-5284-bdbd-655dfe78b152")
+	)
+	(wire
+		(pts
+			(xy 214.63 233.68)
+			(xy 214.63 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a14298e4-a074-5325-9ea9-28c44c072ade")
+	)
+	(label "LF24"
+		(at 214.63 236.22 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1c86f20b-4808-5a8b-bafb-ff8a54e4438c")
+	)
+	(symbol
+		(lib_id "power16:HF46F-G")
+		(at 265.43 229.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d5117365-f409-52c1-9df0-902ec3f1b8ec")
+		(property "Reference" "K24"
+			(at 265.43 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HF46F-G/24-HS1T"
+			(at 265.43 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "power16:Relay_HF46F-G"
+			(at 265.43 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C185873.html"
+			(at 265.43 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Relay 24 V coil 2880 ohm, 10 A 250 V, AgSnO2, TV-3, reinforced insulation, coil to contact 4 kV and 10 kV surge"
+			(at 265.43 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C185873"
+			(at 265.43 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "A1"
+			(uuid "a55f21b3-e70c-50bd-be06-cec3e3d85aab")
+		)
+		(pin "A2"
+			(uuid "551ece9d-7559-5650-aa35-cbf239011cf0")
+		)
+		(pin "13"
+			(uuid "c9a30d73-10eb-5365-9535-9fc9b2a5dce8")
+		)
+		(pin "14"
+			(uuid "b32d972f-7e30-5d94-b564-5f24a605d3ce")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "K24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 227.33)
+			(xy 254 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0a2d37cb-bfaa-5ca1-ad77-9f42b70de7d3")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 254 227.33 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0dc03e37-667e-5d26-82c4-fb11372d953a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 227.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 256.54 232.41)
+			(xy 254 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8eb25182-f0e5-5f09-b1ac-1f282162dc31")
+	)
+	(global_label "COIL24"
+		(shape bidirectional)
+		(at 254 232.41 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c6b832b4-54c4-5d26-80f1-b2dad1a9a953")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 232.41 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 274.32 227.33)
+			(xy 276.86 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d61b43fb-9ee8-5637-ad8e-f78a4e87e0a0")
+	)
+	(label "LC"
+		(at 276.86 227.33 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c2543e54-6019-5d0a-a7c9-a785c72cd562")
+	)
+	(wire
+		(pts
+			(xy 274.32 232.41)
+			(xy 276.86 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00ed9882-9b66-5ab5-aa73-7e88a197c352")
+	)
+	(label "LF24"
+		(at 276.86 232.41 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a31725ef-fdba-5d0b-8b94-eb88e558e290")
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 335.28 229.87 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0c63271a-1ff1-5223-8ed0-4b43a10fc3ef")
+		(property "Reference" "D24"
+			(at 340.486 228.6 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "green"
+			(at 341.586 231.14 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 335.28 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 335.28 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C965805"
+			(at 335.28 229.87 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "1c13e12b-ce17-5120-955e-d1dc124924a5")
+		)
+		(pin "2"
+			(uuid "ecec99b5-a690-5d67-b1dd-cf89147209ca")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "D24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 233.68)
+			(xy 335.28 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71408f1d-a4cb-5f47-8f01-1ee56445506e")
+	)
+	(global_label "COIL24"
+		(shape bidirectional)
+		(at 335.28 236.22 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9f56d89a-7391-527a-81b2-06aef6f5725f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 335.28 236.22 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 335.28 226.06)
+			(xy 335.28 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86dcee9d-d47c-5c07-a631-a38782d6fec8")
+	)
+	(label "LEDA24"
+		(at 335.28 223.52 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cb16ec7a-d052-5c73-9880-c1f2ebc24b26")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 355.6 229.87 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1690f96d-a4f2-5659-97e2-da8f45573d2e")
+		(property "Reference" "R44"
+			(at 360.044 228.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 360.044 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 353.822 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 355.6 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 355.6 229.87 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c45a46e3-6ef8-5d92-8cb7-84b2f7e91891")
+		)
+		(pin "2"
+			(uuid "ad8006f1-e051-5d44-a49a-9f3d46d5353b")
+		)
+		(instances
+			(project "power-32"
+				(path "/11554872-002e-54d9-aa51-9c1b5c5a0630/57a81947-3ac9-5fa1-b9c1-6df64594c951"
+					(reference "R44")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 226.06)
+			(xy 355.6 223.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8523f3a8-f746-5e89-9e03-cac10c5611e0")
+	)
+	(global_label "+24V_2"
+		(shape bidirectional)
+		(at 355.6 223.52 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b61e2a7c-4e64-560d-901e-100e70f34113")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 223.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 355.6 233.68)
+			(xy 355.6 236.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1ca70bd-fb5e-5bff-bff3-84b5eb086003")
+	)
+	(label "LEDA24"
+		(at 355.6 236.22 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2f5f70e9-8227-5eae-86e2-8db55d714f96")
+	)
+	(text "230 V INPUT C: 16 A, protected by a 16 A breaker in the installation.\nDANGER: 230 V. Each output: relay, fuse, terminal. One terminal block serves two outputs: L on the upper level, N on the lower. Only L is switched; N and PE go straight through."
+		(exclude_from_sim no)
+		(at 20 20 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a1ddcacf-d4a2-5160-8bca-9c7f8c38cab3")
+	)
+	(embedded_fonts no)
+)

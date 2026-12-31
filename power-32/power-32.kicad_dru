@@ -1,0 +1,21 @@
+(version 1)
+# 230 V rules. Later rules win. Reinforced insulation between mains and the control side: 8 mm.
+(rule "mains to control"
+  (condition "A.hasNetclass('Mains') && A.NetName != 'PE' && A.NetName != '/PE' && !B.hasNetclass('Mains')")
+  (constraint clearance (min 8mm)))
+# T1 to T4: 5 mm is given by the pins of the current transformer
+(rule "current transformer"
+  (condition "A.hasNetclass('Mains') && !B.hasNetclass('Mains') && (B.memberOfFootprint('T1') || B.intersectsCourtyard('T1') || B.memberOfFootprint('T2') || B.intersectsCourtyard('T2') || B.memberOfFootprint('T3') || B.intersectsCourtyard('T3') || B.memberOfFootprint('T4') || B.intersectsCourtyard('T4'))")
+  (constraint clearance (min 5mm)))
+# pins of the two-level terminals: 2.5 mm, given by their 5.08 mm pitch (terminal rated 250 V, III/3)
+(rule "output terminals"
+  (condition "A.hasNetclass('Mains') && B.hasNetclass('Mains') && (A.memberOfFootprint('J11') || B.memberOfFootprint('J11') || A.memberOfFootprint('J12') || B.memberOfFootprint('J12') || A.memberOfFootprint('J13') || B.memberOfFootprint('J13') || A.memberOfFootprint('J14') || B.memberOfFootprint('J14') || A.memberOfFootprint('J15') || B.memberOfFootprint('J15') || A.memberOfFootprint('J16') || B.memberOfFootprint('J16') || A.memberOfFootprint('J17') || B.memberOfFootprint('J17') || A.memberOfFootprint('J18') || B.memberOfFootprint('J18') || A.memberOfFootprint('J19') || B.memberOfFootprint('J19') || A.memberOfFootprint('J20') || B.memberOfFootprint('J20') || A.memberOfFootprint('J21') || B.memberOfFootprint('J21') || A.memberOfFootprint('J22') || B.memberOfFootprint('J22') || A.memberOfFootprint('J23') || B.memberOfFootprint('J23') || A.memberOfFootprint('J24') || B.memberOfFootprint('J24') || A.memberOfFootprint('J25') || B.memberOfFootprint('J25') || A.memberOfFootprint('J26') || B.memberOfFootprint('J26'))")
+  (constraint clearance (min 2.5mm)))
+# both ends of the current transformer's bar: the same conductor
+(rule "before and after the sensor"
+  (condition "A.NetName == '*/LA' && B.NetName == '*/LA_IN' || A.NetName == '*/LB' && B.NetName == '*/LB_IN' || A.NetName == '*/LC' && B.NetName == '*/LC_IN' || A.NetName == '*/LD' && B.NetName == '*/LD_IN'")
+  (constraint clearance (min 0.5mm)))
+# PE and the control side are both safe to touch: 2 mm, needed where I2C and 24 V pass the inputs B and C
+(rule "PE to control"
+  (condition "(A.NetName == 'PE' || A.NetName == '/PE') && !B.hasNetclass('Mains')")
+  (constraint clearance (min 2mm)))
