@@ -79,7 +79,7 @@ From bringing up Rev B board 1 (see [`REV-C-NOTES.md`](REV-C-NOTES.md)). The Rev
 |---|---|
 | `power` | 24 V terminal J10, input protection (F2 → Q2 → D3 → C46), board-to-board power J3/J4, 5 V and 3.3 V bucks behind bring-up headers J11/J12, shunts + INA219s, rail LEDs, LM317 MCU rail |
 | `pi` | 2×20 Pi socket, LM74700 ideal diode + Q1, PI_5V bulk + TVS, HAT ID EEPROM, Pi console SP3232 + J6 |
-| `hub` | USB-C, PRTR5V0U2F (inline), USB2514BI in I²C-EEPROM mode, 24 MHz crystal, 24LC02B |
+| `hub` | USB-C, PRTR5V0U2F (inline), USB2514BI in I²C-EEPROM mode, 24 MHz crystal, 24C02 |
 | `ftdi` (×4: FT1–FT4) | FT4232HL, 12 MHz crystal, 93LC46B, two MAX3232E → 4 RS-232 ports |
 | `ports` | One HC-RJ45-059D 2×8 block (16 units + shell), shield 0R / 1M / C option |
 | `mcu` | ATtiny3216, ID straps, 24 V divider, JP2, INA bus pull-ups, status LED, UPDI, UART header J19, inter-board signal link J8/J9 |
@@ -117,7 +117,7 @@ Reference designators the record names are kept: F2, Q1, Q2, R9, R28, R34, R43, 
    - `HV_24V`: 0.8 mm width, 0.3 mm clearance.
    - `Power`: 0.6 mm width.
 10. **USB port swap (PRTSP) — must be set in the hub EEPROM.** On the hub and on the FT4232Hs, D− sits above D+ on the faces that point at each other, so a coupled pair would have to cross over. Instead, D+/D− are swapped at the hub's downstream pins in the schematic (pin 1 = D+ of port 1, pin 2 = D−, and so on for pins 1–4 and 6–9).
-    - The USB2514B undoes the swap internally when **PRTSP (register 0xFA) = 0x1E** (ports 1–4) in the 24LC02B image.
+    - The USB2514B undoes the swap internally when **PRTSP (register 0xFA) = 0x1E** (ports 1–4) in the 24C02 image.
     - **Without it, none of the FT4232Hs will enumerate.**
     - The upstream port is not swapped (bit 0 stays 0).
 

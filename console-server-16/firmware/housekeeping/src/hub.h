@@ -1,5 +1,5 @@
 /*
- * The USB hub's configuration EEPROM (U20, 24LC02B on PC2/PC3) and the board number.
+ * The USB hub's configuration EEPROM (U20, 24C02 on PC2/PC3) and the board number.
  * No register access in here, so test/test_hub.c can run it on a PC (`make test`); the same code writes
  * the image files in ../hub-eeprom (`make hub-files`).
  *

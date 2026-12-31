@@ -16,6 +16,7 @@ Finished files for the 16-port board are on the [releases page](https://github.c
 
 ### Changed
 - **Console Server 48: the memory of the USB hub (U44) is now 24C02/TR (C316692)**. JLCPCB had only 6 pieces left of 24LC02B-I/SN. Either part works on the board.
+- **Console Server 16, Rev C1 and Rev D: the memory of the USB hub (U20) is now 24C02/TR (C316692) too.** Only the parts lists and the schematic changed: the Gerber files and the firmware are the same. Rev B keeps the old part.
 - **Console Server 48: the 24 V input is now at the rear edge**, beside the fan headers and the plugs of the Pi. Its fuses, supply diodes and noise filter moved with it, and so did fan headers J24 and J25.
   Do not use order files made before this date for a box that needs the wires at the back.
 

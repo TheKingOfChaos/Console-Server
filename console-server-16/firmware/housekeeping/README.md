@@ -18,7 +18,7 @@ Short version with diagrams: [Firmware guide](../../docs/firmware.md).
   - Rev D: which of the two 24 V supplies on J10 are alive (PA7). A supply that was alive and disappears for 0.5 s sets FEED_LOST.
 - **ALERT** (PA2, open-drain) goes low while a masked status bit is latched. By default only +24V low (< 20 V) is masked.
 - **RESET_REQ** (PA3), active high from the Pi: a rising edge resets the USB hub (HUB_MR_N) and then the four FT4232H (FTDI_RST_N), 20 ms. The reset lines are open-drain.
-- **Hub EEPROM** (U20, 24LC02B on PC2/PC3): read once when the hub's rail has been up for 1 s. Blank, or our own for another board number: written with the hub held in reset (USB251xB datasheet, 5.2.4), read back, then hub and FTDIs are reset. Any other contents are left alone until CMD 0x20. PRTSP = 0x1E (crossed D+/D− on ports 1–4), serial number `HUB<board>`.
+- **Hub EEPROM** (U20, 24C02 on PC2/PC3): read once when the hub's rail has been up for 1 s. Blank, or our own for another board number: written with the hub held in reset (USB251xB datasheet, 5.2.4), read back, then hub and FTDIs are reset. Any other contents are left alone until CMD 0x20. PRTSP = 0x1E (crossed D+/D− on ports 1–4), serial number `HUB<board>`.
 - **Status LED** (PA1): a 100 ms flash every second, or a fast blink while ALERT is active.
 - **Debug UART on J19:** TX PB2, RX PB3, 115200 8N1, open-drain, because the SPARE lines are shared over the board link. It prints a banner at boot, and sending `s` prints the rails.
 - **Clock and watchdog:** 10 MHz (internal 20 MHz ÷ 2), with a ~1 s watchdog.

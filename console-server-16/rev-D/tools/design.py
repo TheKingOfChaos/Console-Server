@@ -325,14 +325,14 @@ r.R('1M', 'USB_SHIELD', 'GND')
 r.C('4.7nF', 'USB_SHIELD', 'GND', key='C:4.7nF')
 
 hub.text('USB2514BI HUB, I2C-EEPROM config mode: CFG_SEL[1:0] = 11 (pull-ups on pins 24, 25).\n'
-         'Straps are ignored in this mode - the 24LC02B carries: all 4 ports non-removable, OC sensing unused,\n'
+         'Straps are ignored in this mode - the 24C02 carries: all 4 ports non-removable, OC sensing unused,\n'
          'self-powered, VID/PID 0424/2514, serial number set. TEST to GND. No port power switches.\n'
          'PORT SWAP: downstream D+/D- are crossed at pins 1-4 and 6-9 for routing - set PRTSP (0xFA) bits 1-4\n'
          '= 0x1E in the EEPROM image, or ports 1-4 will not enumerate.\n'
          'R28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\n'
          'NOTE: record lists 0.01 uF + 0.1 uF on CRFILT/PLLFILT; the USB2514B datasheet asks for >= 1.0 uF\n'
          'low-ESR on each - fitted 1 uF + 100 nF here. Confirm against the datasheet.', (150, 22))
-# Downstream D+/D- are SWAPPED at the hub pins (PRTSP port swap, set in the 24LC02B): both the hub and
+# Downstream D+/D- are SWAPPED at the hub pins (PRTSP port swap, set in the 24C02): both the hub and
 # the FT4232Hs put D- above D+ on the faces that point at each other, so an unswapped coupled pair
 # would have to cross over. Pin 1 is physically DM_DN1 but carries D+ once PRTSP bit 1 is set.
 hub_nets = {
@@ -373,10 +373,10 @@ r.C('100nF', '+3V3_HUB', 'GND')
 r.C('100nF', '+3V3_HUB', 'GND')
 flag(hub, 'VDDA33', r.x + 5, 235)
 hub.text('Hub config EEPROM - private bus. Never on the inter-board harness:\n'
-         'three 24LC02Bs at 0xA0 and three hub masters would collide.', (300, 160))
-hub.add('Memory_EEPROM:24LC02', (330, 190), 'U20', '24LC02B-I/SN',
+         'three 24C02s at 0xA0 and three hub masters would collide.', (300, 160))
+hub.add('Memory_EEPROM:24LC02', (330, 190), 'U20', '24C02/TR',
         {'1': 'GND', '2': 'GND', '3': 'GND', '4': 'GND', '5': 'HUB_SDA', '6': 'HUB_SCL', '7': 'GND', '8': '+3V3_HUB'},
-        fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', fields=flds('U:24LC02B'))
+        fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', fields=flds('U:24C02'))
 Row(hub, 360, 185).C('100nF', '+3V3_HUB', 'GND')
 hub.text('HUB BRING-UP HEADER (Rev B): 1 = +3.3V, 2 = +3V3_HUB, 3 = GND. Jumper 1-2 = normal.\n'
          'With the hub unpowered the MCU must keep\nHUB_SDA/SCL/MR_N tri-stated (no back-powering).', (300, 212), 1.27)

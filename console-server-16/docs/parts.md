@@ -46,7 +46,7 @@ A dash means that the board does not have this part. FT1 to FT4 are the four USB
 | U17 | MAX3232EIDR | FT4 | M12 | M12 |
 | U18 | SP3232EEN-L/TR | Pi | L2 | L2 |
 | U19 | LM74700QDBVRQ1 | Pi | M6 | M6 |
-| U20 | 24LC02B-I/SN | USB hub | I3 | I3 |
+| U20 | 24C02/TR | USB hub | I3 | I3 |
 | U21 | 24LC32A-I/SN | Pi | M3 | M3 |
 | U22 | PRTR5V0U2F | USB hub | H2 | H2 |
 | U23 | INA219AIDCNR | Power | E4 | E4 |

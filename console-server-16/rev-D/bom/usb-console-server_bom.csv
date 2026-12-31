@@ -76,7 +76,7 @@
 "U10,U11,U12,U13,U14,U15,U16,U17","MAX3232EIDR","Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","C193666","","","","8",""
 "U18","SP3232EEN-L/TR","Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","C9378","","","","1",""
 "U19","LM74700QDBVRQ1","Package_TO_SOT_SMD:SOT-23-6","C2941042","","","","1",""
-"U20","24LC02B-I/SN","Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","C1348870","","","","1",""
+"U20","24C02/TR","Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","C316692","","","","1",""
 "U21","24LC32A-I/SN","Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","C511262","","","","1",""
 "U22","PRTR5V0U2F","console_server:SOT886_L1.5-W1.0-P0.50-LS1.00-BL","C478118","","","","1",""
 "U23,U24","INA219AIDCNR","Package_TO_SOT_SMD:SOT-23-8","C87469","","","","2",""

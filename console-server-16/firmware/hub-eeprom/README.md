@@ -1,4 +1,4 @@
-# USB hub EEPROM images (U20, 24LC02B)
+# USB hub EEPROM images (U20, 24C02)
 
 You normally do not need these files. Housekeeping firmware 0x06 or later writes the same bytes into an empty U20 by itself.
 

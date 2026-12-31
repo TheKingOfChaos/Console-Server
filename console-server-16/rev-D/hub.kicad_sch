@@ -10956,7 +10956,7 @@
 				)
 			)
 		)
-		(property "Value" "24LC02B-I/SN"
+		(property "Value" "24C02/TR"
 			(at 331.47 184.15 0)
 			(effects
 				(font
@@ -10992,7 +10992,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C1348870"
+		(property "LCSC" "C316692"
 			(at 330.2 190.5 0)
 			(effects
 				(font
@@ -12767,7 +12767,7 @@
 		)
 		(uuid "5ce16d77-4a3f-5d75-aac3-c7d1877f3a48")
 	)
-	(text "USB2514BI HUB, I2C-EEPROM config mode: CFG_SEL[1:0] = 11 (pull-ups on pins 24, 25).\nStraps are ignored in this mode - the 24LC02B carries: all 4 ports non-removable, OC sensing unused,\nself-powered, VID/PID 0424/2514, serial number set. TEST to GND. No port power switches.\nPORT SWAP: downstream D+/D- are crossed at pins 1-4 and 6-9 for routing - set PRTSP (0xFA) bits 1-4\n= 0x1E in the EEPROM image, or ports 1-4 will not enumerate.\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nNOTE: record lists 0.01 uF + 0.1 uF on CRFILT/PLLFILT; the USB2514B datasheet asks for >= 1.0 uF\nlow-ESR on each - fitted 1 uF + 100 nF here. Confirm against the datasheet."
+	(text "USB2514BI HUB, I2C-EEPROM config mode: CFG_SEL[1:0] = 11 (pull-ups on pins 24, 25).\nStraps are ignored in this mode - the 24C02 carries: all 4 ports non-removable, OC sensing unused,\nself-powered, VID/PID 0424/2514, serial number set. TEST to GND. No port power switches.\nPORT SWAP: downstream D+/D- are crossed at pins 1-4 and 6-9 for routing - set PRTSP (0xFA) bits 1-4\n= 0x1E in the EEPROM image, or ports 1-4 will not enumerate.\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nNOTE: record lists 0.01 uF + 0.1 uF on CRFILT/PLLFILT; the USB2514B datasheet asks for >= 1.0 uF\nlow-ESR on each - fitted 1 uF + 100 nF here. Confirm against the datasheet."
 		(exclude_from_sim no)
 		(at 150 22 0)
 		(effects
@@ -12778,7 +12778,7 @@
 		)
 		(uuid "02dddaf5-3099-588c-a127-7cc30e744e60")
 	)
-	(text "Hub config EEPROM - private bus. Never on the inter-board harness:\nthree 24LC02Bs at 0xA0 and three hub masters would collide."
+	(text "Hub config EEPROM - private bus. Never on the inter-board harness:\nthree 24C02s at 0xA0 and three hub masters would collide."
 		(exclude_from_sim no)
 		(at 300 160 0)
 		(effects

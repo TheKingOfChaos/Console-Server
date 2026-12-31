@@ -232,7 +232,7 @@
 <rect x="235.3" y="514.7" width="97.3" height="70.7" rx="2" fill="#fde2dc" stroke="#c0392b" stroke-width="1.2"/>
 <text x="284.0" y="558.6" font-size="24.0" text-anchor="middle" fill="#1f2933" font-weight="600">U8</text>
 </g>
-<g><title>U20: 24LC02B-I/SN, I3</title>
+<g><title>U20: 24C02/TR, I3</title>
 <rect x="1215.0" y="473.7" width="70.0" height="96.6" rx="2" fill="#e4dcf7" stroke="#6b46c1" stroke-width="1.2"/>
 <text x="1250.0" y="530.6" font-size="24.0" text-anchor="middle" fill="#1f2933" font-weight="600" transform="rotate(-90 1250.0 522.0)">U20</text>
 </g>

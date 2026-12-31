@@ -1,4 +1,4 @@
-/* PC test of src/hub.h and src/serial.h against a simulated 24LC02B: `make test`. With "write" it makes the image files. */
+/* PC test of src/hub.h and src/serial.h against a simulated 24C02: `make test`. With "write" it makes the image files. */
 #include <stdio.h>
 #include <string.h>
 #include "../src/hub.h"
@@ -11,7 +11,7 @@ static void check(const char *what, unsigned got, unsigned want)
     if (got != want) { bad++; printf("FAIL %s: got %u, want %u\n", what, got, want); }
 }
 
-/* ---- 24LC02B: 8-byte pages that wrap, busy for 5 ms after a write, stored on STOP ---- */
+/* ---- 24C02: 8-byte pages that wrap, busy for 5 ms after a write, stored on STOP ---- */
 static uint8_t mem[256], page[8], loaded, ptr, base;
 static int state, busy, absent, die_after = -1, pages;    /* state: 0 idle, 1 control, 2 address, 3 data, 4 read */
 static void i2c_start(void) { state = 1; loaded = 0; }
