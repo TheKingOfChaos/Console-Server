@@ -10,7 +10,7 @@ circuits on one board, for a 1U rack box.
 
 ## Status: layout proposal
 
-**Nothing has been ordered, built or tested on hardware.** There are no order files and no guides for this board yet.
+**Nothing has been ordered, built or tested on hardware.** The [order files](docs/ordering.md) are ready. There are no guides for this board yet.
 
 | Part | State |
 |---|---|
@@ -43,4 +43,6 @@ tools/erc.sh                  # electrical check
 tools/drc.sh power-32.kicad_pcb
 python3 tools/measure.py      # the 230 V distances, from the copper itself
 tools/make_3d.sh              # 3D files and pictures
+python3 tools/jlc_export.py   # JLCPCB order files
+python3 tools/bom.py 10       # parts, stock and prices for 10 boards
 ```
