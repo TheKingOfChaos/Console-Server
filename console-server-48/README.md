@@ -15,7 +15,7 @@ Need only 32 ports, on a smaller board? See [Console Server 32](../console-serve
 | Size | 390 × 155 mm, 4 layers. The Pi's plugs need about 23 mm more at the top edge |
 | Ports | P01–P48, three 2×8 RJ45 blocks, RxD / TxD / GND, Cisco console pinout, shared ground |
 | Serial | 6 × CH348L (8 ports each) → 24 × MAX3232E |
-| USB | One USB-C cable to the Pi, USB2517I hub, 6 of 7 ports used |
+| USB | One USB-C cable to the Pi, USB2517I hub. **One free USB-C socket** for your own device, 5 V 0.5 A |
 | Power | Two 24 V inputs as on Rev D, 5 V for the Pi, 3.3 V, separate 3.3 V for the ATtiny |
 | Chaining | None |
 | Limits | 8 data bits only, 1200 baud or faster. The driver is not part of the standard Linux kernel ([more](docs/design.md#limits-of-the-ch348l)) |
@@ -28,7 +28,7 @@ Need only 32 ports, on a smaller board? See [Console Server 32](../console-serve
 |---|---|
 | Board | drawn and routed. KiCad's checks show 0 errors |
 | Order files | ready for JLCPCB, also in the [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A) |
-| Firmware 0x02 | tested on a PC |
+| Firmware 0x03 | tested on a PC |
 | Pi software | tested on a PC. The CH348L driver has not been tried on a Pi |
 | Noise (EMC) | calculated. The long RJ45 cables are [at risk](docs/design.md#emc-check-calculated-not-measured) |
 

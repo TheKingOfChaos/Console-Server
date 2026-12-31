@@ -8,9 +8,12 @@ FIRST: rotation not certain,U43,SOT-23-6,pin 1,top left,180
 FIRST: rotation not certain,U46,SOT886_L1.5-W1.0-P0.50-LS1.00-BL,pin 1,bottom left,0
 FIRST: rotation not certain,U47,SOT-23-8,pin 1,top left,180
 FIRST: rotation not certain,U48,SOT-23-8,pin 1,top left,180
+FIRST: rotation not certain,U50,WSON-12-1EP_3x2mm_P0.5mm_EP1x2.65,pin 1,top left,270
+FIRST: rotation not certain,U51,SOT886_L1.5-W1.0-P0.50-LS1.00-BL,pin 1,bottom left,0
 normal,C27,CP_Elec_6.3x7.7,+,bottom,270
 normal,C28,CP_Elec_6.3x5.4,+,bottom,270
 normal,C46,CP_Elec_10x10.5,+,left,180
+normal,C311,CP_Elec_6.3x5.4,+,right,0
 normal,D1,D_SMC,cathode,left,0
 normal,D2,D_SMA,cathode,left,0
 normal,D3,D_SMA,cathode,bottom,90
@@ -41,6 +44,7 @@ normal,D27,LED_0603_1608Metric,cathode,left,0
 normal,D28,LED_0603_1608Metric,cathode,left,0
 normal,D29,D_SMC,cathode,left,0
 normal,J1,USB_C_Receptacle_HRO_TYPE-C-31-M-12,USB-C opening,top (board edge),0
+normal,J26,USB_C_Receptacle_HRO_TYPE-C-31-M-12,USB-C opening,top (board edge),0
 normal,Q1,SOIC-8_3.9x4.9mm_P1.27mm,pin 1,bottom left,0
 normal,U1,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270
 normal,U2,LQFP-100_14x14mm_P0.5mm,pin 1,top left,270

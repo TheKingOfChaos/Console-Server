@@ -1,6 +1,6 @@
 # Console Server 32: hardware reference
 
-[Map](#board-map) · [24 V](#24-v-wiring) · [Console ports](#console-ports) · [Connectors](#connectors) · [Supply jumpers](#supply-jumpers) · [Solder jumpers](#solder-jumpers) ·
+[Map](#board-map) · [24 V](#24-v-wiring) · [Console ports](#console-ports) · [Connectors](#connectors) · [USB sockets](#usb-sockets) · [Supply jumpers](#supply-jumpers) · [Solder jumpers](#solder-jumpers) ·
 [LEDs](#leds) · [Test points](#test-points) · [Addresses](#bus-addresses) · [Serial number](#serial-number) · [Size](#size-and-mounting)
 
 ## Board map
@@ -51,7 +51,7 @@ loopback plug (pin 3 to pin 6).
 
 | Connector | Pins, from pin 1 | Use |
 |---|---|---|
-| J1 | USB-C | To a USB port of the Pi. Data only: it does not power the board. |
+| J1 | USB-C, printed USB-C TO PI | To a USB port of the Pi. Data only: it does not power the board. |
 | J2 | 2 × 20 | The Pi's GPIO header. It also carries 5 V **to** the Pi. |
 | J6 | Pi TX, GND, Pi RX | The Pi's own serial console, RS-232 levels |
 | J7 | UPDI, GND, 3.3 V | Programs the ATtiny |
@@ -60,9 +60,25 @@ loopback plug (pin 3 to pin 6).
 | J20, J21 | GND, 3.3 V, SCL, SDA | I²C, 3.3 V, for example an OLED. Some modules swap GND and VCC, so check yours. |
 | J22 | Qwiic / STEMMA QT | the same I²C bus |
 | J23, J24, J25 | GND, +24 V | 24 V fans, always on. **0.5 A for all three together.** |
+| J26, J27 | USB-C, printed USB 1 and USB 2 | [For your own USB devices](#usb-sockets) |
 | J51, J52 | RJ45 | P01–P16, P17–P32 |
 
 Pin 1 has a square pad. The pin names are printed on the back of the board. The Pi's pins are used as on the [16-port boards](../../console-server-16/docs/hardware.md#connectors).
+
+## USB sockets
+
+J26 and J27 are at the rear edge, on both sides of J1 seen from above. What you plug in shows up on the Pi, for example a memory stick, a serial adapter or a modem.
+
+| | |
+|---|---|
+| USB | 2.0, up to 480 Mbit/s, shared with the console ports through the cable at J1 |
+| Power | 5 V, **0.5 A for each socket**. It is only on while something is plugged in. A short circuit is limited to about 1.7 A. |
+| Works when | the board has 24 V, jumpers J11, J12 and J13 are fitted, and the hub has its settings |
+
+- **Do not mix them up with J1.** J1 goes to the Pi. These two are for devices.
+- The 5 V comes from the same converter as the Pi's. Pi, its own USB devices and these sockets may take 5 A together.
+- **Reset board** also disconnects what is plugged in here. Do not press it while a memory stick is being written.
+- Do not plug in another console server, or a hub with CH348 serial adapters: their ports could get the names of this board's ports.
 
 ## Supply jumpers
 
@@ -72,7 +88,7 @@ Each section gets its power through a 3-pin header. **Jumper on pins 1–2 = on.
 |---|---|---|
 | J11 | 5 V converter, which feeds the Pi | 24 V |
 | J12 | 3.3 V converter | 24 V |
-| J13 | USB hub | 3.3 V |
+| J13 | USB hub and USB socket J27 | 3.3 V |
 | J31–J34 | port groups C1–C4, see [Console ports](#console-ports) | 3.3 V |
 
 - Put an ammeter across pins 1–2 to measure what a section draws.

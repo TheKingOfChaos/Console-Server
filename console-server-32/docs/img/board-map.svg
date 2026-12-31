@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 322 179" role="img"><title>Connectors, supply jumpers, main chips and fuses</title><style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{fill:#f4f7f4;stroke:#2c5f3f;stroke-width:.6}.p{fill:#dde4e8;stroke:#9aa7ae;stroke-width:.15}.c{fill:#f7c873;stroke:#8a5a00;stroke-width:.25}.j{fill:#8fc1e8;stroke:#1d5c8f;stroke-width:.25}.u{fill:#c9c3e6;stroke:#51459a;stroke-width:.25}.l{fill:#7fd18b;stroke:#1d7a2c;stroke-width:.25}.t{fill:#ffe04a;stroke:#7a6500;stroke-width:.25}.pi{fill:none;stroke:#b03060;stroke-width:.5;stroke-dasharray:2 1.2}.w{fill:none;stroke:#555;stroke-width:.2}</style>
 <rect x="-6" y="-10" width="322" height="179" fill="#fff"/><rect class="b" width="310" height="155" rx="3"/>
 <rect class="p" x="32.7" y="52.5" width="4.7" height="2.4"/>
+<rect class="p" x="269.2" y="25.1" width="25.6" height="9.8"/>
 <rect class="p" x="180.7" y="121.1" width="1.6" height="3.1"/>
 <rect class="p" x="18.8" y="24.9" width="3.1" height="1.5"/>
 <rect class="p" x="120.7" y="53.9" width="3.0" height="1.5"/>
@@ -23,7 +24,9 @@
 <rect class="p" x="244.8" y="79.9" width="3.1" height="1.5"/>
 <rect class="p" x="159.5" y="82.9" width="1.6" height="3.0"/>
 <rect class="p" x="44.2" y="24.1" width="4.0" height="7.8"/>
+<rect class="p" x="207.6" y="9.9" width="3.5" height="2.1"/>
 <rect class="p" x="240.1" y="114.8" width="10.5" height="7.5"/>
+<rect class="p" x="149.9" y="7.9" width="3.5" height="2.0"/>
 <rect class="p" x="191.9" y="15.6" width="3.1" height="1.6"/>
 <rect class="p" x="211.5" y="10.6" width="3.1" height="1.5"/>
 <rect class="p" x="42.9" y="48.3" width="4.2" height="3.5"/>
@@ -75,6 +78,7 @@
 <rect class="p" x="32.7" y="45.3" width="4.7" height="2.4"/>
 <rect class="p" x="106.4" y="21.1" width="3.0" height="1.5"/>
 <rect class="p" x="224.0" y="39.0" width="2.1" height="2.1"/>
+<rect class="p" x="197.2" y="10.2" width="3.0" height="3.6"/>
 <rect class="p" x="18.8" y="36.1" width="3.1" height="1.6"/>
 <rect class="p" x="160.5" y="104.1" width="1.6" height="3.0"/>
 <rect class="p" x="41.7" y="37.8" width="3.5" height="2.1"/>
@@ -90,6 +94,7 @@
 <rect class="p" x="127.4" y="29.1" width="3.4" height="2.6"/>
 <rect class="p" x="23.0" y="46.4" width="9.0" height="7.2"/>
 <rect class="p" x="38.9" y="30.5" width="4.7" height="2.4"/>
+<rect class="p" x="201.3" y="12.6" width="3.0" height="1.5"/>
 <rect class="p" x="22.2" y="56.4" width="3.0" height="1.5"/>
 <rect class="p" x="89.7" y="43.9" width="3.1" height="1.5"/>
 <rect class="p" x="14.0" y="133.2" width="3.0" height="1.6"/>
@@ -139,10 +144,11 @@
 <rect class="p" x="207.8" y="121.1" width="1.6" height="3.1"/>
 <rect class="p" x="64.9" y="77.7" width="3.0" height="1.6"/>
 <rect class="p" x="95.3" y="18.8" width="3.0" height="1.5"/>
-<rect class="p" x="194.4" y="13.6" width="3.0" height="1.6"/>
+<rect class="p" x="194.4" y="13.8" width="3.0" height="1.6"/>
 <rect class="p" x="188.1" y="13.8" width="2.1" height="2.1"/>
 <rect class="p" x="17.5" y="41.7" width="7.1" height="3.6"/>
 <rect class="p" x="211.3" y="114.8" width="10.5" height="7.5"/>
+<rect class="p" x="144.9" y="0.6" width="9.7" height="7.2"/>
 <rect class="p" x="211.6" y="21.8" width="2.1" height="2.1"/>
 <rect class="p" x="124.5" y="82.6" width="2.6" height="2.6"/>
 <rect class="p" x="246.4" y="123.1" width="1.6" height="3.1"/>
@@ -151,6 +157,7 @@
 <rect class="p" x="152.7" y="112.2" width="3.0" height="1.6"/>
 <rect class="p" x="209.2" y="21.8" width="2.1" height="2.1"/>
 <rect class="p" x="24.2" y="23.7" width="13.6" height="12.6"/>
+<rect class="p" x="161.7" y="9.9" width="3.5" height="2.1"/>
 <rect class="p" x="225.7" y="114.8" width="10.5" height="7.5"/>
 <rect class="p" x="215.2" y="10.4" width="1.5" height="3.0"/>
 <rect class="p" x="99.0" y="104.1" width="1.6" height="3.0"/>
@@ -211,6 +218,7 @@
 <rect class="p" x="222.1" y="121.1" width="1.6" height="3.1"/>
 <rect class="p" x="229.0" y="104.1" width="1.5" height="3.0"/>
 <rect class="p" x="89.7" y="46.5" width="3.1" height="1.5"/>
+<rect class="p" x="155.4" y="12.6" width="3.1" height="1.5"/>
 <rect class="p" x="185.6" y="25.6" width="1.5" height="3.0"/>
 <rect class="p" x="98.0" y="82.9" width="1.6" height="3.0"/>
 <rect class="p" x="145.8" y="123.1" width="1.6" height="3.1"/>
@@ -225,12 +233,13 @@
 <rect class="p" x="38.8" y="47.7" width="2.3" height="4.7"/>
 <rect class="p" x="40.5" y="82.9" width="1.6" height="3.0"/>
 <rect class="p" x="96.2" y="38.7" width="3.1" height="1.5"/>
-<rect class="p" x="201.7" y="9.7" width="2.6" height="2.6"/>
+<rect class="p" x="220.2" y="12.7" width="2.6" height="2.6"/>
 <rect class="p" x="185.6" y="21.8" width="1.5" height="3.1"/>
 <rect class="p" x="182.9" y="12.7" width="3.0" height="1.6"/>
 <rect class="p" x="125.8" y="79.9" width="3.1" height="1.5"/>
 <rect class="p" x="122.4" y="79.9" width="3.0" height="1.5"/>
-<rect class="p" x="269.2" y="25.1" width="25.6" height="9.8"/>
+<rect class="p" x="151.3" y="10.2" width="3.0" height="3.6"/>
+<rect class="p" x="208.8" y="14.3" width="3.0" height="1.5"/>
 <rect class="p" x="76.9" y="112.2" width="3.0" height="1.6"/>
 <rect class="p" x="49.2" y="114.8" width="10.5" height="7.5"/>
 <rect class="p" x="142.3" y="103.6" width="3.0" height="1.6"/>
@@ -243,11 +252,13 @@
 <rect class="p" x="62.5" y="112.2" width="3.0" height="1.6"/>
 <rect class="p" x="190.9" y="13.6" width="3.1" height="1.6"/>
 <rect class="p" x="181.0" y="31.8" width="1.5" height="3.1"/>
+<rect class="p" x="208.8" y="12.5" width="3.0" height="1.6"/>
 <rect class="p" x="189.2" y="7.4" width="1.5" height="3.1"/>
 <rect class="p" x="183.9" y="79.9" width="3.0" height="1.5"/>
 <rect class="p" x="224.6" y="112.2" width="3.1" height="1.6"/>
 <rect class="p" x="171.5" y="104.1" width="1.6" height="3.0"/>
 <rect class="p" x="68.0" y="32.2" width="3.3" height="4.7"/>
+<rect class="p" x="205.1" y="13.0" width="1.6" height="1.1"/>
 <rect class="p" x="118.7" y="70.7" width="2.6" height="2.6"/>
 <rect class="p" x="106.7" y="114.8" width="10.5" height="7.5"/>
 <rect class="p" x="182.9" y="29.0" width="4.3" height="3.6"/>
@@ -273,11 +284,13 @@
 <rect class="p" x="103.8" y="5.7" width="1.6" height="3.0"/>
 <rect class="p" x="247.3" y="112.2" width="3.0" height="1.6"/>
 <rect class="p" x="65.5" y="17.7" width="3.1" height="1.5"/>
+<rect class="p" x="190.8" y="0.6" width="9.7" height="7.2"/>
 <rect class="p" x="187.2" y="7.4" width="1.5" height="3.1"/>
 <rect class="p" x="90.4" y="121.1" width="1.5" height="3.1"/>
 <rect class="p" x="164.6" y="121.1" width="1.6" height="3.1"/>
 <rect class="p" x="151.1" y="90.0" width="3.1" height="1.5"/>
 <rect class="p" x="45.2" y="43.6" width="2.6" height="2.6"/>
+<rect class="p" x="162.9" y="14.3" width="3.1" height="1.5"/>
 <rect class="p" x="5.1" y="48.8" width="3.0" height="1.5"/>
 <rect class="p" x="142.2" y="65.5" width="1.6" height="3.1"/>
 <rect class="p" x="96.2" y="33.7" width="3.1" height="1.5"/>
@@ -290,6 +303,7 @@
 <rect class="p" x="239.5" y="82.6" width="2.6" height="2.6"/>
 <rect class="p" x="197.6" y="16.3" width="1.6" height="3.1"/>
 <rect class="p" x="236.5" y="121.1" width="1.6" height="3.1"/>
+<rect class="p" x="159.2" y="13.0" width="1.6" height="1.1"/>
 <rect class="p" x="113.9" y="112.2" width="3.1" height="1.6"/>
 <rect class="p" x="160.2" y="123.1" width="1.6" height="3.1"/>
 <rect class="p" x="98.7" y="123.1" width="1.6" height="3.1"/>
@@ -325,7 +339,9 @@
 <rect class="p" x="91.6" y="48.4" width="8.9" height="7.3"/>
 <rect class="p" x="141.4" y="44.3" width="7.2" height="9.5"/>
 <rect class="p" x="85.2" y="112.2" width="3.1" height="1.6"/>
+<rect class="p" x="195.8" y="7.9" width="3.5" height="2.0"/>
 <rect class="p" x="26.8" y="123.1" width="1.5" height="3.1"/>
+<rect class="p" x="162.9" y="12.5" width="3.1" height="1.6"/>
 <rect class="p" x="9.4" y="34.2" width="4.7" height="3.3"/>
 <rect class="p" x="250.1" y="107.8" width="3.1" height="1.6"/>
 <rect class="p" x="140.2" y="15.8" width="1.6" height="3.1"/>
@@ -349,6 +365,8 @@
 <rect class="p" x="110.7" y="41.4" width="3.1" height="1.5"/>
 <rect class="pi" x="84" y="-9.5" width="56" height="75"/><text x="86" y="-5" font-size="4" style="fill:#b03060">Raspberry Pi, face down</text>
 <rect class="c" x="175.6" y="0.0" width="10.7" height="9.5" rx=".5"/>
+<rect class="c" x="154.6" y="0.0" width="10.7" height="9.5" rx=".5"/>
+<rect class="c" x="200.5" y="0.0" width="10.7" height="9.5" rx=".5"/>
 <rect class="c" x="133.4" y="6.6" width="6.2" height="51.9" rx=".5"/>
 <rect class="c" x="143.2" y="22.2" width="3.6" height="8.7" rx=".5"/>
 <rect class="c" x="143.2" y="11.2" width="3.6" height="8.7" rx=".5"/>
@@ -383,7 +401,9 @@
 <rect class="c" x="0" y="160" width="5" height="4"/><text x="6.5" y="163.5" font-size="4">connector</text>
 <rect class="j" x="31.8" y="160" width="5" height="4"/><text x="38.3" y="163.5" font-size="4">supply jumper</text>
 <rect class="u" x="72.4" y="160" width="5" height="4"/><text x="78.9" y="163.5" font-size="4">chip or fuse</text>
-<path class="w" d="M181.0 4.8L186.8 4.8"/>
+<path class="w" d="M181.0 4.8L181.0 9.9"/>
+<path class="w" d="M160.0 4.8L154.2 4.8"/>
+<path class="w" d="M205.9 4.8L205.9 9.9"/>
 <path class="w" d="M76.2 4.5L80.9 4.5"/>
 <path class="w" d="M145.0 26.5L147.2 26.5"/>
 <path class="w" d="M145.0 15.5L147.2 15.5"/>
@@ -403,7 +423,9 @@
 <text x="223.8" y="96.1" font-size="3.4" text-anchor="middle">U4</text>
 <text x="49.2" y="6.9" font-size="3.4" text-anchor="middle">J10 24V</text>
 <text x="106.0" y="35.1" font-size="3.4" text-anchor="middle">U41</text>
-<text x="192.7" y="5.9" font-size="3.4" text-anchor="middle">J1 USB</text>
+<text x="181.0" y="12.6" font-size="3.4" text-anchor="middle">J1 to Pi</text>
+<text x="145.5" y="5.9" font-size="3.4" text-anchor="middle">J26 USB 1</text>
+<text x="205.9" y="12.6" font-size="3.4" text-anchor="middle">J27 USB 2</text>
 <text x="195.0" y="26.1" font-size="3.4" text-anchor="middle">U40</text>
 <text x="215.5" y="9.1" font-size="3.4" text-anchor="middle">J13</text>
 <text x="117.8" y="80.6" font-size="3.4" text-anchor="middle">J32</text>

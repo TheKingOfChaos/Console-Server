@@ -62,9 +62,9 @@ static int run(int argc, char **argv)              /* once for each board */
     if (fl) fclose(fl);
     check(w, len == 256 && !memcmp(file, img, 256), 1);
     check("product id", img[2] | img[3] << 8, 0x2517);
-    check("ports 1-6 swapped", img[0xFA], 0x7E);
+    check("swapped ports", img[0xFA], model == 32 ? 0xDE : 0xFE);
     check("ports with a chip non-removable", img[0x09], model == 32 ? 0x4E : 0x7E);
-    check("port 7 disabled", img[0x0A], 0x80);
+    check("no port disabled", img[0x0A] | img[0x0B], 0);
     check("serial string ends in 1", img[0x92 + 6], '1');
     check("both names as long", sizeof(HUB_PRODUCT), sizeof(HUB_PRODUCT_32));
     check("board in the name", img[0x54 + 30], model == 32 ? '3' : '4');

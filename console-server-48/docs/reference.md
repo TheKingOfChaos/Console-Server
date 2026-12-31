@@ -21,6 +21,7 @@ this way in the [design notes](design.md).
 | Input | 20 to 26 V DC. Below 20 V is reported as low, above 28 V as high. Above 26 V the surge diode can start to conduct. |
 | Use | about 1.35 A at 24 V with a Pi at full load, plus the fans (calculated) |
 | Fans | three connectors, 24 V, always on, at most 0.5 A together |
+| USB socket | J26: 5 V, 0.5 A, from the same 5 A as the Pi. [More](hardware.md#usb-socket) |
 | Two supplies | the one with the higher voltage carries the load. If it fails, the other takes over without a break. |
 | ATtiny | has its own 3.3 V from the 24 V, without a jumper. So it can report that the others are missing. |
 
@@ -42,6 +43,7 @@ this way in the [design notes](design.md).
 
 - The Pi can ask over I²C or with GPIO17. The hub and all six serial chips are held in reset for 20 ms. The ports come back after a few seconds.
 - What a device sends in between is lost.
+- What is plugged into J26 is disconnected too, and comes back with the ports.
 - **Watchdog:** if the firmware stops for about a second, the ATtiny restarts. The ports are not reset by that.
 
 ## Which board is it?

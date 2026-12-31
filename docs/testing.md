@@ -65,7 +65,7 @@ make -C power-16/firmware test
 |---|---|
 | Console Server 16 Rev B with a Raspberry Pi 4 | one board, running |
 | Firmware 0x07 of Console Server 16 | not on a board yet |
-| Firmware of Console Server 48 and 32 (0x02), and of the power switches (0x01) | not on a board yet |
+| Firmware of Console Server 48 and 32 (0x03), and of the power switches (0x01) | not on a board yet |
 | Raspberry Pi 5 | not tested |
 | Console Server 16 Rev C1 and Rev D, Console Server 48, Console Server 32, Power Switch 16, Power Switch 32 | **not built** |
 
@@ -87,4 +87,5 @@ Two scripts test real ports from a PC, with the board's USB cable in the PC. The
 - the relays of Power Switch 16 and 32 with real equipment. They can weld together at the switch-on current.
 - heat, noise (EMC) and electrical safety: calculated or designed for, not measured
 - the parts of the firmware that touch the chip (`main.c`)
+- the USB-C sockets J26 and J27 of Console Server 48 and 32: 5 V, the current limit and the data
 - long cables, more than one Power Switch 16 on the same I²C cable, and Power Switch 32, which is two of them

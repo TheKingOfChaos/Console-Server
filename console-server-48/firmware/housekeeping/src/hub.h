@@ -14,7 +14,9 @@
 #define HUB_PRODUCT  "Console Server 48"
 #define HUB_PRODUCT_32 "Console Server 32"        /* as long as the other one */
 #define HUB_USED     0x7E                         /* ports with a chip: 1-6 */
-#define HUB_USED_32  0x4E                         /* 1, 2, 3 and 6: ports 4 and 5 have nothing connected */
+#define HUB_USED_32  0x4E                         /* 1, 2, 3 and 6: port 4 has nothing connected, 5 is socket J27 */
+#define HUB_SWAP     0xFE                         /* ports with D+ and D- swapped on the board: 1-7 (7 = socket J26) */
+#define HUB_SWAP_32  0xDE                         /* J27's pair on port 5 is not swapped */
 #define HUB_SERIAL   "HUB1"
 #define HUB_ID_PAGE  0x18                         /* "KOC " of the manufacturer: written first, so an
                                                    * interrupted write is still recognised as ours */
@@ -40,9 +42,9 @@ static const uint8_t hub_head[0x16] = {
     0x9B,  /* 06 self-powered, one TT per port, individual over-current sensing (OCSx_N have pull-ups: never trips) */
     0x28,  /* 07 no dynamic power switching, 8 ms over-current timer, compound device */
     0x01,  /* 08 strings on, standard port numbering */
-    HUB_USED,  /* 09 ports with a chip are non-removable (hub_byte() has the 32-port value) */
-    0x80, 0x80,                                   /* 0A port 7 is not connected: disabled. Ports 4 and 5 of the 32-port board stay on and
-                                                   * empty: the hub can renumber the ports behind a disabled one, and the Pi's rules use the numbers */
+    HUB_USED,  /* 09 ports with a chip are non-removable, the sockets are not (hub_byte() has the 32-port value) */
+    0x00, 0x00,                                   /* 0A all ports on. Port 4 of the 32-port board is on and empty: the hub can
+                                                   * renumber the ports behind a disabled one, and the Pi's rules use the numbers */
     0x01, 0x32, 0x01, 0x32,                       /* 0C 2 mA from VBUS self-powered, 100 mA bus-powered */
     0x32,                                         /* 10 power-on time 100 ms */
     0x04, 0x09,                                   /* 11 language 0409 */
@@ -61,7 +63,7 @@ static uint8_t hub_byte(uint8_t a)
     if (a < 0x54) return hub_char(HUB_MFR, sizeof(HUB_MFR) - 1, (uint8_t)(a - 0x16));
     if (a < 0x92) return hub_char(model == 32 ? HUB_PRODUCT_32 : HUB_PRODUCT, sizeof(HUB_PRODUCT) - 1, (uint8_t)(a - 0x54));
     if (a < 0xD0) return hub_char(HUB_SERIAL, sizeof(HUB_SERIAL) - 1, (uint8_t)(a - 0x92));
-    if (a == 0xFA) return 0x7E;                   /* PRTSP: D+/D- of ports 1-6 are swapped on the board */
+    if (a == 0xFA) return model == 32 ? HUB_SWAP_32 : HUB_SWAP;          /* PRTSP */
     return 0;
 }
 

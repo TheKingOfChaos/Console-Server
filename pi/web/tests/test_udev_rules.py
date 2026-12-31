@@ -129,9 +129,17 @@ def test_48_and_32_every_jack_as_on_the_schematic(path, first, ports):
 def test_48_only_on_our_board():
     assert port48("1-1", 6, 5, product="USB Console Server") == []
     assert port48("1-1", 6, 5, serial="HUB2") == []
-    assert port48("1-1", 7, 5) == []                            # hub port 7 is not used
+    for path in ("1-1", "1-1.5", "1-1.7"):                      # a CH348 plugged into the sockets for the user
+        for uart in range(8):
+            assert port48(path, 7, uart) == port48(path, 7, uart, product="Console Server 32") == []      # J26
+            assert port48(path, 5, uart, product="Console Server 32") == []                               # J27
     # a CH348 module on its own
     assert names({"ID_USB_VENDOR_ID": "1a86"}, [{"KERNELS": "1-1:1.0", "SUBSYSTEMS": "usb"}], kernel="ttyCH9344USB0") == []
+
+
+def test_48_sockets_as_in_the_design():
+    src = DESIGN48.read_text()
+    assert re.search(r"^HUB_SOCKETS = \{1: 7\} if PORTS == 48 else \{1: 7, 2: 5\}", src, re.M)
 
 
 def test_48_same_strings_as_the_firmware():

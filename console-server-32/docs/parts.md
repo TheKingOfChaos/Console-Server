@@ -44,6 +44,10 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 | U47 | INA219AIDCNR | 24 V input and converters | 46 | 36 |
 | U48 | INA219AIDCNR | 24 V input and converters | 45 | 50 |
 | U49 | INA237AIDGSR | 24 V input and converters | 50 | 64 |
+| U50 | TPS25821DSSR | USB sockets | 153 | 12 |
+| U51 | PRTR5V0U2F | USB sockets | 160 | 14 |
+| U52 | TPS25821DSSR | USB sockets | 199 | 12 |
+| U53 | PRTR5V0U2F | USB sockets | 206 | 14 |
 
 ## Connectors and jumpers
 
@@ -64,6 +68,8 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 | J23 | FAN 24V | 24 V input and converters | 16 | 4 |
 | J24 | FAN 24V | 24 V input and converters | 62 | 4 |
 | J25 | FAN 24V | 24 V input and converters | 75 | 4 |
+| J26 | USB 1 | USB sockets | 160 | 4 |
+| J27 | USB 2 | USB sockets | 206 | 4 |
 | J31 | UART_3V3 | C1 | 58 | 80 |
 | J32 | UART_3V3 | C2 | 115 | 80 |
 | J33 | UART_3V3 | C3 | 177 | 80 |
@@ -179,7 +185,7 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 | R26 | 100k | USB hub | 192 | 14 |
 | R27 | 1M | USB hub | 190 | 9 |
 | R28 | 10k | USB hub | 196 | 18 |
-| R29 | 10k | USB hub | 196 | 14 |
+| R29 | 10k | USB hub | 196 | 15 |
 | R30 | 10k | USB hub | 198 | 18 |
 | R31 | 10k | USB hub | 188 | 18 |
 | R32 | 10k | USB hub | 202 | 29 |
@@ -216,6 +222,10 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 | R72 | 100k | 24 V input and converters | 67 | 14 |
 | R73 | 47k | 24 V input and converters | 67 | 16 |
 | R74 | 2.2k | 24 V input and converters | 72 | 16 |
+| R81 | 100k | USB sockets | 157 | 13 |
+| R82 | 1M | USB sockets | 164 | 13 |
+| R91 | 100k | USB sockets | 203 | 13 |
+| R92 | 1M | USB sockets | 210 | 13 |
 
 ## Capacitors
 
@@ -402,6 +412,14 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 | C180 | 100nF | C4 | 249 | 113 |
 | C301 | 10uF | 24 V input and converters | 66 | 34 |
 | C302 | 10uF | 24 V input and converters | 70 | 34 |
+| C311 | 220uF | USB sockets | 150 | 4 |
+| C312 | 10uF | USB sockets | 152 | 9 |
+| C313 | 4.7uF | USB sockets | 163 | 11 |
+| C314 | 4.7nF | USB sockets | 164 | 15 |
+| C321 | 220uF | USB sockets | 196 | 4 |
+| C322 | 10uF | USB sockets | 198 | 9 |
+| C323 | 4.7uF | USB sockets | 209 | 11 |
+| C324 | 4.7nF | USB sockets | 210 | 15 |
 
 ## Test points
 
@@ -423,7 +441,7 @@ Not fitted: C57, C58, R17, R18, R43, R48, R50.
 | TP14 | HUB_MR_N | USB hub | 189 | 15 |
 | TP15 | HUB_SDA | USB hub | 213 | 23 |
 | TP16 | HUB_SCL | USB hub | 210 | 23 |
-| TP17 | GND | USB hub | 203 | 11 |
+| TP17 | GND | USB hub | 222 | 14 |
 | TP18 | PA7 | ATtiny | 81 | 33 |
 | TP19 | ALERT | ATtiny | 144 | 99 |
 | TP20 | RESET_REQ | ATtiny | 144 | 107 |

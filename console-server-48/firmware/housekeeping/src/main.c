@@ -34,7 +34,7 @@
 #include "hub.h"
 #include "serial.h"
 
-#define FW_VERSION      0x02
+#define FW_VERSION      0x03
 #define HW_REVISION     'A'
 #define WHO_AM_I        0xC5
 

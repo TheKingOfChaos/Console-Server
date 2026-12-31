@@ -7,6 +7,9 @@ Finished files for the console servers and power switches are on the [releases p
 ## 2026-12-31
 
 ### Added
+- **USB-C sockets for your own devices: one on Console Server 48 (J26), two on Console Server 32 (J26 and J27).** At the rear edge, USB 2.0, 5 V 0.5 A each. New order files, 3D files and parts lists.
+  Boards ordered with older files do not have them.
+- **Firmware 0x03 for Console Server 48 and 32**, for these sockets. Run `setup.sh` on the Pi again too: on the 32, a serial adapter in J27 must not get the name of a console port.
 - **Releases** with the order files, 3D models and firmware of [Console Server 48 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A), [Console Server 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-32-rev-A), [Power Switch 16 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-16-rev-A) and [Power Switch 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-32-rev-A).
 - **Console Server 32**: 32 ports on one board of 310 × 155 mm, the size of Power Switch 32, with the same corner holes. It is Console Server 48 without ports 33 to 48. Board, order files, 3D files and guides.
 - **Firmware 0x02 for Console Server 48 and 32**: one file for both, `housekeeping-48-32.hex`. It finds out which board it is on. It replaces `housekeeping-48.hex`.

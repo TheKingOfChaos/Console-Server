@@ -264,6 +264,11 @@ def build_custom(lib):
         fp='console_server:USB2517I-JZX',
         ds='https://ww1.microchip.com/downloads/en/DeviceDoc/USB2517-USB2517i-Data-Sheet-00001598C.pdf',
         desc='7-port USB 2.0 hub, QFN-64', width=40.64)
+    c['TPS25821'] = box_symbol('TPS25821', 'U', 'TPS25821DSSR',      # SLVSE24C page 3
+        left=[(1, 'IN', 'power_in'), (2, 'IN', 'power_in'), None, (4, 'EN', 'input'), (3, 'CHG', 'input'), None, (8, 'REF', 'passive'), None, (10, 'GND', 'power_in'), (13, 'EP', 'power_in')],
+        right=[(12, 'OUT', 'power_out'), None, (9, 'CC1', 'bidirectional'), (11, 'CC2', 'bidirectional'), None, (5, '~{FAULT}', 'open_collector'), (6, '~{SINK}', 'open_collector'), (7, '~{POL}', 'open_collector')],
+        fp='Package_SON:WSON-12-1EP_3x2mm_P0.5mm_EP1x2.65', ds='https://www.ti.com/lit/ds/symlink/tps25821.pdf',
+        desc='USB type-C source controller with 1.7 A power switch, WSON-12', width=20.32)
     c['IRFR5305'] = clone_fet(lib, 'Q_PMOS', 'IRFR5305', {'G': '1', 'D': '2', 'S': '3'}, 'IRFR5305TRPBF',
                               'console_server:TO-252-3_L6.5-W6.1-P4.58-LS9.9-BR')
     c['HC-RJ45-059D-2x8'] = rj45_block()

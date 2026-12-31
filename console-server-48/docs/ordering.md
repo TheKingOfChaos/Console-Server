@@ -15,8 +15,8 @@ The files are in [`jlcpcb/`](../jlcpcb/). The [Rev A release](https://github.com
 | File | Use |
 |---|---|
 | `console-server-48_gerbers.zip` | upload as the PCB: 4 layers, 390 × 155 mm, 1.6 mm, impedance control with stackup **JLC04161H-3313**, 1 oz outer copper |
-| `console-server-48_bom_jlc.csv` | assembly BOM: 67 lines |
-| `console-server-48_cpl_jlc.csv` | placement: 392 parts, all on the top side |
+| `console-server-48_bom_jlc.csv` | assembly BOM: 69 lines |
+| `console-server-48_cpl_jlc.csv` | placement: 401 parts, all on the top side |
 | `console-server-48_placement_check.csv` | not uploaded: where pin 1, + or the cathode must sit in the preview |
 | `console-server-48_hand_solder.csv` | not uploaded: 22 through-hole parts and 9 jumper caps a board, to buy and solder yourself |
 

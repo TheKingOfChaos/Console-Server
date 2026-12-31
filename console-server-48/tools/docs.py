@@ -75,7 +75,7 @@ def svg(name, marks, legend, title):
     open(os.path.join(DOCS, 'img', name), 'w').write('\n'.join(o + [t for t in texts if t.startswith('<path')] + [t for t in texts if t.startswith('<text')]) + '\n</svg>\n')
 
 
-CONN = {'J1': 'J1 USB', 'J2': 'J2', 'J6': 'J6', 'J7': 'J7', 'J10': 'J10 24V', 'J19': 'J19', 'J20': 'J20', 'J21': 'J21', 'J22': 'J22', 'J23': 'J23', 'J24': 'J24', 'J25': 'J25 fans',
+CONN = {'J1': 'J1 to Pi', 'J26': 'J26 USB 1', 'J27': 'J27 USB 2', 'J2': 'J2', 'J6': 'J6', 'J7': 'J7', 'J10': 'J10 24V', 'J19': 'J19', 'J20': 'J20', 'J21': 'J21', 'J22': 'J22', 'J23': 'J23', 'J24': 'J24', 'J25': 'J25 fans',
         'J51': 'J51  P01-P16', 'J52': 'J52  P17-P32', 'J53': 'J53  P33-P48'}
 marks = {r: ('c', t) for r, t in CONN.items() if r in fps}
 marks.update({r: ('j', r) for r in ['J11', 'J12', 'J13'] + [f'J{k}' for k in range(31, 37)] if r in fps})

@@ -36,6 +36,7 @@ ROT = [(r'LQFP-', 270, True), (r'SOIC-', 270, True), (r'MSOP-', 270, True), (r'S
        (r'USB_C_Receptacle_HRO', 180, True),
        (r'SOT-23-', 180, False),                              # the tables disagree: 180 or 270
        (r'(TI_SO-PowerPAD|Texas_HSOP)', 270, False),          # not in a table: same family as SOIC
+       (r'WSON-12', 270, False),                              # from the pads of JLCPCB's own footprint of C2861545
        (r'(USB2517I|SOT886|TO-252|JST_SH_)', 0, False)]       # not in a table: left as KiCad has it
 mm = 1e6
 
@@ -56,7 +57,7 @@ def field(f, n):
 def where(f):
     """What to look for, and on which side of the part it sits seen from above."""
     pads = {p.GetNumber(): p for p in f.Pads() if p.GetNumber()}
-    if f.GetReference() == 'J1':
+    if f.GetReference() in ('J1', 'J26', 'J27'):
         return 'USB-C opening', 'top (board edge)'
     box = pcbnew.BOX2I(next(iter(pads.values())).GetPosition())
     for p in pads.values():

@@ -7287,13 +7287,69 @@
 			)
 		)
 	)
-	(no_connect
-		(at 237.49 114.3)
-		(uuid "0752b7c4-6937-51a1-abca-b1306e609065")
+	(wire
+		(pts
+			(xy 237.49 114.3)
+			(xy 242.57 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02ff7471-c00c-5e4d-9323-77c5024c87b0")
 	)
-	(no_connect
-		(at 237.49 116.84)
-		(uuid "e09465ea-850c-5908-9846-3167eb8dc7d5")
+	(global_label "USB_S1_DP"
+		(shape bidirectional)
+		(at 242.57 114.3 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5b3da1d5-4d93-5631-a9e4-2a46850df2b7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 242.57 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 237.49 116.84)
+			(xy 242.57 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7708f9a0-1bba-5f91-a764-fb9b4ff4cc6a")
+	)
+	(global_label "USB_S1_DM"
+		(shape bidirectional)
+		(at 242.57 116.84 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ee1ec6d1-c67c-5c4e-a4d8-6944e03bdb8a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 242.57 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(no_connect
 		(at 237.49 121.92)
@@ -13616,7 +13672,7 @@
 		)
 		(uuid "1b01ceed-0aad-586f-b123-4255abd09168")
 	)
-	(text "USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\nthe 24C02 carries ports 1-6 non-removable, port 7 disabled, self-powered, strings.\nPORT SWAP: D+/D- of ports 1-6 are crossed at the hub for routing. PRTSP (0xFA) = 0x7E in the EEPROM\nimage, or no CH348L enumerates. Cluster 1..6 = hub port 6,1,2,3,4,5 (the order the pins sit around the hub).\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nOCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused."
+	(text "USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\nthe 24C02 carries ports 1-6 non-removable, self-powered, strings.\nPORT SWAP: D+/D- of ports 1-7 are crossed at the hub for routing. PRTSP (0xFA) = 0xFE in the EEPROM\nimage, or no CH348L enumerates. Cluster 1..6 = hub port 6,1,2,3,4,5 (the order the pins sit around the hub).\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nOCSx_N have internal pull-ups; PRTPWRx and LEDs are unused. Port 7 = USB socket J26."
 		(exclude_from_sim no)
 		(at 150 22 0)
 		(effects

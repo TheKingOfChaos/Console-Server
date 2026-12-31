@@ -93,7 +93,7 @@ def overview16():
 
 def overview48(folder=CS48, n=48):
     _console_board(folder, f"Console Server {n}: system overview", f"{'J51 to J53' if n == 48 else 'J51 and J52'}\n{n} jacks, RJ45", f"{n // 2} x MAX3232E\nRS-232 to logic", f"{n // 8} x CH348L\n8 ports each",
-                   "USB2517I\nUSB hub", "Current sensors\n5 V, 3.3 V and 24 V", "ATtiny3216 (housekeeping)\nmeasures 10 times a second, resets the\n"
+                   f"USB2517I hub\n+ {'1 USB-C socket' if n == 48 else '2 USB-C sockets'}\nfor your devices", "Current sensors\n5 V, 3.3 V and 24 V", "ATtiny3216 (housekeeping)\nmeasures 10 times a second, resets the\n"
                    "USB chips, writes the hub settings\nalways 0x30", "24 V DC\n1 or 2 supplies", f"hub, port groups C1 to C{n // 8}")
 
 
@@ -175,7 +175,7 @@ def power48(folder=CS48, n=48):
     _power_tree(folder, f"Console Server {n}: power", [
         ("in", "J10: 24 V DC\none or two supplies", None), ("fd", "F3, F4: 5 A each\none diode each", None),
         ("f2", "F2: 3 A\nQ2: reversed supply\nL3: noise filter", None), ("s", "24 V of\nthe board\n\nsensor U49\n\nlow: under 20 V\nhigh: over 28 V", None)], [
-        [("J11: jumper", YELLOW), ("5 V converter U8\nsensor U47\n4.75 to 5.35 V", RED), ("Q1: ideal diode\nto the Pi", RED), ("Raspberry Pi\n5 V, up to 5 A", GREEN)],
+        [("J11: jumper", YELLOW), ("5 V converter U8\nsensor U47\n4.75 to 5.35 V", RED), ("Q1: ideal diode\nto the Pi", RED), (f"Raspberry Pi and\n{'socket J26' if n == 48 else 'sockets J26, J27'}\n5 V, 5 A together", GREEN)],
         [("J12: jumper", YELLOW), ("3.3 V converter U9\nsensor U48\n3.14 to 3.47 V", RED), (f"J13, J31 to J{30 + n // 8}:\none jumper for\neach section", YELLOW), (f"USB hub\nport groups C1 to C{n // 8}", CYAN)],
         [("LM317, no jumper\n3.28 V", RED), ("ATtiny3216\nand the sensors", YELLOW)],
         [("J23, J24, J25: fans\n24 V, 0.5 A in all", GRAY)]])

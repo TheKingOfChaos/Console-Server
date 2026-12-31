@@ -77,4 +77,5 @@ This also checks the port names. If an answer comes on another number, stop and 
 - **Heat:** let it run for an hour under load. D1, D29 and U8 are the warmest: calculated 50 to 60 °C above the air, without a fan.
 - **Fans:** connect them and check the 24 V current in `hk-status`.
 - **After a restart and after pulling the USB cable out and in**, all 48 ports must come back with the same names.
+- **USB socket J26:** first measure that there is no 5 V while it is empty. Then plug in a memory stick, both ways round: `lsusb` must list it.
 - Write and save the [serial number](hardware.md#serial-number).

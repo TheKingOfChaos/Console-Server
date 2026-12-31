@@ -54,6 +54,8 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | U47 | INA219AIDCNR | 24 V input and converters | 46 | 36 |
 | U48 | INA219AIDCNR | 24 V input and converters | 45 | 50 |
 | U49 | INA237AIDGSR | 24 V input and converters | 50 | 64 |
+| U50 | TPS25821DSSR | USB sockets | 153 | 12 |
+| U51 | PRTR5V0U2F | USB sockets | 160 | 14 |
 
 ## Connectors and jumpers
 
@@ -74,6 +76,7 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | J23 | FAN 24V | 24 V input and converters | 16 | 4 |
 | J24 | FAN 24V | 24 V input and converters | 62 | 4 |
 | J25 | FAN 24V | 24 V input and converters | 75 | 4 |
+| J26 | USB 1 | USB sockets | 160 | 4 |
 | J31 | UART_3V3 | C1 | 58 | 80 |
 | J32 | UART_3V3 | C2 | 115 | 80 |
 | J33 | UART_3V3 | C3 | 177 | 80 |
@@ -241,6 +244,8 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | R72 | 100k | 24 V input and converters | 67 | 14 |
 | R73 | 47k | 24 V input and converters | 67 | 16 |
 | R74 | 2.2k | 24 V input and converters | 72 | 16 |
+| R81 | 100k | USB sockets | 157 | 13 |
+| R82 | 1M | USB sockets | 164 | 13 |
 
 ## Capacitors
 
@@ -486,6 +491,10 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | C238 | 100nF | C6 | 368 | 113 |
 | C301 | 10uF | 24 V input and converters | 66 | 34 |
 | C302 | 10uF | 24 V input and converters | 70 | 34 |
+| C311 | 220uF | USB sockets | 150 | 4 |
+| C312 | 10uF | USB sockets | 152 | 9 |
+| C313 | 4.7uF | USB sockets | 163 | 11 |
+| C314 | 4.7nF | USB sockets | 164 | 15 |
 
 ## Test points
 

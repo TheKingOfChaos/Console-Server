@@ -54,7 +54,7 @@ in the log: `journalctl -t console-hk -p warning`.
 | What hangs | Do |
 |---|---|
 | one port | **Take write access**, then close and open it again |
-| many ports | Housekeeping → **Reset board**. **All 48 ports drop for a few seconds.** |
+| many ports | Housekeeping → **Reset board**. **All 48 ports drop for a few seconds**, and so does what is plugged into J26. |
 | everything | restart the Pi: `sudo reboot`. The connected devices are not affected. |
 
 ## Turn it off

@@ -475,7 +475,7 @@
       },
       {
         "netclass": "Power",
-        "pattern": "*/+3V3_HUB"
+        "pattern": "*+3V3_HUB"
       },
       {
         "netclass": "Power",

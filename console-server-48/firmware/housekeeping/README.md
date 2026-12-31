@@ -1,6 +1,6 @@
 # Housekeeping firmware for Console Server 48 and 32 (ATtiny3216, U41)
 
-Version **0x02**. **It has not run on a board yet.** Its logic for the supplies, the hub memory and the serial
+Version **0x03**. **It has not run on a board yet.** Its logic for the supplies, the hub memory and the serial
 number passes its PC tests (`make test`).
 
 Ready to program: [`bin/housekeeping-48-32.hex`](bin/housekeeping-48-32.hex), **one file for [Console Server 48](../../README.md) and [Console Server 32](../../../console-server-32/README.md)**.
@@ -19,7 +19,7 @@ The registers are those of the [16-port firmware 0x07](../../../console-server-1
 
 | Register | Here |
 |---|---|
-| 0x01 FW_VERSION | 0x02. These boards have their own version numbers. |
+| 0x01 FW_VERSION | 0x03. These boards have their own version numbers. 0x03 turns on the hub ports of the USB sockets J26 and J27. |
 | 0x02 BOARD | always 0 |
 | 0x19 HW_REV | `A` |
 | 0x30 SERIAL_REV | `A` |

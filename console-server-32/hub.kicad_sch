@@ -6216,16 +6216,26 @@
 		)
 		(uuid "cd886708-b01b-5bf9-831c-972b7849cee4")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 186.69 68.58 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "b6ab9378-943c-5fa4-b0e4-99d64ca72806")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 186.69 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -6238,16 +6248,26 @@
 		)
 		(uuid "23a96de8-ddc0-5ad0-a47c-0c59fb7cc287")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 186.69 71.12 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "8cd6d02b-13b4-50c7-9c76-defcfaa24664")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 186.69 71.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -6260,16 +6280,26 @@
 		)
 		(uuid "812a9185-def6-5d9a-ba5b-6733b7028ddd")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 186.69 73.66 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "e2343a97-d57a-5226-b32f-f489cb63ad61")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 186.69 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -7103,13 +7133,69 @@
 		(at 237.49 93.98)
 		(uuid "8f02f939-f1c6-570e-b384-585428013bb0")
 	)
-	(no_connect
-		(at 237.49 99.06)
-		(uuid "f612ac10-ac2b-51e1-be6b-e4727d5d654c")
+	(wire
+		(pts
+			(xy 237.49 99.06)
+			(xy 242.57 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5b80299-23d0-5bc5-b91e-fb93b9c57905")
 	)
-	(no_connect
-		(at 237.49 101.6)
-		(uuid "bf84a6d5-67cc-5f9e-822e-8839bc10e69c")
+	(global_label "USB_S2_DM"
+		(shape bidirectional)
+		(at 242.57 99.06 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "865c7495-be4f-573e-a401-e75d4ead1c62")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 242.57 99.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 237.49 101.6)
+			(xy 242.57 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "436b9d71-a20a-5124-86d2-ed90c9e043ad")
+	)
+	(global_label "USB_S2_DP"
+		(shape bidirectional)
+		(at 242.57 101.6 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "35e91258-2ad0-5840-ac6a-9675de76d876")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 242.57 101.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -7175,13 +7261,69 @@
 			)
 		)
 	)
-	(no_connect
-		(at 237.49 114.3)
-		(uuid "0752b7c4-6937-51a1-abca-b1306e609065")
+	(wire
+		(pts
+			(xy 237.49 114.3)
+			(xy 242.57 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02ff7471-c00c-5e4d-9323-77c5024c87b0")
 	)
-	(no_connect
-		(at 237.49 116.84)
-		(uuid "e09465ea-850c-5908-9846-3167eb8dc7d5")
+	(global_label "USB_S1_DP"
+		(shape bidirectional)
+		(at 242.57 114.3 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5b3da1d5-4d93-5631-a9e4-2a46850df2b7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 242.57 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 237.49 116.84)
+			(xy 242.57 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7708f9a0-1bba-5f91-a764-fb9b4ff4cc6a")
+	)
+	(global_label "USB_S1_DM"
+		(shape bidirectional)
+		(at 242.57 116.84 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ee1ec6d1-c67c-5c4e-a4d8-6944e03bdb8a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 242.57 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(no_connect
 		(at 237.49 121.92)
@@ -8135,16 +8277,26 @@
 		)
 		(uuid "96abccdc-5953-5bbc-94d0-5a9994cb85ea")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 149.86 193.04 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "69c6b51d-f5a5-5218-b9a8-df23d5a8943a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 149.86 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -8274,16 +8426,26 @@
 		)
 		(uuid "b598c196-b839-5cd6-90c9-3eca2bc1f13b")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 160.02 193.04 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "f2874f6d-678b-5d04-b5ec-33e2f382197f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 160.02 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -8403,16 +8565,26 @@
 		)
 		(uuid "cb65099d-d6a6-514c-9a37-1d53ee8c4bdf")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 170.18 193.04 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "8d7216e1-7f25-5b0c-badf-33846edcceba")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 170.18 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -8542,16 +8714,26 @@
 		)
 		(uuid "40b603c5-1f46-5d56-91b6-0094087969e1")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 180.34 193.04 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "dd3920a3-c2ba-52ca-853b-0511633bdbde")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 180.34 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -8671,16 +8853,26 @@
 		)
 		(uuid "3c8a6b7f-719f-5a44-b46a-92cad9b5eeef")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 190.5 193.04 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "f3e25671-b7fa-592c-9ceb-9ac0061c9530")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 190.5 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -9909,16 +10101,26 @@
 		)
 		(uuid "7bf140d8-6de4-55b6-91ff-136e5433df72")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 149.86 240.03 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "01d613ef-fef2-5432-873a-0b750383c255")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 149.86 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -10038,16 +10240,26 @@
 		)
 		(uuid "79cce474-17fa-51c7-97a9-0f9eb47bd81d")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 160.02 238.76 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "0b21b926-ec33-57d5-a34c-0b60f832ed6b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 160.02 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -11136,16 +11348,26 @@
 		)
 		(uuid "9aa5623b-10f4-5807-b0d6-380e4aeb70b0")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 220.98 238.76 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "aadfb9a4-e624-5d76-9888-72d6ee681274")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 220.98 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -11319,16 +11541,26 @@
 		)
 		(uuid "885c23e3-5595-5c88-9a58-74d028f67f72")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 231.14 238.76 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "77c650ee-c46e-5991-ae16-b8967f5bda43")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 231.14 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -11502,16 +11734,26 @@
 		)
 		(uuid "efa0c0e9-99eb-5a65-9a6c-631c84b329ba")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 241.3 238.76 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "6a8616ba-7559-5174-ba7e-d16d9c81536b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 241.3 238.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -12124,16 +12366,26 @@
 		)
 		(uuid "47262e51-2a2a-541e-bbe5-4286cbaf9547")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 330.2 180.34 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "3426eb4b-cca7-518f-9236-5ed7098e92cc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 330.2 180.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -12231,16 +12483,26 @@
 		)
 		(uuid "2941c461-8994-5863-87a4-6910a323b2c5")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 359.41 179.07 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "a3ebe9a4-7fb4-583d-b7c3-1811fadc3fb0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 359.41 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -12493,16 +12755,26 @@
 		)
 		(uuid "658905e9-cad0-5304-96bb-94d8b5eee104")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 317.5 240.03 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "af2eb280-63c5-543c-93ab-f6a1e5399370")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 317.5 240.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -12656,16 +12928,26 @@
 		)
 		(uuid "7294dfaa-5177-567c-bb6e-99768e15f962")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 325.12 231.14 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "8340d15f-c5f4-5f90-a055-b8bfd9b60e90")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 325.12 231.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -12763,16 +13045,26 @@
 		)
 		(uuid "51d8bf9b-1978-5cd9-9a9b-32b85704794e")
 	)
-	(label "+3V3_HUB"
+	(global_label "+3V3_HUB"
+		(shape bidirectional)
 		(at 345.44 226.06 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "80888e35-35e9-54a9-bfa6-e2636ba42d30")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 345.44 226.06 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -13504,7 +13796,7 @@
 		)
 		(uuid "1b01ceed-0aad-586f-b123-4255abd09168")
 	)
-	(text "USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\nthe 24C02 carries ports 1-3 and 6 non-removable, port 7 disabled, self-powered, strings.\nPORT SWAP: D+/D- of ports 1-6 are crossed at the hub for routing. PRTSP (0xFA) = 0x7E in the EEPROM\nimage, or no CH348L enumerates. Cluster 1..4 = hub port 6,1,2,3 (the order the pins sit around the hub).\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nOCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused.\nPorts 4 and 5 have nothing connected (the 48-port board has C5 and C6 there)."
+	(text "USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\nthe 24C02 carries ports 1-3 and 6 non-removable, self-powered, strings.\nPORT SWAP: D+/D- of ports 1-3, 6 and 7 are crossed at the hub for routing. PRTSP (0xFA) = 0xDE in the EEPROM\nimage, or no CH348L enumerates. Cluster 1..4 = hub port 6,1,2,3 (the order the pins sit around the hub).\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nOCSx_N have internal pull-ups; PRTPWRx and LEDs are unused. Port 7 = USB socket J26, port 5 = USB socket J27.\nPort 4 has nothing connected (the 48-port board has C5 there)."
 		(exclude_from_sim no)
 		(at 150 22 0)
 		(effects

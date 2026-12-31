@@ -1009,6 +1009,48 @@
 		)
 	)
 	(sheet
+		(at 185.42 204.47)
+		(size 41.91 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1ed5e344-ff5d-50bf-94ca-5f9cdecc4525")
+		(property "Sheetname" "USB sockets"
+			(at 185.42 203.7584 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb.kicad_sch"
+			(at 185.42 230.4546 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "console-server-32"
+				(path "/e5d3a6d2-0ebf-5349-b0e1-160cd4d447b5"
+					(page "12")
+				)
+			)
+		)
+	)
+	(sheet
 		(at 30.48 119.38)
 		(size 24.13 48.26)
 		(exclude_from_sim no)

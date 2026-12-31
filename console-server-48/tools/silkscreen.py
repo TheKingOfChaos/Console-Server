@@ -283,7 +283,11 @@ for r, names in PINS.items():
         own = (body[r][0], q[1], body[r][2], q[3]) if tall else (q[0], body[r][1], q[2], body[r][3])
         c = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2
         label(s, own, 0.8, reach=1.2, turn=(0,), at=(body[r][2] + 1.5, c[1]) if tall else (c[0], body[r][3] + 0.8), must=False) or missed.append(f'{r} pin {s}')
-for r, s in (('J1', 'USB-C TO PI'), ('J6', 'PI CONSOLE'), ('J7', 'UPDI'), ('J11', '5V CONV'), ('J12', '3V3 CONV'), ('J13', 'HUB 3V3'),
+# the USB sockets first: two lines close to the right side of each, clear of the metal shell
+for r, s, x in (('J26', ('USB 1', '5V 0.5A'), 198.9), *([('J27', ('USB 2', '5V 0.5A'), 244.8), ('J1', ('USB-C', 'TO PI'), 218.8)] if PORTS == 32 else [('J1', ('USB-C TO PI',), 222.3)])):
+    for k, line in enumerate(s):
+        label(line, around(x, 31.6 + 1.7 * k), 1.0, reach=1.5, at=(x, 31.6 + 1.7 * k), turn=(0,), avoid=[body[r]])
+for r, s in (('J6', 'PI CONSOLE'), ('J7', 'UPDI'), ('J11', '5V CONV'), ('J12', '3V3 CONV'), ('J13', 'HUB 3V3'),
              ('J19', 'MCU UART'), ('J20', 'I2C'), ('J21', 'I2C'), ('J22', 'QWIIC'), ('J23', 'FAN 24V'), ('J24', 'FAN 24V'), ('J25', 'FAN 24V')):
     label(s, body[r], 1.0, reach=6, but=(r,), at=(183.0, 67.5) if r == 'J19' else None)
 label('RASPBERRY PI', body['J2'], 1.2, reach=4, at=(161.8, 74), turn=(90,), stroke=0.18)
@@ -354,6 +358,7 @@ for i, rx in enumerate((106.0, 225.0, 344.0)[:SETS]):
 BLOCKS = [
     ({48: (330, 60), 32: (302, 60)}[PORTS], 1.8, [f'{PORTS}-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'{PORTS} x RS-232, {CLUSTERS} x CH348L, {sum(r[0] != "H" and r[:2] != "TP" for r in todo)} parts']),
     ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse 3A', 'J23 J24 J25  fans, 24V, 0.5A for all three together',
+                      'J26  USB-C socket, 5V 0.5A' if PORTS == 48 else 'J26 J27  USB-C sockets, 5V 0.5A each',
                       '5V feeds the Pi through J2. Do not power the Pi from its USB-C as well.']),
     ((225, 75), 1.2, ['SUPPLY JUMPERS   pin 1-2 joined = on', 'J11  5V converter      J12  3.3V converter', 'J13  USB hub 3.3V', f'J31 to J{30 + CLUSTERS}  UART groups C1 to C{CLUSTERS} 3.3V',
                       *(['C1 P01-P08   C2 P09-P16   C3 P17-P24', 'C4 P25-P32   C5 P33-P40   C6 P41-P48'] if PORTS == 48 else ['C1 P01-P08   C2 P09-P16', 'C3 P17-P24   C4 P25-P32'])]),

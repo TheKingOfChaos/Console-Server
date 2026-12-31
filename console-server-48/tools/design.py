@@ -316,13 +316,14 @@ r.R('100k', 'VBUS_DET', 'GND')
 r.R('1M', 'USB_SHIELD', 'GND')
 r.C('4.7nF', 'USB_SHIELD', 'GND', key='C:4.7nF')
 
+HUB_SOCKETS = {1: 7} if PORTS == 48 else {1: 7, 2: 5}      # USB-C socket for the user -> hub port
 HUB_PORT = {1: 6, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5}      # cluster -> hub port; the Pi's udev rules use the same table
 hub.text('USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\n'
-         f'the 24C02 carries ports {"1-6" if PORTS == 48 else "1-3 and 6"} non-removable, port 7 disabled, self-powered, strings.\n'
-         'PORT SWAP: D+/D- of ports 1-6 are crossed at the hub for routing. PRTSP (0xFA) = 0x7E in the EEPROM\n'
+         f'the 24C02 carries ports {"1-6" if PORTS == 48 else "1-3 and 6"} non-removable, self-powered, strings.\n'
+         f'PORT SWAP: D+/D- of ports {"1-7" if PORTS == 48 else "1-3, 6 and 7"} are crossed at the hub for routing. PRTSP (0xFA) = {"0xFE" if PORTS == 48 else "0xDE"} in the EEPROM\n'
          f'image, or no CH348L enumerates. Cluster 1..{CLUSTERS} = hub port {",".join(str(p) for c, p in HUB_PORT.items() if c <= CLUSTERS)} (the order the pins sit around the hub).\n'
          'R28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\n'
-         'OCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused.' + ('' if PORTS == 48 else '\nPorts 4 and 5 have nothing connected (the 48-port board has C5 and C6 there).'), (150, 22))
+         'OCSx_N have internal pull-ups; PRTPWRx and LEDs are unused. ' + ('Port 7 = USB socket J26.' if PORTS == 48 else 'Port 7 = USB socket J26, port 5 = USB socket J27.\nPort 4 has nothing connected (the 48-port board has C5 there).'), (150, 22))
 hub_nets = {str(n): None for n in range(1, 66)}
 hub_nets.update({'5': 'VDDA33', '10': 'VDDA33', '52': 'VDDA33', '57': 'VDDA33', '13': 'GND', '19': 'GND',
                  '24': '+3V3_HUB', '46': '+3V3_HUB', '64': '+3V3_HUB', '25': 'VDD18', '62': 'VDD18PLL',
@@ -335,6 +336,9 @@ for cl, hp in HUB_PORT.items():
         continue
     dm, dp = HUB_PINS[hp]
     hub_nets[str(dm)], hub_nets[str(dp)] = f'USB_C{cl}_DP', f'USB_C{cl}_DM'
+hub_nets.update({'55': 'USB_S1_DP', '56': 'USB_S1_DM'})      # port 7 is crossed too
+if 2 in HUB_SOCKETS:
+    hub_nets.update({'11': 'USB_S2_DM', '12': 'USB_S2_DP'})  # port 5 is not
 hub.add('console_server:USB2517I', (215, 130), 'U40', 'USB2517I-JZX', hub_nets, fields=flds('U:USB2517I'),
         fp='console_server:USB2517I-JZX', label_len=5.08)
 hub.add('Device:Crystal_GND24', (300, 100), 'X1', '24MHz', {'1': 'HUB_XI', '3': 'HUB_XO', '2': 'GND', '4': 'GND'},
@@ -379,6 +383,37 @@ r = Row(hub, 345, 232)
 r.R('470', '+3V3_HUB', 'LEDA_HUB')
 hub.add('Device:LED', (r.x - 3, 248), 'D', 'green', {'2': 'LEDA_HUB', '1': 'GND'}, rot=90, fp=FP['LED'],
         fields=flds('D:LED_G', Note='hub section powered'))
+
+# =====================================================================
+# USB-C sockets for the user, on the free hub ports
+# =====================================================================
+us = P.sheet('usb.kicad_sch', 'USB-C socket' + 's' * (len(HUB_SOCKETS) > 1) + ' for the user')
+us.text('USB 2.0 downstream, each socket on its own hub port. TPS25821: type-C source controller and 5 V switch in one.\n'
+        'VBUS is off until something is plugged in (Rd seen on CC1 or CC2), and off again when it is pulled out.\n'
+        'CHG to GND = the socket offers the USB default, 500 mA. The switch limits a fault at 1.6-1.84 A.\n'
+        '5 V is taken after the ideal diode Q1, so it shares the 5 A of the 5 V converter with the Pi.\n'
+        'EN from 3.3 V: with the board off and the Pi on its own supply, the sockets stay dead.', (20, 22))
+for k, hp in HUB_SOCKETS.items():
+    y0, vb = 40 + 100 * (k - 1), f'VBUS_S{k}'
+    us.text(f'USB {k} = hub port {hp}', (25, y0 + 8), 2)
+    us.add('Connector:USB_C_Receptacle_USB2.0_16P', (45, y0 + 40), f'J{25 + k}', f'USB {k}',
+           {'A1': 'GND', 'A12': 'GND', 'B1': 'GND', 'B12': 'GND', 'A4': vb, 'A9': vb, 'B4': vb, 'B9': vb,
+            'A5': f'S{k}_CC1', 'B5': f'S{k}_CC2', 'A6': f'USB_S{k}_DP', 'B6': f'USB_S{k}_DP', 'A7': f'USB_S{k}_DM',
+            'B7': f'USB_S{k}_DM', 'A8': None, 'B8': None, 'SH': f'S{k}_SHIELD'},
+           fp='Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12', fields=flds('J:USBC'), label_len=5.08)
+    us.add('console_server:PRTR5V0U2F', (125, y0 + 40), f'U{49 + 2 * k}', 'PRTR5V0U2F',
+           {'1': f'USB_S{k}_DP', '6': f'USB_S{k}_DP', '3': f'USB_S{k}_DM', '4': f'USB_S{k}_DM', '5': vb, '2': 'GND'},
+           fields=flds('U:PRTR5V0U2F'))
+    us.add('console_server:TPS25821', (215, y0 + 40), f'U{48 + 2 * k}', 'TPS25821DSSR',
+           {'1': 'PI_5V', '2': 'PI_5V', '3': 'GND', '4': '+3.3V' if k == 1 else '+3V3_HUB', '5': None, '6': None, '7': None, '8': f'S{k}_REF',
+            '9': f'S{k}_CC1', '10': 'GND', '11': f'S{k}_CC2', '12': vb, '13': 'GND'}, fields=flds('U:TPS25821'), label_len=5.08)
+    r = Row(us, 270, y0 + 40, dx=17.78)
+    r.CP('220uF', 'PI_5V', 'GND', 'C:220uF10', 'Capacitor_SMD:CP_Elec_6.3x5.4', ref=f'C{301 + 10 * k}', extra={'Note': 'bulk at the switch input'})
+    r.C('10uF', 'PI_5V', 'GND', key='C:10uF', fp=FP['C0805'], ref=f'C{302 + 10 * k}')
+    r.C('4.7uF', vb, 'GND', key='C:4.7uF', fp=FP['C0805'], ref=f'C{303 + 10 * k}', extra={'Note': 'stay under 10 uF here'})
+    r.R('100k', f'S{k}_REF', 'GND', ref=f'R{71 + 10 * k}')
+    r.R('1M', f'S{k}_SHIELD', 'GND', ref=f'R{72 + 10 * k}')
+    r.C('4.7nF', f'S{k}_SHIELD', 'GND', key='C:4.7nF', ref=f'C{304 + 10 * k}')
 
 # =====================================================================
 # CH348L cluster (instantiated once per 8 ports): CH348L + crystal + 4x MAX3232E = 8 ports
@@ -682,6 +717,7 @@ page = 2
 for i, (name, sh) in enumerate(sheets):
     P.sheet_refs.append(SheetRef(name, sh, (20 + 55 * i, 60), (42, 25), [], page))
     page += 1
+P.sheet_refs.append(SheetRef('USB sockets', us, (185, 205), (42, 25), [], page + CLUSTERS))
 for k in range(CLUSTERS):
     pins = [('USB_DP', 'bidirectional', 'left', f'USB_C{k + 1}_DP'),
             ('USB_DM', 'bidirectional', 'left', f'USB_C{k + 1}_DM'),

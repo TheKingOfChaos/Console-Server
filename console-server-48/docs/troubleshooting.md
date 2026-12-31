@@ -26,6 +26,8 @@ Start with `hk-status` on the Pi. For logins, the web page and the ports themsel
 | **All 48 ports are gone after a system update** | the driver was not built for the new kernel. The same two commands. |
 | `/dev/ttyCH9344USB0` is there, but `/dev/rs232-48` is empty | `hk-status`: the USB hub memory must be `ok`. Then run `setup.sh` again. |
 | `hk-status` says Console Server 32 instead of 48 | a solder bridge between pins 6 and 7 of U41 |
+| A device in J26 is not found, but the console ports work | the hub memory: `hk-status` must say `ok`. Older settings leave this socket off: program firmware 0x03 or later. Then try another cable. |
+| A device in J26 has no power | it needs a USB-C cable or a USB-C plug adapter that asks for power. Is the device a short circuit, or does it take more than 1.7 A? |
 | 8 ports in a row are missing | the jumper, PWR LED and USB LED of [that group](hardware.md#console-ports) |
 | One port does not work | loopback plug, pin 3 to 6 |
 | Odd characters | the speed. 7 data bits and speeds under 1200 baud do not work on this board. |

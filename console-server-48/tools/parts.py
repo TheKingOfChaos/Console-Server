@@ -31,6 +31,8 @@ LCSC = {
     'J:TB3_508': 'C72334', 'F:0440005': 'C1972666', 'D:SS510C': 'C3014037',
     # --- Console Server 48 (JLCPCB stock 2026-12-25: 601, 2480, 1738)
     'U:CH348L': 'C2979160', 'U:USB2517I': 'C478081', 'X:8M': 'C7424753',
+    # --- USB-C sockets for the user (JLCPCB stock 1030 on 2026-12-31)
+    'U:TPS25821': 'C2861545',
     # --- 24 V input filter (JLCPCB stock 147527 on 2026-12-26)
     'C:10uF50': 'C138687',
     # --- passives (basic unless noted)

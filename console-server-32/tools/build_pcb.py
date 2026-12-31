@@ -2,7 +2,8 @@
 
 ../console-server-48/console-server-48.kicad_pcb is cut off at 310 mm. The serial chips C5 and C6 and ports 33-48 all lie to the right of
 CUT, so they go with their copper. Everything else stays where it was, with the same names and the same routed copper.
-The two right corner slots move to x 305 mm: the four corners are those of Power Switch 32. The print is made by tools/run.sh silkscreen.py.
+The two right corner slots move to x 305 mm: the four corners are those of Power Switch 32. A second USB-C socket, J27, goes on hub port 5,
+which C6 leaves free. The print is made by tools/run.sh silkscreen.py.
 """
 import os
 import re
@@ -16,6 +17,7 @@ P48 = os.path.join(os.path.dirname(ROOT), 'console-server-48')
 sys.path.insert(0, os.path.join(P48, 'tools'))
 import pcbnew  # noqa: E402
 import design  # noqa: E402
+from usb_sockets import Edit, cell, pair  # noqa: E402
 
 mm, OUT = pcbnew.FromMM, os.path.join(ROOT, 'console-server-32.kicad_pcb')
 OX = OY = 30.0
@@ -44,6 +46,7 @@ for f, sh in design.P.sheets.items():
         for ps in sh.symbols:
             if not ps.refs[path].startswith('#'):
                 want[ps.refs[path]] = path + '/' + ps.uuid
+SECOND = {'J27', 'U52', 'U53', 'C321', 'C322', 'C323', 'C324', 'R91', 'R92'}     # the second socket, placed further down
 root = '/' + design.root.uuid
 for f in list(b.GetFootprints()):
     r = f.GetReference()
@@ -61,7 +64,7 @@ for f in list(b.GetFootprints()):
             n = p.GetNumber(); name = {'8': 'USBDN4_DM{slash}PRT_DIS_M4', '9': 'USBDN4_DP{slash}PRT_DIS_P4', '11': 'USBDN5_DM{slash}PRT_DIS_M5', '12': 'USBDN5_DP{slash}PRT_DIS_P5'}[n]
             net = pcbnew.NETINFO_ITEM(b, f'unconnected-(U40-{name}-Pad{n})'); b.Add(net); p.SetNet(net)
 fps = {f.GetReference(): f for f in b.GetFootprints()}
-assert set(fps) == set(want), set(fps) ^ set(want)
+assert set(want) - set(fps) == SECOND and set(fps) < set(want), set(fps) ^ set(want)
 next(f for f in fps['R45'].GetFields() if f.GetName() == 'Note').SetText('one pull-up for all four CH348L')
 fps['H3'].SetPosition(P(305, 150)); fps['H4'].SetPosition(P(305, 5))
 
@@ -91,6 +94,27 @@ for x in [255 + 7 * k for k in range(8)] + [307]:
             continue
         v = pcbnew.PCB_VIA(b); v.SetPosition(p); v.SetWidth(mm(.5)); v.SetDrill(mm(.25)); v.SetNet(gnd); b.Add(v)
 
+# the second USB-C socket: J26's cell 45.9 mm further along the edge, 5 V on B.Cu under J26 and J1, the pair round the memory U44 to hub port 5
+SHIFT = 45.9
+e = Edit(b); e.rename('U40')
+hub33 = e.bd.net('+3V3_HUB')                                  # used on two sheets here, so its name has no sheet in it
+for i in [p for f in b.GetFootprints() for p in f.Pads()] + list(b.GetTracks()) + list(b.Zones()):
+    if i.GetNetname() == '/USB hub/+3V3_HUB':
+        i.SetNet(hub33)
+tp = fps['TP17']; old = tp.GetPosition()                      # the ground test point makes room
+for t in list(b.GetTracks()):
+    if t.GetNetname() == 'GND' and (t.GetStart() - old).EuclideanNorm() < mm(2):
+        b.Delete(t)
+tp.SetPosition(P(221.5, 14)); e.track('GND', pcbnew.F_Cu, .3, (221.5, 14), (221.5, 16)); e.via('GND', 221.5, 16)
+cell(e, 2, SHIFT)
+fps['R29'].Move(pcbnew.VECTOR2I(0, mm(.25)))                 # clear of U52
+c = 160 + SHIFT
+r, l = pair([(c, 16.1), (c, 16.25), (c + .45, 16.7), (213.9, 16.7), (214.5, 17.3), (214.5, 34.19), (214.0, 34.69), (198.6, 34.69), (196.5, 32.59), (196.5, 30.4)])
+e.track('USB_S2_DP', pcbnew.F_Cu, .16, *r, (196.75, 29.44)); e.track('USB_S2_DM', pcbnew.F_Cu, .16, *l, (196.25, 29.44))
+e.track('PI_5V', pcbnew.B_Cu, 1.5, (151.5, 5.1), (149.8 + SHIFT, 5.1))
+e.area('PI_5V', 'P5V_USB2_B', pcbnew.B_Cu, [(149.0 + SHIFT, 4.35), (154.6 + SHIFT, 4.35), (154.6 + SHIFT, 8.7), (149.0 + SHIFT, 8.7)])
+e.done()
+
 # areas and outline
 for z in list(b.Zones()):
     if GONE.match(z.GetNetname()):
@@ -113,5 +137,5 @@ for g in b.GetDrawings():
         assert X(g.GetBoundingBox().GetRight()) < W, g
 b.SetFileName(OUT); pcbnew.SaveBoard(OUT, b)
 b = pcbnew.LoadBoard(OUT); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(OUT, b)
-e = b.GetBoardEdgesBoundingBox()
-print(f'{pcbnew.ToMM(e.GetWidth()):.1f} x {pcbnew.ToMM(e.GetHeight()):.1f} mm (with the line), {len(b.GetFootprints())} parts, {len(b.GetTracks())} tracks and vias')
+o = b.GetBoardEdgesBoundingBox()
+print(f'{pcbnew.ToMM(o.GetWidth()):.1f} x {pcbnew.ToMM(o.GetHeight()):.1f} mm (with the line), {len(b.GetFootprints())} parts, {len(b.GetTracks())} tracks and vias')
