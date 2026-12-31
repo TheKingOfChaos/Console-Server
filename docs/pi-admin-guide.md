@@ -207,6 +207,8 @@ hk-status set-serial b71c TKOC-D-0002   # only once for each board
 
 ## Power Switch 16
 
+**Power Switch 32** is one board with 32 names, and its settings go to both halves. A second one is board 3. [More](../power-32/docs/reference.md#on-the-pi-and-in-librenms)
+
 The Power page finds the boards by itself. **Power** is in the menu only when a board has been found. A new board can take half a minute
 to show; opening `https://<console-server>/power` finds it at once. Press **Names and settings** on a board to write what is connected to each output, and to
 choose:

@@ -10,9 +10,9 @@
     <div class="card-header"><h2 class="h6 mb-0">What is connected</h2></div>
     <div class="card-body">
       <div class="row g-2">
-        {% for start in (0, 8) %}
+        {% for start in range(0, form.names | length, 8) %}
         <div class="col-12 col-md-6">
-          <p class="mb-2 text-body-secondary">Input {{ "AB"[start // 8] }}</p>
+          <p class="mb-2 text-body-secondary">Input {{ "ABCD"[start // 8] }}</p>
           {% for i in range(start, start + 8) %}
           <div class="input-group input-group-sm mb-1">
             <label class="input-group-text cw-out" for="name{{ i + 1 }}">{{ i + 1 }}</label>
@@ -30,7 +30,7 @@
     <div class="card-header"><h2 class="h6 mb-0">Settings</h2></div>
     <div class="card-body">
       {% if form.silent %}
-      <p class="mb-0">The board does not answer, so only the names can be saved.</p>
+      <p class="mb-0">{% if form.missing %}Outputs {{ form.missing[0] }} to {{ form.missing[-1] }} do not answer{% else %}The board does not answer{% endif %}, so only the names can be saved.</p>
       {% else %}
       <div class="row g-3">
         <div class="col-12 col-md-6 col-xl-3">

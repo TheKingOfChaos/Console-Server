@@ -73,10 +73,10 @@ GROUPS = (
         Obj("csBoardInputCurrent", "Integer32", "Current of the 24 V input. Only on boards that measure it.", "mA"),
         Obj("csBoardInputPower", "Integer32", "Power of the 24 V input. Only on boards that measure it.", "mW"),
     ))),
-    Group("csPower", (), Table("csPowerTable", "csPowerEntry", "Power Switch 16 boards.", (
-        Obj("csPowerIndex", "Integer32 (1..4)", "Board number."),
+    Group("csPower", (), Table("csPowerTable", "csPowerEntry", "Power Switch 16 and Power Switch 32 boards.", (
+        Obj("csPowerIndex", "Integer32 (1..4)", "Board number. A Power Switch 32 is one row: 1 or 3."),
         Obj("csPowerStatus", {"ok": 1, "problem": 2, "notAnswering": 3},
-            "problem: its 24 V supply is low or a relay driver has a fault. notAnswering: a board that was seen before."),
+            "problem: its 24 V supply is low, a relay driver has a fault, or half of a Power Switch 32 does not answer. notAnswering: a board that was seen before."),
         Obj("csPowerLimitStatus", {"ok": 1, "reached": 2}, "reached: an input is at its current limit, and no more outputs are turned on there."),
         Obj("csPowerFirmware", TEXT, "Firmware of the board."),
         Obj("csPowerInputA", "Integer32", "Current of input A (outputs 1 to 8).", "mA"),
@@ -84,6 +84,8 @@ GROUPS = (
         Obj("csPowerLimit", "Integer32", "The current limit that is set for each input.", "mA"),
         Obj("csPowerOutputsOn", "Gauge32", "Outputs that are on."),
         Obj("csPower24V", "Integer32", "The 24 V supply of the board.", "mV"),
+        Obj("csPowerInputC", "Integer32", "Current of input C (outputs 17 to 24). Only on Power Switch 32.", "mA"),
+        Obj("csPowerInputD", "Integer32", "Current of input D (outputs 25 to 32). Only on Power Switch 32.", "mA"),
     ))),
 )
 

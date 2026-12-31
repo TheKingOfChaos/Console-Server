@@ -1,4 +1,4 @@
-# Power Switch 16 firmware (ATtiny3216, U3)
+# Firmware of Power Switch 16 and Power Switch 32 (ATtiny3216)
 
 > **Tested on a PC only.** No board exists yet, so nothing here has run on the chip. Do the [first start](#first-start) before 230 V is connected.
 
@@ -7,7 +7,8 @@
 | `src/power.h` | the logic: order of the outputs, limits, commands, saved state |
 | `src/main.c` | the chip: measuring, I²C, relay drivers, EEPROM |
 | `test/test_power.c` | PC test of `power.h`: `make test` (needs only gcc) |
-| `bin/power-switch-16.hex` | what you program |
+| `bin/power-switch-16.hex` | what you program in a Power Switch 16 |
+| `bin/power-switch-32.hex` | the same program for **both** chips of a [Power Switch 32](../../power-32/README.md). It also tells the Pi that the two belong together. |
 | `../tools/pwr.py` | control from the Raspberry Pi |
 
 ## What it does
@@ -55,11 +56,12 @@ pip install pymcuprog
 pymcuprog -t uart -u /dev/ttyUSB0 -d attiny3216 write -f bin/power-switch-16.hex --erase --verify
 ```
 
+- Power Switch 32: use `bin/power-switch-32.hex`, once through J5 and once through J35.
 - All outputs go off while programming, and stay off after it: `--erase` also clears the saved state and the settings.
 - Never change the fuses.
 - J6 (1 TX, 2 GND, 3 RX, 115200 baud, 3.3 V): send `s` for the status as text.
 
-To build: `sudo apt install make gcc-avr avr-libc binutils-avr`, then `make`.
+To build: `sudo apt install make gcc-avr avr-libc binutils-avr`, then `make`. The files in `bin/` were built with avr-gcc 7.3 and avr-libc 2.2.
 
 ## Registers
 
@@ -83,6 +85,7 @@ Address 0x34 + JP1 + 2 × JP2, 100 kHz. 16-bit values: low byte first. Output 1 
 | 0x17 | driver errors |
 | 0x18–0x1B | settings: delay (0.1 s), after a power cut (0 off, 1 last, 2 all), wait at start (s), limit (0.1 A) |
 | 0x1C | u16, 3.3 V supply in mV |
+| 0x1E | 32: this chip is one half of a Power Switch 32. 0: a Power Switch 16 |
 | 0x20–0x2F | per output: rise of the input current when it came on, 10 mA steps, 0xFF = not known |
 | 0x30–0x39 | serial number of the chip |
 | 0x40 | command, write only |

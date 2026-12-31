@@ -15,6 +15,11 @@
 
 #define FW_VERSION 0x01
 #define WHO_AM_I   0xC6
+#ifndef MODEL
+#define MODEL 16                                      /* 32: for the two chips of a Power Switch 32 (see Makefile) */
+#endif
+#define STR2(x) #x
+#define STR(x) STR2(x)
 #define WDR() __asm__ __volatile__("wdr")
 #define ADC_PAIRS  333                                /* 333 x 600 us = 199.8 ms: ten periods of 50 Hz, twelve of 60 Hz */
 
@@ -182,7 +187,7 @@ int main(void)
     TWI0.SADDR = (uint8_t)(addr << 1);
     TWI0.SCTRLA = TWI_DIEN_bm | TWI_APIEN_bm | TWI_PIEN_bm | TWI_ENABLE_bm;
     sei();
-    uputs("\r\npower switch 16 fw "); uputx(FW_VERSION); uputs(" i2c "); uputx(addr); uputs(" reset cause "); uputx(cause);
+    uputs("\r\npower switch " STR(MODEL) " fw "); uputx(FW_VERSION); uputs(" i2c "); uputx(addr); uputs(" reset cause "); uputx(cause);
     if (no_memory) uputs(" no saved state"); uputs("\r\n");
 
     uint8_t ready = 0, chain_err = 0, cmd_n = 0, cmd_res = RES_NONE, dirty = 0;
@@ -264,6 +269,9 @@ int main(void)
             put16(r, REG_IA, ma[0]); put16(r, REG_IB, ma[1]); put16(r, REG_V24, v24); put16(r, REG_VDD, vdd);
             for (uint8_t i = 0; i < 4; i++) { r[REG_UPTIME + i] = (uint8_t)(up >> (8 * i)); r[REG_SET + i] = p.set[i]; }
             r[REG_CMD_N] = cmd_n; r[REG_CMD_RES] = cmd_res; r[REG_RESET_CAUSE] = cause; r[REG_CHAIN_ERR] = chain_err;
+#if MODEL != 16
+            r[REG_MODEL] = MODEL;
+#endif
             for (uint8_t i = 0; i < 16; i++) r[REG_RISE + i] = p.rise[i];
             for (uint8_t i = 0; i < 10; i++) r[REG_UID + i] = (&SIGROW.SERNUM0)[i];
             snap_active = nb;

@@ -4,6 +4,17 @@ What changed, newest first. The boards have revisions and the firmware has numbe
 
 Finished files for the 16-port board are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
+## 2026-12-31
+
+### Added
+- **Power Switch 32**: 32 switched 230 V outputs on one board. Board, order files, 3D files and guides.
+- **Power page and `power-switch`** show a Power Switch 32 as one board with outputs 1 to 32. It needs the new firmware file `power-switch-32.hex` in both of its chips. The file for Power Switch 16 is unchanged.
+- SNMP and LibreNMS: the current of inputs C and D. Copy the MIB and `os_discovery/consoleserver.yaml` to LibreNMS again.
+
+### Changed
+- **Console Server 48: the 24 V input is now at the rear edge**, beside the fan headers and the plugs of the Pi. Its fuses, supply diodes and noise filter moved with it, and so did fan headers J24 and J25.
+  Do not use order files made before this date for a box that needs the wires at the back.
+
 ## 2026-12-27
 
 ### Added

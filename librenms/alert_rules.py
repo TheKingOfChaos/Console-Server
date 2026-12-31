@@ -79,7 +79,7 @@ BOARD_RULES = [
      "notes": "One or more ports of a board are not open, for example after a USB fault (csPortsStatus).",
      "builder": _state("csPortsStatus", "2")},
     {"name": PREFIX + "power board fault", "severity": "critical",
-     "notes": "A Power Switch 16 has a fault, low 24 V, or does not answer (csPowerStatus).",
+     "notes": "A Power Switch has a fault, low 24 V, or does not answer (csPowerStatus).",
      "builder": builder(cond("state_indexes.state_name", "equal", "csPowerStatus"),
                         cond("sensors.sensor_current", "greater", "1"),
                         cond("sensors.sensor_alert", "equal", "1"), DEVICE_UP)},

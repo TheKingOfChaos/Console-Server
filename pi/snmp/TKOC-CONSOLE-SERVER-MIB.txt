@@ -11,14 +11,16 @@ IMPORTS
         FROM SNMPv2-CONF;
 
 tkocConsoleServer MODULE-IDENTITY
-    LAST-UPDATED "202612270000Z"
+    LAST-UPDATED "202612310000Z"
     ORGANIZATION "TKOC Computer And Design"
     CONTACT-INFO "https://github.com/TheKingOfChaos/Console-Server"
     DESCRIPTION
         "Console servers with 16 to 48 RS-232 ports on a Raspberry Pi, and
-         Power Switch 16. All objects are read-only. An object that a board
+         Power Switch 16 and 32. All objects are read-only. An object that a board
          does not have is left out of its row. The readings are renewed
          every minute."
+    REVISION "202612310000Z"
+    DESCRIPTION "Power Switch 32: csPowerInputC and csPowerInputD."
     REVISION "202612270000Z"
     DESCRIPTION "First version."
     ::= { enterprises 63050 100 }
@@ -368,7 +370,7 @@ csPowerTable OBJECT-TYPE
     SYNTAX      SEQUENCE OF CsPowerEntry
     MAX-ACCESS  not-accessible
     STATUS      current
-    DESCRIPTION "Power Switch 16 boards."
+    DESCRIPTION "Power Switch 16 and Power Switch 32 boards."
     ::= { csPower 1 }
 
 csPowerEntry OBJECT-TYPE
@@ -388,7 +390,9 @@ CsPowerEntry ::= SEQUENCE {
     csPowerInputB           Integer32,
     csPowerLimit            Integer32,
     csPowerOutputsOn        Gauge32,
-    csPower24V              Integer32
+    csPower24V              Integer32,
+    csPowerInputC           Integer32,
+    csPowerInputD           Integer32
 }
 
 csPowerIndex OBJECT-TYPE
@@ -396,7 +400,7 @@ csPowerIndex OBJECT-TYPE
     MAX-ACCESS  not-accessible
     STATUS      current
     DESCRIPTION
-        "Board number."
+        "Board number. A Power Switch 32 is one row: 1 or 3."
     ::= { csPowerEntry 1 }
 
 csPowerStatus OBJECT-TYPE
@@ -404,8 +408,9 @@ csPowerStatus OBJECT-TYPE
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION
-        "problem: its 24 V supply is low or a relay driver has a fault.
-         notAnswering: a board that was seen before."
+        "problem: its 24 V supply is low, a relay driver has a fault, or
+         half of a Power Switch 32 does not answer. notAnswering: a board
+         that was seen before."
     ::= { csPowerEntry 2 }
 
 csPowerLimitStatus OBJECT-TYPE
@@ -469,6 +474,24 @@ csPower24V OBJECT-TYPE
         "The 24 V supply of the board."
     ::= { csPowerEntry 9 }
 
+csPowerInputC OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of input C (outputs 17 to 24). Only on Power Switch 32."
+    ::= { csPowerEntry 10 }
+
+csPowerInputD OBJECT-TYPE
+    SYNTAX      Integer32
+    UNITS       "mA"
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Current of input D (outputs 25 to 32). Only on Power Switch 32."
+    ::= { csPowerEntry 11 }
+
 csConformance OBJECT IDENTIFIER ::= { tkocConsoleServer 5 }
 
 csCompliance MODULE-COMPLIANCE
@@ -517,7 +540,9 @@ csObjects OBJECT-GROUP
         csPowerInputB,
         csPowerLimit,
         csPowerOutputsOn,
-        csPower24V
+        csPower24V,
+        csPowerInputC,
+        csPowerInputD
     }
     STATUS      current
     DESCRIPTION "All objects."

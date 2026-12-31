@@ -214,6 +214,28 @@ modules:
                     low_limit: -1
                     warn_limit: 14
                     high_limit: 16
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerInputC
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.10.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} input C'
+                    index: 'csPowerInputC.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    warn_limit: 14
+                    high_limit: 16
+                -
+                    oid: TKOC-CONSOLE-SERVER-MIB::csPowerTable
+                    value: TKOC-CONSOLE-SERVER-MIB::csPowerInputD
+                    num_oid: '.1.3.6.1.4.1.63050.100.4.1.1.11.{{ $index }}'
+                    descr: 'Power Switch {{ $index }} input D'
+                    index: 'csPowerInputD.{{ $index }}'
+                    group: 'Power Switch {{ $index }}'
+                    divisor: 1000
+                    low_limit: -1
+                    warn_limit: 14
+                    high_limit: 16
         power:
             data:
                 -
@@ -261,7 +283,7 @@ modules:
                     index: 'csPowerOutputsOn.{{ $index }}'
                     group: 'Power Switch {{ $index }}'
                     low_limit: 0
-                    high_limit: 16
+                    high_limit: 32
                 -
                     oid: TKOC-CONSOLE-SERVER-MIB::csReadingAge
                     num_oid: '.1.3.6.1.4.1.63050.100.1.2.{{ $index }}'

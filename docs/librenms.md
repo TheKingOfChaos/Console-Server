@@ -79,7 +79,7 @@ This one has faults: 5 V too low and one 24 V supply gone on board 2, one port m
 | 24 V input (Rev D and Console Server 48) | current and power |
 | Measuring | `bad` when a measuring chip on the board does not answer |
 | Raspberry Pi | temperature, and `underVoltage` when it gets too little |
-| Power Switch 16 | state, 24 V, current of inputs A and B, outputs that are on, current limit |
+| Power Switch 16 and 32 | state, 24 V, current of inputs A and B (A to D on Power Switch 32), outputs that are on, current limit |
 | Age of the readings | seconds. More than 300 means that they have stopped |
 
 - A value the board does not have is left out. Rev B has no 24 V input meter, for example.

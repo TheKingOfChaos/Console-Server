@@ -64,7 +64,9 @@ voltage to the Pi.
 
 ### Power
 
-Only with the add-on [Power Switch 16](../power-16/README.md). Without one, **Power** is not in the menu.
+Only with the add-on [Power Switch 16](../power-16/README.md) or [Power Switch 32](../power-32/README.md). Without one, **Power** is not in the menu.
+
+Power Switch 32 is one board with outputs 1 to 32 and inputs A to D. If only half of it answers, the page says so, and the other half still works.
 
 ![Power page](img/web-power.png)
 

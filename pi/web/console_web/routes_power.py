@@ -54,9 +54,11 @@ def register(app, page) -> None:
         return {"ok": True}
 
     @app.post("/api/power/{board}/{output}/{action}", include_in_schema=False)
-    def power_switch(request: Request, board: Board, output: Annotated[int, Path(ge=1, le=16)],
+    def power_switch(request: Request, board: Board, output: Annotated[int, Path(ge=1, le=32)],
                      action: Literal["on", "off", "cycle"], s: auth.Session = Depends(operator_csrf)):
-        name = power.load(settings).get(board, [""] * 16)[output - 1]
+        if output > power.size(settings, board):
+            raise HTTPException(status_code=404, detail="no such output")
+        name = power.load(settings).get(board, [""] * 32)[output - 1]
         do(request, s, "power", {"board": board, "output": output, "name": name, "cmd": action},
            lambda: power.switch(settings, board, [output], action))
         return {"ok": True}
@@ -67,7 +69,7 @@ def register(app, page) -> None:
             now = next((b for b in power.read_boards(settings)["boards"] if b["board"] == board), None)
             if now is None:
                 return RedirectResponse("/power", status_code=303)
-            form = {**now, "silent": "error" in now}
+            form = {**now, "silent": "error" in now or bool(now.get("missing"))}
         return page(request, "power_setup.html", status, user=s.user, csrf=s.csrf, board=board, form=form, **ctx)
 
     @app.get("/power/{board}/setup", include_in_schema=False)
@@ -84,7 +86,8 @@ def register(app, page) -> None:
             return v if isinstance(v, str) else ""
         # The fields are missing when the board did not answer: then only the names are saved.
         silent = "delay_s" not in data
-        form = {"names": [text(f"name{i}") for i in power.OUTPUTS], "silent": silent, "restore": text("restore"),
+        count = await run_in_threadpool(power.size, settings, board) or 16
+        form = {"names": [text(f"name{i}") for i in range(1, count + 1)], "silent": silent, "restore": text("restore"),
                 "delay_s": text("delay_s"), "boot_s": text("boot_s"), "limit_a": text("limit_a")}
         return await run_in_threadpool(save, request, s, board, form)
 

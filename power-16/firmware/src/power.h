@@ -197,7 +197,8 @@ enum {
     REG_CMD_RES = 0x15,                               /* RES_* of the last one */
     REG_RESET_CAUSE = 0x16, REG_CHAIN_ERR = 0x17,     /* number of times the drivers read back wrong */
     REG_SET = 0x18,                                   /* the four settings */
-    REG_VDD = 0x1C, REG_RISE = 0x20, REG_UID = 0x30, REG_COUNT = 0x3A,
+    REG_VDD = 0x1C, REG_MODEL = 0x1E,                 /* 32: this is one half of a Power Switch 32. 0 on a Power Switch 16 */
+    REG_RISE = 0x20, REG_UID = 0x30, REG_COUNT = 0x3A,
     REG_FRAME = 0x40                                  /* W: FRAME_LEN bytes in one write */
 };
 enum {

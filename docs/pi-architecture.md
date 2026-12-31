@@ -137,7 +137,7 @@ Everything is in [`pi/web/console_web/`](../pi/web/console_web/):
 | `sshkeys.py` | which public keys are accepted |
 | `terminal.py`, `sshserver.py` | consoles in the browser and over SSH |
 | `ports.py`, `portnames.py`, `identity.py` | port list, names, model |
-| `power.py` | Power Switch 16 boards, through `power-switch` |
+| `power.py` | Power Switch 16 and 32 boards, through `power-switch` |
 | `status.py`, `housekeeping.py`, `lldp.py`, `ntp.py` | read the system and the boards |
 | `acme.py`, `render.py`, `validate.py` | certificate settings, config files, input checks |
 | `helper_client.py`, [`../helper/console-web-helper`](../pi/web/helper/console-web-helper) | both ends of the root helper |

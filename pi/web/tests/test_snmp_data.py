@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 import pytest
-from fake_pi import FakePi, board
+from fake_pi import FakePi, board, power_board
 
 from console_web import render, snmp_data, snmp_objects
 
@@ -40,6 +40,7 @@ def test_numbers_never_change():
     assert (num["csPortIndex"], num["csPortUsers"]) == ("2.5.1.1", "2.5.1.6")
     assert (num["csBoardIndex"], num["csBoardFeedStatus"], num["csBoardInputPower"]) == ("3.1.1.1", "3.1.1.10", "3.1.1.18")
     assert (num["csPowerIndex"], num["csPower24V"]) == ("4.1.1.1", "4.1.1.9")
+    assert (num["csPowerInputC"], num["csPowerInputD"]) == ("4.1.1.10", "4.1.1.11")
 
 
 @pytest.mark.skipif(not MIB.is_file(), reason="only in the repository")
@@ -224,3 +225,23 @@ def test_loop_goes_on_after_an_error(pi, monkeypatch, caplog):
 def test_snmpd_conf_points_to_the_script():
     conf = render.snmpd_conf(render.SnmpConfig())
     assert "pass_persist .1.3.6.1.4.1.63050.100 /usr/local/bin/console-snmp-pass" in conf and "sysObjectID .1.3.6.1.4.1.63050.100" in conf
+
+
+def test_power_switch_32_is_one_row(pi):
+    both = {**power_board(1), "model": 32, "on": [1, 17, 32], "input_c_ma": 1500, "input_d_ma": 0, "missing": []}
+    pi.power = [both]
+    a = pi.collect(set())
+    assert (get(a, "csPowerStatus", 1), get(a, "csPowerOutputsOn", 1), get(a, "csPowerInputC", 1), get(a, "csPowerInputD", 1)) == ("ok", 3, 1500, 0)
+    assert get(a, "csPowerStatus", 2) is None and any("Power Switch 32, board 1" in str(v) for v in a.rows.values())
+    pi.power = [{**both, "status": ["LIMIT_D"]}]
+    assert get(pi.collect(set()), "csPowerLimitStatus", 1) == "reached"
+    pi.power = [{**both, "missing": list(range(17, 33)), "input_c_ma": None, "input_d_ma": None}]        # half of it is silent
+    a = pi.collect(set())
+    assert get(a, "csPowerStatus", 1) == "problem" and get(a, "csPowerInputC", 1) is None
+    pi.power = []
+    assert get(pi.collect(set()), "csPowerStatus", 1) == "notAnswering" and get(pi.collect(set()), "csPowerStatus", 2) is None
+
+
+def test_power_switch_16_has_no_inputs_c_and_d(pi):
+    a = pi.collect(set())
+    assert get(a, "csPowerInputB", 1) == 850 and get(a, "csPowerInputC", 1) is None and get(a, "csPowerInputD", 1) is None

@@ -29,7 +29,7 @@ For people who change the board or its firmware. The Power page is part of the [
 sudo apt install make gcc gcc-avr avr-libc binutils-avr
 cd power-16/firmware
 make test        # on the PC, no board needed
-make             # writes bin/power-switch-16.hex
+make             # writes bin/power-switch-16.hex and bin/power-switch-32.hex
 ```
 
 **Do not program a board while 230 V is connected.**

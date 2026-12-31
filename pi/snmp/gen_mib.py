@@ -22,14 +22,16 @@ IMPORTS
         FROM SNMPv2-CONF;
 
 tkocConsoleServer MODULE-IDENTITY
-    LAST-UPDATED "202612270000Z"
+    LAST-UPDATED "202612310000Z"
     ORGANIZATION "TKOC Computer And Design"
     CONTACT-INFO "https://github.com/TheKingOfChaos/Console-Server"
     DESCRIPTION
         "Console servers with 16 to 48 RS-232 ports on a Raspberry Pi, and
-         Power Switch 16. All objects are read-only. An object that a board
+         Power Switch 16 and 32. All objects are read-only. An object that a board
          does not have is left out of its row. The readings are renewed
          every minute."
+    REVISION "202612310000Z"
+    DESCRIPTION "Power Switch 32: csPowerInputC and csPowerInputD."
     REVISION "202612270000Z"
     DESCRIPTION "First version."
     ::= { enterprises 63050 100 }

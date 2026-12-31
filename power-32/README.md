@@ -1,48 +1,71 @@
 # Power Switch 32
 
-An add-on for the console servers: **32 switched 230 V outputs**, 300 W each, controlled over I²C. It is made of two [Power Switch 16](../power-16/README.md)
-circuits on one board, for a 1U rack box.
+An add-on for the console server: **32 switched 230 V outputs**, 300 W each, controlled over I²C. It is two [Power Switch 16](../power-16/README.md) circuits on one board.
 
 **DANGER: 230 V.** The board must be in a closed, earthed metal box. A qualified electrician must check it before it is connected. An output that is off is
 **not** safe to touch: only L is switched.
 
 ![Board from above](3d/power-32-top.png)
 
-## Status: layout proposal
-
-**Nothing has been ordered, built or tested on hardware.** The [order files](docs/ordering.md) are ready. There are no guides for this board yet.
-
-| Part | State |
-|---|---|
-| Board | drawn and routed. KiCad's checks show 0 errors and 0 warnings |
-| 230 V distances | the same as on Power Switch 16, measured in the drawing with `tools/measure.py`. PE to the control side is 2 mm (4 mm there), where I²C and 24 V pass J8 and J9 |
-| Firmware and Power page | those of Power Switch 16. The Pi sees two boards, 0x34 and 0x35. Not tried with this board |
-| Box | the inside of the Adam Hall 87407V has not been measured |
+[From below](3d/power-32-bottom.png) · [at an angle](3d/power-32-iso.png)
 
 ## Overview
 
+![System overview: 230 V side, control side and console server](docs/diagrams/system-overview.svg)
+
 | | |
 |---|---|
-| Size | 310 × 155 mm, 2 layers, 2 oz (70 µm) copper. The screw holes do not match [Console Server 48](../console-server-48/README.md) |
-| 230 V in | J7 (A), J8 (B), J9 (C), J10 (D): 16 A each, 8 outputs each, each on its own 16 A breaker |
-| 230 V out | J11–J26 along the opposite edge, two outputs each |
-| Circuit 1 | outputs 1–16, inputs A and B, address 0x34 |
-| Circuit 2 | outputs 17–32, inputs C and D, address 0x35 (JP3 is joined on the board) |
-| Between the circuits | I²C, 24 V, GND and PE are joined on the board. No cables: connect the Pi's I²C to J1 and 24 V to J3. J2, J4 and J31–J34 are on the same lines |
-| Supply | 24 V DC on J3, about 0.4 A with all outputs on |
-| Screws | nine M3 holes. The two in the middle at the output edge are only 10 mm apart: one screw is enough there |
+| Size | 310 × 155 mm; the output terminals stand 19.2 mm above the board; 2 layers, 2 oz (70 µm) copper |
+| 230 V in | J7 (A) feeds outputs 1–8, J8 (B) 9–16, J9 (C) 17–24, J10 (D) 25–32. 16 A each, screw terminals, each on its own 16 A breaker |
+| 230 V out | J11–J26 along the opposite edge, two-level screw terminals, two outputs each: L on the upper level, N on the lower, an earth screw beside them |
+| Each output | relay HF46F-G (10 A, start-up class TV-3), then a fuse T3.15A H 250 V (5 × 20 mm, ceramic, in a holder with cover) |
+| Current | measured on the four inputs only, about 0 to 23 A |
+| Control | I²C on J1, for both halves. On the Pi it is one board with outputs 1 to 32. Electrically separated from the console server. |
+| Supply | 24 V DC on J3, for both halves, about 0.4 A with all outputs on |
 
-## Changing the board
+## Status
 
-The layout is made from the finished Power Switch 16 board, so change that one first.
+**Nothing has been ordered, built or tested on hardware.**
 
-```
-python3 tools/design.py       # schematic
-python3 tools/build_pcb.py    # the board, from ../power-16/power-16.kicad_pcb (rewrites the board!)
-tools/erc.sh                  # electrical check
-tools/drc.sh power-32.kicad_pcb
-python3 tools/measure.py      # the 230 V distances, from the copper itself
-tools/make_3d.sh              # 3D files and pictures
-python3 tools/jlc_export.py   # JLCPCB order files
-python3 tools/bom.py 10       # parts, stock and prices for 10 boards
-```
+| Part | State |
+|---|---|
+| Board | drawn and routed. KiCad's checks show 0 errors and 0 warnings. The [230 V distances](docs/design.md#distances) are measured in the drawing |
+| Order files | ready for JLCPCB |
+| Firmware, Power page and `power-switch` | made for this board, tested against a simulated board |
+| The relay with real equipment | **not tested.** It is the weak point: [test one first](docs/ordering.md#before-you-order) |
+| The 1U box Adam Hall 87407V | **not tried**, and its inside is [not measured](docs/wiring.md#the-1u-rack-box-adam-hall-87407v) |
+| Electrical safety, CE marking | no test house has checked it |
+
+## Quick start
+
+1. Test one relay with your largest switch and measure your box, then [order the board](docs/ordering.md). Choose **2 oz** copper.
+2. [Build it and test it](docs/build.md) with 24 V only.
+3. Let an electrician [connect 230 V](docs/wiring.md), in the closed box.
+4. Open the [Power page](../docs/pi-user-guide.md#power) and give the outputs names.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [User manual](docs/user-manual.md) | **daily use**: switching, lights, a warning, a fuse |
+| [Ordering](docs/ordering.md) | what to test first, and the files for JLCPCB |
+| [Build and first start](docs/build.md) | **a new board**: solder, measure, program, test, 230 V |
+| [Wiring and box](docs/wiring.md) | **for the electrician**: 230 V, 24 V, address, the 1U box |
+| [Reference](docs/reference.md) | the two halves, and what is different from Power Switch 16 |
+| [Firmware](../power-16/firmware/README.md) | shared with Power Switch 16: registers, and how to program the ATtiny |
+| [Troubleshooting](docs/troubleshooting.md) | what to check when something does not work |
+| [Parts list](docs/parts.md), [board map](docs/img/board-map.svg), [schematic](docs/schematic.pdf) | every part, and the circuit |
+| [Design notes](docs/design.md) | distances, how the halves are joined, 3D files |
+| [Development](docs/development.md) | folders, scripts, changing the board |
+| [Diagrams](../docs/diagrams/README.md) | all drawings, and how to change them |
+| [Settings on the Pi](../docs/pi-admin-guide.md#power-switch-16) | names, delay, limit, after a power cut |
+| [Testing](../docs/testing.md) | what is tested, and what is not |
+
+## Safety
+
+- Everything that has to do with 230 V is work for a qualified electrician.
+- Disconnect **all four** inputs before the box is opened. They can be on different phases.
+- Every input needs its own 16 A breaker.
+- Only for network equipment. No motors, heaters or battery chargers.
+- Never fit a larger or another kind of fuse than T3.15A **H** 250 V, ceramic.
+- Do not use it where somebody can be hurt if an output stays on: a relay can weld together.

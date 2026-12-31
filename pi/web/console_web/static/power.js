@@ -1,4 +1,4 @@
-// Power page: one card per Power Switch 16, redrawn from /api/power. Uses escHtml from app.js.
+// Power page: one card per Power Switch 16 or Power Switch 32, redrawn from /api/power. Uses escHtml from app.js.
 (function () {
   var box = document.getElementById("power-cards");
   if (!box) { return; }
@@ -6,7 +6,8 @@
   var msg = document.getElementById("power-msg"), updated = document.getElementById("power-updated");
   var boards = [], sending = false, soon = null, newest = 0;
   var WORDS = {V24_LOW: "24 V supply is low: outputs are off or cannot turn on", DRIVER_FAULT: "Relay control fault: all outputs are off",
-               LIMIT_A: "Input A is at its limit: the rest is waiting", LIMIT_B: "Input B is at its limit: the rest is waiting"};
+               LIMIT_A: "Input A is at its limit: the rest is waiting", LIMIT_B: "Input B is at its limit: the rest is waiting",
+               LIMIT_C: "Input C is at its limit: the rest is waiting", LIMIT_D: "Input D is at its limit: the rest is waiting"};
 
   function has(list, v) { return (list || []).indexOf(v) >= 0; }
   function amps(ma) { return (ma / 1000).toFixed(1) + " A"; }
@@ -32,7 +33,11 @@
            (operator ? '<td class="c-do">' + acts + "</td>" : "") + "</tr>";
   }
   function side(b, letter, first) {
-    var rows = "", ma = letter === "A" ? b.input_a_ma : b.input_b_ma;
+    var rows = "", ma = {A: b.input_a_ma, B: b.input_b_ma, C: b.input_c_ma, D: b.input_d_ma}[letter];
+    if (has(b.missing, first)) {
+      return '<div class="col-12 col-xl-6"><div class="px-2 pt-2"><strong>Input ' + letter + '</strong></div><p class="mx-2 text-danger-emphasis">Outputs ' +
+             first + " to " + (first + 7) + " do not answer. They may still be on.</p></div>";
+    }
     for (var n = first; n < first + 8; n++) { rows += row(b, n); }
     return '<div class="col-12 col-xl-6"><div class="d-flex justify-content-between px-2 pt-2"><strong>Input ' + letter + "</strong>" +
            "<span" + (ma >= b.limit_a * 1000 ? ' class="text-danger-emphasis fw-bold"' : "") + ">" + amps(ma) +
@@ -40,7 +45,7 @@
   }
   function card(b) {
     var head = '<div class="card-header d-flex flex-wrap align-items-center gap-2">' +
-      '<span class="material-icons text-body-secondary" aria-hidden="true">power</span><h2 class="h6 mb-0">Power board ' + b.board + "</h2>";
+      '<span class="material-icons text-body-secondary" aria-hidden="true">power</span><h2 class="h6 mb-0">Power board ' + b.board + (b.model === 32 ? ' <span class="fw-normal text-body-secondary">Power Switch 32</span>' : "") + "</h2>";
     var tools = '<span class="ms-auto d-flex gap-2">';
     if (operator && !b.error) { tools += '<button type="button" class="btn btn-sm btn-outline-secondary" data-act="blink">Find it (flash LED)</button>'; }
     if (admin) { tools += '<a class="btn btn-sm btn-outline-secondary" href="/power/' + b.board + '/setup">Names and settings</a>'; }
@@ -52,7 +57,8 @@
              "). Its outputs may still be on.</p>";
     } else {
       (b.status || []).forEach(function (s) { if (WORDS[s]) { notes += '<p class="mx-3 mt-2 mb-0 text-danger-emphasis fw-bold">' + esc(WORDS[s]) + "</p>"; } });
-      body = notes + '<div class="row g-0">' + side(b, "A", 1) + side(b, "B", 9) + "</div>";
+      if ((b.differs || []).length) { notes += '<p class="mx-3 mt-2 mb-0 text-danger-emphasis fw-bold">Outputs 1 to 16 and 17 to 32 have different settings. An administrator must save them again in Names and settings.</p>'; }
+      body = notes + '<div class="row g-0">' + side(b, "A", 1) + side(b, "B", 9) + (b.model === 32 ? side(b, "C", 17) + side(b, "D", 25) : "") + "</div>";
     }
     return '<section class="card mb-3" data-board="' + b.board + '">' + head + tools + body + "</section>";
   }
@@ -70,7 +76,7 @@
     if (boards.length) { draw(); }
     else {
       box.innerHTML = '<p class="mb-1">No power board found.</p><p class="text-body-secondary">' +
-        esc(d.error || "Power Switch 16 is an add-on with 16 switched outputs. It is connected to the I2C connector and needs its own 24 V.") + "</p>";
+        esc(d.error || "Power Switch 16 and Power Switch 32 are add-ons with 16 and 32 switched outputs. They are connected to the I2C connector and need their own 24 V.") + "</p>";
     }
     // things are moving: look again in a second
     clearTimeout(soon);

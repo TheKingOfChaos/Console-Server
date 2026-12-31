@@ -96,20 +96,23 @@ def _board(a: Answers, d: dict, single48: bool) -> None:
 
 def _power(a: Answers, d: dict) -> None:
     n = d["board"]
+    kind = f"Power Switch {d.get('model', 16)}"
     if d.get("error"):
         a.put("csPowerStatus", "notAnswering", n)
-        a.entity(20 + n, 1, 9, 10 + n, f"Power Switch 16, board {n}, not answering", f"Power board {n}", "Power Switch 16")
+        a.entity(20 + n, 1, 9, 10 + n, f"{kind}, board {n}, not answering", f"Power board {n}", kind)
         return
     st = set(d["status"])
-    a.put("csPowerStatus", "problem" if st & {"V24_LOW", "DRIVER_FAULT"} else "ok", n)
-    a.put("csPowerLimitStatus", "reached" if st & {"LIMIT_A", "LIMIT_B"} else "ok", n)
+    a.put("csPowerStatus", "problem" if st & {"V24_LOW", "DRIVER_FAULT"} or d.get("missing") else "ok", n)
+    a.put("csPowerLimitStatus", "reached" if st & {"LIMIT_A", "LIMIT_B", "LIMIT_C", "LIMIT_D"} else "ok", n)
     a.put("csPowerFirmware", _hex(d["fw"]), n)
     a.put("csPowerInputA", d["input_a_ma"], n)
     a.put("csPowerInputB", d["input_b_ma"], n)
     a.put("csPowerLimit", d["limit_a"] * 1000, n)
     a.put("csPowerOutputsOn", len(d["on"]), n)
     a.put("csPower24V", d["v24_mv"], n)
-    a.entity(20 + n, 1, 9, 10 + n, f"Power Switch 16, board {n}", f"Power board {n}", "Power Switch 16", None, _hex(d["fw"]))
+    a.put("csPowerInputC", d.get("input_c_ma"), n)
+    a.put("csPowerInputD", d.get("input_d_ma"), n)
+    a.entity(20 + n, 1, 9, 10 + n, f"{kind}, board {n}", f"Power board {n}", kind, None, _hex(d["fw"]))
 
 
 def _pi(run, read) -> tuple:

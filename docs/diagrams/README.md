@@ -43,6 +43,14 @@ Every drawing is two files: `.excalidraw`, which you can edit, and `.svg`, the p
 | [power-cut](../../power-16/docs/diagrams/power-cut.svg) | what is saved, and what comes back | [reference](../../power-16/docs/reference.md), [user manual](../../power-16/docs/user-manual.md) |
 | [command](../../power-16/docs/diagrams/command.svg) | from the button on the web page to the relay | [reference](../../power-16/docs/reference.md) |
 
+## Power Switch 32
+
+| Diagram | Shows | Used in |
+|---|---|---|
+| [system-overview](../../power-32/docs/diagrams/system-overview.svg) | the four inputs, the two halves and the console server | [overview](../../power-32/README.md), [reference](../../power-32/docs/reference.md) |
+
+The guides for Power Switch 32 also use output-path and power-cut of Power Switch 16.
+
 Board maps, pinouts and wiring pictures are not here. The scripts in each product's `tools/` draw them from the KiCad files.
 
 ## Changing a diagram

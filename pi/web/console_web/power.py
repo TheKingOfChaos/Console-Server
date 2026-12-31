@@ -1,4 +1,4 @@
-"""Power Switch 16 boards: read power-switch --json, switch outputs, names of the outputs (power.json)."""
+"""Power Switch 16 and Power Switch 32 boards: read power-switch --json, switch outputs, names of the outputs (power.json)."""
 import json
 import os
 import subprocess
@@ -8,7 +8,7 @@ import time
 from . import validate
 
 BOARDS = (1, 2, 3, 4)
-OUTPUTS = range(1, 17)
+SIZES = {1: (16, 32), 2: (16,), 3: (16, 32), 4: (16,)}     # a Power Switch 32 uses two addresses: board 1 or 3, never 2 or 4
 RESTORE = ("last", "off", "all")
 PWR = "/usr/local/bin/power-switch"
 _file_lock = threading.Lock()
@@ -33,7 +33,7 @@ def _run(args, run, pwr, timeout):
 
 # ---- names of the outputs, and which boards have been seen: written by this service only
 def load(settings, strict: bool = False) -> dict:
-    """{board: [16 names]}. A bad file gives {}, or PowerError with strict=True (before saving)."""
+    """{board: [a name for each output, 16 or 32]}. A bad file gives {}, or PowerError with strict=True (before saving)."""
     try:
         raw = json.loads(settings.power_json.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
@@ -49,8 +49,9 @@ def load(settings, strict: bool = False) -> dict:
         names = raw.get(str(b))
         if not isinstance(names, list):
             continue
-        out[b] = [""] * 16
-        for i, n in enumerate(names[:16]):
+        size = 32 if len(names) > 16 and 32 in SIZES[b] else 16
+        out[b] = [""] * size
+        for i, n in enumerate(names[:size]):
             try:
                 out[b][i] = validate.label(n)
             except ValueError:
@@ -82,14 +83,34 @@ def forget(settings, board: int) -> None:
         _save(settings, data)
 
 
-def _remember(settings, found: set) -> None:
+def _size(d: dict) -> int:
+    return 32 if d.get("model") == 32 and 32 in SIZES[d["board"]] else 16
+
+
+def _fit(data: dict, found: dict) -> dict:
+    """The names with room for every board that was found: {board: 16 or 32}. No name is lost when a board that was seen as
+    two boards of 16 turns out to be one of 32, or the other way round."""
+    data = dict(data)
+    for b, size in sorted(found.items()):
+        names = data.get(b, [""] * size)
+        if size == 32:
+            second = data.pop(b + 1, None) or [""] * 16
+            data[b] = names if len(names) == 32 else names + second
+        else:
+            data[b] = names[:16]
+            if len(names) == 32:
+                data[b + 1] = names[16:]
+    return data
+
+
+def _remember(settings, found: dict) -> None:
     """A board that was here once and is silent now must show as an error, not disappear."""
-    if found <= set(load(settings)):
+    now = load(settings)
+    if _fit(now, found) == now:
         return
     try:
         with _file_lock:
-            data = load(settings, strict=True)
-            _save(settings, {**{b: [""] * 16 for b in found}, **data})
+            _save(settings, _fit(load(settings, strict=True), found))
     except PowerError:
         pass
 
@@ -106,16 +127,25 @@ def read_boards(settings, run=subprocess.run) -> dict:
         error = str(e)
     except (ValueError, TypeError, AttributeError, KeyError):
         error = "power-switch gave no valid reply"
-    if boards:
-        _remember(settings, set(boards))
-    names = load(settings)
+    found = {b: _size(d) for b, d in boards.items()}
+    if found:
+        _remember(settings, found)
+    names = _fit(load(settings), found)
     out = []
     for b in BOARDS:
         if b in boards:
-            out.append({**boards[b], "names": names.get(b, [""] * 16)})
+            out.append({**boards[b], "model": found[b], "names": names[b]})
         elif b in names:
-            out.append({"board": b, "names": names[b], "error": error or "not answering"})
+            out.append({"board": b, "model": len(names[b]), "names": names[b], "error": error or "not answering"})
     return {"boards": out, "error": None if out else error}
+
+
+def size(settings, board: int, run=subprocess.run) -> int:
+    """How many outputs a board has: 16 or 32. A board that was never seen is looked for; 0 if there is none."""
+    names = load(settings).get(board)
+    if names:
+        return len(names)
+    return next((b["model"] for b in read_boards(settings, run)["boards"] if b["board"] == board), 0)
 
 
 class Finder:
@@ -192,9 +222,11 @@ def apply_settings(settings, board: int, new: dict, run=subprocess.run) -> list:
     now = next((b for b in read_boards(settings, run)["boards"] if b["board"] == board and "error" not in b), None)
     if now is None:
         raise PowerError(f"power board {board} does not answer")
+    if now.get("missing"):      # else the two halves would get different settings
+        raise PowerError(f"outputs {now['missing'][0]} to {now['missing'][-1]} do not answer, so the settings were not changed")
     changed = []
     for key, word in (("delay_s", "delay"), ("restore", "restore"), ("boot_s", "boot"), ("limit_a", "limit")):
-        if new[key] != now.get(key):
+        if new[key] != now.get(key) or key in now.get("differs", ()):
             try:
                 _command(settings, board, ["set", word, str(new[key])], run)
             except PowerError as e:

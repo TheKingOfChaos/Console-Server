@@ -13,6 +13,7 @@ from excalidraw import (BLUE, CYAN, GRAY, GREEN, ORANGE, RED, VIOLET, YELLOW, ZO
                         ZONE_ORANGE, ZONE_RED, ZONE_YELLOW, Diagram)
 
 CS16, CS48, PWR, PI = "console-server-16", "console-server-48", "power-16", "."
+PWR32 = "power-32"
 
 
 def products():
@@ -23,7 +24,7 @@ def products():
     d.zone("z-b", 520, 80, 400, 380, "Choose one", ZONE_BLUE)
     d.box("cs16", 550, 140, 340, 120, "Console Server 16\n1, 2 or 3 boards,\n16 ports each", BLUE)
     d.box("cs48", 550, 310, 340, 120, "Console Server 48\n48 ports on one board", BLUE)
-    d.box("ps", 550, 540, 340, 120, "Power Switch 16 (add-on)\n16 switched 230 V outputs\n1 to 4 boards", ORANGE)
+    d.box("ps", 550, 540, 340, 120, "Power Switch (add-on)\n16 or 32 switched\n230 V outputs", ORANGE)
     d.box("pi", 1090, 140, 240, 290, "Raspberry Pi\n\non the board,\ngets 5 V from it\n\nsoftware in pi/", GREEN)
     d.zone("z-net", 1520, 80, 340, 380, "Network")
     for i, (e, t) in enumerate((("br", "Browser\nHTTPS"), ("ssh", "SSH client\none port per console"), ("mon", "Monitoring\nSNMP, LLDP"))):
@@ -339,6 +340,38 @@ def command():
     d.save()
 
 
+# ---- Power Switch 32 ----
+
+def overview_pwr32():
+    d = Diagram(PWR32, "system-overview", "Power Switch 32: system overview")
+    d.zone("z-m", 40, 80, 1150, 640, "230 V side", ZONE_RED)
+    for i, q in enumerate("ABCD"):
+        y = 140 + 145 * i
+        for e, x, w, s, c in (("br", 70, 200, "Supply %s, 230 V\nown 16 A breaker" % q, RED), ("j", 350, 200, "J%d: input %s\ncurrent sensor T%d" % (7 + i, q, i + 1), GRAY),
+                              ("k", 630, 220, "Outputs %d to %d\nrelay, then fuse\n3.15 A for each" % (8 * i + 1, 8 * i + 8), ORANGE), ("o", 930, 220, "J%d to J%d\nL switched,\nN always on" % (11 + 4 * i, 14 + 4 * i), GRAY)):
+            d.box(e + q, x, y, w, 100, s, c, 16)
+        for a, b in (("br", "j"), ("j", "k"), ("k", "o")):
+            d.arrow(a + q, "right", b + q, "left")
+    d.box("dev", 1300, 140, 220, 535, "Your devices\n\nnetwork equipment,\nup to 300 W each", GRAY, 16)
+    for i, q in enumerate("ABCD"):
+        d.arrow("o" + q, "right", "dev", "left", a_at=190 + 145 * i, b_at=190 + 145 * i)
+    d.zone("z-c", 320, 800, 870, 330, "Control side, at least 8 mm from 230 V (5 mm at the sensors)", ZONE_BLUE)
+    d.box("j1", 350, 860, 200, 100, "J1: I2C\nfor both circuits", GRAY, 16)
+    d.box("j3", 350, 1000, 200, 100, "J3: 24 V\nfor both circuits", GRAY, 16)
+    d.box("c1", 760, 860, 390, 100, "Circuit 1: switches outputs 1 to 16\naddress 0x34", YELLOW, 16)
+    d.box("c2", 760, 1000, 390, 100, "Circuit 2: switches outputs 17 to 32\naddress 0x35", YELLOW, 16)
+    d.box("join", 600, 860, 110, 240, "Joined\non the\nboard", GRAY, 16)
+    d.arrow("j1", "right", "join", "left", a_at=910, b_at=910, both=True)
+    d.arrow("j3", "right", "join", "left", a_at=1050, b_at=1050)
+    d.arrow("join", "right", "c1", "left", a_at=910, b_at=910, both=True)
+    d.arrow("join", "right", "c2", "left", a_at=1050, b_at=1050, both=True)
+    d.box("cs", 70, 860, 200, 100, "Console server\nits J20 or J21", GREEN, 16)
+    d.box("psu", 70, 1000, 200, 100, "24 V DC, 0.4 A\n(SELV or PELV)", RED, 16)
+    d.arrow("cs", "right", "j1", "left", both=True)
+    d.arrow("psu", "right", "j3", "left")
+    d.save()
+
+
 # ---- the software on the Pi ----
 
 def pi_software():
@@ -440,7 +473,8 @@ def test_layers():
 
 
 ALL = [products, pi_software, login, ansible, librenms, test_layers, overview16, path16, power16, firmware16, board_number,
-       overview48, path48, power48, firmware48, overview_pwr, output_path, turn_on, power_cut, command]
+       overview48, path48, power48, firmware48, overview_pwr, output_path, turn_on, power_cut, command,
+       overview_pwr32]
 if __name__ == "__main__":
     for f in ALL:
         f()

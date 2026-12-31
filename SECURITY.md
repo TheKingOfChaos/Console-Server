@@ -42,6 +42,6 @@ These are choices, not faults:
 - **Everyone with a shell on the Pi can open every port**, without the roles of the web page. Keep port 22 for a few people.
 - **Port logs hold what the devices print**, sometimes passwords. They are not encrypted.
 - **Physical access is full access.** Somebody at the board can take the memory card or program the ATtiny.
-- **The I²C cable has no password.** Whoever can connect to it can switch the outputs of a Power Switch 16. Its check value is against noise, not against people.
+- **The I²C cable has no password.** Whoever can connect to it can switch the outputs of a Power Switch 16 or 32. Its check value is against noise, not against people.
 - **SNMP v2c is not encrypted.** Use v3. SNMP also shows the names of the console ports and how many use them. Nothing can be changed over SNMP.
 - The certificate made at the installation is self-signed. [Use your own](docs/pi-admin-guide.md#certificate) to get rid of the browser's warning.
