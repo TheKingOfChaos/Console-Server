@@ -1,9 +1,10 @@
 """USB pair report: length per layer, vias, mismatch and how much of the run is coupled: tools/pairs.py [board]"""
 import math, os, sys
 import pcbnew
-P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-b = pcbnew.LoadBoard(sys.argv[1] if len(sys.argv) > 1 else os.path.join(P, 'console-server-48.kicad_pcb'))
-PAIRS = [('/USB hub/USB_UP_DP', '/USB hub/USB_UP_DM')] + [(f'USB_C{i}_DP', f'USB_C{i}_DM') for i in range(1, 7)]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import PCB, CLUSTERS
+b = pcbnew.LoadBoard(sys.argv[1] if len(sys.argv) > 1 else PCB)
+PAIRS = [('/USB hub/USB_UP_DP', '/USB hub/USB_UP_DM')] + [(f'USB_C{i}_DP', f'USB_C{i}_DM') for i in range(1, CLUSTERS + 1)]
 def segs(n):
     return [t for t in b.GetTracks() if t.GetNetname() == n]
 def dist(p, s):

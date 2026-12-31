@@ -6,13 +6,13 @@
 
 | Layer | Covers | Last run |
 |---|---|---|
-| Pi software | login, roles, lockout, directory, port names, SSH, terminals, settings, root helper, certificates, power outputs, settings from a file, readings for SNMP, web scripts | 2026-12-31: 981 tests passed |
+| Pi software | login, roles, lockout, directory, port names, SSH, terminals, settings, root helper, certificates, power outputs, settings from a file, readings for SNMP, web scripts | 2026-12-31: 997 tests passed |
 | LibreNMS files | numbers against the MIB, alert rules, and a simulated console server with a real `snmpd` | 2026-12-31: 29 tests passed; the one with a real `snmpd` last ran on 2026-12-27. Also tried by hand in LibreNMS 26.12.2 |
 | Ansible role | the real `ansible-playbook` with a simulated Pi: check, install, second run, errors, no passwords in the output | 2026-12-27: 9 tests passed with ansible-core 2.16, 2.19 and 2.21 |
-| Firmware, 16-port | lost supply, board revision, hub memory, board and serial number | 2026-12-26: about 38,900 checks passed |
-| Firmware, 48-port | the same for its own hub and board | 2026-12-26: about 32,700 checks passed |
+| Firmware, 16-port | lost supply, board revision, hub memory, board and serial number | 2026-12-31: about 38,900 checks passed |
+| Firmware, Console Server 48 and 32 | the same for their own hub and board | 2026-12-31: about 33,000 checks passed |
 | Firmware, Power Switch 16 and 32 | order, delays, limits, commands, saved state, power cut | 2026-12-31: about 205,000 checks passed |
-| Boards | KiCad's electrical and design rules, and the schematic against the design. Power Switch 16 and 32: the 230 V distances | 2026-12-26: no errors. Power Switch 32 and Console Server 48: 2026-12-31, no errors |
+| Boards | KiCad's electrical and design rules, and the schematic against the design. Power Switch 16 and 32: the 230 V distances | 2026-12-26: no errors. Power Switch 32, Console Server 48 and 32: 2026-12-31, no errors |
 | Order files | compared with the board each time they are written | with every export |
 
 There is no automatic test on GitHub. Run the tests before you commit.
@@ -54,6 +54,7 @@ make -C power-16/firmware test
 | Board | Command, in the folder of the product |
 |---|---|
 | Console Server 48 | `tools/erc.sh`, `tools/drc.sh console-server-48.kicad_pcb`, `python3 tools/open_nets.py`, `python3 tools/pairs.py` |
+| Console Server 32 | `tools/run.sh erc.sh`, `tools/run.sh drc.sh console-server-32.kicad_pcb`, `tools/run.sh open_nets.py`, `tools/run.sh pairs.py` |
 | Power Switch 16 | `tools/erc.sh`, `tools/drc.sh power-16.kicad_pcb`, `python3 tools/measure.py` |
 | Power Switch 32 | `tools/erc.sh`, `tools/drc.sh power-32.kicad_pcb`, `python3 tools/measure.py` |
 | Console Server 16 | open the project in `rev-C1/` or `rev-D/` and run the electrical and design rule checks in KiCad |
@@ -65,9 +66,9 @@ make -C power-16/firmware test
 | Console Server 16 Rev B with a Raspberry Pi 4 | one board, running |
 | Firmware 0x07 | not on a board yet |
 | Raspberry Pi 5 | not tested |
-| Console Server 16 Rev C1 and Rev D, Console Server 48, Power Switch 16, Power Switch 32 | **not built** |
+| Console Server 16 Rev C1 and Rev D, Console Server 48, Console Server 32, Power Switch 16, Power Switch 32 | **not built** |
 
-For a new board, the build guide says what to measure at each step: [16](../console-server-16/docs/build.md), [48](../console-server-48/docs/build.md),
+For a new board, the build guide says what to measure at each step: [16](../console-server-16/docs/build.md), [48](../console-server-48/docs/build.md), [32](../console-server-32/docs/build.md),
 [Power Switch 16](../power-16/docs/build.md), [Power Switch 32](../power-32/docs/build.md).
 
 Two scripts test real ports from a PC, with the board's USB cable in the PC. They need Python with `pyserial`:

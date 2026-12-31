@@ -66,7 +66,7 @@ def register(app, page) -> None:
         model = identity.model(boards)
         stored = snmp_cfg().get("sys_descr")
         ctx.setdefault("boards", boards)
-        ctx.setdefault("single48", identity.single48(app.state.settings.rs232_dir))
+        ctx.setdefault("single_board", identity.single_board(app.state.settings.rs232_dir))
         ctx.setdefault("model", model)
         ctx.setdefault("auto_description", identity.description("", model))
         ctx.setdefault("device_description",

@@ -4,14 +4,16 @@ import html
 import os
 import re
 import subprocess
+import sys
 
 import pcbnew
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS, NAME = os.path.join(ROOT, 'docs'), 'console-server-48'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import NAME, ROOT, W, H
+DOCS = os.path.join(ROOT, 'docs')
+W, H = int(W), int(H)
 os.makedirs(os.path.join(DOCS, 'img'), exist_ok=True)
 b = pcbnew.LoadBoard(os.path.join(ROOT, NAME + '.kicad_pcb'))
-W, H = 390, 155
 key = lambda r: [int(s) if s.isdigit() else s for s in re.split(r'(\d+)', r)]
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 pos = lambda f: (f.GetPosition().x / 1e6 - 30, f.GetPosition().y / 1e6 - 30)
@@ -75,11 +77,11 @@ def svg(name, marks, legend, title):
 
 CONN = {'J1': 'J1 USB', 'J2': 'J2', 'J6': 'J6', 'J7': 'J7', 'J10': 'J10 24V', 'J19': 'J19', 'J20': 'J20', 'J21': 'J21', 'J22': 'J22', 'J23': 'J23', 'J24': 'J24', 'J25': 'J25 fans',
         'J51': 'J51  P01-P16', 'J52': 'J52  P17-P32', 'J53': 'J53  P33-P48'}
-marks = {r: ('c', t) for r, t in CONN.items()}
-marks.update({r: ('j', r) for r in ['J11', 'J12', 'J13'] + [f'J{k}' for k in range(31, 37)]})
-marks.update({r: ('u', r) for r in ('U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U8', 'U9', 'U40', 'U41', 'F2', 'F3', 'F4')})
+marks = {r: ('c', t) for r, t in CONN.items() if r in fps}
+marks.update({r: ('j', r) for r in ['J11', 'J12', 'J13'] + [f'J{k}' for k in range(31, 37)] if r in fps})
+marks.update({r: ('u', r) for r in ('U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U8', 'U9', 'U40', 'U41', 'F2', 'F3', 'F4') if r in fps})
 svg('board-map.svg', marks, [('c', 'connector'), ('j', 'supply jumper'), ('u', 'chip or fuse')], 'Connectors, supply jumpers, main chips and fuses')
-leds = {f'D{k}': ('l', f'D{k}') for k in [*range(5, 9), *range(10, 17), *range(19, 29)]}
+leds = {f'D{k}': ('l', f'D{k}') for k in [*range(5, 9), *range(10, 17), *range(19, 29)] if f'D{k}' in fps}
 svg('leds-testpoints.svg', {**leds, **{r: ('t', r) for r in sorted(fps, key=key) if r.startswith('TP')}}, [('l', 'LED'), ('t', 'test point')], 'LEDs and test points')
 
 # ---------------------------------------------------------------- parts list

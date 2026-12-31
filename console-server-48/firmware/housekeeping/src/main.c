@@ -1,5 +1,5 @@
 /*
- * Housekeeping MCU firmware: ATtiny3216 (U41) on Console Server 48, the 48-port board.
+ * Housekeeping MCU firmware: ATtiny3216 (U41) on Console Server 48 and Console Server 32.
  * Derived from ../../../console-server-16/firmware/housekeeping 0x07 (Rev B-D). It keeps that register map, so hk-status can read it.
  *
  * - I2C target to the Raspberry Pi on PB1/PB0 (TWI0) at 0x30, 100 kHz. Every read is served from a pre-computed
@@ -7,13 +7,14 @@
  * - Rail monitoring: +24V on PA4 (ADC, 2.5 V reference, 47k/4.3k divider); +5V and +3.3V voltage and current from
  *   the INA219s U47 (0x40, 5 mOhm) and U48 (0x41, 10 mOhm), 24 V input from U49 (0x42, INA237 or INA228, 10 mOhm)
  *   on a bit-banged I2C bus PA5 (SDA) / PA6 (SCL) with its own 4.7k pull-ups.
- * - Model check: ID1 and ID0 are both high on this board only. On any other board the firmware still measures,
+ * - Model check: ID1 and ID0 are both high on these two boards only. On Console Server 32 they are joined: ID1 is held low
+ *   for a moment at the start, and if ID0 follows it is a 32, otherwise a 48. On any other board the firmware still measures,
  *   but it sets HWI_MISMATCH, never writes the hub EEPROM and stores no serial number.
  * - USERROW bytes 3..6: serial number, set once from the Pi, see serial.h.
  * - Which of the two 24 V feeds are alive, from FEED_SENSE on PA7 (feeds.h). A feed that was alive and is gone sets
  *   FEED_LOST in STATUS2 until it returns or CMD_CLEAR_ALERT.
  * - ALERT (PA2) is open-drain: pulled low while a masked status bit is latched.
- * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the six CH348L.
+ * - RESET_REQ (PA3) from the Pi, active high: a rising edge resets the USB hub and the CH348Ls.
  *   HUB_MR_N (PC0) and UART_RST_N (PC1) are open-drain (pulled up on the rails they reset).
  * - PC2/PC3 are the hub's EEPROM bus (hub.h). One second after the hub's rail comes up the EEPROM is read; a blank
  *   one, or an older one of ours, is written with the hub held in reset. Other contents are left alone
@@ -33,8 +34,7 @@
 #include "hub.h"
 #include "serial.h"
 
-#define FW_VERSION      0x01
-#define MODEL           48
+#define FW_VERSION      0x02
 #define HW_REVISION     'A'
 #define WHO_AM_I        0xC5
 
@@ -68,7 +68,7 @@ enum {
     REG_HUB_CFG     = 0x25,  /* hub EEPROM: 0 not checked (hub has no power), 1 good, 2 foreign, 3 error */
     REG_UID         = 0x26,  /* 10 bytes, the MCU's serial number */
     REG_SERIAL      = 0x30,  /* revision letter in the serial number, 0 = not set; then the number, u16 */
-    REG_MODEL       = 0x33,  /* 48. Rev B-D end at 0x32 and read 0xFF here */
+    REG_MODEL       = 0x33,  /* 48 or 32. Rev B-D end at 0x32 and read 0xFF here */
     REG_COUNT       = 0x34,
     REG_SELECT      = 0x40   /* W: SEL_LEN bytes, see hub.h */
 };
@@ -411,6 +411,13 @@ int main(void)
 
     const uint8_t straps = (uint8_t)(((PORTB.IN & PIN5_bm) ? 2 : 0) | ((PORTB.IN & PIN4_bm) ? 1 : 0));
     const uint8_t ours = model_ok(straps);
+    if (ours) {                                               /* 48 or 32: does ID0 follow ID1? */
+        PORTB.OUTCLR = PIN5_bm;
+        PORTB.DIRSET = PIN5_bm;
+        _delay_us(50);
+        model = model_of(PORTB.IN & PIN4_bm);
+        PORTB.DIRCLR = PIN5_bm;
+    }
     const uint8_t addr = 0x30;
     uint8_t uid[UID_LEN];
     for (uint8_t i = 0; i < UID_LEN; i++) uid[i] = (&SIGROW.SERNUM0)[i];
@@ -428,14 +435,14 @@ int main(void)
     twi_target_init(addr);
     sei();
 
-    uputs("\r\nconsole-server-48 housekeeping fw "); uputx(FW_VERSION);
+    uputs(model == 32 ? "\r\nconsole-server-32" : "\r\nconsole-server-48"); uputs(" housekeeping fw "); uputx(FW_VERSION);
     uputs(" i2c "); uputx(addr);
     uputs(" reset cause "); uputx(cause);
     uputs(" rev "); uputc((char)hw_rev);
     if (!ours) uputs(" WRONG BOARD FOR THIS FIRMWARE");
     uint16_t sn = serial_get(serial);
     if (sn) {
-        uputs(" serial TKOC-48"); uputc((char)serial[0]);
+        uputs(model == 32 ? " serial TKOC-32" : " serial TKOC-48"); uputc((char)serial[0]);
         uputc('-');
         for (uint16_t d = 1000; d; d /= 10) uputc((char)('0' + sn / d % 10));
     }
@@ -569,7 +576,7 @@ int main(void)
             s[REG_HW_INFO] = hw_info;
             s[REG_FEED_MV] = (uint8_t)feed;    s[REG_FEED_MV + 1] = (uint8_t)(feed >> 8);
             s[REG_BOARD_SRC] = 0;
-            s[REG_MODEL] = MODEL;
+            s[REG_MODEL] = model;
             s[REG_HUB_CFG] = hub_cfg;
             for (uint8_t k = 0; k < UID_LEN; k++) s[REG_UID + k] = uid[k];
             uint16_t sno = serial_get(serial);

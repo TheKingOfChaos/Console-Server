@@ -170,11 +170,11 @@ The console server sends no SNMP traps.
 
 The meaning of each word is in [Troubleshooting](../console-server-16/docs/troubleshooting.md#messages-from-the-board).
 
-**Console Server 48:** it is one board, so a reset drops **all 48 ports**. The third button is called **Reset serial chips**.
+**Console Server 48 and 32:** it is one board, so a reset drops **all ports**. The third button is called **Reset serial chips**.
 
 ### Board numbers and serial numbers
 
-Console Server 48 has no board number, only a [serial number](../console-server-48/docs/hardware.md#serial-number).
+Console Server 48 and 32 have no board number, only a [serial number](../console-server-48/docs/hardware.md#serial-number).
 
 ![Board numbers](img/web-board-numbers.png)
 

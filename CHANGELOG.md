@@ -7,11 +7,15 @@ Finished files for the 16-port board are on the [releases page](https://github.c
 ## 2026-12-31
 
 ### Added
+- **Console Server 32**: 32 ports on one board of 310 × 155 mm, the size of Power Switch 32, with the same corner holes. It is Console Server 48 without ports 33 to 48. Board, order files, 3D files and guides.
+- **Firmware 0x02 for Console Server 48 and 32**: one file for both, `housekeeping-48-32.hex`. It finds out which board it is on. It replaces `housekeeping-48.hex`.
+- Pi software knows Console Server 32: port names, web pages, `hk-status`, SNMP and serial numbers `TKOC-32-…`.
 - **Power Switch 32**: 32 switched 230 V outputs on one board. Board, order files, 3D files and guides.
 - **Power page and `power-switch`** show a Power Switch 32 as one board with outputs 1 to 32. It needs the new firmware file `power-switch-32.hex` in both of its chips. The file for Power Switch 16 is unchanged.
 - SNMP and LibreNMS: the current of inputs C and D. Copy the MIB and `os_discovery/consoleserver.yaml` to LibreNMS again.
 
 ### Changed
+- **Console Server 48: the memory of the USB hub (U44) is now 24C02/TR (C316692)**. JLCPCB had only 6 pieces left of 24LC02B-I/SN. Either part works on the board.
 - **Console Server 48: the 24 V input is now at the rear edge**, beside the fan headers and the plugs of the Pi. Its fuses, supply diodes and noise filter moved with it, and so did fan headers J24 and J25.
   Do not use order files made before this date for a box that needs the wires at the back.
 

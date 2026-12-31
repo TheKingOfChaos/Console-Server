@@ -34,7 +34,7 @@ If a step fails, take that jumper off again. The fault is in that section.
 
 ## 3. Program the ATtiny
 
-It is empty when it is new. Program [`housekeeping-48.hex`](../firmware/housekeeping/bin/housekeeping-48.hex) through J7, see
+It is empty when it is new. Program [`housekeeping-48-32.hex`](../firmware/housekeeping/bin/housekeeping-48-32.hex) through J7, see
 [Firmware](../firmware/housekeeping/README.md#program-it). Do **not** use the firmware of the 16-port boards.
 
 LED D12 now gives a short flash every second. One second after the hub has power, the ATtiny writes the settings into the hub's empty memory and restarts the hub. The hub

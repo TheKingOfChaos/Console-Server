@@ -290,7 +290,7 @@ class Writer:
                [Sym('generator_version'), '10.0'], [Sym('uuid'), sheet.uuid], [Sym('paper'), sheet.paper],
                [Sym('title_block'), [Sym('title'), sheet.title], [Sym('date'), '2026-12-25'], [Sym('rev'), 'D'],
                 [Sym('company'), 'USB Console Server'],
-                [Sym('comment'), 1, '48-port RS-232 console server, 16 ports per board'],
+                [Sym('comment'), 1, '48-port RS-232 console server, 16 ports per board' if self.p.name.endswith('48') else '32-port RS-232 console server'],
                 [Sym('comment'), 2, 'Generated from the design record by tools/design.py']]]
         body = []
         used_here = set()
@@ -397,10 +397,10 @@ def sheet_symbol(p, sr):
     return e, items
 
 
-def allocate_refs(p, order):
+def allocate_refs(p, order, reserved=()):
     """Assign references per instance path. Explicit refs are kept; prefix-only refs
     are numbered in sheet order, skipping explicitly used numbers."""
-    used = set()
+    used = set(reserved)
     for file in order:
         sh = p.sheets[file]
         for i, path in enumerate(p.instance_paths[file]):

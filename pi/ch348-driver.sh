@@ -1,5 +1,5 @@
 #!/bin/sh
-# Console Server 48: install WCH's Linux driver for the CH348L serial chips. It is not part of the Linux kernel.
+# Console Server 48 and 32: install WCH's Linux driver for the CH348L serial chips. It is not part of the Linux kernel.
 #   sudo sh ch348-driver.sh        safe to run again; needs internet the first time
 # DKMS builds it again for every new kernel. setup.sh runs this when it sees a CH348 (or with --ch348).
 set -eu
@@ -48,4 +48,4 @@ EOF
 fi
 modprobe $NAME
 udevadm settle
-echo "   $(ls /dev | grep -c '^ttyCH9344USB') CH348 ports (a Console Server 48 has 48)"
+echo "   $(ls /dev | grep -c '^ttyCH9344USB') CH348 ports (a Console Server 48 has 48, a 32 has 32)"

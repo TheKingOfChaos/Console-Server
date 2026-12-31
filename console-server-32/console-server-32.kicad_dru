@@ -1,0 +1,6 @@
+(version 1)
+# ground pours stay 0.5 mm off the USB pairs, so the 90 ohm set by the In1 plane is not pulled down
+(rule usb_pour_gap
+  (condition "A.Type == 'Zone' && B.NetClass == 'USB_90R'")
+  (layer outer)
+  (constraint clearance (min 0.5mm)))

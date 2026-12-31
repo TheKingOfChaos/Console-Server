@@ -2,6 +2,7 @@
 
 48 RS-232 console ports on one board, with a Raspberry Pi. You reach the ports from a browser or with SSH. The Pi software is the same as for
 [Console Server 16](../console-server-16/README.md). The board and its firmware are its own.
+Need only 32 ports, on a smaller board? See [Console Server 32](../console-server-32/README.md).
 
 ![The board with a Raspberry Pi 5](3d/console-server-48-with-pi5-iso.png)
 
@@ -27,7 +28,7 @@
 |---|---|
 | Board | drawn and routed. KiCad's checks show 0 errors |
 | Order files | ready for JLCPCB |
-| Firmware 0x01 | tested on a PC |
+| Firmware 0x02 | tested on a PC |
 | Pi software | tested on a PC. The CH348L driver has not been tried on a Pi |
 | Noise (EMC) | calculated. The long RJ45 cables are [at risk](docs/design.md#emc-check-calculated-not-measured) |
 

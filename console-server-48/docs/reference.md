@@ -50,7 +50,7 @@ this way in the [design notes](design.md).
 |---|---|
 | I²C address | always 0x30. There is no board number. |
 | Register 0x33 | 48. `hk-status` and the web page see from this that it is this board. |
-| Check at the start | the firmware looks at two pins, ID0 and ID1. On another board it only measures. It does not write the hub memory or a serial number there. |
+| Check at the start | the firmware looks at two pins, ID0 and ID1. On another board it only measures. It does not write the hub memory or a serial number there. The two pins are separate on this board, and joined on Console Server 32. So the firmware knows which of the two it is on. |
 | Serial number | `TKOC-48-0001` to `TKOC-48-9999`, can be [saved only once](hardware.md#serial-number) |
 
 The hub memory works as on the [16-port board](../../console-server-16/docs/reference.md#the-hubs-memory). The registers are in the

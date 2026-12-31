@@ -33,6 +33,15 @@ Every drawing is two files: `.excalidraw`, which you can edit, and `.svg`, the p
 | [power-tree](../../console-server-48/docs/diagrams/power-tree.svg) | from 24 V to every part of the board, with fuses and jumpers | [reference](../../console-server-48/docs/reference.md), [design notes](../../console-server-48/docs/design.md) |
 | [firmware-flow](../../console-server-48/docs/diagrams/firmware-flow.svg) | what the ATtiny does, again and again | [reference](../../console-server-48/docs/reference.md), [development](../../console-server-48/docs/development.md) |
 
+## Console Server 32
+
+| Diagram | Shows | Used in |
+|---|---|---|
+| [system-overview](../../console-server-32/docs/diagrams/system-overview.svg) | devices, board, Pi and network | [overview](../../console-server-32/README.md), [user manual](../../console-server-32/docs/user-manual.md) |
+| [console-path](../../console-server-32/docs/diagrams/console-path.svg) | one port from the jack to the web page | [reference](../../console-server-32/docs/reference.md), [design notes](../../console-server-32/docs/design.md) |
+| [power-tree](../../console-server-32/docs/diagrams/power-tree.svg) | from 24 V to every part of the board, with fuses and jumpers | [reference](../../console-server-32/docs/reference.md), [design notes](../../console-server-32/docs/design.md) |
+| [firmware-flow](../../console-server-32/docs/diagrams/firmware-flow.svg) | what the ATtiny does, again and again | [reference](../../console-server-32/docs/reference.md), [development](../../console-server-32/docs/development.md) |
+
 ## Power Switch 16
 
 | Diagram | Shows | Used in |

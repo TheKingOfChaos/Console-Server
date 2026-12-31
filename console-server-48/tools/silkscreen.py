@@ -17,12 +17,13 @@ import tempfile
 import numpy as np
 import pcbnew
 
-PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REV, DATE, SERIAL = 'REV A', '2026-12-31', 'TKOC-48-'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import PORTS, CLUSTERS, BLOCKS as SETS, W, H, ROOT as PROJ
+REV, DATE, SERIAL = 'REV A', '2026-12-31', f'TKOC-{PORTS}-'
 mm, iu = pcbnew.ToMM, pcbnew.FromMM
 V = lambda x, y: pcbnew.VECTOR2I(iu(float(x)), iu(float(y)))
 F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
-OX, OY, W, H, RES = 30.0, 30.0, 390.0, 155.0, 0.1
+OX, OY, RES = 30.0, 30.0, 0.1
 NX, NY = int(W / RES), int(H / RES)
 GAP = 0.13                                                   # clear distance round every text
 PI = (113.5, 30.0, 170.5, 116.0)                             # the Pi covers this once fitted
@@ -131,7 +132,7 @@ for r, f in fps.items():
     for g in f.GraphicalItems():
         if g.GetLayer() == F:
             fill_poly(hard[F], poly(g, F), GAP) if g.GetClass() == 'PCB_SHAPE' and g.GetShape() != pcbnew.SHAPE_T_RECT else fill(hard[F], *bbox(g), GAP)
-for r in ('J51', 'J52', 'J53'):
+for r in ('J51', 'J52', 'J53')[:SETS]:
     fill(hard[F], *[f_(bbox(g)[i] for g in fps[r].GraphicalItems() if g.GetLayer() == F) for i, f_ in enumerate((min, min, max, max))])
 for t in b.GetTracks():
     if t.Type() == pcbnew.PCB_VIA_T:
@@ -238,13 +239,14 @@ logo.SetFPID(pcbnew.LIB_ID('console_server', 'TKOC_Full_25mm')); logo.SetReferen
 ps = [bbox(g) for g in logo.GraphicalItems() if g.GetLayer() == F]
 le = min(q[0] for q in ps), min(q[1] for q in ps), max(q[2] for q in ps), max(q[3] for q in ps)
 lw, lh = le[2] - le[0], le[3] - le[1]
-r = reserve(lw, lh, (330, 60), 60, 2.3)
+NAME_AT = {48: (330, 60), 32: (312, 60)}[PORTS]              # middle of the logo
+r = reserve(lw, lh, NAME_AT, 60, 2.3)
 if r:
     x, y = r[0] + 2.3, r[1] + 2.3; b.Add(logo); logo.SetPosition(V(x - le[0], y - le[1])); fill(hard[F], x, y, x + lw, y + lh, 2.3)
     cx = x + lw / 2
     print(f'logo {lw:.1f} x {lh:.1f} mm at {x - OX:.1f}, {y - OY:.1f}')
-    label('48-PORT CONSOLE SERVER', around(cx, y + lh + 6), 2.0, at=(cx, y + lh + 6), reach=12, turn=(0,), avoid=[PI], stroke=0.3)
-    label(f'{REV}   {DATE}   48 x RS-232', around(cx, y + lh + 9.5), 1.4, at=(cx, y + lh + 9.5), reach=12, turn=(0,), avoid=[PI], stroke=0.2)
+    label(f'{PORTS}-PORT CONSOLE SERVER', around(cx, y + lh + 6), 2.0, at=(cx, y + lh + 6), reach=12, turn=(0,), avoid=[PI], stroke=0.3)
+    label(f'{REV}   {DATE}   {PORTS} x RS-232', around(cx, y + lh + 9.5), 1.4, at=(cx, y + lh + 9.5), reach=12, turn=(0,), avoid=[PI], stroke=0.2)
     t = make(SERIAL, 1.4, F, 0.22); e = extent(t); tw = e[2] - e[0]; near = (cx, y + lh + 15)
     r = reserve(tw + 0.7 + 13.5, 5.0, near, 15)
     if r:
@@ -262,15 +264,15 @@ for n, s in ((1, 'A+'), (2, 'GND'), (3, 'B+')):              # terminal at the r
     q = pad('J10', n); c = (q[0] + q[2]) / 2
     label(s, (q[0], q[1], q[2], body['J10'][3]), 1.2, reach=2.5, at=(c, body['J10'][3] + 1.0), turn=(0,), stroke=0.18)
 label('24V DC IN (20-26V)', body['J10'], 1.2, reach=6, at=(79.2, 44.4), turn=(0,), stroke=0.18)
-for i, rx in enumerate((106.0, 225.0, 344.0)):
+for i, rx in enumerate((106.0, 225.0, 344.0)[:SETS]):
     for j in range(8):
         n = 16 * i + 2 * j; at = (rx - 48.9 + 13.97 * j, 155.6)
         label(f'P{n + 2:02d} / P{n + 1:02d}', around(*at), 0.9, at=at, reach=3.5, turn=(0,))
-CX = [90.2, 147.8, 209.2, 266.8, 328.2, 385.8]
+CX = [90.2, 147.8, 209.2, 266.8, 328.2, 385.8][:CLUSTERS]
 for k, cx in enumerate(CX):
     label(f'C{k + 1} 3V3', around(cx, 106.8), 0.9, at=(cx, 106.8), reach=2.5, turn=(0,))
     label('PWR', around(cx + 13, 108.5), 0.8, at=(cx + 13, 108.5), reach=1.5, turn=(0,)); label('USB', around(cx + 13, 110.7), 0.8, at=(cx + 13, 110.7), reach=1.5, turn=(0,))
-for r in ('J2', 'J11', 'J12', 'J13', 'J19', 'J6', 'J7', 'J20', 'J21', 'J22', 'J23', 'J24', 'J25') + tuple(f'J{k}' for k in range(31, 37)):
+for r in ('J2', 'J11', 'J12', 'J13', 'J19', 'J6', 'J7', 'J20', 'J21', 'J22', 'J23', 'J24', 'J25') + tuple(f'J{k}' for k in range(31, 31 + CLUSTERS)):
     q = pad(r, 1); up = body[r][3] - body[r][1] > body[r][2] - body[r][0] and r not in ('J2', 'J22')   # upright header: above pin 1
     label('1', q, 0.8, reach=2.2, turn=(0,), at=((q[0] + q[2]) / 2 + 0.6, q[1] - 1.2) if up else None)
 PINS = {'J6': 'TX GND RX', 'J7': 'UPDI GND 3V3', 'J19': 'TX GND RX', 'J20': 'GND 3V3 SCL SDA', 'J21': 'GND 3V3 SCL SDA', 'J23': '- +', 'J24': '- +', 'J25': '- +',
@@ -338,24 +340,24 @@ for r in order:
 # ---------------------------------------------------------------- bottom: pin names at the pins, tables in the open areas
 NAMES = {'J10': 'A+ 24V|GND|B+ 24V', 'J11': '24V IN|TO 5V CONV|GND', 'J12': '24V IN|TO 3V3 CONV|GND', 'J13': '3V3 IN|HUB|GND', 'J6': 'PI TX|GND|PI RX', 'J7': 'UPDI|GND|3V3 MCU',
          'J19': 'MCU TX|GND|MCU RX', 'J20': 'GND|3V3|SCL|SDA', 'J21': 'GND|3V3|SCL|SDA', 'J23': 'GND|+24V', 'J24': 'GND|+24V', 'J25': 'GND|+24V'}
-NAMES.update({f'J{k}': f'3V3 IN|C{k - 30}|GND' for k in range(31, 37)})
+NAMES.update({f'J{k}': f'3V3 IN|C{k - 30}|GND' for k in range(31, 31 + CLUSTERS)})
 for r, names in NAMES.items():
     q0, q1 = pad(r, 1), pad(r, 2); row = abs(q0[1] - q1[1]) < 0.5         # pins side by side: turn the names
     for n, s in enumerate(names.split('|'), 1):
         q = pad(r, n); label(s, q, 0.9, B, 2.5, turn=(90,) if row else (0,))
     q = [pad(r, n) for n in range(1, len(names.split('|')) + 1)]
     label(r, (min(z[0] for z in q), min(z[1] for z in q), max(z[2] for z in q), max(z[3] for z in q)), 1.2, B, 9)
-for i, rx in enumerate((106.0, 225.0, 344.0)):
+for i, rx in enumerate((106.0, 225.0, 344.0)[:SETS]):
     for j in range(8):
         n = 16 * i + 2 * j; at = (rx - 48.9 + 13.97 * j, 165.0)
         label(f'P{n + 2:02d} / P{n + 1:02d}', around(*at), 1.2, B, 12, at, (0,))
 BLOCKS = [
-    ((330, 60), 1.8, ['48-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'48 x RS-232, 6 x CH348L, {len(todo) - 10 - 42} parts']),
+    ({48: (330, 60), 32: (302, 60)}[PORTS], 1.8, [f'{PORTS}-PORT CONSOLE SERVER', f'{REV}  {DATE}', 'TKOC COMPUTER AND DESIGN', 'github.com/TheKingOfChaos/Console-Server', f'{PORTS} x RS-232, {CLUSTERS} x CH348L, {sum(r[0] != "H" and r[:2] != "TP" for r in todo)} parts']),
     ((225, 95), 1.2, ['POWER', 'J10  24V DC, 20 to 26V, two feeds: A+ and B+, shared GND', 'F3 F4  feed fuses 5A      F2  board fuse 3A', 'J23 J24 J25  fans, 24V, 0.5A for all three together',
                       '5V feeds the Pi through J2. Do not power the Pi from its USB-C as well.']),
-    ((225, 75), 1.2, ['SUPPLY JUMPERS   pin 1-2 joined = on', 'J11  5V converter      J12  3.3V converter', 'J13  USB hub 3.3V', 'J31 to J36  UART groups C1 to C6 3.3V',
-                      'C1 P01-P08   C2 P09-P16   C3 P17-P24', 'C4 P25-P32   C5 P33-P40   C6 P41-P48']),
-    ((345, 95), 1.2, ['RJ45 PORTS   RS-232, Cisco console', '3  RXD  in      6  TXD  out', '4, 5  GND', '1, 2, 7, 8  not used', 'All ports share the board ground.']),
+    ((225, 75), 1.2, ['SUPPLY JUMPERS   pin 1-2 joined = on', 'J11  5V converter      J12  3.3V converter', 'J13  USB hub 3.3V', f'J31 to J{30 + CLUSTERS}  UART groups C1 to C{CLUSTERS} 3.3V',
+                      *(['C1 P01-P08   C2 P09-P16   C3 P17-P24', 'C4 P25-P32   C5 P33-P40   C6 P41-P48'] if PORTS == 48 else ['C1 P01-P08   C2 P09-P16', 'C3 P17-P24   C4 P25-P32'])]),
+    ({48: (345, 95), 32: (312, 95)}[PORTS], 1.2, ['RJ45 PORTS   RS-232, Cisco console', '3  RXD  in      6  TXD  out', '4, 5  GND', '1, 2, 7, 8  not used', 'All ports share the board ground.']),
     ((100, 80), 1.2, ['HEADERS   3.3V logic', 'J6  Pi console      J7  MCU programming (UPDI)', 'J19  MCU serial', 'J20 J21  I2C      J22  Qwiic', 'JP1  open: Pi ID EEPROM write-protected',
                       'JP2  24V reading filter: 1-2 100nF, 2-3 22uF']),
 ]

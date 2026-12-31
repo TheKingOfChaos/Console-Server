@@ -1,7 +1,7 @@
 #!/bin/bash
 # Cache the KiCad stock libraries this board uses. In WSL they sit in the Windows install, which is slow to read.
 set -e
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../../console-server-${CONSOLE_PORTS:-48}"
 W=/usr/share/kicad; [ -d "$W/symbols" ] || W="/mnt/c/Program Files/KiCad/10.0/share/kicad"
 C=${KICAD_CACHE:-$HOME/.cache/console-server-48}; mkdir -p "$C/symbols" "$C/footprints" "$C/cfg/10.0"
 syms=$(grep -oh '(lib_id "[^":]*' *.kicad_sch | cut -d'"' -f2 | sort -u | grep -v console_server)

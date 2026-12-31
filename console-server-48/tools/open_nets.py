@@ -1,7 +1,8 @@
 """Open connections per net (exact, unlike the DRC report, which stops at 499): tools/open_nets.py [board]"""
 import collections, os, sys
 import pcbnew
-HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import PCB
 def opens(path):
     b = pcbnew.LoadBoard(path)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.BuildConnectivity(); con = b.GetConnectivity()
@@ -30,7 +31,7 @@ def opens(path):
             out[n] = groups
     return out, b.GetConnectivity().GetUnconnectedCount(True)
 if __name__ == '__main__':
-    o, n = opens(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../console-server-48.kicad_pcb'))
+    o, n = opens(sys.argv[1] if len(sys.argv) > 1 else PCB)
     tot = sum(len(g) - 1 for g in o.values())
     print(tot, 'open connections by pad groups on', len(o), 'nets; KiCad says', n)
     pre = sys.argv[2].split(',') if len(sys.argv) > 2 else ['']

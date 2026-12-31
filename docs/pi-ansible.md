@@ -106,7 +106,7 @@ own or an ACME certificate is not touched.
 |---|---|---|
 | `console_server_install` | `true` | install or update the software |
 | `console_server_version` | `HEAD` | branch, tag or commit of your copy of the repository. Changes that are not committed are not sent. |
-| `console_server_ch348` | `false` | always build the driver for Console Server 48. Otherwise only when the board is connected. |
+| `console_server_ch348` | `false` | always build the driver for Console Server 48 and 32. Otherwise only when the board is connected. |
 | `console_server_reboot` | `false` | restart the Pi by itself when the boot settings changed |
 
 ## Passwords

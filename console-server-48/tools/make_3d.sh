@@ -1,9 +1,9 @@
 #!/bin/bash
 # 3D files and pictures of the board: tools/make_3d.sh   -> 3d/   (about a minute; tools/pi5_3d.py adds the Pi)
-set -e; cd "$(dirname "$0")/.."; mkdir -p 3d
-C=$(tools/stock.sh); export KICAD_CONFIG_HOME="$C/cfg"
+set -e; T=$(cd "$(dirname "$0")" && pwd); N=console-server-${CONSOLE_PORTS:-48}; cd "$T/../../$N"; mkdir -p 3d
+C=$("$T/stock.sh"); export KICAD_CONFIG_HOME="$C/cfg"
 W=/usr/share/kicad/3dmodels; [ -d "$W" ] || W="/mnt/c/Program Files/KiCad/10.0/share/kicad/3dmodels"
-N=console-server-48; P=$N.kicad_pcb; t=$(mktemp -d); trap 'rm -rf $t' EXIT
+P=$N.kicad_pcb; t=$(mktemp -d); trap 'rm -rf $t' EXIT
 export KICAD10_3DMODEL_DIR=$C/3dmodels           # a copy of the stock models used: the Windows disk is slow to read
 grep -o '(model "${KICAD10_3DMODEL_DIR}/[^"]*' $P | sed 's/.*DIR}.//' | sort -u | while read -r f; do
   mkdir -p "$C/3dmodels/$(dirname "$f")"; [ -f "$C/3dmodels/$f" ] || cp "$W/$f" "$C/3dmodels/$f"; done

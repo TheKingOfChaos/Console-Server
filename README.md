@@ -14,6 +14,7 @@ RS-232 console ports for network equipment, on a Raspberry Pi. You reach the por
 |---|---|---|
 | [`console-server-16/`](console-server-16/README.md) | 16 ports per board. One, two or three boards share one Pi: up to 48 ports | Rev B built, one board running. Rev C1 and Rev D ready to order, not built |
 | [`console-server-48/`](console-server-48/README.md) | 48 ports on one board | Ready to order, not built |
+| [`console-server-32/`](console-server-32/README.md) | 32 ports on one board, the size of Power Switch 32 | Ready to order, not built |
 | [`power-16/`](power-16/README.md) | Power Switch 16: add-on with 16 switched 230 V outputs | Ready to order, not built |
 | [`power-32/`](power-32/README.md) | Power Switch 32: the same with 32 outputs on one board | Ready to order, not built |
 

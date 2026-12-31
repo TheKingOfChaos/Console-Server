@@ -1,7 +1,7 @@
-# Housekeeping MCU firmware for Console Server 48 (ATtiny3216, U41). Needs avr-gcc with avr-libc >= 2.1
+# Housekeeping MCU firmware for Console Server 48 and 32 (ATtiny3216, U41). Needs avr-gcc with avr-libc >= 2.1
 # (Debian 13 / Raspberry Pi OS trixie: sudo apt install gcc-avr avr-libc binutils-avr).
 MCU    = attiny3216
-TARGET = housekeeping-48
+TARGET = housekeeping-48-32
 SRC    = src/main.c
 BIN    = bin
 CFLAGS = -mmcu=$(MCU) -Os -std=gnu11 -Wall -Wextra -ffunction-sections -fdata-sections

@@ -11805,7 +11805,7 @@
 				)
 			)
 		)
-		(property "Value" "24LC02B-I/SN"
+		(property "Value" "24C02/TR"
 			(at 331.47 184.15 0)
 			(effects
 				(font
@@ -11841,7 +11841,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C1348870"
+		(property "LCSC" "C316692"
 			(at 330.2 190.5 0)
 			(effects
 				(font
@@ -13616,7 +13616,7 @@
 		)
 		(uuid "1b01ceed-0aad-586f-b123-4255abd09168")
 	)
-	(text "USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\nthe 24LC02B carries ports 1-6 non-removable, port 7 disabled, self-powered, strings.\nPORT SWAP: D+/D- of ports 1-6 are crossed at the hub for routing. PRTSP (0xFA) = 0x7E in the EEPROM\nimage, or no CH348L enumerates. Cluster 1..6 = hub port 6,1,2,3,4,5 (the order the pins sit around the hub).\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nOCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused."
+	(text "USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\nthe 24C02 carries ports 1-6 non-removable, port 7 disabled, self-powered, strings.\nPORT SWAP: D+/D- of ports 1-6 are crossed at the hub for routing. PRTSP (0xFA) = 0x7E in the EEPROM\nimage, or no CH348L enumerates. Cluster 1..6 = hub port 6,1,2,3,4,5 (the order the pins sit around the hub).\nR28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\nOCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused."
 		(exclude_from_sim no)
 		(at 150 22 0)
 		(effects

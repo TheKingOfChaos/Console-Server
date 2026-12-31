@@ -71,8 +71,8 @@ def port_table(settings, run=None) -> list:
     """One row per port for /api/ports, for the boards connected (ports under /dev/rs232, the
     same rule as the model number). Board 1 is always listed, so a missing first board shows as
     not connected rather than an empty page. state is "unknown" when console -u fails.
-    On a Console Server 48 each row also has the title of its card ("group")."""
-    single = identity.single48(settings.rs232_dir)
+    On a Console Server 48 or 32 each row also has the title of its card ("group")."""
+    single = identity.single_board(settings.rs232_dir)
     shown = identity.boards_present(settings.rs232_dir) | {1}
     run = run or subprocess.run
     try:

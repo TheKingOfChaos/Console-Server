@@ -35,7 +35,7 @@ The examples use the user `admin` on the Pi. Put the Pi's address in place of `<
 
 4. Restart the Pi after the first installation: `sudo reboot`.
 
-**Console Server 48:** connect the board and switch it on **before** step 2. The script then also installs the driver for its serial chips. If you connected it later, run
+**Console Server 48 and 32:** connect the board and switch it on **before** step 2. The script then also installs the driver for its serial chips. If you connected it later, run
 the script again.
 
 `git archive` sends the last **commit**, not files you have changed since.
@@ -61,7 +61,7 @@ flowchart TD
 
 | Do this | You should get |
 |---|---|
-| `ls /dev/rs232` | `b1p01` to `b1p16`, and more for each extra board. Console Server 48: all 48, `b1p01` to `b3p16` |
+| `ls /dev/rs232` | `b1p01` to `b1p16`, and more for each extra board. Console Server 48: all 48, `b1p01` to `b3p16`. Console Server 32: `b1p01` to `b2p16` |
 | `console -u` | the ports, `up` for the boards you have |
 | `hk-status` | voltages and the board revision |
 | open `https://<hostname>.local/` | the login page. The browser warns about the certificate the first time. |
@@ -70,7 +70,7 @@ flowchart TD
 Then log in as `admin` and set your own password under **Account**. Continue with the
 [administrator guide](pi-admin-guide.md#first-hour).
 
-If something is missing, see [Troubleshooting](../console-server-16/docs/troubleshooting.md), or for the 48-port board [its own page](../console-server-48/docs/troubleshooting.md).
+If something is missing, see [Troubleshooting](../console-server-16/docs/troubleshooting.md), or the page for [Console Server 48](../console-server-48/docs/troubleshooting.md) or [32](../console-server-32/docs/troubleshooting.md).
 
 ## Update
 
@@ -79,4 +79,4 @@ If something is missing, see [Troubleshooting](../console-server-16/docs/trouble
 Get the new version on your PC with `git pull`, then do steps 1 and 2 again. Open console sessions in the browser and over SSH are
 closed when the web service restarts, and all sessions when conserver restarts. The devices themselves are not affected.
 
-**Console Server 48:** the driver is built again for every new Linux kernel. If that fails, all 48 ports are gone until it is fixed. Try system updates on a spare Pi first.
+**Console Server 48 and 32:** the driver is built again for every new Linux kernel. If that fails, all ports are gone until it is fixed. Try system updates on a spare Pi first.

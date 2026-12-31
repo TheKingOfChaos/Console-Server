@@ -1,4 +1,4 @@
-"""Console Server 48: 48 RS-232 ports on one board, as a KiCad hierarchical schematic.
+"""Console Server 48: 48 RS-232 ports on one board, as a KiCad hierarchical schematic. With CONSOLE_PORTS=32: Console Server 32.
 Derived from the Rev D generator (../../console-server-16/rev-D/tools/design.py); this copy is on its own from here on.
 
 Run:  python3 tools/design.py      (from the project directory)
@@ -14,9 +14,9 @@ from sexp import Sym, dump
 from kicadlib import SymbolLib, build_custom, write_library
 from schgen import (Project, Writer, SheetRef, sheet_symbol, allocate_refs, uid, POWER_NETS, _wire, snap)
 from parts import LCSC, spec
+from product import PORTS, BLOCKS, CLUSTERS, NAME as PROJ, ROOT as OUT
 
-PROJ = 'console-server-48'
-OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SIX = {4: 'four', 6: 'six'}[CLUSTERS]
 
 FP = dict(
     R='Resistor_SMD:R_0603_1608Metric', C='Capacitor_SMD:C_0603_1608Metric',
@@ -140,7 +140,7 @@ for _ in range(4):
 flag(pw, '+5V', r.x + 5, 205)
 
 # 3.3 V buck, TPS54360B
-pw.text('+3.3V BUCK (6x CH348L, hub, 24x MAX3232E: ~1.0 A worst case, see README.md)\nTPS54360B: 60 V, 3.5 A, Eco-mode. fsw = 400 kHz.\n'
+pw.text(f'+3.3V BUCK ({CLUSTERS}x CH348L, hub, {PORTS // 2}x MAX3232E: ~1.0 A worst case, see README.md)\nTPS54360B: 60 V, 3.5 A, Eco-mode. fsw = 400 kHz.\n'
         'Vout = 0.8 V x (1 + 31.6k/10k) = 3.33 V.', (220, 125))
 pw.add('Regulator_Switching:TPS54360DDA', (270, 175), 'U9', 'TPS54360BDDAR',
        {'1': 'BOOT3', '2': '24V_BUCK3', '3': None, '4': 'RT3', '5': 'FB3', '6': 'COMP3', '7': 'GND', '8': 'SW3', '9': 'GND'},
@@ -316,12 +316,13 @@ r.R('100k', 'VBUS_DET', 'GND')
 r.R('1M', 'USB_SHIELD', 'GND')
 r.C('4.7nF', 'USB_SHIELD', 'GND', key='C:4.7nF')
 
+HUB_PORT = {1: 6, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5}      # cluster -> hub port; the Pi's udev rules use the same table
 hub.text('USB2517I HUB, I2C-EEPROM config mode: CFG_SEL[2:0] = 011 (DS00001598C table 5-2). Straps are ignored:\n'
-         'the 24LC02B carries ports 1-6 non-removable, port 7 disabled, self-powered, strings.\n'
+         f'the 24C02 carries ports {"1-6" if PORTS == 48 else "1-3 and 6"} non-removable, port 7 disabled, self-powered, strings.\n'
          'PORT SWAP: D+/D- of ports 1-6 are crossed at the hub for routing. PRTSP (0xFA) = 0x7E in the EEPROM\n'
-         'image, or no CH348L enumerates. Cluster 1..6 = hub port 6,1,2,3,4,5 (the order the pins sit around the hub).\n'
+         f'image, or no CH348L enumerates. Cluster 1..{CLUSTERS} = hub port {",".join(str(p) for c, p in HUB_PORT.items() if c <= CLUSTERS)} (the order the pins sit around the hub).\n'
          'R28 (SCL / CFG_SEL0 pull-up) is also the strap: firmware must release SCL/SDA before HUB_MR_N.\n'
-         'OCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused.', (150, 22))
+         'OCSx_N have internal pull-ups; PRTPWRx, LEDs and port 7 are unused.' + ('' if PORTS == 48 else '\nPorts 4 and 5 have nothing connected (the 48-port board has C5 and C6 there).'), (150, 22))
 hub_nets = {str(n): None for n in range(1, 66)}
 hub_nets.update({'5': 'VDDA33', '10': 'VDDA33', '52': 'VDDA33', '57': 'VDDA33', '13': 'GND', '19': 'GND',
                  '24': '+3V3_HUB', '46': '+3V3_HUB', '64': '+3V3_HUB', '25': 'VDD18', '62': 'VDD18PLL',
@@ -329,8 +330,9 @@ hub_nets.update({'5': 'VDDA33', '10': 'VDDA33', '52': 'VDDA33', '57': 'VDDA33', 
                  '58': 'USB_UP_DM', '59': 'USB_UP_DP', '60': 'HUB_XO', '61': 'HUB_XI', '63': 'RBIAS', '65': 'GND'})
 # hub port -> (DM pin, DP pin); PRTSP swaps the pair, so the DM pin carries D+
 HUB_PINS = {1: (1, 2), 2: (3, 4), 3: (6, 7), 4: (8, 9), 5: (11, 12), 6: (53, 54)}
-HUB_PORT = {1: 6, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5}      # cluster -> hub port; the Pi's udev rules use the same table
 for cl, hp in HUB_PORT.items():
+    if cl > CLUSTERS:
+        continue
     dm, dp = HUB_PINS[hp]
     hub_nets[str(dm)], hub_nets[str(dp)] = f'USB_C{cl}_DP', f'USB_C{cl}_DM'
 hub.add('console_server:USB2517I', (215, 130), 'U40', 'USB2517I-JZX', hub_nets, fields=flds('U:USB2517I'),
@@ -363,9 +365,9 @@ for _ in range(3):
     r.C('100nF', '+3V3_HUB', 'GND')
 flag(hub, 'VDDA33', r.x + 5, 235)
 hub.text('Hub config EEPROM - private bus, written by the MCU.', (300, 160))
-hub.add('Memory_EEPROM:24LC02', (330, 190), 'U44', '24LC02B-I/SN',
+hub.add('Memory_EEPROM:24LC02', (330, 190), 'U44', '24C02/TR',
         {'1': 'GND', '2': 'GND', '3': 'GND', '4': 'GND', '5': 'HUB_SDA', '6': 'HUB_SCL', '7': 'GND', '8': '+3V3_HUB'},
-        fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', fields=flds('U:24LC02B'))
+        fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', fields=flds('U:24C02'))
 Row(hub, 360, 185).C('100nF', '+3V3_HUB', 'GND')
 hub.text('HUB BRING-UP HEADER: 1 = +3.3V, 2 = +3V3_HUB, 3 = GND. Jumper 1-2 = normal.\n'
          'With the hub unpowered the MCU must keep\nHUB_SDA/SCL/MR_N tri-stated (no back-powering).', (300, 212), 1.27)
@@ -379,15 +381,15 @@ hub.add('Device:LED', (r.x - 3, 248), 'D', 'green', {'2': 'LEDA_HUB', '1': 'GND'
         fields=flds('D:LED_G', Note='hub section powered'))
 
 # =====================================================================
-# CH348L cluster (instantiated 6x): CH348L + crystal + 4x MAX3232E = 8 ports
+# CH348L cluster (instantiated once per 8 ports): CH348L + crystal + 4x MAX3232E = 8 ports
 # =====================================================================
-ft = P.sheet('uart.kicad_sch', 'CH348L cluster (x6): 8 UARTs -> 8 RS-232 ports')
+ft = P.sheet('uart.kicad_sch', f'CH348L cluster (x{CLUSTERS}): 8 UARTs -> 8 RS-232 ports')
 # Jack 1..8 of the cluster (left to right) -> UART of the CH348L, in the order the pins sit around the chip.
 # The Pi's udev rules use the same table.
 UART_OF_JACK = (5, 6, 1, 7, 2, 0, 3, 4)
 CH_TXD = {0: 68, 1: 25, 2: 47, 3: 78, 4: 80, 5: 15, 6: 17, 7: 33}
 CH_RXD = {0: 69, 1: 26, 2: 48, 3: 79, 4: 83, 5: 16, 6: 18, 7: 34}
-ft.text('ONE OF SIX IDENTICAL CLUSTERS. CH348L (datasheet 1C): one 3.3 V supply, VIO = VCC, 8 MHz crystal.\n'
+ft.text(f'ONE OF {SIX.upper()} IDENTICAL CLUSTERS. CH348L (datasheet 1C): one 3.3 V supply, VIO = VCC, 8 MHz crystal.\n'
         'D+/D- go straight to the hub, no series resistors. RESET has an internal 40k pull-up.\n'
         'TEST to GND. CFG to GND: DTRx pins are DTR, not RS-485 direction (unused either way).\n'
         'RTS0 (pin 71) stays open: a pull-down there would switch the internal EEPROM off.\n'
@@ -449,7 +451,7 @@ for ch in range(1, 9):
 # Serial ports: one 2x8 ganged RJ45 block
 # =====================================================================
 port_sheets = []
-for blk in range(3):
+for blk in range(BLOCKS):
     first, jref, sh_net = 16 * blk + 1, f'J{51 + blk}', f'RJ_SHIELD{blk + 1}'
     pt = P.sheet(f'ports{blk + 1}.kicad_sch', f'RS-232 console ports P{first:02d}-P{first + 15:02d}')
     port_sheets.append(pt)
@@ -474,6 +476,7 @@ for blk in range(3):
 # =====================================================================
 # Housekeeping MCU + inter-board signal harness
 # =====================================================================
+ID0 = 'ID0' if PORTS == 48 else 'ID1'                       # the two ID pins are joined on the 32-port board
 mc = P.sheet('mcu.kicad_sch', 'Housekeeping MCU and inter-board link')
 mc.text('ATtiny3216 at 10 MHz (internal 20 MHz / 2; 20 MHz needs 4.5 V). I2C target to the Pi at 0x30.\n'
         'Keep a pre-computed register snapshot so a read never stretches SCL (Broadcom BSC). 100 kHz.\n'
@@ -481,7 +484,7 @@ mc.text('ATtiny3216 at 10 MHz (internal 20 MHz / 2; 20 MHz needs 4.5 V). I2C tar
         'ALERT is open-drain in firmware; pull-up to PI3.3 so it exists only with a Pi (no back-power).\n'
         'Do not fuse PA0 to RESET: recovering UPDI needs a 12 V pulse.', (20, 22))
 mc.add('MCU_Microchip_ATtiny:ATtiny3216-S', (90, 130), 'U41', 'ATtiny3216-SF',
-       {'1': '+3V3_MCU', '2': 'SENSE_24V', '3': 'INA_SDA', '4': 'INA_SCL', '5': 'FEED_SENSE', '6': 'ID1', '7': 'ID0',
+       {'1': '+3V3_MCU', '2': 'SENSE_24V', '3': 'INA_SDA', '4': 'INA_SCL', '5': 'FEED_SENSE', '6': 'ID1', '7': ID0,
         '8': 'DBG_RXD', '9': 'DBG_TXD', '10': 'PI_SDA', '11': 'PI_SCL', '12': 'HUB_MR_N', '13': 'UART_RST_N',
         '14': 'HUB_SDA', '15': 'HUB_SCL', '16': 'UPDI', '17': 'LED_STATUS', '18': 'ALERT', '19': 'RESET_REQ',
         '20': 'GND'},
@@ -510,15 +513,15 @@ r.R('4.7k', '+3V3_MCU', 'INA_SCL')
 mc.add('Jumper:SolderJumper_3_Bridged12', (200, 85), 'JP2', '100n/22u', {'1': 'TAP24_A', '2': 'SENSE_24V', '3': 'TAP24_B'},
        fp='Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm', in_bom=False)
 
-mc.text('MODEL ID: ID1 and ID0 both HIGH = Console Server 48. Rev B/C1/D never use this code (their straps pull\n'
+mc.text(f'MODEL ID: ID1 and ID0 both HIGH = Console Server {"48, or 32 if they are joined" if PORTS == 48 else "48, or 32 if they are joined as here"}. Rev B/C1/D never use this code (their straps pull\n'
         'at least one low), so each firmware can tell it is on the wrong board.', (170, 110))
 r = Row(mc, 180, 140)
 r.R('10k', '+3V3_MCU', 'ID1')
-r.R('10k', '+3V3_MCU', 'ID0')
+r.R('10k', '+3V3_MCU', ID0)
 r.gap()
 r.R('10k', 'PI3.3', 'ALERT')
 r.R('100k', 'RESET_REQ', 'GND')
-r.R('10k', '+3.3V', 'UART_RST_N', extra={'Note': 'one pull-up for all six CH348L'})
+r.R('10k', '+3.3V', 'UART_RST_N', extra={'Note': f'one pull-up for all {SIX} CH348L'})
 r.gap()
 r.R('1k', 'LED_STATUS', 'LED_A')
 mc.add('Device:LED', (r.x + 5, 150), 'D', 'green', {'2': 'LED_A', '1': 'GND'}, rot=90, fp=FP['LED'],
@@ -654,12 +657,12 @@ mc.text('FEED_SENSE: which 24 V feeds are alive, weighted sum on PA7 (AIN7).', (
 # =====================================================================
 # Root sheet
 # =====================================================================
-root = P.sheet(f'{PROJ}.kicad_sch', 'Console Server 48 - top level')
+root = P.sheet(f'{PROJ}.kicad_sch', f'Console Server {PORTS} - top level')
 P.root = root
-root.text('CONSOLE SERVER 48 - 48 RS-232 console ports on one board, with a Raspberry Pi.\n'
-          'Signal: Pi USB -> USB-C -> USB2517I hub -> 6x CH348L -> 24x MAX3232E -> 48x RJ45 (Cisco console, 3-wire).\n'
+root.text(f'CONSOLE SERVER {PORTS} - {PORTS} RS-232 console ports on one board, with a Raspberry Pi.\n'
+          f'Signal: Pi USB -> USB-C -> USB2517I hub -> {CLUSTERS}x CH348L -> {PORTS // 2}x MAX3232E -> {PORTS}x RJ45 (Cisco console, 3-wire).\n'
           'Power: two 24 V feeds -> fuse / reverse-block / TVS -> 5 V (Pi), 3.3 V (logic), LM317 3.3 V (MCU).\n'
-          'Every section (5 V buck, 3.3 V buck, hub, clusters 1-6) sits behind a 3-pin bring-up header.', (20, 22))
+          f'Every section (5 V buck, 3.3 V buck, hub, clusters 1-{CLUSTERS}) sits behind a 3-pin bring-up header.', (20, 22))
 mh = [('H1', 'MountingSlot_3.2x6mm'), ('H2', 'MountingSlot_3.2x6mm'), ('H3', 'MountingSlot_3.2x6mm'),
       ('H4', 'MountingSlot_3.2x6mm'), ('H5', 'Pi'), ('H6', 'Pi'), ('H7', 'Pi'), ('H8', 'Pi')]
 for i, (ref, kind) in enumerate(mh):
@@ -669,7 +672,7 @@ for i, (ref, kind) in enumerate(mh):
 root.text('H1-H4: slotted chassis mounts .\n'
           'H5-H8: Raspberry Pi HAT pattern, 58 x 49 mm.', (30, 255), 1.27)
 
-for i, y in enumerate((9, 10)):                       # a 390 mm board needs support between the corners
+for i, y in enumerate((9, 10)):                       # a board this wide needs support between the corners
     root.add('Mechanical:MountingHole', (140 + 12 * i, 270), f'H{y}', 'M3 slot', fp='console_server:MountingSlot_3.2x6mm',
              in_bom=False)
 sheets = [('Power', pw), ('Pi', pi), ('USB hub', hub), ('Housekeeping MCU', mc)] + [
@@ -679,7 +682,7 @@ page = 2
 for i, (name, sh) in enumerate(sheets):
     P.sheet_refs.append(SheetRef(name, sh, (20 + 55 * i, 60), (42, 25), [], page))
     page += 1
-for k in range(6):
+for k in range(CLUSTERS):
     pins = [('USB_DP', 'bidirectional', 'left', f'USB_C{k + 1}_DP'),
             ('USB_DM', 'bidirectional', 'left', f'USB_C{k + 1}_DM'),
             ('UART_RST_N', 'input', 'left', 'UART_RST_N')]
@@ -689,7 +692,7 @@ for k in range(6):
         pins.append((f'RX232_{j}', 'input', 'right', f'P{port:02d}_RXD'))
     P.sheet_refs.append(SheetRef(f'C{k + 1}', ft, (30 + 65 * k, 120), (24, 48), pins, page))
     page += 1
-root.text('C1..C6: one CH348L cluster each. C1 serves P01-P08 and sits at the port-01 end of the board.', (20, 200), 1.27)
+root.text(f'C1..C{CLUSTERS}: one CH348L cluster each. C1 serves P01-P08 and sits at the port-01 end of the board.', (20, 200), 1.27)
 
 # =====================================================================
 # Build
@@ -722,7 +725,8 @@ def build():
     P.instance_paths = {root.file: ['/' + root.uuid]}
     for sr in P.sheet_refs:
         P.instance_paths.setdefault(sr.sheet.file, []).append(f'/{root.uuid}/{sr.uuid}')
-    allocate_refs(P, order)
+    # without the third block its parts' numbers stay free, so every part has the same name on both boards
+    allocate_refs(P, order, () if PORTS == 48 else ('R51', 'R52', 'C59', 'TP26'))
     kind, where = classify(P)
     W = Writer(P, kind, ft.hier)
     # root sheet: sheet symbols and their label stubs

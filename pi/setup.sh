@@ -3,7 +3,7 @@
 #   git archive HEAD pi power-16/tools/pwr.py | ssh admin@<pi> 'rm -rf console-setup && mkdir console-setup && tar -x -C console-setup'
 #   ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 # --no-admin: do not create the first Admin when there is none (the Ansible role does that itself).
-# Console Server 48: it also builds the CH348 driver when it sees such a chip; add --ch348 to force that.
+# Console Server 48 and 32: it also builds the CH348 driver when it sees such a chip; add --ch348 to force that.
 # power-16/tools/pwr.py (the Power page, for Power Switch 16) is found the same way; without it that page finds no boards.
 # hk_status.py is in tools/ here; next to this script or one folder up works too.
 set -eu
@@ -54,7 +54,7 @@ udevadm control --reload
 udevadm trigger --subsystem-match=tty --action=add
 udevadm settle
 
-# Console Server 48: its serial chips need a driver that is not in the kernel. A failure does not stop the rest.
+# Console Server 48 and 32: its serial chips need a driver that is not in the kernel. A failure does not stop the rest.
 CH348=
 if [ -n "$FORCE_CH348" ] || grep -qsx 55d9 /sys/bus/usb/devices/*/idProduct; then
     echo "== CH348 driver"
@@ -194,7 +194,7 @@ ADMIN_PW=
 
 echo
 echo "Done. Ports: $(ls /dev/rs232 2>/dev/null | wc -l) under /dev/rs232. Try:  console -u   then   console serial1"
-[ "$CH348" != failed ] || echo "WARNING: the CH348 driver was not installed, so the 48-port board has no ports. See above, then run setup again."
+[ "$CH348" != failed ] || echo "WARNING: the CH348 driver was not installed, so a Console Server 48 or 32 has no ports. See above, then run setup again."
 echo "A reboot is needed only if config.txt changed."
 echo "SSH-PORT-KEY: $(ssh-keygen -lf $ETC/ssh_host_ed25519_key.pub)"
 echo "Web interface: https://$(hostname).local/  (or https://<address>/)"

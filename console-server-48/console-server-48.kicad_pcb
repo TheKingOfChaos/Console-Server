@@ -49525,7 +49525,7 @@
 				)
 			)
 		)
-		(property "Value" "24LC02B-I/SN"
+		(property "Value" "24C02/TR"
 			(at 0 3.4 90)
 			(layer "F.Fab")
 			(uuid "d86df785-0ee8-41cf-b9a8-b0f2822cb79e")
@@ -49570,7 +49570,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1348870"
+		(property "LCSC" "C316692"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)

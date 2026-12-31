@@ -2,7 +2,8 @@
 Read from the board's footprints. Not-fitted parts, test points and holes are left out."""
 import collections, concurrent.futures as cf, csv, datetime, json, os, re, subprocess, sys
 import pcbnew
-P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import PCB, NAME, ROOT as P
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 
 def part(c):
@@ -13,7 +14,7 @@ def part(c):
     return c, None, ''
 
 g = collections.defaultdict(list)
-b = pcbnew.LoadBoard(os.path.join(P, 'console-server-48.kicad_pcb'))
+b = pcbnew.LoadBoard(PCB)
 for f in b.GetFootprints():
     if f.IsDNP() or f.IsExcludedFromBOM():
         continue
@@ -23,7 +24,7 @@ with cf.ThreadPoolExecutor(6) as ex:
     info = {c: (i, l) for c, i, l in ex.map(part, sorted({k[0] for k in g if k[0]}))}
 key = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r)))
 total, day = 0, datetime.date.today().isoformat()
-with open(os.path.join(P, 'bom/console-server-48_bom.csv'), 'w', newline='') as fh:
+with open(os.path.join(P, f'bom/{NAME}_bom.csv'), 'w', newline='') as fh:
     w = csv.writer(fh)
     w.writerow(['Reference', 'Qty', 'Value', 'Footprint', 'Spec', 'MPN', 'Source', 'LCSC', 'Stock', 'Stock date', 'USD each', 'JLCPCB type'])
     for (c, v, fp, sp), refs in sorted(g.items(), key=lambda x: key(sorted(x[1], key=key)[0])):

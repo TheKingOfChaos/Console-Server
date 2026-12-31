@@ -8752,7 +8752,7 @@
 		)
 		(uuid "e154775e-87e5-53f4-b373-ba1505e27458")
 	)
-	(text "MODEL ID: ID1 and ID0 both HIGH = Console Server 48. Rev B/C1/D never use this code (their straps pull\nat least one low), so each firmware can tell it is on the wrong board."
+	(text "MODEL ID: ID1 and ID0 both HIGH = Console Server 48, or 32 if they are joined. Rev B/C1/D never use this code (their straps pull\nat least one low), so each firmware can tell it is on the wrong board."
 		(exclude_from_sim no)
 		(at 170 110 0)
 		(effects

@@ -1,5 +1,5 @@
 /*
- * The USB hub's configuration EEPROM (U44, 24LC02B on PC2/PC3) of Console Server 48, and the SELECT frames.
+ * The USB hub's configuration EEPROM (U44, 24C02 on PC2/PC3) of Console Server 48 and 32, and the SELECT frames.
  * No register access in here, so test/test_hub.c can run it on a PC (`make test`); the same code writes
  * the image files in ../hub-eeprom (`make hub-files`).
  *
@@ -12,6 +12,9 @@
 
 #define HUB_MFR      "TKOC Computer And Design"   /* the udev rules match these two */
 #define HUB_PRODUCT  "Console Server 48"
+#define HUB_PRODUCT_32 "Console Server 32"        /* as long as the other one */
+#define HUB_USED     0x7E                         /* ports with a chip: 1-6 */
+#define HUB_USED_32  0x4E                         /* 1, 2, 3 and 6: ports 4 and 5 have nothing connected */
 #define HUB_SERIAL   "HUB1"
 #define HUB_ID_PAGE  0x18                         /* "KOC " of the manufacturer: written first, so an
                                                    * interrupted write is still recognised as ours */
@@ -28,6 +31,8 @@ static void hub_wait_ms(void);                    /* 1 ms, feeds the watchdog */
 enum { HUB_UNKNOWN, HUB_OK, HUB_FOREIGN, HUB_ERROR };                /* HUB_CFG register */
 enum { EE_SAME, EE_BLANK, EE_OLD, EE_FOREIGN, EE_NO_ANSWER };        /* hub_classify() */
 
+static uint8_t model = 48;                        /* or 32, set at the start by main.c */
+
 static const uint8_t hub_head[0x16] = {
     0x24, 0x04,                                   /* 00 vendor 0424 */
     0x17, 0x25,                                   /* 02 product 2517 */
@@ -35,8 +40,9 @@ static const uint8_t hub_head[0x16] = {
     0x9B,  /* 06 self-powered, one TT per port, individual over-current sensing (OCSx_N have pull-ups: never trips) */
     0x28,  /* 07 no dynamic power switching, 8 ms over-current timer, compound device */
     0x01,  /* 08 strings on, standard port numbering */
-    0x7E,  /* 09 ports 1-6 are non-removable */
-    0x80, 0x80,                                   /* 0A port 7 is not connected: disabled */
+    HUB_USED,  /* 09 ports with a chip are non-removable (hub_byte() has the 32-port value) */
+    0x80, 0x80,                                   /* 0A port 7 is not connected: disabled. Ports 4 and 5 of the 32-port board stay on and
+                                                   * empty: the hub can renumber the ports behind a disabled one, and the Pi's rules use the numbers */
     0x01, 0x32, 0x01, 0x32,                       /* 0C 2 mA from VBUS self-powered, 100 mA bus-powered */
     0x32,                                         /* 10 power-on time 100 ms */
     0x04, 0x09,                                   /* 11 language 0409 */
@@ -50,9 +56,10 @@ static uint8_t hub_char(const char *s, uint8_t len, uint8_t off)     /* UTF-16LE
 /* byte a of the image */
 static uint8_t hub_byte(uint8_t a)
 {
+    if (a == 0x09 && model == 32) return HUB_USED_32;
     if (a < 0x16) return hub_head[a];
     if (a < 0x54) return hub_char(HUB_MFR, sizeof(HUB_MFR) - 1, (uint8_t)(a - 0x16));
-    if (a < 0x92) return hub_char(HUB_PRODUCT, sizeof(HUB_PRODUCT) - 1, (uint8_t)(a - 0x54));
+    if (a < 0x92) return hub_char(model == 32 ? HUB_PRODUCT_32 : HUB_PRODUCT, sizeof(HUB_PRODUCT) - 1, (uint8_t)(a - 0x54));
     if (a < 0xD0) return hub_char(HUB_SERIAL, sizeof(HUB_SERIAL) - 1, (uint8_t)(a - 0x92));
     if (a == 0xFA) return 0x7E;                   /* PRTSP: D+/D- of ports 1-6 are swapped on the board */
     return 0;
@@ -103,9 +110,12 @@ static uint8_t hub_write(void)
     return hub_classify() == EE_SAME;
 }
 
-/* ---- model: both ID pins high. Rev B, C1 and D always pull at least one low ---- */
+/* ---- board: both ID pins high. Rev B, C1 and D always pull at least one low.
+ * Console Server 32 has the two pins joined, on the 48 each has its own pull-up: so when one is pulled low,
+ * the other follows only on the 32. id0 = level of ID0 while ID1 is held low ---- */
 #define MODEL_STRAPS 3
 static inline uint8_t model_ok(uint8_t straps) { return straps == MODEL_STRAPS; }
+static inline uint8_t model_of(uint8_t id0) { return id0 ? 48 : 32; }
 
 /* ---- SELECT frame: a command for the chip with this serial number (the same frame as on Rev B-D) ---- */
 #define UID_LEN 10

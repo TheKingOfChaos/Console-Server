@@ -59,7 +59,7 @@ def _hex(v):
     return f"0x{v:02x}" if isinstance(v, int) else None
 
 
-def _board(a: Answers, d: dict, single48: bool) -> None:
+def _board(a: Answers, d: dict, single: int) -> None:
     n = d["board"]
     if "error" in d:
         a.put("csBoardStatus", "notAnswering", n)
@@ -90,7 +90,7 @@ def _board(a: Answers, d: dict, single48: bool) -> None:
     if d.get("in24") and "INA24_FAIL" not in st:
         a.put("csBoardInputCurrent", d["in24"]["ma"], n)
         a.put("csBoardInputPower", d["in24"]["w"] * 1000, n)
-    kind = "Console Server 48" if single48 else "Console Server 16"
+    kind = f"Console Server {single or 16}"
     a.entity(10 + n, 1, 9, n, f"{kind}, board {n}", f"Board {n}", kind, d.get("hw_rev"), _hex(d["fw"]), d.get("serial_no"))
 
 
@@ -131,7 +131,7 @@ def _pi(run, read) -> tuple:
 def collect(settings, seen: set, run=subprocess.run, read=Path.read_text) -> Answers:
     """`seen`: numbers of the boards that have answered since the start; kept by the caller."""
     a = Answers()
-    single = identity.single48(settings.rs232_dir)
+    single = identity.single_board(settings.rs232_dir)
     model = identity.model(identity.board_count(settings.rs232_dir))
     a.put("csModel", model)
     temp, supply = _pi(run, read)

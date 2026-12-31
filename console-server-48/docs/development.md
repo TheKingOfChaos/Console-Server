@@ -12,7 +12,7 @@ For people who change the board or its firmware. The software on the Pi is in [H
 | `jlcpcb/`, `bom/` | [order files](ordering.md), parts with stock and prices |
 | `3d/` | [3D models and pictures](design.md#3d-files-and-pictures) |
 | `lib/` | symbols, footprints and 3D models |
-| `tools/` | the scripts below |
+| `tools/` | the scripts below. [Console Server 32](../../console-server-32/docs/development.md) uses them too, with `CONSOLE_PORTS=32` |
 | `aiflow/` | requirements and the input for the noise check |
 | `docs/` | the guides |
 
@@ -26,7 +26,7 @@ It started as a copy of the 16-port firmware 0x07 and has the same registers. Th
 sudo apt install make gcc gcc-avr avr-libc binutils-avr
 cd console-server-48/firmware/housekeeping
 make test        # on the PC, no board needed
-make             # writes bin/housekeeping-48.hex
+make             # writes bin/housekeeping-48-32.hex
 make flash PORT=/dev/ttyUSB0
 ```
 
@@ -50,6 +50,7 @@ python3 tools/bom.py 10           # parts list with today's stock and prices, fo
 `route_all.sh` has not been run end to end. Known problem: since 2026-12-26 Rev D has its own wide 5 V and 24 V pours, and `revd_copper.py`
 copies them, so three of them overlap the ones from `power_paths.py`. Leave them out there before routing again. The board in this folder is not affected.
 
-After a change to the board: run the board checks, then write the order files, the documents and the 3D files again.
+After a change to the board: run the board checks, then write the order files, the documents and the 3D files again. Then make
+[Console Server 32](../../console-server-32/docs/development.md#scripts) again: it is cut from this board.
 
 All tests: [Testing](../../docs/testing.md).

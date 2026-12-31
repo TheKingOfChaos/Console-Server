@@ -6,7 +6,8 @@ from pathlib import Path
 MANUFACTURER = "TKOC Computer And Design"
 _MODELS = {1: "CON0116", 2: "CON0132", 3: "CON0148"}
 _PORT = re.compile(r"b(\d+)p\d+")
-_JACK48 = re.compile(r"p(\d\d)")
+SINGLE = (48, 32)              # boards with all their ports on one: /dev/rs232-48, /dev/rs232-32
+_JACK = re.compile(r"p(\d\d)")
 
 
 def boards_in(names) -> set[int]:
@@ -14,25 +15,29 @@ def boards_in(names) -> set[int]:
     return {int(m.group(1)) for m in map(_PORT.fullmatch, names) if m}
 
 
-def jacks48_in(names) -> set[int]:
-    """Jack numbers among p<J> names (/dev/rs232-48, Console Server 48 only)."""
-    return {int(m.group(1)) for m in map(_JACK48.fullmatch, names) if m}
+def jacks_in(names) -> set[int]:
+    """Jack numbers among p<J> names (/dev/rs232-48 or -32, Console Server 48 and 32 only)."""
+    return {int(m.group(1)) for m in map(_JACK.fullmatch, names) if m}
 
 
-def single48(rs232_dir) -> bool:
-    """True on a Console Server 48. Its 48 ports have the /dev/rs232 names of boards 1-3; the udev rules
-    also list them in /dev/rs232-48."""
-    try:
-        return bool(jacks48_in(os.listdir(Path(rs232_dir).with_name("rs232-48"))))
-    except OSError:
-        return False
+def single_board(rs232_dir) -> int:
+    """48 or 32 on a Console Server 48 or 32, else 0. Their ports have the /dev/rs232 names of boards 1-3 or
+    1-2; the udev rules also list them in /dev/rs232-48 or /dev/rs232-32."""
+    for n in SINGLE:
+        try:
+            if jacks_in(os.listdir(Path(rs232_dir).with_name(f"rs232-{n}"))):
+                return n
+        except OSError:
+            pass
+    return 0
 
 
 def boards_present(rs232_dir) -> set[int]:
-    """Board numbers with at least one name under /dev/rs232. A Console Server 48 counts as all three, also
-    when some of its serial chips are missing."""
-    if single48(rs232_dir):
-        return {1, 2, 3}
+    """Board numbers with at least one name under /dev/rs232. A Console Server 48 counts as all three
+    and a 32 as two, also when some of its serial chips are missing."""
+    single = single_board(rs232_dir)
+    if single:
+        return set(range(1, single // 16 + 1))
     try:
         return boards_in(os.listdir(rs232_dir))
     except OSError:

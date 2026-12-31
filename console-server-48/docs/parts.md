@@ -48,7 +48,7 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | U41 | ATtiny3216-SF | ATtiny | 106 | 34 |
 | U42 | SP3232EEN-L/TR | Raspberry Pi | 112 | 12 |
 | U43 | LM74700QDBVRQ1 | Raspberry Pi | 125 | 58 |
-| U44 | 24LC02B-I/SN | USB hub | 209 | 28 |
+| U44 | 24C02/TR | USB hub | 209 | 28 |
 | U45 | 24LC32A-I/SN | Raspberry Pi | 125 | 26 |
 | U46 | PRTR5V0U2F | USB hub | 181 | 14 |
 | U47 | INA219AIDCNR | 24 V input and converters | 46 | 36 |

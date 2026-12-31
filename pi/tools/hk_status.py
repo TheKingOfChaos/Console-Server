@@ -13,11 +13,11 @@ Board numbers (firmware 0x06+), also while two new boards share a number:
   hk-status swap-boards 1 2
   hk-status set-board 3fa2 auto         # forget the number, use the ID straps again
 
-On a Console Server 48 (one board, always 0x30) set-board and swap-boards do not apply.
+On a Console Server 48 or 32 (one board, always 0x30) set-board and swap-boards do not apply.
 
 Serial number (firmware 0x07+), the one written on the board. It can be set only once, and never changed:
 
-  hk-status set-serial 3fa2 TKOC-D-0001     # Console Server 48: TKOC-48-0001
+  hk-status set-serial 3fa2 TKOC-D-0001     # Console Server 48 or 32: TKOC-48-0001, TKOC-32-0001
 
   hk-status --json list                 # these five also answer in JSON (for the web UI)
 
@@ -48,12 +48,12 @@ class HkError(Exception):
 
 
 def model(r):
-    """48 on a Console Server 48, None on the 16-port boards: their registers end before REG_MODEL and read 0xFF."""
-    return 48 if len(r) > REG_MODEL and r[REG_MODEL] == 48 else None
+    """48 or 32 on a Console Server 48 or 32, None on the 16-port boards: their registers end before REG_MODEL and read 0xFF."""
+    return r[REG_MODEL] if len(r) > REG_MODEL and r[REG_MODEL] in (32, 48) else None
 
 
 def level(r):
-    """The 16-port firmware version with the same registers. The 48-port firmware counts from 0x01 but
+    """The 16-port firmware version with the same registers. The 48- and 32-port firmware counts from 0x01 but
     has everything of 0x07."""
     return max(r[1], 0x07) if model(r) else r[1]
 
@@ -89,7 +89,7 @@ def _read_regs(addr):
     if r[0] != 0xC5:
         raise HkError(f'0x{addr:02x} answers but WHO_AM_I is 0x{r[0]:02x}, not 0xC5')
     m = xfer(addr, f'w1@0x{addr:02x}', hex(REG_MODEL), 'r1')
-    if m[0] == 48:                                           # Console Server 48, any firmware
+    if m[0] in (32, 48):                                     # Console Server 48 or 32, any firmware
         return r + xfer(addr, f'w1@0x{addr:02x}', '0x20', 'r19') + m
     if r[1] >= 0x04:                                         # fw 0x04+: 4 more registers
         r += xfer(addr, f'w1@0x{addr:02x}', '0x20',
@@ -205,7 +205,7 @@ def cmd_list(args):
     print('board  id    address  revision  firmware  serial number  number from  USB hub memory')
     for b in boards:
         src = ('set' if b['set'] else 'straps') if b['uid'] else '-'
-        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {("48 " if b["model"] else "") + (b["rev"] or "?"):<8}  0x{b["fw"]:02x}      {b["serial"] or "-":<13}  {src:<11}  '
+        print(f'{b["addr"] - 0x2F:<6} {b["id"]:<5} 0x{b["addr"]:02x}     {(str(b["model"]) + " " if b["model"] else "") + (b["rev"] or "?"):<8}  0x{b["fw"]:02x}      {b["serial"] or "-":<13}  {src:<11}  '
               + (HUB[HUB_CODES.index(b['hub'])] if b['hub'] else '-'))
     for a in sorted({b['addr'] for b in boards}):
         same = [b['id'] for b in boards if b['addr'] == a]
@@ -257,7 +257,7 @@ def cmd_swap_boards(args):
 
 
 def cmd_set_serial(args):
-    m = re.fullmatch(r'TKOC-([A-Z]1?|48)-(\d{4})', args[1], re.ASCII)
+    m = re.fullmatch(r'TKOC-([A-Z]1?|48|32)-(\d{4})', args[1], re.ASCII)
     if not m or m[2] == '0000':
         raise HkError('give the whole serial number as on the board, for example TKOC-D-0001')
     boards = scan()
@@ -266,7 +266,7 @@ def cmd_set_serial(args):
         raise HkError(f'board {args[0]} has firmware 0x{b["fw"]:02x}: a serial number needs 0x07 or later')
     if b['serial']:
         raise HkError(f'board {b["id"]} already is {b["serial"]}. A serial number cannot be changed.')
-    rev = '48' if b['model'] else serial_rev(b['rev'])
+    rev = str(b['model']) if b['model'] else serial_rev(b['rev'])
     if m[1] != rev:
         raise HkError(f'board {b["id"]} is a {"Console Server" if b["model"] else "Rev"} {rev}: its serial number starts with TKOC-{rev}-')
     if any(x['serial'] == args[1] for x in boards):
@@ -427,7 +427,7 @@ def main():
     print(f'  +3.3V {u16(r, 12) / 1000:6.3f} V  {s16(r, 14):5d} mA')
     if level(r) >= 0x03:
         src, wrong = hw_info(r) if level(r) >= 0x04 else (None, False)
-        print(f'  hardware: {"Console Server 48, " if model(r) else ""}Rev {hw_rev(r) or "? (USERROW not set)"}'
+        print(f'  hardware: {f"Console Server {model(r)}, " if model(r) else ""}Rev {hw_rev(r) or "? (USERROW not set)"}'
               + (' (detected, not marked)' if src == 'detected' else '')
               + ('' if not wrong else '  WARNING: this firmware is for another board' if model(r) else
                  '  WARNING: the mark does not match the board'))

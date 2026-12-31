@@ -2,8 +2,10 @@
 M2.5 holes H5 to H8, 2.6 mm radius on F.Cu and B.Cu (screw head or standoff 2.5 mm). Reads the pours as saved."""
 import os, sys
 import pcbnew
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import PCB
 R = 2.6
-b = pcbnew.LoadBoard(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../console-server-48.kicad_pcb'))
+b = pcbnew.LoadBoard(sys.argv[1] if len(sys.argv) > 1 else PCB)
 holes = [(f.GetReference(), p.GetPosition()) for f in b.GetFootprints() for p in f.Pads()
          if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH and p.GetDrillSize().x == pcbnew.FromMM(2.7)]
 bad = set()

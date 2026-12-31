@@ -15,8 +15,8 @@ ssh -t admin@<pi> sudo sh console-setup/pi/setup.sh
 ```
 
 `git archive` sends the committed files with LF line ends (a Windows checkout may have CRLF).
-**Console Server 48** (one 48-port board, CH348L chips): the same two commands. setup.sh then also builds the chips' driver, see
-[below](#console-server-48). Not tried on hardware yet.
+**Console Server 48 and 32** (one board with 48 or 32 ports, CH348L chips): the same two commands. setup.sh then also builds the chips' driver, see
+[below](#console-server-48-and-32). Not tried on hardware yet.
 
 The script is safe to run again. Reboot only if it changed `/boot/firmware/config.txt`.
 On the first run it prints the web interface's first admin password on a line
@@ -72,9 +72,10 @@ Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216
 Conserver listens for clients from 127.0.0.1 and trusts them, so the gates are SSH and the web
 interface (its own users and roles, below).
 
-## Console Server 48
+## Console Server 48 and 32
 
-One board with 48 ports instead of three with 16 ([its guides](../console-server-48/README.md)). What differs from the other boards:
+One board with 48 ports instead of three with 16 ([its guides](../console-server-48/README.md)). [Console Server 32](../console-server-32/README.md) is the same with 32 ports and four chips.
+What differs from the other boards:
 
 - **Driver.** The CH348L's driver is not in the Linux kernel. `ch348-driver.sh` gets
   [WCH's driver](https://github.com/WCHSoftGroup/ch9344ser_linux) V2.3 at one fixed commit and lets DKMS build it, now and for every
@@ -82,9 +83,10 @@ One board with 48 ports instead of three with 16 ([its guides](../console-server
   check with `dkms status`, and run `sudo sh ch348-driver.sh` again. Try kernel updates on a spare Pi first.
 - **Names.** Jacks P01-P48 are `serial1`-`serial48`, SSH ports 3001-3048. Under `/dev/rs232` they have the names of three 16-port boards
   (P17 = `b2p01`), so conserver's settings are the same. `/dev/rs232-48/p17` also exists, and tells the web interface that this is one board.
-- **Web pages.** Ports shows the cards P01-P16, P17-P32 and P33-P48. Status shows how many of the six serial chips are found.
+  On Console Server 32: `serial1`-`serial32`, `b1p01`-`b2p16`, and `/dev/rs232-32/p17`.
+- **Web pages.** Ports shows the cards P01-P16, P17-P32 and P33-P48 (not on the 32). Status shows how many of the six (four) serial chips are found.
   Housekeeping shows one board without a board number.
-- **`hk-status`** knows the board from register 0x33. There is no `set-board`; the serial number is `TKOC-48-0001`.
+- **`hk-status`** knows the board from register 0x33. There is no `set-board`; the serial number is `TKOC-48-0001` or `TKOC-32-0001`.
 - **Limits.** 8 data bits only, 1200 baud or faster. Do not connect 16-port boards to the same Pi: their names would clash.
 
 To test a CH348 module on its own, before there is a board: `sudo sh ch348-driver.sh`. Its ports are `/dev/ttyCH9344USB0` to
@@ -190,7 +192,7 @@ setup.sh turns Wi-Fi off at boot (`dtoverlay=disable-wifi`); remove that line fr
 Station as *available* capabilities whatever the hardware; only Station is sent as enabled.
 
 **Device identity.** The model follows the boards present (distinct `b<N>` under `/dev/rs232`):
-1 board `CON0116`, 2 `CON0132`, 3 or more `CON0148`, none: no model. The device description is
+1 board `CON0116`, 2 `CON0132`, 3 or more `CON0148`, none: no model. A Console Server 32 is `CON0132`, a 48 `CON0148`. The device description is
 the Settings → SNMP field *Device description*; left empty it is automatic, e.g.
 `TKOC Computer And Design CON0148 console server`. The same text is the SNMP `sysDescr` and the
 LLDP system description; the LLDP-MED inventory says manufacturer `TKOC Computer And Design` and

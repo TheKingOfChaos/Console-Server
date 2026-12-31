@@ -22,12 +22,12 @@ import zipfile
 
 import pcbnew
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NAME = 'console-server-48'
-PCB, OUT = os.path.join(ROOT, NAME + '.kicad_pcb'), os.path.join(ROOT, 'jlcpcb')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from product import PCB, NAME, ROOT, CLUSTERS
+OUT = os.path.join(ROOT, 'jlcpcb')
 LAYERS = 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
 CAPS = ('C100114', '2.54 mm jumper cap')                      # one on pins 1-2 of each supply header
-CAP_ON = ['J11', 'J12', 'J13'] + [f'J{k}' for k in range(31, 37)]
+CAP_ON = ['J11', 'J12', 'J13'] + [f'J{k}' for k in range(31, 31 + CLUSTERS)]
 # same spec, JLCPCB "basic" part: no extended-part fee
 JLC_BASIC = {'C111134': 'C25819', 'C22548': 'C21190', 'C91185': 'C28323', 'C77091': 'C12891'}
 # JLCPCB's zero rotation against KiCad's: footprint, degrees to add, sure. Sure = in a public table for KiCad users

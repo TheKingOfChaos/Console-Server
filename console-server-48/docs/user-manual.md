@@ -64,7 +64,7 @@ Without step 1 the memory card can be damaged.
 |---|---|
 | **The Pi's system** | a new Linux kernel needs the serial driver to be built again. That happens by itself, but **if it fails, all 48 ports are gone**. Try it on a spare Pi first. Afterwards check `dkms status`. |
 | Console software | [Update](../../docs/pi-install.md#update) |
-| Firmware of the ATtiny | [Program it](../firmware/housekeeping/README.md#program-it), only with `housekeeping-48.hex`. The serial number survives. |
+| Firmware of the ATtiny | [Program it](../firmware/housekeeping/README.md#program-it), only with `housekeeping-48-32.hex`. The serial number survives. |
 
 If the ports are gone: `sudo sh ch348-driver.sh`, see [Troubleshooting](troubleshooting.md#usb-and-ports).
 

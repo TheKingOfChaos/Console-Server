@@ -99,7 +99,7 @@ HUB48_H = Path(__file__).resolve().parents[3] / "console-server-48/firmware/hous
 DESIGN48 = Path(__file__).resolve().parents[3] / "console-server-48/tools/design.py"
 
 
-def port48(hub_path, hub_port, tty, product="Console Server 48", serial="HUB1"):
+def port48(hub_path, hub_port, tty, product="Console Server 48", serial="HUB1"):   # and Console Server 32
     chip = f"{hub_path}.{hub_port}"
     parents = [{"KERNELS": f"{chip}:1.0", "SUBSYSTEMS": "usb"}, {"KERNELS": chip, "SUBSYSTEMS": "usb"},
                {"KERNELS": hub_path, "SUBSYSTEMS": "usb", "manufacturer": "TKOC Computer And Design",
@@ -110,19 +110,20 @@ def port48(hub_path, hub_port, tty, product="Console Server 48", serial="HUB1"):
 
 @pytest.mark.parametrize("path", ["1-1", "1-1.3", "3-2", "1-1.6"])
 @pytest.mark.parametrize("first", [0, 3, 26])                   # the driver numbers the chips as they turn up
-def test_48_every_jack_as_on_the_schematic(path, first):
+@pytest.mark.parametrize("ports", [48, 32])
+def test_48_and_32_every_jack_as_on_the_schematic(path, first, ports):
     src = DESIGN48.read_text()
     uarts = eval(re.search(r"^UART_OF_JACK = (\(.*?\))", src, re.M)[1])
     hub_ports = eval(re.search(r"^HUB_PORT = (\{.*?\})", src, re.M)[1])
     seen = set()
-    for c in range(1, 7):
+    for c in range(1, ports // 8 + 1):
         for j, uart in enumerate(uarts):
             n = 8 * (c - 1) + j + 1                             # jack P01-P48 = serial1-serial48
             tty = 8 * (first + 6 - c) + uart
-            assert port48(path, hub_ports[c], tty) == [
-                f"rs232/b{(n - 1) // 16 + 1}p{(n - 1) % 16 + 1:02d} rs232-48/p{n:02d}"]
+            assert port48(path, hub_ports[c], tty, product=f"Console Server {ports}") == [
+                f"rs232/b{(n - 1) // 16 + 1}p{(n - 1) % 16 + 1:02d} rs232-{ports}/p{n:02d}"]
             seen.add(n)
-    assert seen == set(range(1, 49))
+    assert seen == set(range(1, ports + 1))
 
 
 def test_48_only_on_our_board():
@@ -134,6 +135,10 @@ def test_48_only_on_our_board():
 
 
 def test_48_same_strings_as_the_firmware():
-    d = dict(re.findall(r'#define (HUB_\w+)\s+"([^"]*)"', HUB48_H.read_text()))
-    assert (f'ATTRS{{manufacturer}}=="{d["HUB_MFR"]}", ATTRS{{product}}=="{d["HUB_PRODUCT"]}", '
-            f'ATTRS{{serial}}=="{d["HUB_SERIAL"]}"') in RULES.read_text()
+    d = re.findall(r'#define (HUB_\w+)\s+"([^"]*)"', HUB48_H.read_text())
+    products = [v for k, v in d if k.startswith("HUB_PRODUCT")]
+    d = dict(d)
+    assert sorted(products) == ["Console Server 32", "Console Server 48"]
+    for p in products:
+        assert (f'ATTRS{{manufacturer}}=="{d["HUB_MFR"]}", ATTRS{{product}}=="{p}", '
+                f'ATTRS{{serial}}=="{d["HUB_SERIAL"]}", ENV{{CONSOLE_BOARD}}="{p[-2:]}"') in RULES.read_text()

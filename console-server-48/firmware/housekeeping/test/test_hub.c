@@ -1,8 +1,9 @@
-/* PC test of src/hub.h and src/serial.h against a simulated 24LC02B: `make test`. With "write" it makes the image files. */
+/* PC test of src/hub.h and src/serial.h against a simulated 24C02: `make test`. With "write" it makes the image files. */
 #include <stdio.h>
 #include <string.h>
 #include "../src/hub.h"
 #include "../src/serial.h"
+#define HUB_FILE (model == 32 ? "hub-32.bin" : "hub.bin")
 
 static int bad, n;
 static void check(const char *what, unsigned got, unsigned want)
@@ -11,7 +12,7 @@ static void check(const char *what, unsigned got, unsigned want)
     if (got != want) { bad++; printf("FAIL %s: got %u, want %u\n", what, got, want); }
 }
 
-/* ---- 24LC02B: 8-byte pages that wrap, busy for 5 ms after a write, stored on STOP ---- */
+/* ---- 24C02: 8-byte pages that wrap, busy for 5 ms after a write, stored on STOP ---- */
 static uint8_t mem[256], page[8], loaded, ptr, base;
 static int state, busy, absent, die_after = -1, pages;    /* state: 0 idle, 1 control, 2 address, 3 data, 4 read */
 static void i2c_start(void) { state = 1; loaded = 0; }
@@ -44,13 +45,13 @@ static uint8_t i2c_read(uint8_t ack)
 }
 static void hub_wait_ms(void) { if (busy) busy--; }
 
-int main(int argc, char **argv)
+static int run(int argc, char **argv)              /* once for each board */
 {
     char w[300];
-    if (argc < 2) return 2;
+    memset(mem, 0, 256); state = busy = absent = pages = 0; die_after = -1;
     uint8_t img[256], file[257];
     for (int a = 0; a < 256; a++) img[a] = hub_byte((uint8_t)a);
-    snprintf(w, sizeof w, "%s/hub.bin", argv[1]);
+    snprintf(w, sizeof w, "%s/%s", argv[1], HUB_FILE);
     if (argc > 2) {
         FILE *f = fopen(w, "wb");
         if (!f || fwrite(img, 1, 256, f) != 256 || fclose(f)) { perror(w); return 1; }
@@ -62,9 +63,11 @@ int main(int argc, char **argv)
     check(w, len == 256 && !memcmp(file, img, 256), 1);
     check("product id", img[2] | img[3] << 8, 0x2517);
     check("ports 1-6 swapped", img[0xFA], 0x7E);
-    check("ports 1-6 non-removable", img[0x09], 0x7E);
+    check("ports with a chip non-removable", img[0x09], model == 32 ? 0x4E : 0x7E);
     check("port 7 disabled", img[0x0A], 0x80);
     check("serial string ends in 1", img[0x92 + 6], '1');
+    check("both names as long", sizeof(HUB_PRODUCT), sizeof(HUB_PRODUCT_32));
+    check("board in the name", img[0x54 + 30], model == 32 ? '3' : '4');
     check("string lengths", img[0x13] == strlen(HUB_MFR) && img[0x14] == strlen(HUB_PRODUCT) && img[0x15] == 4, 1);
     memset(mem, 0xFF, 256);
     check("blank", hub_classify(), EE_BLANK);
@@ -94,6 +97,8 @@ int main(int argc, char **argv)
 
     /* model straps */
     for (uint8_t k = 0; k < 4; k++) check("model", model_ok(k), k == 3);
+    check("ID0 stays high: 48", model_of(0x10), 48);
+    check("ID0 follows: 32", model_of(0), 32);
 
     /* SELECT frames */
     uint8_t uid[UID_LEN] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, f[SEL_LEN];
@@ -135,4 +140,13 @@ int main(int argc, char **argv)
     check("mark does not match", serial_make(blank, 'A', 1, 1, c), 0);
     printf("%d checks, %d failed\n", n, bad);
     return bad != 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 2) return 2;
+    model = 48;
+    int r = run(argc, argv);
+    model = 32;
+    return run(argc, argv) | r;
 }

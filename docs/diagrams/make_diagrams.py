@@ -13,7 +13,7 @@ from excalidraw import (BLUE, CYAN, GRAY, GREEN, ORANGE, RED, VIOLET, YELLOW, ZO
                         ZONE_ORANGE, ZONE_RED, ZONE_YELLOW, Diagram)
 
 CS16, CS48, PWR, PI = "console-server-16", "console-server-48", "power-16", "."
-PWR32 = "power-32"
+PWR32, CS32 = "power-32", "console-server-32"
 
 
 def products():
@@ -23,7 +23,7 @@ def products():
     d.box("eqp", 70, 540, 260, 120, "The same equipment\n\n230 V power input", GRAY, 16)
     d.zone("z-b", 520, 80, 400, 380, "Choose one", ZONE_BLUE)
     d.box("cs16", 550, 140, 340, 120, "Console Server 16\n1, 2 or 3 boards,\n16 ports each", BLUE)
-    d.box("cs48", 550, 310, 340, 120, "Console Server 48\n48 ports on one board", BLUE)
+    d.box("cs48", 550, 310, 340, 120, "Console Server 48 or 32\n48 or 32 ports on one board", BLUE)
     d.box("ps", 550, 540, 340, 120, "Power Switch (add-on)\n16 or 32 switched\n230 V outputs", ORANGE)
     d.box("pi", 1090, 140, 240, 290, "Raspberry Pi\n\non the board,\ngets 5 V from it\n\nsoftware in pi/", GREEN)
     d.zone("z-net", 1520, 80, 340, 380, "Network")
@@ -45,7 +45,7 @@ def _console_board(folder, title, jack, level, chip, hub, sensors, mcu, supply, 
     big = folder == CS16
     d.zone("z-eq", 40, 80, 230, 210, "Equipment")
     d.box("eq", 65, 150, 180, 90, "Console ports\nof your devices", GRAY, 16)
-    d.zone("z-b", 420, 80, 940, 960 if big else 760, "Board 1 (of 1, 2 or 3)" if big else "Console Server 48", ZONE_BLUE)
+    d.zone("z-b", 420, 80, 940, 960 if big else 760, "Board 1 (of 1, 2 or 3)" if big else title.split(":")[0], ZONE_BLUE)
     for e, x, t, c in (("j", 450, jack, GRAY), ("lv", 680, level, CYAN), ("ch", 910, chip, CYAN), ("hub", 1140, hub, CYAN)):
         d.box(e, x, 150, 180, 90, t, c, 16)
     d.arrow("eq", "right", "j", "left", "RS-232", both=True)
@@ -72,7 +72,7 @@ def _console_board(folder, title, jack, level, chip, hub, sensors, mcu, supply, 
     d.arrow("mcu", "right", "pi", "left", "I2C, alert,\nreset", a_at=405, b_at=405, both=True)
     d.arrow("q1", "right", "pi", "left", "5 V", a_at=635, b_at=635, lpos=0.85)
     d.zone("z-net", 1910, 80, 330, 600, "Network")
-    for i, (e, t) in enumerate((("br", "Browser\nHTTPS, port 443"), ("ssh", "SSH client\nport 3001 to 3048"), ("adm", "Admin shell\nSSH, port 22"),
+    for i, (e, t) in enumerate((("br", "Browser\nHTTPS, port 443"), ("ssh", f"SSH client\nport 3001 to {3032 if folder == CS32 else 3048}"), ("adm", "Admin shell\nSSH, port 22"),
                                 ("mon", "SNMP manager\nand LLDP switch"))):
         d.box(e, 1940, 150 + 130 * i, 270, 80, t, VIOLET, 16)
         d.arrow("pi", "right", e, "left", a_at=190 + 130 * i, b_at=190 + 130 * i, both=True)
@@ -91,10 +91,10 @@ def overview16():
                    "USB chips, holds the board number\n0x30, 0x31 or 0x32", "24 V DC\n1 supply, or 2\non Rev D", "hub, FT1, FT2, FT3, FT4")
 
 
-def overview48():
-    _console_board(CS48, "Console Server 48: system overview", "J51 to J53\n48 jacks, RJ45", "24 x MAX3232E\nRS-232 to logic", "6 x CH348L\n8 ports each",
+def overview48(folder=CS48, n=48):
+    _console_board(folder, f"Console Server {n}: system overview", f"{'J51 to J53' if n == 48 else 'J51 and J52'}\n{n} jacks, RJ45", f"{n // 2} x MAX3232E\nRS-232 to logic", f"{n // 8} x CH348L\n8 ports each",
                    "USB2517I\nUSB hub", "Current sensors\n5 V, 3.3 V and 24 V", "ATtiny3216 (housekeeping)\nmeasures 10 times a second, resets the\n"
-                   "USB chips, writes the hub settings\nalways 0x30", "24 V DC\n1 or 2 supplies", "hub, port groups C1 to C6")
+                   "USB chips, writes the hub settings\nalways 0x30", "24 V DC\n1 or 2 supplies", f"hub, port groups C1 to C{n // 8}")
 
 
 def _console_path(folder, title, rows):
@@ -127,14 +127,14 @@ def path16():
         ("user", 0, "Web page: serial21\nSSH: port 3021", VIOLET, None)])
 
 
-def path48():
-    _console_path(CS48, "Console Server 48: from the jack to the user", [
+def path48(folder=CS48, n=48):
+    _console_path(folder, f"Console Server {n}: from the jack to the user", [
         ("dev", 0, "Device\nconsole port\n8 data bits, 1200 baud\nor faster", GRAY, None),
         ("jack", 0, "Jack P17\npin 3 data in\npin 6 data out\npins 4, 5 GND", GRAY, "RS-232"),
         ("max", 0, "MAX3232E\nRS-232 to 3.3 V", CYAN, "RS-232"),
         ("ft", 0, "CH348L U3, UART 5\nP17 to P24", CYAN, "3.3 V"),
         ("hub", 0, "USB2517I hub\nport 2", CYAN, "USB, on the board"),
-        ("udev", 0, "Name on the Pi\n/dev/rs232-48/p17 and\n/dev/rs232/b2p01\n(WCH driver)", GREEN, "USB cable"),
+        ("udev", 0, f"Name on the Pi\n/dev/rs232-{n}/p17 and\n/dev/rs232/b2p01\n(WCH driver)", GREEN, "USB cable"),
         ("cons", 0, "conserver\nserial17\nlogs everything", GREEN, None),
         ("user", 0, "Web page: serial17\nSSH: port 3017", VIOLET, None)])
 
@@ -171,12 +171,12 @@ def power16():
         [("J23: fan, 24 V\nalways on", GRAY)]], "J3: next board\n(chain)")
 
 
-def power48():
-    _power_tree(CS48, "Console Server 48: power", [
+def power48(folder=CS48, n=48):
+    _power_tree(folder, f"Console Server {n}: power", [
         ("in", "J10: 24 V DC\none or two supplies", None), ("fd", "F3, F4: 5 A each\none diode each", None),
         ("f2", "F2: 3 A\nQ2: reversed supply\nL3: noise filter", None), ("s", "24 V of\nthe board\n\nsensor U49\n\nlow: under 20 V\nhigh: over 28 V", None)], [
         [("J11: jumper", YELLOW), ("5 V converter U8\nsensor U47\n4.75 to 5.35 V", RED), ("Q1: ideal diode\nto the Pi", RED), ("Raspberry Pi\n5 V, up to 5 A", GREEN)],
-        [("J12: jumper", YELLOW), ("3.3 V converter U9\nsensor U48\n3.14 to 3.47 V", RED), ("J13, J31 to J36:\none jumper for\neach section", YELLOW), ("USB hub\nport groups C1 to C6", CYAN)],
+        [("J12: jumper", YELLOW), ("3.3 V converter U9\nsensor U48\n3.14 to 3.47 V", RED), (f"J13, J31 to J{30 + n // 8}:\none jumper for\neach section", YELLOW), (f"USB hub\nport groups C1 to C{n // 8}", CYAN)],
         [("LM317, no jumper\n3.28 V", RED), ("ATtiny3216\nand the sensors", YELLOW)],
         [("J23, J24, J25: fans\n24 V, 0.5 A in all", GRAY)]])
 
@@ -203,9 +203,14 @@ def firmware16():
               "Read the hub memory. Empty, or ours with\nanother board number: write it with the\nhub in reset, then restart the hub.\nForeign contents are left alone.")
 
 
-def firmware48():
-    _firmware(CS48, "Console Server 48: what the ATtiny does", "Is this a Console Server 48?\n(ID0 and ID1 are both high)\nIf not: measure only, never write the\nhub memory or a serial number",
+def firmware48(folder=CS48, n=48):
+    _firmware(folder, f"Console Server {n}: what the ATtiny does", "Is this a Console Server 48 or 32?\n(ID0 and ID1 are both high)\nIf not: measure only, never write the\nhub memory or a serial number",
               "Read the hub memory. Empty, or an older\none of ours: write it with the hub in\nreset, then restart the hub.\nForeign contents are left alone.")
+
+
+def console32():
+    for f in (overview48, path48, power48, firmware48):
+        f(CS32, 32)
 
 
 def board_number():
@@ -461,20 +466,20 @@ def librenms():
 def test_layers():
     d = Diagram(PI, "test-layers", "How it is tested")
     d.zone("z-pc", 40, 80, 1240, 330, "On a PC: no board needed", ZONE_GREEN)
-    for i, (e, s) in enumerate((("w", "Pi software\n954 tests: login, roles,\nsettings, SSH, port names,\nSNMP, LibreNMS, Ansible"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
+    for i, (e, s) in enumerate((("w", "Pi software\n997 tests: login, roles,\nsettings, SSH, port names,\nSNMP, LibreNMS, Ansible"), ("f", "Firmware logic\nabout 71,500 checks for the\nconsole servers, 205,000\nfor Power Switch 16"),
                                 ("k", "Boards in KiCad\nrules and clearances,\nnetlist against the design,\n230 V distances measured"), ("o", "Order files\ncompared with the board\nbefore they are written"))):
         d.box(e, 70 + 300 * i, 150, 270, 160, s, GREEN, 16)
-    d.note(70, 345, "Last run 2026-12-27: all passed.")
+    d.note(70, 345, "Last run: see the table in the testing guide. All passed.")
     d.zone("z-hw", 40, 460, 1240, 300, "On real hardware", ZONE_ORANGE)
     d.box("b", 70, 530, 570, 150, "Console Server 16, Rev B: one board running\nwith a Raspberry Pi 4", GREEN, 16)
-    d.box("n", 670, 530, 570, 150, "Not built yet, so not tested:\nConsole Server 16 Rev C1 and Rev D,\nConsole Server 48, Power Switch 16", RED, 16)
+    d.box("n", 670, 530, 570, 150, "Not built yet, so not tested:\nConsole Server 16 Rev C1 and Rev D,\nConsole Server 48 and 32,\nPower Switch 16 and 32", RED, 16)
     d.note(70, 705, "The build guides say what to measure on the first board, one section at a time.")
     d.save()
 
 
 ALL = [products, pi_software, login, ansible, librenms, test_layers, overview16, path16, power16, firmware16, board_number,
        overview48, path48, power48, firmware48, overview_pwr, output_path, turn_on, power_cut, command,
-       overview_pwr32]
+       overview_pwr32, console32]
 if __name__ == "__main__":
     for f in ALL:
         f()

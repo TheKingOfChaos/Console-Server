@@ -29,7 +29,7 @@ For people who change or debug the software. Installation and use are in the [ot
 ![From the jack to the user](../console-server-16/docs/diagrams/console-path.svg)
 
 - Port names follow the jack, whichever USB socket the cable is in.
-- Console Server 48 has CH348L chips and WCH's driver: `/dev/ttyCH9344USB…` gets the same names, P17 is `b2p01`. See the [Pi README](../pi/README.md#console-server-48).
+- Console Server 48 and 32 have CH348L chips and WCH's driver: `/dev/ttyCH9344USB…` gets the same names, P17 is `b2p01`. See the [Pi README](../pi/README.md#console-server-48-and-32).
 - The ATtiny writes the hub's serial number. If a hub has none, the rule uses the FT4232H serial numbers (`HUB2-P1`) instead.
 - Jack = 4 × (cluster − 1) + channel + 1, with channel A = 0. Port = 16 × (board − 1) + jack.
 - `portnames.py` is the only place that translates between `serialN` and `bXpYY`.
