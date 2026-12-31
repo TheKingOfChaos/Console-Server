@@ -9,7 +9,7 @@
 		(date "2026-12-26")
 		(rev "A")
 		(company "TKOC")
-		(comment 1 "Power Switch 16: 16 switched 230 V outputs, controlled over I2C")
+		(comment 1 "Power Switch 32: 32 switched 230 V outputs, controlled over I2C")
 		(comment 2 "Generated from the design record by tools/design.py")
 	)
 	(lib_symbols

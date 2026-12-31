@@ -30,7 +30,7 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 | Part | State |
 |---|---|
 | Board | drawn and routed. KiCad's checks show 0 errors and 0 warnings. The [230 V distances](docs/design.md#distances) are measured in the drawing |
-| Order files | ready for JLCPCB |
+| Order files | ready for JLCPCB, also in the [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-16-rev-A) |
 | Firmware | tested on a PC |
 | Power page and `power-switch` | tested against a simulated board |
 | The relay with real equipment | **not tested.** It is the weak point: [test one first](docs/ordering.md#ordering-from-jlcpcb) |

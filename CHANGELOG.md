@@ -2,12 +2,12 @@
 
 What changed, newest first. The boards have revisions and the firmware has numbers. The Pi software has no version number, so it is listed by date.
 
-Finished files for Console Server 16, 32 and 48 are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
+Finished files for the console servers and power switches are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
 ## 2026-12-31
 
 ### Added
-- **Releases** with the order files, 3D models and firmware of [Console Server 48 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A) and [Console Server 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-32-rev-A).
+- **Releases** with the order files, 3D models and firmware of [Console Server 48 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A), [Console Server 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-32-rev-A), [Power Switch 16 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-16-rev-A) and [Power Switch 32 Rev A](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-32-rev-A).
 - **Console Server 32**: 32 ports on one board of 310 × 155 mm, the size of Power Switch 32, with the same corner holes. It is Console Server 48 without ports 33 to 48. Board, order files, 3D files and guides.
 - **Firmware 0x02 for Console Server 48 and 32**: one file for both, `housekeeping-48-32.hex`. It finds out which board it is on. It replaces `housekeeping-48.hex`.
 - Pi software knows Console Server 32: port names, web pages, `hk-status`, SNMP and serial numbers `TKOC-32-…`.
@@ -19,6 +19,7 @@ Finished files for Console Server 16, 32 and 48 are on the [releases page](https
 - **Console Server 48: the memory of the USB hub (U44) is now 24C02/TR (C316692)**. JLCPCB had only 6 pieces left of 24LC02B-I/SN. Either part works on the board.
 - **Console Server 16, Rev C1 and Rev D: the memory of the USB hub (U20) is now 24C02/TR (C316692) too.** Only the parts lists and the schematic changed: the Gerber files and the firmware are the same. Rev B keeps the old part.
 - Console Server 48 and 32: the title blocks of the schematics now say Rev A. They said Rev D, from the 16-port board. The circuit is the same.
+- Power Switch 32: a line in the title blocks of the schematic said Power Switch 16. The circuit is the same.
 - **Console Server 48: the 24 V input is now at the rear edge**, beside the fan headers and the plugs of the Pi. Its fuses, supply diodes and noise filter moved with it, and so did fan headers J24 and J25.
   Do not use order files made before this date for a box that needs the wires at the back.
 

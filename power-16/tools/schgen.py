@@ -290,7 +290,7 @@ class Writer:
                [Sym('generator_version'), '10.0'], [Sym('uuid'), sheet.uuid], [Sym('paper'), sheet.paper],
                [Sym('title_block'), [Sym('title'), sheet.title], [Sym('date'), '2026-12-26'], [Sym('rev'), 'A'],
                 [Sym('company'), 'TKOC'],
-                [Sym('comment'), 1, 'Power Switch 16: 16 switched 230 V outputs, controlled over I2C'],
+                [Sym('comment'), 1, 'Power Switch {0}: {0} switched 230 V outputs, controlled over I2C'.format(32 if self.p.name.endswith('32') else 16)],
                 [Sym('comment'), 2, 'Generated from the design record by tools/design.py']]]
         body = []
         used_here = set()

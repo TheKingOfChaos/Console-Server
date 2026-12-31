@@ -4,6 +4,8 @@
 
 **First test one relay with your largest switch:** turn it on and off about 50 times, then check that it still turns off. The relay is the weak point.
 
+The [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-16-rev-A) has the same files in one zip.
+
 | File in `jlcpcb/` | Use |
 |---|---|
 | `power-16_gerbers.zip` | upload: the board |

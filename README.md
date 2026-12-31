@@ -63,7 +63,7 @@ RS-232 console ports for network equipment, on a Raspberry Pi. You reach the por
 The KiCad 10 project is in the product folder itself. The 16-port board has one project for each revision, in `rev-B/`, `rev-C1/` and
 `rev-D/`, each with its own order files, library and scripts.
 
-Finished order files and 3D models of Console Server 16, 32 and 48 are also on the
+Finished order files and 3D models of the console servers and power switches are also on the
 [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
 ## License

@@ -8,6 +8,8 @@
 
 ## Ordering from JLCPCB
 
+The [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/power-switch-32-rev-A) has the same files in one zip.
+
 | File in `jlcpcb/` | Use |
 |---|---|
 | `power-32_gerbers.zip` | upload: the board |
