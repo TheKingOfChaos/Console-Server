@@ -8,6 +8,7 @@ python3 tools/input_filter.py            # 24 V input filter: L3, C301, C302 and
 python3 tools/fan_headers.py             # fan headers J24, J25
 python3 tools/d1_copper.py               # D29 in parallel with D1, ground copper and vias that cool them
 python3 tools/fan_feed.py               # F2 3 A: wider 24 V tracks to Q2 and to the fans
+python3 tools/rear_input.py              # the 24 V input to the rear edge, with its fuses, diodes and filter; J24 and J25 beside it
 python3 tools/usb_pairs.py                 # the seven USB pairs
 cp console-server-48.kicad_pcb route/pre.kicad_pcb; cp console-server-48.kicad_pro route/pre.kicad_pro
 adom-aiflow-routing route route/pre.kicad_pcb -o route/routed.kicad_pcb --spec aiflow/spec.json --wall-limit 600

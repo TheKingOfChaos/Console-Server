@@ -18,7 +18,7 @@ import numpy as np
 import pcbnew
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REV, DATE, SERIAL = 'REV A', '2026-12-26', 'TKOC-48-'
+REV, DATE, SERIAL = 'REV A', '2026-12-31', 'TKOC-48-'
 mm, iu = pcbnew.ToMM, pcbnew.FromMM
 V = lambda x, y: pcbnew.VECTOR2I(iu(float(x)), iu(float(y)))
 F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
@@ -258,9 +258,10 @@ else:
     missed.append('logo')
 
 # --- power input, port numbers, connectors
-label('24V DC IN (20-26V)', body['J10'], 1.2, reach=5, at=(41.5, 121), turn=(0,), stroke=0.18)
-for n, s in ((1, 'A+ 24V'), (2, 'GND'), (3, 'B+ 24V')):
-    q = pad('J10', n); label(s, (q[0], q[1], body['J10'][2], q[3]), 1.0, reach=6, at=(body['J10'][2] + 2, (q[1] + q[3]) / 2))
+for n, s in ((1, 'A+'), (2, 'GND'), (3, 'B+')):              # terminal at the rear edge: each name straight below its screw
+    q = pad('J10', n); c = (q[0] + q[2]) / 2
+    label(s, (q[0], q[1], q[2], body['J10'][3]), 1.2, reach=2.5, at=(c, body['J10'][3] + 1.0), turn=(0,), stroke=0.18)
+label('24V DC IN (20-26V)', body['J10'], 1.2, reach=6, at=(79.2, 44.4), turn=(0,), stroke=0.18)
 for i, rx in enumerate((106.0, 225.0, 344.0)):
     for j in range(8):
         n = 16 * i + 2 * j; at = (rx - 48.9 + 13.97 * j, 155.6)

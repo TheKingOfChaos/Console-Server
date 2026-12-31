@@ -12,11 +12,15 @@ and resets the USB chips. The console ports work without it once the hub has its
 
 ## 24 V wiring
 
-| J10 screw, from the top edge down | Wire |
+J10 is at the rear edge, between the fan headers J23 and J24. The wires go in from behind.
+
+| J10 screw, from left to right **seen from behind** | Wire |
 |---|---|
 | 1 (A+) | plus of supply A |
 | 2 (GND) | minus of **both** supplies |
 | 3 (B+) | plus of supply B |
+
+The names are also printed beside the screws.
 
 - **20 to 26 V DC.** Above 26 V the surge diode D3 can start to conduct.
 - With one supply, use A+ and GND.

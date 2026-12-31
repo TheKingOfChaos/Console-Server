@@ -63,7 +63,7 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | J2 | RPi GPIO 2x20 | Raspberry Pi | 135 | 57 |
 | J6 | PI_CONSOLE | Raspberry Pi | 145 | 24 |
 | J7 | UPDI | ATtiny | 145 | 13 |
-| J10 | 24V IN A/B | 24 V input and converters | 5 | 76 |
+| J10 | 24V IN A/B | 24 V input and converters | 54 | 5 |
 | J11 | BUCK5_IN | 24 V input and converters | 4 | 34 |
 | J12 | BUCK3_IN | 24 V input and converters | 4 | 54 |
 | J13 | HUB_3V3 | USB hub | 213 | 8 |
@@ -72,8 +72,8 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | J21 | I2C | ATtiny | 144 | 80 |
 | J22 | QWIIC | ATtiny | 142 | 74 |
 | J23 | FAN 24V | 24 V input and converters | 16 | 4 |
-| J24 | FAN 24V | 24 V input and converters | 48 | 4 |
-| J25 | FAN 24V | 24 V input and converters | 62 | 4 |
+| J24 | FAN 24V | 24 V input and converters | 62 | 4 |
+| J25 | FAN 24V | 24 V input and converters | 75 | 4 |
 | J31 | UART_3V3 | C1 | 58 | 80 |
 | J32 | UART_3V3 | C2 | 115 | 80 |
 | J33 | UART_3V3 | C3 | 177 | 80 |
@@ -95,16 +95,16 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 
 | Part | Value | Belongs to | Left | Top |
 |---|---|---|---|---|
-| F2 | JFC1206-1300FS | 24 V input and converters | 16 | 64 |
-| F3 | 0440005.WRA | 24 V input and converters | 13 | 78 |
-| F4 | 0440005.WRA | 24 V input and converters | 13 | 84 |
+| F2 | JFC1206-1300FS | 24 V input and converters | 57 | 29 |
+| F3 | 0440005.WRA | 24 V input and converters | 60 | 14 |
+| F4 | 0440005.WRA | 24 V input and converters | 53 | 14 |
 
 ## Transistors
 
 | Part | Value | Belongs to | Left | Top |
 |---|---|---|---|---|
 | Q1 | AO4430 | Raspberry Pi | 130 | 58 |
-| Q2 | IRFR5305TRPBF | 24 V input and converters | 24 | 66 |
+| Q2 | IRFR5305TRPBF | 24 V input and converters | 57 | 38 |
 
 ## Diodes and LEDs
 
@@ -112,8 +112,8 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 |---|---|---|---|---|
 | D1 | B560C | 24 V input and converters | 18 | 20 |
 | D2 | B360A | 24 V input and converters | 21 | 44 |
-| D3 | SMAJ26A | 24 V input and converters | 34 | 64 |
-| D4 | BZT52C15 | 24 V input and converters | 29 | 60 |
+| D3 | SMAJ26A | 24 V input and converters | 63 | 37 |
+| D4 | BZT52C15 | 24 V input and converters | 56 | 43 |
 | D5 | green | 24 V input and converters | 3 | 43 |
 | D6 | green | 24 V input and converters | 3 | 45 |
 | D7 | green | 24 V input and converters | 3 | 47 |
@@ -126,10 +126,10 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | D14 | green | C1 | 66 | 78 |
 | D15 | green | C2 | 124 | 81 |
 | D16 | green | C2 | 124 | 78 |
-| D17 | SS510C | 24 V input and converters | 4 | 67 |
-| D18 | SS510C | 24 V input and converters | 11 | 67 |
-| D19 | green | 24 V input and converters | 23 | 74 |
-| D20 | green | 24 V input and converters | 23 | 72 |
+| D17 | SS510C | 24 V input and converters | 60 | 21 |
+| D18 | SS510C | 24 V input and converters | 53 | 21 |
+| D19 | green | 24 V input and converters | 72 | 12 |
+| D20 | green | 24 V input and converters | 72 | 18 |
 | D21 | green | C3 | 185 | 81 |
 | D22 | green | C3 | 185 | 78 |
 | D23 | green | C4 | 243 | 81 |
@@ -146,7 +146,7 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 |---|---|---|---|---|
 | L1 | 10uH | 24 V input and converters | 31 | 30 |
 | L2 | 10uH | 24 V input and converters | 28 | 50 |
-| L3 | 10uH | 24 V input and converters | 42 | 62 |
+| L3 | 10uH | 24 V input and converters | 54 | 48 |
 
 ## Ferrite beads
 
@@ -203,7 +203,7 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | R31 | 10k | USB hub | 188 | 18 |
 | R32 | 10k | USB hub | 202 | 29 |
 | R33 | 12k | USB hub | 188 | 33 |
-| R34 | 10k | 24 V input and converters | 31 | 68 |
+| R34 | 10k | 24 V input and converters | 52 | 41 |
 | R35 | 470 | USB hub | 216 | 12 |
 | R36 | 47k | ATtiny | 100 | 22 |
 | R37 | 4.3k | ATtiny | 98 | 30 |
@@ -236,11 +236,11 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | R64 | 470 | C6 | 365 | 78 |
 | R68 | 10m | 24 V input and converters | 50 | 59 |
 | R69 | 4.7k | Raspberry Pi | 141 | 17 |
-| R70 | 22k | 24 V input and converters | 18 | 74 |
-| R71 | 22k | 24 V input and converters | 18 | 73 |
-| R72 | 100k | 24 V input and converters | 23 | 75 |
-| R73 | 47k | 24 V input and converters | 18 | 71 |
-| R74 | 2.2k | 24 V input and converters | 23 | 70 |
+| R70 | 22k | 24 V input and converters | 67 | 12 |
+| R71 | 22k | 24 V input and converters | 67 | 18 |
+| R72 | 100k | 24 V input and converters | 67 | 14 |
+| R73 | 47k | 24 V input and converters | 67 | 16 |
+| R74 | 2.2k | 24 V input and converters | 72 | 16 |
 
 ## Capacitors
 
@@ -484,14 +484,14 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | C236 | 100nF | C6 | 360 | 113 |
 | C237 | 100nF | C6 | 366 | 125 |
 | C238 | 100nF | C6 | 368 | 113 |
-| C301 | 10uF | 24 V input and converters | 39 | 68 |
-| C302 | 10uF | 24 V input and converters | 42 | 68 |
+| C301 | 10uF | 24 V input and converters | 66 | 34 |
+| C302 | 10uF | 24 V input and converters | 70 | 34 |
 
 ## Test points
 
 | Part | Value | Belongs to | Left | Top |
 |---|---|---|---|---|
-| TP1 | +24V_RAW | 24 V input and converters | 16 | 69 |
+| TP1 | +24V_RAW | 24 V input and converters | 51 | 28 |
 | TP2 | +24V | 24 V input and converters | 8 | 52 |
 | TP3 | +5V | 24 V input and converters | 43 | 42 |
 | TP4 | +3.3V | 24 V input and converters | 46 | 45 |
@@ -512,7 +512,7 @@ Not fitted: C57, C58, C59, R17, R18, R43, R48, R50, R52.
 | TP19 | ALERT | ATtiny | 144 | 99 |
 | TP20 | RESET_REQ | ATtiny | 144 | 107 |
 | TP21 | UART_RST_N | ATtiny | 225 | 40 |
-| TP22 | INA_SDA | ATtiny | 49 | 50 |
+| TP22 | INA_SDA | ATtiny | 48 | 50 |
 | TP23 | INA_SCL | ATtiny | 48 | 53 |
 | TP24 | GND | Ports 01-16 | 16 | 137 |
 | TP25 | GND | Ports 17-32 | 256 | 109 |

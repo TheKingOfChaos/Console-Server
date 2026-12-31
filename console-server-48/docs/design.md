@@ -53,9 +53,9 @@ Solved at full load with `tools/check_rails.sh`:
 
 | Path | Current | Resistance | Loss |
 |---|---|---|---|
-| 5 V converter to Q1 | 5 A | 5.3 mΩ | 27 mV |
+| 5 V converter to Q1 | 5 A | 5.5 mΩ | 27 mV |
 | Q1 to the Pi header | 5 A | 1.4 mΩ | 7 mV |
-| 24 V input to J12, 20 V supply, with fans | 2.1 A | 6.6 mΩ | 14 mV |
+| 24 V input to J12, 20 V supply, with fans | 2.1 A | 5.5 mΩ | 12 mV |
 | J12 to J11, the same | 2.0 A | 9.7 mΩ | 19 mV |
 | J11 to the 5 V converter, 20 V supply | 1.5 A | 36 mΩ | 53 mV |
 | J11 to the fan header J23 | 0.5 A | 50 mΩ | 25 mV |
@@ -85,7 +85,10 @@ all the time with 40 °C air around it (75 %, and a little less for the heat). I
 
 **F2** is a JFC1206-1300FS, 3 A fast, 63 V. Do not fit Littelfuse 0468003 instead: it is the 3 A version of the earlier 2 A fuse, but only rated for 32 V.
 `tools/fan_feed.py` makes this change on the board, with wider 24 V tracks from F2 to Q2 and from J12 past J11 to the fans.
-`tools/fan_headers.py` puts J24 and J25 on the board.
+`tools/fan_headers.py` puts J24 and J25 on the board, and `tools/rear_input.py` moves them to their place beside J10.
+
+**24 V input:** at the rear edge since 2026-12-31, so the wires come in at the back of the case with the plugs of the Pi. The fuses F2 to F4, the supply diodes, Q2, D3 and the
+noise filter stand right behind it, so the 24 V without fuse or filter stays short and away from the two converters. `tools/rear_input.py` makes this change on the board.
 
 ## EMC check (calculated, not measured)
 
@@ -104,14 +107,14 @@ Assumed: 8 ns switching edges, 2 m supply cable, 0.3 m USB cable, 3 m RJ45 cable
 ### 24 V input filter
 
 C301 and C302 (10 µF 50 V) on the cable side, L3 (10 µH, the same part as L2), then C46 and the converters. C2, C3 and C12 are now the same
-10 µF 50 V part instead of 2.2 µF 100 V. It sits between the surge diode D3 and the current shunt R68. `tools/input_filter.py` puts it on the board.
+10 µF 50 V part instead of 2.2 µF 100 V. It sits between the surge diode D3 and the current shunt R68. `tools/input_filter.py` puts it on the board, and `tools/rear_input.py` moves it to the new input.
 
 | Check | Result | Script |
 |---|---|---|
 | Noise, full load | 16 dB under the limit; 6 dB if capacitors are 40 % and the coil 20 % lower | `tools/emc_conducted.py` |
 | Stability with the converters | at least 26 dB, 19 dB with a worn-out C46 | `tools/filter_check.py` |
 | Plugging in a live 26 V supply | 37 V at the 50 V capacitors, 29 V at the converters, F2 holds | `tools/filter_check.py` |
-| Copper, Q2 to L3 | 2.7 mΩ, 6 mV at 2.1 A | `tools/check_rails.sh` |
+| Copper, Q2 to L3 | 0.7 mΩ, 2 mV at 2.1 A | `tools/check_rails.sh` |
 
 C46 damps the filter with its own resistance: do not replace it with a low-ESR part. L3 loses about 0.2 W at full load.
 The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in these figures; only a measurement shows it.
@@ -121,11 +124,11 @@ The capacitors are taken as 5 µF each at 24 V. Common-mode noise is not in thes
 `tools/silkscreen.py IN OUT` prints both faces and can be run again. Top: references, port numbers, connector and pin names, lamps, test points,
 pin 1 marks, logo, name, revision and a serial field (`TKOC-48-` and a white box). Bottom: pin names at every header and tables for power,
 supply jumpers, RJ45 pins and headers. KiCad reports no silkscreen warnings. Six references have no room and are only on the assembly
-drawing (F.Fab): C37, C38, C49, R13, R14, R73. The 26 V limit at J10 is the working voltage of the surge diode D3 (SMAJ26A).
+drawing (F.Fab): C37, C38, C49, R13, R14, TP22. The 26 V limit at J10 is the working voltage of the surge diode D3 (SMAJ26A).
 
 ## 3D files and pictures
 
-In `3d/`, made on 2026-12-26 with `tools/make_3d.sh`:
+In `3d/`, made on 2026-12-31 with `tools/make_3d.sh`:
 
 - `console-server-48.step.zip`: the board with its parts, for enclosure design. `console-server-48.glb`: the same for 3D viewers.
 - `console-server-48-with-pi5.step.zip`: with a Raspberry Pi 5 on J2, 11 mm standoffs (197 MB unpacked), made with `tools/pi5_3d.py`. Its smallest parts are left out.
