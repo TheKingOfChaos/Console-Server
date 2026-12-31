@@ -20,6 +20,8 @@ Inside, the board has two halves: 1–16 and 17–32. You notice it only when on
 
 Open **Power** on the web page of the console server. You need the Operator role.
 
+![Power page](../../docs/img/web-power-32.png)
+
 | Button | Does |
 |---|---|
 | On | turns it on. Several outputs come on one by one. |

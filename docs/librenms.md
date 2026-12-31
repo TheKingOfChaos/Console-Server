@@ -98,7 +98,7 @@ This one has faults: 5 V too low and one 24 V supply gone on board 2, one port m
 | voltage out of range | critical | [messages from the board](../console-server-16/docs/troubleshooting.md#messages-from-the-board) |
 | console service down | critical | `systemctl status conserver-server` |
 | console ports missing | warning | a USB cable, or a board without power |
-| power board fault | critical | [Power Switch 16 troubleshooting](../power-16/docs/troubleshooting.md) |
+| power board fault | critical | troubleshooting for [Power Switch 16](../power-16/docs/troubleshooting.md) or [32](../power-32/docs/troubleshooting.md) |
 | power input at its limit | warning | no more outputs can be turned on. Move something to the other input |
 | Raspberry Pi too hot | warning, over 82 °C | check the fan and the air |
 | readings stopped | warning | `journalctl -u console-snmp` |

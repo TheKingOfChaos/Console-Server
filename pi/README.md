@@ -64,7 +64,7 @@ console serial3 { include rs232; device /dev/rs232/b1p03; baud 115200; }
 Once the web interface is installed, setup.sh no longer copies `pi/conserver.cf` over it, and hand edits
 to `/etc/conserver/conserver.cf` are lost at the next save on the Ports page.
 
-Power Switch 16: `power-switch` (`power-switch -h` lists the commands).
+Power Switch 16 and 32: `power-switch` (`power-switch -h` lists the commands).
 
 Housekeeping: `hk-status` (board 1), `hk-status 0x31` (board 2), `journalctl -t console-hk` for the history.
 Program the ATtiny from the Pi: `pymcuprog -t uart -u /dev/ttyAMA5 -d attiny3216 ping` (Pi 4).
@@ -79,7 +79,7 @@ What differs from the other boards:
 
 - **Driver.** The CH348L's driver is not in the Linux kernel. `ch348-driver.sh` gets
   [WCH's driver](https://github.com/WCHSoftGroup/ch9344ser_linux) V2.3 at one fixed commit and lets DKMS build it, now and for every
-  new kernel. It needs internet the first time. If the build fails after a kernel update, all 48 ports are gone until it is fixed:
+  new kernel. It needs internet the first time. If the build fails after a kernel update, all ports of the board are gone until it is fixed:
   check with `dkms status`, and run `sudo sh ch348-driver.sh` again. Try kernel updates on a spare Pi first.
 - **Names.** Jacks P01-P48 are `serial1`-`serial48`, SSH ports 3001-3048. Under `/dev/rs232` they have the names of three 16-port boards
   (P17 = `b2p01`), so conserver's settings are the same. `/dev/rs232-48/p17` also exists, and tells the web interface that this is one board.

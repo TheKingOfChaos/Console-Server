@@ -58,7 +58,7 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 | [Design notes](docs/design.md) | distances, relay drivers, 3D files |
 | [Development](docs/development.md) | folders, building the firmware, changing the board |
 | [Diagrams](../docs/diagrams/README.md) | all drawings, and how to change them |
-| [Settings on the Pi](../docs/pi-admin-guide.md#power-switch-16) | names, delay, limit, after a power cut |
+| [Settings on the Pi](../docs/pi-admin-guide.md#power-switch-16-and-32) | names, delay, limit, after a power cut |
 | [Testing](../docs/testing.md) | what is tested, and what is not |
 
 ## Safety

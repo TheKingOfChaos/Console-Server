@@ -12,7 +12,7 @@
 | Firmware, 16-port | lost supply, board revision, hub memory, board and serial number | 2026-12-31: about 38,900 checks passed |
 | Firmware, Console Server 48 and 32 | the same for their own hub and board | 2026-12-31: about 33,000 checks passed |
 | Firmware, Power Switch 16 and 32 | order, delays, limits, commands, saved state, power cut | 2026-12-31: about 205,000 checks passed |
-| Boards | KiCad's electrical and design rules, and the schematic against the design. Power Switch 16 and 32: the 230 V distances | 2026-12-26: no errors. Power Switch 32, Console Server 48 and 32: 2026-12-31, no errors |
+| Boards | KiCad's electrical and design rules, and the schematic against the design. Power Switch 16 and 32: the 230 V distances | 2026-12-31: no errors on Rev C1, Rev D, Console Server 48 and 32, Power Switch 16 and 32. Rev C1 and Rev D have warnings, mostly about printed text and the KiCad libraries |
 | Order files | compared with the board each time they are written | with every export |
 
 There is no automatic test on GitHub. Run the tests before you commit.
@@ -64,7 +64,8 @@ make -C power-16/firmware test
 | | State |
 |---|---|
 | Console Server 16 Rev B with a Raspberry Pi 4 | one board, running |
-| Firmware 0x07 | not on a board yet |
+| Firmware 0x07 of Console Server 16 | not on a board yet |
+| Firmware of Console Server 48 and 32 (0x02), and of the power switches (0x01) | not on a board yet |
 | Raspberry Pi 5 | not tested |
 | Console Server 16 Rev C1 and Rev D, Console Server 48, Console Server 32, Power Switch 16, Power Switch 32 | **not built** |
 

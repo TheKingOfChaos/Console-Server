@@ -146,7 +146,7 @@ sudo console-web-admin apply < settings.json
 - **It never writes the firmware of a board.**
 - **Network address:** use **Settings → Network**. That page goes back to the old address if you cannot reach the new one.
 - **Certificates** (your own or ACME): use **Settings → Certificate**.
-- **Power Switch 16:** names and settings of the outputs are on the **Power** page.
+- **Power Switch 16 and 32:** names and settings of the outputs are on the **Power** page.
 
 ## If it stops
 

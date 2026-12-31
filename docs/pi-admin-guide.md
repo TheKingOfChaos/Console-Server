@@ -149,10 +149,10 @@ If your own DNS has a different version of the zone than the internet, fill in *
 | LLDP | Settings → LLDP. The switch sees the console server as a neighbour, and the Status page shows the switch. |
 | Board voltages | Housekeeping page, `hk-status`, SNMP, and the log every 5 minutes |
 
-The device presents itself as `TKOC Computer And Design CON0148 console server`. The model follows the boards: CON0116, CON0132 or
-CON0148 for one, two or three. You can write your own text under **Device description**.
+The device presents itself as `TKOC Computer And Design CON0148 console server`. The model follows the number of ports: CON0116, CON0132 or
+CON0148 for one, two or three 16-port boards. A Console Server 32 is CON0132, and a Console Server 48 is CON0148. You can write your own text under **Device description**.
 
-**LibreNMS** shows voltages, lost 24 V supplies, console ports and the Power Switch 16, and sends alerts: see [LibreNMS](librenms.md). It finds the switch
+**LibreNMS** shows voltages, lost 24 V supplies, console ports and the Power Switch 16 or 32, and sends alerts: see [LibreNMS](librenms.md). It finds the switch
 neighbour when both SNMP and LLDP are on.
 
 For another SNMP system, use the MIB file [TKOC-CONSOLE-SERVER-MIB.txt](../pi/snmp/TKOC-CONSOLE-SERVER-MIB.txt). The readings are up to a minute old.
@@ -171,6 +171,7 @@ The console server sends no SNMP traps.
 The meaning of each word is in [Troubleshooting](../console-server-16/docs/troubleshooting.md#messages-from-the-board).
 
 **Console Server 48 and 32:** it is one board, so a reset drops **all ports**. The third button is called **Reset serial chips**.
+[The page of a Console Server 32](img/web-housekeeping-32.png).
 
 ### Board numbers and serial numbers
 
@@ -205,7 +206,7 @@ hk-status set-board b71c 2   # change a board number, see the hardware reference
 hk-status set-serial b71c TKOC-D-0002   # only once for each board
 ```
 
-## Power Switch 16
+## Power Switch 16 and 32
 
 **Power Switch 32** is one board with 32 names, and its settings go to both halves. A second one is board 3. [More](../power-32/docs/reference.md#on-the-pi-and-in-librenms)
 

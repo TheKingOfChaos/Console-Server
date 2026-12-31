@@ -35,6 +35,7 @@ After five wrong passwords your name is locked for 15 minutes. You are logged ou
 
 ![Ports page](img/web-ports.png)
 
+- The picture shows three 16-port boards. On Console Server 48 and 32 the cards are called **Ports P01-P16** and so on ([picture](img/web-ports-32.png)).
 - Type a name, port or user in the box to filter the list.
 - **up** means the console server has the port open. It does not mean that a device is connected.
 - The number beside a person shows how many are using the port. Hold the mouse over it to see who.
@@ -60,7 +61,7 @@ After five wrong passwords your name is locked for 15 minutes. You are logged ou
 **Status** shows the Pi, the network, the services and the switch it is connected to. A red bar at the top warns about low
 voltage to the Pi.
 
-**Housekeeping** shows the voltages and currents of each board, and on Rev D the two 24 V supplies. Problems are in red.
+**Housekeeping** shows the voltages and currents of each board, and the two 24 V supplies on Rev D, Console Server 48 and Console Server 32. Problems are in red.
 
 ### Power
 
@@ -68,7 +69,9 @@ Only with the add-on [Power Switch 16](../power-16/README.md) or [Power Switch 3
 
 Power Switch 32 is one board with outputs 1 to 32 and inputs A to D. If only half of it answers, the page says so, and the other half still works.
 
-![Power page](img/web-power.png)
+![Power page with two Power Switch 16](img/web-power.png)
+
+[The page of a Power Switch 32](img/web-power-32.png).
 
 | Button | Does |
 |---|---|
