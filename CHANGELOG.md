@@ -14,7 +14,7 @@ Finished files for the console servers and power switches are on the [releases p
 - **Power Switch 32**: 32 switched 230 V outputs on one board. Board, order files, 3D files and guides.
 - **Power page and `power-switch`** show a Power Switch 32 as one board with outputs 1 to 32. It needs the new firmware file `power-switch-32.hex` in both of its chips. The file for Power Switch 16 is unchanged.
 - SNMP and LibreNMS: the current of inputs C and D. Copy the MIB and `os_discovery/consoleserver.yaml` to LibreNMS again.
-- Pictures of the web pages of Console Server 32 and Power Switch 32 in the guides.
+- Pictures of the web pages of Console Server 48, Console Server 32 and Power Switch 32 in the guides.
 
 ### Changed
 - **Console Server 48: the memory of the USB hub (U44) is now 24C02/TR (C316692)**. JLCPCB had only 6 pieces left of 24LC02B-I/SN. Either part works on the board.

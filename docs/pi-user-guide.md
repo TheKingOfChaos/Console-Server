@@ -35,7 +35,7 @@ After five wrong passwords your name is locked for 15 minutes. You are logged ou
 
 ![Ports page](img/web-ports.png)
 
-- The picture shows three 16-port boards. On Console Server 48 and 32 the cards are called **Ports P01-P16** and so on ([picture](img/web-ports-32.png)).
+- The picture shows three 16-port boards. On Console Server 48 and 32 the cards are called **Ports P01-P16** and so on (pictures: [48](img/web-ports-48.png), [32](img/web-ports-32.png)).
 - Type a name, port or user in the box to filter the list.
 - **up** means the console server has the port open. It does not mean that a device is connected.
 - The number beside a person shows how many are using the port. Hold the mouse over it to see who.

@@ -27,6 +27,12 @@ Jack P01 is serial1 and SSH port 3001, P02 is serial2 and 3002, and so on to P48
 
 **On the web page:** **Status** shows how many of the six serial chips are found, **Housekeeping** the voltages. Problems are red.
 
+![Housekeeping page](../../docs/img/web-housekeeping-48.png)
+
+**Ports** has all 48 ports:
+
+![Ports page](../../docs/img/web-ports-48.png)
+
 **In the shell of the Pi:** `hk-status`. `status: -` means no problem.
 
 ## When there is a warning
