@@ -8,6 +8,8 @@
 
 ## Ordering from JLCPCB
 
+The files are in [`jlcpcb/`](../jlcpcb/). The [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-32-rev-A) has them in one zip, also with a set where JLCPCB fits the through-hole parts.
+
 `tools/run.sh jlc_export.py` writes `jlcpcb/` from the board and stops if the files do not match it.
 
 | File | Use |

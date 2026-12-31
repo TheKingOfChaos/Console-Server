@@ -6,10 +6,10 @@
 	(paper "A3")
 	(title_block
 		(title "Raspberry Pi interface")
-		(date "2026-12-25")
-		(rev "D")
+		(date "2026-12-31")
+		(rev "A")
 		(company "USB Console Server")
-		(comment 1 "48-port RS-232 console server, 16 ports per board")
+		(comment 1 "48-port RS-232 console server")
 		(comment 2 "Generated from the design record by tools/design.py")
 	)
 	(lib_symbols

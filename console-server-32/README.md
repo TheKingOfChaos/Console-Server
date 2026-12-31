@@ -28,7 +28,7 @@ switched outputs. The two boards do not fit beside each other in a 19 inch box, 
 | Part | State |
 |---|---|
 | Board | drawn and routed. KiCad's checks show 0 errors |
-| Order files | ready for JLCPCB |
+| Order files | ready for JLCPCB, also in the [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-32-rev-A) |
 | Firmware 0x02 | the same file as for Console Server 48. Tested on a PC |
 | Pi software | tested on a PC. The CH348L driver has not been tried on a Pi |
 | Noise (EMC) | not calculated for this board. For Console Server 48 the long RJ45 cables are [at risk](../console-server-48/docs/design.md#emc-check-calculated-not-measured) |

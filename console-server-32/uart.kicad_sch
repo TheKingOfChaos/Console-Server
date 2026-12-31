@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "CH348L cluster (x4): 8 UARTs -> 8 RS-232 ports")
-		(date "2026-12-25")
-		(rev "D")
+		(date "2026-12-31")
+		(rev "A")
 		(company "USB Console Server")
 		(comment 1 "32-port RS-232 console server")
 		(comment 2 "Generated from the design record by tools/design.py")

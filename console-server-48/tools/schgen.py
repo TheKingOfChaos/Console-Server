@@ -288,9 +288,9 @@ class Writer:
     def sheet_file(self, sheet, root_extra=()):
         out = [Sym('kicad_sch'), [Sym('version'), 20250114], [Sym('generator'), 'eeschema'],
                [Sym('generator_version'), '10.0'], [Sym('uuid'), sheet.uuid], [Sym('paper'), sheet.paper],
-               [Sym('title_block'), [Sym('title'), sheet.title], [Sym('date'), '2026-12-25'], [Sym('rev'), 'D'],
+               [Sym('title_block'), [Sym('title'), sheet.title], [Sym('date'), '2026-12-31'], [Sym('rev'), 'A'],
                 [Sym('company'), 'USB Console Server'],
-                [Sym('comment'), 1, '48-port RS-232 console server, 16 ports per board' if self.p.name.endswith('48') else '32-port RS-232 console server'],
+                [Sym('comment'), 1, '48-port RS-232 console server' if self.p.name.endswith('48') else '32-port RS-232 console server'],
                 [Sym('comment'), 2, 'Generated from the design record by tools/design.py']]]
         body = []
         used_here = set()

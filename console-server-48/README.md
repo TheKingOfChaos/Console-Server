@@ -27,7 +27,7 @@ Need only 32 ports, on a smaller board? See [Console Server 32](../console-serve
 | Part | State |
 |---|---|
 | Board | drawn and routed. KiCad's checks show 0 errors |
-| Order files | ready for JLCPCB |
+| Order files | ready for JLCPCB, also in the [Rev A release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A) |
 | Firmware 0x02 | tested on a PC |
 | Pi software | tested on a PC. The CH348L driver has not been tried on a Pi |
 | Noise (EMC) | calculated. The long RJ45 cables are [at risk](docs/design.md#emc-check-calculated-not-measured) |
