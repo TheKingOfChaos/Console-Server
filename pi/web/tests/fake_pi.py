@@ -17,7 +17,8 @@ def board(n, **kw):
 
 def power_board(n, **kw):
     return {"board": n, "addr": f"0x3{n + 3}", "fw": 1, "status": [], "on": [1, 2, 9], "input_a_ma": 3200, "input_b_ma": 850,
-            "v24_mv": 24000, "limit_a": 14.0, "uptime_s": 1000, "wanted": [1, 2, 9], "cycling": [], **kw}
+            "v24_mv": 24000, "limit_a": 14.0, "uptime_s": 1000, "wanted": [1, 2, 9], "cycling": [],
+            "delay_s": 1.0, "boot_s": 5, **kw}
 
 
 class FakePi:

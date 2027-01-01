@@ -3,6 +3,7 @@
 a board and snmpd needs no rights on the hardware."""
 import json
 import logging
+import math
 import os
 import subprocess
 import time
@@ -19,6 +20,7 @@ OUT = Path("/run/console-snmp/oids.json")
 TYPES = {"DisplayString": "string", "Integer32": "integer", "Gauge32": "gauge", "TimeTicks": "timeticks"}
 ENTITY = (1, 3, 6, 1, 2, 1, 47, 1, 1, 1, 1)     # entPhysicalEntry
 METER_FAULTS = {"INA5_FAIL", "INA33_FAIL", "INA24_FAIL", "PWR_IMPLAUSIBLE"}
+POWER_DEFAULTS = {"boot_s": 5, "delay_s": 1.0}    # the Power Switch firmware's defaults (power-16/firmware/src/power.h)
 
 
 @dataclass
@@ -102,6 +104,17 @@ def _board(a: Answers, d: dict, single: int) -> None:
     a.entity(10 + n, 1, 9, n, f"{kind}, board {n}", f"Board {n}", kind, d.get("hw_rev"), _hex(d["fw"]), d.get("serial_no"))
 
 
+def _readings(d: dict) -> int:
+    """How many readings in a row an output must be off by fault before it is offAlert. The firmware turns the
+    wanted outputs on one by one: after power-up it waits boot_s (+ 1 s), each linked board waits for the boards
+    before it (at most 64 outputs, one every delay_s), then its own outputs come on one every delay_s."""
+    def setting(key):
+        v = d.get(key)
+        ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+        return v if ok else POWER_DEFAULTS[key]
+    return max(3, math.ceil((setting("boot_s") + 1 + 64 * setting("delay_s")) / INTERVAL) + 1)
+
+
 def _power(a: Answers, d: dict, memory: Memory) -> None:
     n = d["board"]
     kind = f"Power Switch {d.get('model', 16)}"
@@ -124,10 +137,13 @@ def _power(a: Answers, d: dict, memory: Memory) -> None:
     a.put("csPowerInputD", d.get("input_d_ma"), n)
     a.entity(20 + n, 1, 9, 10 + n, f"{kind}, board {n}", f"Power board {n}", kind, None, _hex(d["fw"]))
     on, wanted, cycling = set(d["on"]), set(d.get("wanted", ())), set(d.get("cycling", ()))
-    for o in range(1, d.get("model", 16) + 1):
-        if o in d.get("missing", []):
-            continue
+    model, needed = d.get("model", 16), _readings(d)
+    memory.faults = {k: c for k, c in memory.faults.items() if k[0] != n or k[1] <= model}
+    for o in range(1, model + 1):
         key = (n, o)
+        if o in d.get("missing", []):                   # the count starts again when the half answers
+            memory.faults.pop(key, None)
+            continue
         if o in wanted and o not in on and o not in cycling:
             memory.faults[key] = memory.faults.get(key, 0) + 1
         else:
@@ -136,7 +152,7 @@ def _power(a: Answers, d: dict, memory: Memory) -> None:
         a.put("csOutputBoard", n, index)
         a.put("csOutputNumber", o, index)
         a.put("csOutputName", d["names"][o - 1], index)
-        a.put("csOutputState", "on" if o in on else "offAlert" if d["alerts"][o - 1] and memory.faults.get(key, 0) >= 2 else "off", index)
+        a.put("csOutputState", "on" if o in on else "offAlert" if d["alerts"][o - 1] and memory.faults.get(key, 0) >= needed else "off", index)
 
 
 def _pi(run, read) -> tuple:

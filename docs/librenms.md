@@ -106,11 +106,17 @@ This one has faults: 5 V too low and one 24 V supply gone on board 2, one port m
 | readings stopped | warning | `journalctl -u console-snmp` |
 
 *Power output off* is off by default for every output. Tick **Alert on fault** for an output on the Power setup page of the console server to get it. It alerts only when the board wants the output on and it has no power, not when someone turns it off.
+It waits until the board has had time to turn its outputs on one by one after a power cut: at least 3 readings in a row
+(2 minutes or more), longer with a long *wait after a power cut* or *time between two outputs* on the Power setup page
+(up to 16 readings with the maximums, 255 s and 10 s).
 
 LibreNMS asks every 5 minutes, and the readings are up to a minute old. So an alert can come about 6 minutes after the fault, and a short fault between two
 questions is not seen. The console server sends no SNMP traps.
 
 A board that was already silent when the Pi started is not known, so it gives no *board not answering*. Board 1 is the exception: it must always be there.
+The same goes for power boards, without an exception: a Power Switch that stops answering shows as not answering until
+console-snmp.service starts again (a reboot or `setup.sh`), and then leaves LibreNMS until it answers again. Pressing
+**Remove** on the Power page takes it out of LibreNMS at once.
 
 ## It does not work
 

@@ -93,7 +93,7 @@ GROUPS = (
         Obj("csOutputNumber", "Integer32 (1..32)", "Output number on the board."),
         Obj("csOutputName", TEXT, "Name of the output."),
         Obj("csOutputState", {"on": 1, "off": 2, "offAlert": 3},
-            "offAlert: Alert when off is ticked, and the board has wanted the output on without power, outside a power cycle, for two readings in a row. off: also switched off on purpose."),
+            "offAlert: Alert when off is ticked, and the board has wanted the output on without power, outside a power cycle, for longer than the board needs to turn its outputs on one by one after a power cut (at least 3 readings in a row, 2 minutes or more; longer with a long wait after a power cut or a long time between two outputs). off: also switched off on purpose."),
     ))),
 )
 

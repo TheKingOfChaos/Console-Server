@@ -88,7 +88,8 @@ BOARD_RULES = [
      "builder": _state("csPowerLimitStatus", "2")},
     {"name": PREFIX + "power output off", "severity": "critical",
      "notes": "An output with Alert on fault ticked has no power although the board wants it on: current limit, relay driver, "
-              "or it never came on. See the troubleshooting for Power Switch 16 (power-16/docs/troubleshooting.md) "
+              "or it never came on. It waits until the board has had time to turn its outputs on one by one after a power cut "
+              "(at least 3 readings in a row). See the troubleshooting for Power Switch 16 (power-16/docs/troubleshooting.md) "
               "or 32 (power-32/docs/troubleshooting.md).",
      "builder": _state("csOutputState", "3")},
     {"name": PREFIX + "Raspberry Pi too hot", "severity": "warning",

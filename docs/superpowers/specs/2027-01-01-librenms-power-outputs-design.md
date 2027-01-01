@@ -113,10 +113,15 @@ How `csOutputState` is worked out from the board's data:
 
 - `on`: the output is in `on`.
 - `offAlert`: **Alert when off** is ticked, and the output is off by fault: in `wanted`, not in `on`, not in
-  `cycling`, **for at least 2 minutes in a row** (two readings of console-snmp.service, kept in the service's memory
-  like `seen`). The 2 minutes keep out the normal short gaps: outputs turned on one after the other after a power cut
-  (the "time between two outputs" setting) and an output that was just switched on. Faults are the current limit
-  reached, a relay driver fault, or an output that never comes on. (The 2-minute rule is Claude's call.)
+  `cycling`, **for `max(3, ceil((boot_s + 1 + 64 * delay_s) / 60) + 1)` readings in a row** of console-snmp.service
+  (one a minute, kept in the service's memory like `seen`), worked out per board from its own settings. That is longer
+  than the board's normal turn-on queue after a power cut: the firmware waits `boot_s` + 1 s, each linked board waits
+  for the boards before it (at most 64 outputs, one every `delay_s`), then its own outputs come on one every `delay_s`
+  (power-16/firmware/src/power.h). With the default settings (5 s, 1.0 s) it is 3 readings, at least 2 minutes; with
+  the maximums (255 s, 10 s) 16 readings. A missing or unreadable `boot_s`/`delay_s` counts as the firmware default.
+  The count also keeps out an output that was just switched on. Faults are the current limit reached, a relay driver
+  fault, or an output that never comes on. The count starts again when the output comes on, or its half of a Power
+  Switch 32 stops answering.
 - `off`: everything else, including an unticked output that is off by fault, and any output switched off on purpose.
 
 The enum cannot change later (add-only numbering), so it is fixed now at these three values.

@@ -161,9 +161,10 @@ def read_boards(settings, run=subprocess.run) -> dict:
     out = []
     for b in BOARDS:
         if b in boards:
-            out.append({**boards[b], "model": found[b], "names": names[b], "alerts": flags[b]})
-        elif b in names:
-            out.append({"board": b, "model": len(names[b]), "names": names[b], "alerts": flags[b], "error": error or "not answering"})
+            out.append({**boards[b], "model": found[b], "names": names[b], "alerts": flags.get(b, [False] * found[b])})
+        elif b in names:    # flags.get: forget() may have run between the two reads
+            out.append({"board": b, "model": len(names[b]), "names": names[b], "alerts": flags.get(b, [False] * len(names[b])),
+                        "error": error or "not answering"})
     return {"boards": out, "error": None if out else error}
 
 

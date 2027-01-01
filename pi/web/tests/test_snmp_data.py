@@ -260,11 +260,12 @@ def test_outputs_and_names(pi):
     assert get(a, "csOutputState", 116) == "off" and get(a, "csOutputState", 117) is None
 
 
-def test_fault_alerts_only_when_ticked_after_two_readings(pi):
+def test_fault_alerts_only_when_ticked_after_three_readings(pi):
     power.save_names(pi.settings, 1, [""] * 16, [False, True, False] + [False] * 13)
     pi.power[0].update(on=[1], wanted=[1, 2, 3])          # 2 ticked, 3 not: both off by fault
     m = snmp_data.Memory()
     assert get(pi.collect(set(), m), "csOutputState", 102) == "off"
+    assert get(pi.collect(set(), m), "csOutputState", 102) == "off"     # default settings: 3 readings
     a = pi.collect(set(), m)
     assert get(a, "csOutputState", 102) == "offAlert" and get(a, "csOutputState", 103) == "off"
 
@@ -272,9 +273,9 @@ def test_fault_alerts_only_when_ticked_after_two_readings(pi):
 def test_fault_count_restarts(pi):                          # Review Focus 4
     power.save_names(pi.settings, 1, [""] * 16, [False, True] + [False] * 14)
     m = snmp_data.Memory()
-    pi.power[0].update(on=[1], wanted=[1, 2]); pi.collect(set(), m)
+    pi.power[0].update(on=[1], wanted=[1, 2]); pi.collect(set(), m); pi.collect(set(), m)
     pi.power[0].update(on=[1, 2], wanted=[1, 2]); pi.collect(set(), m)
-    pi.power[0].update(on=[1], wanted=[1, 2])
+    pi.power[0].update(on=[1], wanted=[1, 2]); pi.collect(set(), m)
     assert get(pi.collect(set(), m), "csOutputState", 102) == "off"
 
 
@@ -282,7 +283,7 @@ def test_cycle_and_deliberate_off_never_alert(pi):         # Review Focus 3
     power.save_names(pi.settings, 1, [""] * 16, [True] * 16)
     pi.power[0].update(on=[1], wanted=[1, 2], cycling=[2])
     m = snmp_data.Memory()
-    pi.collect(set(), m)
+    pi.collect(set(), m); pi.collect(set(), m)
     a = pi.collect(set(), m)
     assert get(a, "csOutputState", 102) == "off" and get(a, "csOutputState", 105) == "off"   # 5: not wanted
 
@@ -302,3 +303,41 @@ def test_silent_half_of_a_32_has_no_output_rows(pi):
     pi.power = [{**power_board(1), "model": 32, "on": [1], "wanted": [1], "missing": list(range(17, 33))}]
     a = pi.collect(set())
     assert get(a, "csOutputState", 116) == "off" and get(a, "csOutputState", 117) is None
+
+
+def test_slow_turn_on_queue_waits_longer(pi):
+    """A board that waits 60 s after power-up and 10 s between outputs may need (60 + 1 + 64 * 10) s before its
+    last output is on: 13 readings."""
+    power.save_names(pi.settings, 1, [""] * 16, [False, True] + [False] * 14)
+    pi.power[0].update(on=[1], wanted=[1, 2], boot_s=60, delay_s=10.0)
+    m = snmp_data.Memory()
+    for _ in range(12):
+        assert get(pi.collect(set(), m), "csOutputState", 102) == "off"
+    assert get(pi.collect(set(), m), "csOutputState", 102) == "offAlert"
+
+
+@pytest.mark.parametrize("bad", [{"boot_s": None, "delay_s": "x"}, {"boot_s": True, "delay_s": float("nan")}])
+def test_fault_readings_without_the_settings(pi, bad):
+    for key in ("boot_s", "delay_s"):
+        pi.power[0].pop(key)
+    assert snmp_data._readings(pi.power[0]) == 3              # firmware defaults: 5 s and 1.0 s
+    assert snmp_data._readings({**pi.power[0], **bad}) == 3
+    assert snmp_data._readings({**pi.power[0], "boot_s": 255, "delay_s": 10.0}) == 16
+
+
+def test_fault_count_starts_again_after_a_silent_half(pi):
+    power.save_names(pi.settings, 1, [""] * 32, [False] * 16 + [True] * 16)
+    both = {**power_board(1), "model": 32, "on": [1], "wanted": [1, 17], "missing": []}
+    m = snmp_data.Memory()
+    pi.power = [both]
+    pi.collect(set(), m); pi.collect(set(), m)
+    pi.power = [{**both, "missing": list(range(17, 33))}]
+    pi.collect(set(), m)
+    assert (1, 17) not in m.faults
+    pi.power = [both]
+    assert get(pi.collect(set(), m), "csOutputState", 117) == "off"
+    assert get(pi.collect(set(), m), "csOutputState", 117) == "off"
+    assert get(pi.collect(set(), m), "csOutputState", 117) == "offAlert"
+    pi.power = [{**power_board(1), "wanted": [1, 2, 9]}]                # now a board of 16
+    pi.collect(set(), m)
+    assert all(o <= 16 for b, o in m.faults)
