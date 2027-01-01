@@ -87,6 +87,14 @@ GROUPS = (
         Obj("csPowerInputC", "Integer32", "Current of input C (outputs 17 to 24). Only on Power Switch 32.", "mA"),
         Obj("csPowerInputD", "Integer32", "Current of input D (outputs 25 to 32). Only on Power Switch 32.", "mA"),
     ))),
+    Group("csOutputs", (), Table("csOutputTable", "csOutputEntry", "The outputs of the Power Switch boards that are present.", (
+        Obj("csOutputIndex", "Integer32 (1..432)", "board * 100 + output, e.g. 107 = board 1, output 7."),
+        Obj("csOutputBoard", "Integer32 (1..4)", "Board number."),
+        Obj("csOutputNumber", "Integer32 (1..32)", "Output number on the board."),
+        Obj("csOutputName", TEXT, "Name of the output."),
+        Obj("csOutputState", {"on": 1, "off": 2, "offAlert": 3},
+            "offAlert: Alert when off is ticked, and the board has wanted the output on without power, outside a power cycle, for two readings in a row. off: also switched off on purpose."),
+    ))),
 )
 
 

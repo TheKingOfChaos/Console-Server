@@ -41,6 +41,9 @@ def test_numbers_never_change():
     assert (num["csBoardIndex"], num["csBoardFeedStatus"], num["csBoardInputPower"]) == ("3.1.1.1", "3.1.1.10", "3.1.1.18")
     assert (num["csPowerIndex"], num["csPower24V"]) == ("4.1.1.1", "4.1.1.9")
     assert (num["csPowerInputC"], num["csPowerInputD"]) == ("4.1.1.10", "4.1.1.11")
+    assert (num["csOutputIndex"], num["csOutputBoard"], num["csOutputNumber"], num["csOutputName"], num["csOutputState"]) == \
+        ("5.1.1.1", "5.1.1.2", "5.1.1.3", "5.1.1.4", "5.1.1.5")
+    assert snmp_objects.OIDS["csOutputState"][1].syntax == {"on": 1, "off": 2, "offAlert": 3}
 
 
 @pytest.mark.skipif(not MIB.is_file(), reason="only in the repository")
