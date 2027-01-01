@@ -8,6 +8,7 @@ Finished files for the console servers and power switches are on the [releases p
 
 ### Added
 - **Estimated cost** on the page of every board, without the Raspberry Pi, for 5 and 10 boards. `tools/board_cost.py` calculates it again with new prices.
+- `CLAUDE.md`: the rule that documents and diagrams are updated together with every change. `tools/check_links.py` checks the links between the documents.
 
 ## 2026-12-31
 

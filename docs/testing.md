@@ -59,6 +59,8 @@ make -C power-16/firmware test
 | Power Switch 32 | `tools/erc.sh`, `tools/drc.sh power-32.kicad_pcb`, `python3 tools/measure.py` |
 | Console Server 16 | open the project in `rev-C1/` or `rev-D/` and run the electrical and design rule checks in KiCad |
 
+**Documents**: `python3 tools/check_links.py` finds broken links between them.
+
 ## On hardware
 
 | | State |
