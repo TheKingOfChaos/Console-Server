@@ -55,8 +55,8 @@ class FakePi:
             return out(json.dumps(self.power))
         raise FileNotFoundError(argv[0])
 
-    def collect(self, seen):
-        return snmp_data.collect(self.settings, seen, self.run, lambda path: self.temp)
+    def collect(self, seen, memory=None):
+        return snmp_data.collect(self.settings, seen, self.run, lambda path: self.temp, memory)
 
-    def write(self, seen, age=0):
-        snmp_data.write(self.root / "oids.json", self.collect(seen).dump(time.clock_gettime(time.CLOCK_BOOTTIME) - age))
+    def write(self, seen, age=0, memory=None):
+        snmp_data.write(self.root / "oids.json", self.collect(seen, memory).dump(time.clock_gettime(time.CLOCK_BOOTTIME) - age))

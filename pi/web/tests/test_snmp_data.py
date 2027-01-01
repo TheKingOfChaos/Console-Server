@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from fake_pi import FakePi, board, power_board
 
-from console_web import render, snmp_data, snmp_objects
+from console_web import power, render, snmp_data, snmp_objects
 
 PI = Path(__file__).resolve().parents[2]
 PASS = PI / "snmp" / "console-snmp-pass"
@@ -126,16 +126,17 @@ def test_ports(pi):
 
 def test_pi_and_power(pi):
     pi.throttled, pi.temp = "0x50000", "x"
-    a = pi.collect(set())
+    m = snmp_data.Memory()
+    a = pi.collect(set(), m)
     assert get(a, "csPiSupply") == "ok" and get(a, "csCpuTemperature") is None    # it was low earlier, not now
     pi.throttled = "0x50001"
     pi.power[0]["status"] = ["LIMIT_B"]
-    a = pi.collect(set())
+    a = pi.collect(set(), m)
     assert get(a, "csPiSupply") == "underVoltage" and get(a, "csPowerLimitStatus", 1) == "reached" and get(a, "csPowerStatus", 1) == "ok"
     pi.power[0]["status"] = ["DRIVER_FAULT"]
-    assert get(pi.collect(set()), "csPowerStatus", 1) == "problem"
+    assert get(pi.collect(set(), m), "csPowerStatus", 1) == "problem"
     pi.power = []                                                       # seen before, silent now
-    assert get(pi.collect(set()), "csPowerStatus", 1) == "notAnswering"
+    assert get(pi.collect(set(), m), "csPowerStatus", 1) == "notAnswering"
 
 
 def test_text_is_plain_ascii(pi):
@@ -207,11 +208,11 @@ def test_loop_goes_on_after_an_error(pi, monkeypatch, caplog):
     class Stop(BaseException):
         pass
 
-    def collect(settings, seen):
+    def collect(settings, seen, memory):
         n.append(1)
         if len(n) < 3:
             raise RuntimeError("bus")
-        return real(pi.settings, seen, pi.run, lambda path: pi.temp)
+        return real(pi.settings, seen, pi.run, lambda path: pi.temp, memory)
 
     def sleep(s):
         assert 5 <= s <= 60
@@ -233,18 +234,71 @@ def test_snmpd_conf_points_to_the_script():
 def test_power_switch_32_is_one_row(pi):
     both = {**power_board(1), "model": 32, "on": [1, 17, 32], "input_c_ma": 1500, "input_d_ma": 0, "missing": []}
     pi.power = [both]
-    a = pi.collect(set())
+    m = snmp_data.Memory()
+    a = pi.collect(set(), m)
     assert (get(a, "csPowerStatus", 1), get(a, "csPowerOutputsOn", 1), get(a, "csPowerInputC", 1), get(a, "csPowerInputD", 1)) == ("ok", 3, 1500, 0)
     assert get(a, "csPowerStatus", 2) is None and any("Power Switch 32, board 1" in str(v) for v in a.rows.values())
     pi.power = [{**both, "status": ["LIMIT_D"]}]
-    assert get(pi.collect(set()), "csPowerLimitStatus", 1) == "reached"
+    assert get(pi.collect(set(), m), "csPowerLimitStatus", 1) == "reached"
     pi.power = [{**both, "missing": list(range(17, 33)), "input_c_ma": None, "input_d_ma": None}]        # half of it is silent
-    a = pi.collect(set())
+    a = pi.collect(set(), m)
     assert get(a, "csPowerStatus", 1) == "problem" and get(a, "csPowerInputC", 1) is None
     pi.power = []
-    assert get(pi.collect(set()), "csPowerStatus", 1) == "notAnswering" and get(pi.collect(set()), "csPowerStatus", 2) is None
+    assert get(pi.collect(set(), m), "csPowerStatus", 1) == "notAnswering" and get(pi.collect(set(), m), "csPowerStatus", 2) is None
 
 
 def test_power_switch_16_has_no_inputs_c_and_d(pi):
     a = pi.collect(set())
     assert get(a, "csPowerInputB", 1) == 850 and get(a, "csPowerInputC", 1) is None and get(a, "csPowerInputD", 1) is None
+
+
+def test_outputs_and_names(pi):
+    pi.settings.power_json.write_text(json.dumps({"1": ["core-sw"] + [""] * 15}))
+    a = pi.collect(set())
+    assert (get(a, "csOutputBoard", 101), get(a, "csOutputNumber", 101), get(a, "csOutputName", 101)) == (1, 1, "core-sw")
+    assert get(a, "csOutputState", 101) == "on" and get(a, "csOutputState", 103) == "off"
+    assert get(a, "csOutputState", 116) == "off" and get(a, "csOutputState", 117) is None
+
+
+def test_fault_alerts_only_when_ticked_after_two_readings(pi):
+    power.save_names(pi.settings, 1, [""] * 16, [False, True, False] + [False] * 13)
+    pi.power[0].update(on=[1], wanted=[1, 2, 3])          # 2 ticked, 3 not: both off by fault
+    m = snmp_data.Memory()
+    assert get(pi.collect(set(), m), "csOutputState", 102) == "off"
+    a = pi.collect(set(), m)
+    assert get(a, "csOutputState", 102) == "offAlert" and get(a, "csOutputState", 103) == "off"
+
+
+def test_fault_count_restarts(pi):                          # Review Focus 4
+    power.save_names(pi.settings, 1, [""] * 16, [False, True] + [False] * 14)
+    m = snmp_data.Memory()
+    pi.power[0].update(on=[1], wanted=[1, 2]); pi.collect(set(), m)
+    pi.power[0].update(on=[1, 2], wanted=[1, 2]); pi.collect(set(), m)
+    pi.power[0].update(on=[1], wanted=[1, 2])
+    assert get(pi.collect(set(), m), "csOutputState", 102) == "off"
+
+
+def test_cycle_and_deliberate_off_never_alert(pi):         # Review Focus 3
+    power.save_names(pi.settings, 1, [""] * 16, [True] * 16)
+    pi.power[0].update(on=[1], wanted=[1, 2], cycling=[2])
+    m = snmp_data.Memory()
+    pi.collect(set(), m)
+    a = pi.collect(set(), m)
+    assert get(a, "csOutputState", 102) == "off" and get(a, "csOutputState", 105) == "off"   # 5: not wanted
+
+
+def test_power_boards_only_when_seen_since_start(pi):      # Review Focus 5
+    m = snmp_data.Memory()
+    pi.collect(set(), m)
+    pi.power = []
+    a = pi.collect(set(), m)
+    assert get(a, "csPowerStatus", 1) == "notAnswering" and get(a, "csOutputState", 101) is None
+    assert get(pi.collect(set(), snmp_data.Memory()), "csPowerStatus", 1) is None       # after a restart
+    power.forget(pi.settings, 1)
+    assert get(pi.collect(set(), m), "csPowerStatus", 1) is None                        # Forget: at once
+
+
+def test_silent_half_of_a_32_has_no_output_rows(pi):
+    pi.power = [{**power_board(1), "model": 32, "on": [1], "wanted": [1], "missing": list(range(17, 33))}]
+    a = pi.collect(set())
+    assert get(a, "csOutputState", 116) == "off" and get(a, "csOutputState", 117) is None
