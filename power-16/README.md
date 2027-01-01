@@ -36,6 +36,28 @@ An add-on for the console server: **16 switched 230 V outputs**, 300 W each, con
 | The relay with real equipment | **not tested.** It is the weak point: [test one first](docs/ordering.md#ordering-from-jlcpcb) |
 | Electrical safety, CE marking | no test house has checked it |
 
+## Estimated cost
+
+Without the Raspberry Pi.
+
+<!-- cost -->
+Estimate of 2027-01-01, in US dollars:
+
+| USD for each board | Order of 5 boards | Order of 10 boards |
+|---|--:|--:|
+| Parts | 32 | 28 |
+| Bare board | 12 | 8 |
+| Assembly by JLCPCB | 12 | 8 |
+| **Total for each board** | **about 55** | **about 45** |
+| Whole order | about 270 | about 430 |
+<!-- /cost -->
+
+- **Included:** the board, all parts, and JLCPCB soldering all of them, also the through-hole parts. The board has 2 oz copper. The 16 fuses are included.
+- **Not included:** the Raspberry Pi, the 24 V supply, the earthed metal box, 230 V cables and sockets, breakers, the electrician, shipping, customs and VAT, and the few spare parts JLCPCB adds.
+- The parts are JLCPCB's prices on that day. The bare board and the assembly are calculated from JLCPCB's prices of December 2026. **Nobody has asked for a real quote yet**, so look at
+  the price in JLCPCB's order page before you pay.
+- JLCPCB makes at least 5 boards. To get the figures again with new prices: `python3 tools/board_cost.py --write` in the top folder.
+
 ## Quick start
 
 1. Test one relay with your largest switch, then [order the board](docs/ordering.md). Choose **2 oz** copper.

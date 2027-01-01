@@ -36,6 +36,28 @@ An add-on for the console server: **32 switched 230 V outputs**, 300 W each, con
 | The 1U box Adam Hall 87407V | **not tried**, and its inside is [not measured](docs/wiring.md#the-1u-rack-box-adam-hall-87407v) |
 | Electrical safety, CE marking | no test house has checked it |
 
+## Estimated cost
+
+Without the Raspberry Pi.
+
+<!-- cost -->
+Estimate of 2027-01-01, in US dollars:
+
+| USD for each board | Order of 5 boards | Order of 10 boards |
+|---|--:|--:|
+| Parts | 57 | 55 |
+| Bare board | 16 | 12 |
+| Assembly by JLCPCB | 15 | 11 |
+| **Total for each board** | **about 85** | **about 80** |
+| Whole order | about 440 | about 780 |
+<!-- /cost -->
+
+- **Included:** the board, all parts, and JLCPCB soldering all of them, also the through-hole parts. The board has 2 oz copper. The 32 fuses are included.
+- **Not included:** the Raspberry Pi, the 24 V supply, the earthed metal box, 230 V cables and sockets, breakers, the electrician, shipping, customs and VAT, and the few spare parts JLCPCB adds.
+- The parts are JLCPCB's prices on that day. The bare board and the assembly are calculated from JLCPCB's prices of December 2026. **Nobody has asked for a real quote yet**, so look at
+  the price in JLCPCB's order page before you pay.
+- JLCPCB makes at least 5 boards. To get the figures again with new prices: `python3 tools/board_cost.py --write` in the top folder.
+
 ## Quick start
 
 1. Test one relay with your largest switch and measure your box, then [order the board](docs/ordering.md). Choose **2 oz** copper.

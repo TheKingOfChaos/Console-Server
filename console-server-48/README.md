@@ -32,6 +32,28 @@ Need only 32 ports, on a smaller board? See [Console Server 32](../console-serve
 | Pi software | tested on a PC. The CH348L driver has not been tried on a Pi |
 | Noise (EMC) | calculated. The long RJ45 cables are [at risk](docs/design.md#emc-check-calculated-not-measured) |
 
+## Estimated cost
+
+Without the Raspberry Pi.
+
+<!-- cost -->
+Estimate of 2027-01-01, in US dollars:
+
+| USD for each board | Order of 5 boards | Order of 10 boards |
+|---|--:|--:|
+| Parts | 82 | 77 |
+| Bare board | 18 | 13 |
+| Assembly by JLCPCB | 45 | 30 |
+| **Total for each board** | **about 145** | **about 120** |
+| Whole order | about 730 | about 1200 |
+<!-- /cost -->
+
+- **Included:** the board, all parts, and JLCPCB soldering all of them, also the through-hole parts. That needs the full set of files from the [release](https://github.com/TheKingOfChaos/Console-Server/releases/tag/console-server-48-rev-A). The jumper caps are included.
+- **Not included:** the Raspberry Pi, the 24 V supply, the box, cables, shipping, customs and VAT, and the few spare parts JLCPCB adds.
+- The parts are JLCPCB's prices on that day. The bare board and the assembly are calculated from JLCPCB's prices of December 2026. **Nobody has asked for a real quote yet**, so look at
+  the price in JLCPCB's order page before you pay.
+- JLCPCB makes at least 5 boards. To get the figures again with new prices: `python3 tools/board_cost.py --write` in the top folder.
+
 ## Quick start
 
 1. [Test a CH348 module on a Pi](docs/ordering.md#before-ordering). This can save an order that does not work.

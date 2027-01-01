@@ -23,6 +23,29 @@ You reach the ports from a browser or with SSH.
 | Pi software | tested on a PC and with Rev B on a Pi 4. Not tested on a Pi 5 |
 | EMC, CE marking | not tested |
 
+## Estimated cost
+
+Without the Raspberry Pi.
+
+<!-- cost -->
+Estimate of 2027-01-01, in US dollars:
+
+| USD for each board | Rev C1, 5 boards | Rev C1, 10 boards | Rev D, 5 boards | Rev D, 10 boards |
+|---|--:|--:|--:|--:|
+| Parts | 81 | 75 | 81 | 75 |
+| Bare board | 13 | 8 | 13 | 8 |
+| Assembly by JLCPCB | 36 | 21 | 37 | 22 |
+| **Total for each board** | **about 130** | **about 105** | **about 130** | **about 105** |
+| Whole order | about 650 | about 1040 | about 660 | about 1060 |
+<!-- /cost -->
+
+- **Included:** the board, all parts, and JLCPCB soldering all of them, also the through-hole parts. The FT4232H chips are about 54 USD of it.
+- Rev B is not in the table, because it has a known fault.
+- **Not included:** the Raspberry Pi, the 24 V supply, the box, shipping, customs and VAT, and the few spare parts JLCPCB adds.
+- The parts are JLCPCB's prices on that day. The bare board and the assembly are calculated from JLCPCB's prices of December 2026. **Nobody has asked for a real quote yet**, so look at
+  the price in JLCPCB's order page before you pay.
+- JLCPCB makes at least 5 boards. To get the figures again with new prices: `python3 tools/board_cost.py --write` in the top folder.
+
 ## Quick start
 
 1. Choose a board in [the table below](#which-board), and order it from its guide: [Rev C1](docs/rev-c1.md) or [Rev D](docs/rev-d.md).

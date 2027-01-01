@@ -4,6 +4,11 @@ What changed, newest first. The boards have revisions and the firmware has numbe
 
 Finished files for the console servers and power switches are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
+## 2027-01-01
+
+### Added
+- **Estimated cost** on the page of every board, without the Raspberry Pi, for 5 and 10 boards. `tools/board_cost.py` calculates it again with new prices.
+
 ## 2026-12-31
 
 ### Added
