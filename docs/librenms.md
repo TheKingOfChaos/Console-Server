@@ -28,6 +28,7 @@ sudo chown -R librenms:librenms $L/mibs/consoleserver $L/app/Plugins/ConsoleServ
 sudo -u librenms sh -c "cd $L && ./lnms config:clear"
 ```
 
+- **Updating from an older version:** replace `mibs/consoleserver/` too (the second `cp` above), because the MIB has a new table for the power outputs. Then run `alert_rules.py` again (step 4) for the new rule.
 - **Do not skip the last line.** LibreNMS remembers the old list of devices until you run it.
 - The plugin line is optional. It adds a **Switch** box with the switch and port the console server is plugged into.
 - **LibreNMS in Docker:** the paths are the same inside the container. Mount the files there, or they are gone when the container is made again.
@@ -57,7 +58,7 @@ python3 librenms/alert_rules.py --url https://librenms.example.net --token-file 
 python3 librenms/alert_rules.py --url https://librenms.example.net --token-file token.txt
 ```
 
-It makes a device group and ten rules. New console servers join the group by themselves. Run it again after an update of this repository: it changes only what
+It makes a device group and eleven rules. New console servers join the group by themselves. Run it again after an update of this repository: it changes only what
 is different.
 
 **The rules show alerts in LibreNMS, but send nothing yet.** Set up an alert transport (mail, chat) in LibreNMS and use it for these rules.
@@ -79,7 +80,7 @@ This one has faults: 5 V too low and one 24 V supply gone on board 2, one port m
 | 24 V input (Rev D, Console Server 48 and 32) | current and power |
 | Measuring | `bad` when a measuring chip on the board does not answer |
 | Raspberry Pi | temperature, and `underVoltage` when it gets too little |
-| Power Switch 16 and 32 | state, 24 V, current of inputs A and B (A to D on Power Switch 32), outputs that are on, current limit |
+| Power Switch 16 and 32 | state, 24 V, current of inputs A and B (A to D on Power Switch 32), outputs that are on, current limit, state of each output with its name (`on`, `off`, `offAlert`) |
 | Age of the readings | seconds. More than 300 means that they have stopped |
 
 - A value the board does not have is left out. Rev B has no 24 V input meter, for example.
@@ -100,8 +101,11 @@ This one has faults: 5 V too low and one 24 V supply gone on board 2, one port m
 | console ports missing | warning | a USB cable, or a board without power |
 | power board fault | critical | troubleshooting for [Power Switch 16](../power-16/docs/troubleshooting.md) or [32](../power-32/docs/troubleshooting.md) |
 | power input at its limit | warning | no more outputs can be turned on. Move something to the other input |
+| power output off | critical | an output ticked *Alert on fault* has no power: current limit, relay driver, or a dead output; see the troubleshooting for [Power Switch 16](../power-16/docs/troubleshooting.md) or [32](../power-32/docs/troubleshooting.md) |
 | Raspberry Pi too hot | warning, over 82 °C | check the fan and the air |
 | readings stopped | warning | `journalctl -u console-snmp` |
+
+*Power output off* is off by default for every output. Tick **Alert on fault** for an output on the Power setup page of the console server to get it. It alerts only when the board wants the output on and it has no power, not when someone turns it off.
 
 LibreNMS asks every 5 minutes, and the readings are up to a minute old. So an alert can come about 6 minutes after the fault, and a short fault between two
 questions is not seen. The console server sends no SNMP traps.

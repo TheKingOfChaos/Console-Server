@@ -78,3 +78,12 @@ def test_real_snmpd_gives_every_value(tmp_path):
     finally:
         p.terminate()
         p.wait()
+
+
+def test_power_outputs_sensor_and_rule():
+    s = next(s for c, s in SENSORS if c == "state" and name(s) == "csOutputState")
+    assert s["oid"] == "TKOC-CONSOLE-SERVER-MIB::csOutputTable"
+    assert {x["descr"]: x["generic"] for x in s["states"]} == {"on": 0, "off": 0, "offAlert": 2}
+    assert "csOutputBoard" in s["group"] and "csOutputName" in s["descr"]
+    rule = next(r for r in alert_rules.BOARD_RULES if r["name"] == "Console Server: power output off")
+    assert rule["severity"] == "critical" and rule["builder"] == alert_rules._state("csOutputState", "3")
