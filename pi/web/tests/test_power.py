@@ -74,6 +74,37 @@ def test_names_kept_and_bad_file_never_overwritten(settings):
     assert power.load(settings) == {1: ["", "", "ok"] + [""] * 13}
 
 
+def test_alerts_default_off_and_old_file(settings):
+    settings.power_json.write_text(json.dumps({"1": ["core-sw"] + [""] * 15}))
+    assert power.load_alerts(settings) == {1: [False] * 16}
+    assert power.load(settings)[1][0] == "core-sw"
+
+
+def test_alerts_saved_kept_and_forgotten(settings):
+    power.save_names(settings, 1, ["core-sw"] + [""] * 15, [True] + [False] * 15)
+    power.save_names(settings, 1, ["core-sw2"] + [""] * 15)          # names only: the ticks stay
+    assert power.load_alerts(settings)[1][0] is True and power.load(settings)[1][0] == "core-sw2"
+    power.forget(settings, 1)
+    assert power.load_alerts(settings) == {}
+
+
+def test_alerts_move_with_names_between_16_and_32(settings):
+    power.save_names(settings, 1, [""] * 16, [False] * 15 + [True])
+    power.save_names(settings, 2, [""] * 16, [True] + [False] * 15)
+    power._remember(settings, {1: 32})
+    assert power.load_alerts(settings)[1] == [False] * 15 + [True, True] + [False] * 15 and 2 not in power.load_alerts(settings)
+    power._remember(settings, {1: 16, 2: 16})
+    assert power.load_alerts(settings)[2][0] is True
+
+
+def test_alerts_only_true_counts_and_boards_show_them(settings):
+    settings.power_json.write_text(json.dumps({"1": [""] * 16, "alerts": {"1": ["yes", 1, True], "9": [True]}}))
+    assert power.load_alerts(settings) == {1: [False, False, True] + [False] * 13}
+    power.save_names(settings, 2, [""] * 16, [True] + [False] * 15)
+    got = power.read_boards(settings, runner(board(1)))["boards"]
+    assert got[0]["alerts"] == [False, False, True] + [False] * 13 and got[1]["alerts"][0] is True and got[1]["error"]
+
+
 def test_commands(settings):
     run = runner()
     power.switch(settings, 2, [5], "off", run)
