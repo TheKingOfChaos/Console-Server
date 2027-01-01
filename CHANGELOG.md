@@ -4,6 +4,11 @@ What changed, newest first. The boards have revisions and the firmware has numbe
 
 Finished files for the console servers and power switches are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
+## 2027-01-02
+
+### Added
+- **"Alert on fault" tick box for each power output** on the Power setup page (admin). Off by default. When ticked, LibreNMS alerts if the board wants the output on but it has no power.
+
 ## 2027-01-01
 
 ### Added

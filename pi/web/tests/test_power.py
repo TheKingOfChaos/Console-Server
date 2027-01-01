@@ -202,6 +202,16 @@ def test_setup_saves(web, settings):
     assert r.status_code == 400 and 'value="99"' in r.text and power.load(settings)[1][2] == "core-sw"
 
 
+def test_setup_saves_alert_ticks(web, settings):
+    c, csrf, _ = web(Role.ADMIN)
+    form = {"csrf": csrf, "delay_s": "2", "restore": "off", "boot_s": "5", "limit_a": "14.0",
+            "alert2": "1", "alert9": "1"}
+    assert c.post("/power/1/setup", data=form, follow_redirects=False).status_code == 303
+    assert [i + 1 for i, v in enumerate(power.load_alerts(settings)[1]) if v] == [2, 9]
+    page = c.get("/power/1/setup").text
+    assert 'name="alert2" value="1" checked' in page and 'name="alert3" value="1" checked' not in page
+
+
 def test_setup_of_silent_board_saves_names_only(web, settings):
     power.save_names(settings, 2, [""] * 16)
     c, csrf, calls = web(Role.ADMIN)
@@ -478,7 +488,7 @@ def web_page_16(settings):
     from jinja2 import Environment, FileSystemLoader
     src = (WEB / "console_web/templates/power_setup.html").read_text(encoding="utf-8").replace('{% extends "base.html" %}', "")
     env = Environment(loader=FileSystemLoader(str(WEB / "console_web/templates")), autoescape=True)
-    return env.from_string(src).render(board=1, csrf="x", form={"names": [""] * 16, "silent": True})
+    return env.from_string(src).render(board=1, csrf="x", form={"names": [""] * 16, "alerts": [False] * 16, "silent": True})
 
 
 def test_ps32_half_silent_saves_names_only(web, settings):

@@ -221,7 +221,7 @@ choose:
 | Time between two outputs | 1 second |
 | Limit for each input | 14.0 A. At or above this, no more outputs turn on. Nothing is turned off. |
 
-- The names are saved on the Pi (`/var/lib/console-web/power.json`), the settings in the board.
+- The names and the **Alert on fault** tick boxes are saved on the Pi (`/var/lib/console-web/power.json`), the settings in the board. A tick box is off by default. When it is ticked, LibreNMS alerts if the board wants that output on but it has no power. Switching an output off never alerts.
 - A board that stops answering stays on the page as an error. **Its outputs may still be on.** Press **Remove** if you took it away. After
   the last one, **Power** leaves the menu.
 - Every on, off and restart is in the [audit log](#logs) with the user's name.

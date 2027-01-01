@@ -87,7 +87,8 @@ def register(app, page) -> None:
         # The fields are missing when the board did not answer: then only the names are saved.
         silent = "delay_s" not in data
         count = await run_in_threadpool(power.size, settings, board) or 16
-        form = {"names": [text(f"name{i}") for i in range(1, count + 1)], "silent": silent, "restore": text("restore"),
+        form = {"names": [text(f"name{i}") for i in range(1, count + 1)],
+                "alerts": [text(f"alert{i}") == "1" for i in range(1, count + 1)], "silent": silent, "restore": text("restore"),
                 "delay_s": text("delay_s"), "boot_s": text("boot_s"), "limit_a": text("limit_a")}
         return await run_in_threadpool(save, request, s, board, form)
 
@@ -100,10 +101,11 @@ def register(app, page) -> None:
         except ValueError as e:
             return setup_page(request, s, board, 400, form=form, error=str(e))
         try:
-            power.save_names(settings, board, names)
+            power.save_names(settings, board, names, form["alerts"])
             changed = power.apply_settings(settings, board, new) if new else []
         except power.PowerError as e:
             audit.event("power_setup", s.user.username, result="failed", **fields)
             return setup_page(request, s, board, 502, form=form, error=f"Not everything was saved: {e}")
+        fields["alerts"] = ",".join(str(i) for i, on in enumerate(form["alerts"], 1) if on)
         audit.event("power_setup", s.user.username, result="ok", changed=" ".join(changed), **fields)
         return RedirectResponse(f"/power/{board}/setup?saved=1", status_code=303)
