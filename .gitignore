@@ -30,3 +30,6 @@ ansible/host_vars/
 ansible/keys/
 ansible/files/
 ansible/*vault*
+
+# Claude Code worktrees
+.claude/worktrees/
