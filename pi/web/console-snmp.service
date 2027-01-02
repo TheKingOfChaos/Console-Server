@@ -20,7 +20,7 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
-# power.json: which Power Switch 16 boards have been seen
+# power.json: the Power Switch boards that have been seen, with room for their names and Alert on fault flags
 ReadWritePaths=/var/lib/console-web
 
 [Install]

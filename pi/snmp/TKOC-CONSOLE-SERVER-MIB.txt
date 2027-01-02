@@ -492,7 +492,77 @@ csPowerInputD OBJECT-TYPE
         "Current of input D (outputs 25 to 32). Only on Power Switch 32."
     ::= { csPowerEntry 11 }
 
-csConformance OBJECT IDENTIFIER ::= { tkocConsoleServer 5 }
+csOutputs OBJECT IDENTIFIER ::= { tkocConsoleServer 5 }
+
+csOutputTable OBJECT-TYPE
+    SYNTAX      SEQUENCE OF CsOutputEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "The outputs of the Power Switch boards that are present."
+    ::= { csOutputs 1 }
+
+csOutputEntry OBJECT-TYPE
+    SYNTAX      CsOutputEntry
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION "One row."
+    INDEX       { csOutputIndex }
+    ::= { csOutputTable 1 }
+
+CsOutputEntry ::= SEQUENCE {
+    csOutputIndex           Integer32,
+    csOutputBoard           Integer32,
+    csOutputNumber          Integer32,
+    csOutputName            DisplayString,
+    csOutputState           INTEGER
+}
+
+csOutputIndex OBJECT-TYPE
+    SYNTAX      Integer32 (1..432)
+    MAX-ACCESS  not-accessible
+    STATUS      current
+    DESCRIPTION
+        "board * 100 + output, e.g. 107 = board 1, output 7."
+    ::= { csOutputEntry 1 }
+
+csOutputBoard OBJECT-TYPE
+    SYNTAX      Integer32 (1..4)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Board number."
+    ::= { csOutputEntry 2 }
+
+csOutputNumber OBJECT-TYPE
+    SYNTAX      Integer32 (1..32)
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Output number on the board."
+    ::= { csOutputEntry 3 }
+
+csOutputName OBJECT-TYPE
+    SYNTAX      DisplayString
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Name of the output."
+    ::= { csOutputEntry 4 }
+
+csOutputState OBJECT-TYPE
+    SYNTAX      INTEGER { on(1), off(2), offAlert(3) }
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "offAlert: Alert when off is ticked, and the board has wanted the
+         output on without power, outside a power cycle, for longer than
+         the board needs to turn its outputs on one by one after a power
+         cut (at least 3 readings in a row, 2 minutes or more; longer with
+         a long wait after a power cut or a long time between two outputs).
+         off: also switched off on purpose."
+    ::= { csOutputEntry 5 }
+
+csConformance OBJECT IDENTIFIER ::= { tkocConsoleServer 6 }
 
 csCompliance MODULE-COMPLIANCE
     STATUS      current
@@ -542,7 +612,11 @@ csObjects OBJECT-GROUP
         csPowerOutputsOn,
         csPower24V,
         csPowerInputC,
-        csPowerInputD
+        csPowerInputD,
+        csOutputBoard,
+        csOutputNumber,
+        csOutputName,
+        csOutputState
     }
     STATUS      current
     DESCRIPTION "All objects."

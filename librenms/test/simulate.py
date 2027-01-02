@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "pi/web"), str(ROOT / "pi/web/tests")]
-from console_web import identity, render  # noqa: E402
+from console_web import identity, power, render, snmp_data  # noqa: E402
 from fake_pi import FakePi  # noqa: E402
 
 
@@ -52,8 +52,12 @@ def main():
     a = p.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))          # so snmpd is stopped too
     with tempfile.TemporaryDirectory() as root:
-        pi, seen = FakePi(root), set()
-        pi.write(seen)          # everything is there first
+        pi, seen, memory = FakePi(root), set(), snmp_data.Memory()
+        # output 2 is ticked and wanted but not on: it is a fault from the second write, as on a real Pi
+        power.save_names(pi.settings, 1, ["demo-sw"] + [""] * 15, [False, True] + [False] * 14)
+        pi.power[0]["wanted"] = [1, 2, 9]
+        pi.power[0]["on"] = [1, 9]
+        pi.write(seen, memory=memory)          # everything is there first
         if a.fault == "supply":
             pi.boards["0x31"].update(status2=["FEED_LOST"], status=["V5_BAD"], v5=4.61)
             pi.down, pi.temp = {20}, "84100"
@@ -62,7 +66,7 @@ def main():
             pi.conserver = False
             pi.power[0].update(status=["DRIVER_FAULT", "LIMIT_A"])
         age = 400 if a.fault == "old" else 0
-        pi.write(seen, age)
+        pi.write(seen, age, memory)
         snmpd = start_snmpd(root, a.port, a.community)
         print(f"Console server with made-up values on UDP port {a.port}, community {a.community}. Ctrl-C stops it.", flush=True)
         wrote = time.monotonic()
@@ -70,7 +74,7 @@ def main():
             while snmpd.poll() is None:
                 time.sleep(1)
                 if time.monotonic() - wrote > 30:
-                    pi.write(seen, age)
+                    pi.write(seen, age, memory)
                     wrote = time.monotonic()
             sys.exit(f"snmpd stopped:\n{(Path(root) / 'snmpd.log').read_text()[-500:]}")
         except KeyboardInterrupt:

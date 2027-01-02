@@ -3,9 +3,11 @@
 a board and snmpd needs no rights on the hardware."""
 import json
 import logging
+import math
 import os
 import subprocess
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import housekeeping, identity, ports, power, status
@@ -18,6 +20,14 @@ OUT = Path("/run/console-snmp/oids.json")
 TYPES = {"DisplayString": "string", "Integer32": "integer", "Gauge32": "gauge", "TimeTicks": "timeticks"}
 ENTITY = (1, 3, 6, 1, 2, 1, 47, 1, 1, 1, 1)     # entPhysicalEntry
 METER_FAULTS = {"INA5_FAIL", "INA33_FAIL", "INA24_FAIL", "PWR_IMPLAUSIBLE"}
+POWER_DEFAULTS = {"boot_s": 5, "delay_s": 1.0}    # the Power Switch firmware's defaults (power-16/firmware/src/power.h)
+
+
+@dataclass
+class Memory:
+    """What the service remembers from one reading to the next."""
+    power: set[int] = field(default_factory=set)                        # power boards that answered since the start
+    faults: dict[tuple[int, int], int] = field(default_factory=dict)    # (board, output) -> readings in a row off by fault
 
 
 def _text(v) -> str:
@@ -94,13 +104,26 @@ def _board(a: Answers, d: dict, single: int) -> None:
     a.entity(10 + n, 1, 9, n, f"{kind}, board {n}", f"Board {n}", kind, d.get("hw_rev"), _hex(d["fw"]), d.get("serial_no"))
 
 
-def _power(a: Answers, d: dict) -> None:
+def _readings(d: dict) -> int:
+    """How many readings in a row an output must be off by fault before it is offAlert. The firmware turns the
+    wanted outputs on one by one: after power-up it waits boot_s (+ 1 s), each linked board waits for the boards
+    before it (at most 64 outputs, one every delay_s), then its own outputs come on one every delay_s."""
+    def setting(key):
+        v = d.get(key)
+        ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+        return v if ok else POWER_DEFAULTS[key]
+    return max(3, math.ceil((setting("boot_s") + 1 + 64 * setting("delay_s")) / INTERVAL) + 1)
+
+
+def _power(a: Answers, d: dict, memory: Memory) -> None:
     n = d["board"]
     kind = f"Power Switch {d.get('model', 16)}"
     if d.get("error"):
-        a.put("csPowerStatus", "notAnswering", n)
-        a.entity(20 + n, 1, 9, 10 + n, f"{kind}, board {n}, not answering", f"Power board {n}", kind)
+        if n in memory.power:                           # a board that was never seen since the start is not shown
+            a.put("csPowerStatus", "notAnswering", n)
+            a.entity(20 + n, 1, 9, 10 + n, f"{kind}, board {n}, not answering", f"Power board {n}", kind)
         return
+    memory.power.add(n)
     st = set(d["status"])
     a.put("csPowerStatus", "problem" if st & {"V24_LOW", "DRIVER_FAULT"} or d.get("missing") else "ok", n)
     a.put("csPowerLimitStatus", "reached" if st & {"LIMIT_A", "LIMIT_B", "LIMIT_C", "LIMIT_D"} else "ok", n)
@@ -113,6 +136,23 @@ def _power(a: Answers, d: dict) -> None:
     a.put("csPowerInputC", d.get("input_c_ma"), n)
     a.put("csPowerInputD", d.get("input_d_ma"), n)
     a.entity(20 + n, 1, 9, 10 + n, f"{kind}, board {n}", f"Power board {n}", kind, None, _hex(d["fw"]))
+    on, wanted, cycling = set(d["on"]), set(d.get("wanted", ())), set(d.get("cycling", ()))
+    model, needed = d.get("model", 16), _readings(d)
+    memory.faults = {k: c for k, c in memory.faults.items() if k[0] != n or k[1] <= model}
+    for o in range(1, model + 1):
+        key = (n, o)
+        if o in d.get("missing", []):                   # the count starts again when the half answers
+            memory.faults.pop(key, None)
+            continue
+        if o in wanted and o not in on and o not in cycling:
+            memory.faults[key] = memory.faults.get(key, 0) + 1
+        else:
+            memory.faults.pop(key, None)
+        index = n * 100 + o
+        a.put("csOutputBoard", n, index)
+        a.put("csOutputNumber", o, index)
+        a.put("csOutputName", d["names"][o - 1], index)
+        a.put("csOutputState", "on" if o in on else "offAlert" if d["alerts"][o - 1] and memory.faults.get(key, 0) >= needed else "off", index)
 
 
 def _pi(run, read) -> tuple:
@@ -128,8 +168,10 @@ def _pi(run, read) -> tuple:
         return temp, None
 
 
-def collect(settings, seen: set, run=subprocess.run, read=Path.read_text) -> Answers:
-    """`seen`: numbers of the boards that have answered since the start; kept by the caller."""
+def collect(settings, seen: set, run=subprocess.run, read=Path.read_text, memory: Memory | None = None) -> Answers:
+    """`seen`: numbers of the boards that have answered since the start; kept by the caller. `memory`: the same for
+    the power boards and the fault counts."""
+    memory = memory or Memory()
     a = Answers()
     single = identity.single_board(settings.rs232_dir)
     model = identity.model(identity.board_count(settings.rs232_dir))
@@ -159,8 +201,11 @@ def collect(settings, seen: set, run=subprocess.run, read=Path.read_text) -> Ans
     seen.update(n for n, d in boards.items() if "error" not in d)
     for n in sorted(seen | set(boards)):
         _board(a, boards.get(n, {"board": n, "error": "not answering"}), single)
-    for d in power.read_boards(settings, run)["boards"]:
-        _power(a, d)
+    power_boards = power.read_boards(settings, run)["boards"]
+    for d in power_boards:
+        _power(a, d, memory)
+    answering = {d["board"] for d in power_boards if "error" not in d}
+    memory.faults = {k: c for k, c in memory.faults.items() if k[0] in answering}
     return a
 
 
@@ -180,12 +225,12 @@ def write(path: Path, text: str) -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
-    settings, seen, failed = get_settings(), set(), None
+    settings, seen, memory, failed = get_settings(), set(), Memory(), None
     while True:
         started = time.monotonic()
         try:
             # the boot clock: NTP may set the time of day
-            write(OUT, collect(settings, seen).dump(time.clock_gettime(time.CLOCK_BOOTTIME)))
+            write(OUT, collect(settings, seen, memory=memory).dump(time.clock_gettime(time.CLOCK_BOOTTIME)))
             failed = None
         except Exception as e:  # noqa: BLE001 - go on; csReadingAge shows it
             if repr(e) != failed:                       # once, not every minute

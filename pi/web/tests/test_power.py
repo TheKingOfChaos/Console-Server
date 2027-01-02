@@ -74,6 +74,37 @@ def test_names_kept_and_bad_file_never_overwritten(settings):
     assert power.load(settings) == {1: ["", "", "ok"] + [""] * 13}
 
 
+def test_alerts_default_off_and_old_file(settings):
+    settings.power_json.write_text(json.dumps({"1": ["core-sw"] + [""] * 15}))
+    assert power.load_alerts(settings) == {1: [False] * 16}
+    assert power.load(settings)[1][0] == "core-sw"
+
+
+def test_alerts_saved_kept_and_forgotten(settings):
+    power.save_names(settings, 1, ["core-sw"] + [""] * 15, [True] + [False] * 15)
+    power.save_names(settings, 1, ["core-sw2"] + [""] * 15)          # names only: the ticks stay
+    assert power.load_alerts(settings)[1][0] is True and power.load(settings)[1][0] == "core-sw2"
+    power.forget(settings, 1)
+    assert power.load_alerts(settings) == {}
+
+
+def test_alerts_move_with_names_between_16_and_32(settings):
+    power.save_names(settings, 1, [""] * 16, [False] * 15 + [True])
+    power.save_names(settings, 2, [""] * 16, [True] + [False] * 15)
+    power._remember(settings, {1: 32})
+    assert power.load_alerts(settings)[1] == [False] * 15 + [True, True] + [False] * 15 and 2 not in power.load_alerts(settings)
+    power._remember(settings, {1: 16, 2: 16})
+    assert power.load_alerts(settings)[2][0] is True
+
+
+def test_alerts_only_true_counts_and_boards_show_them(settings):
+    settings.power_json.write_text(json.dumps({"1": [""] * 16, "alerts": {"1": ["yes", 1, True], "9": [True]}}))
+    assert power.load_alerts(settings) == {1: [False, False, True] + [False] * 13}
+    power.save_names(settings, 2, [""] * 16, [True] + [False] * 15)
+    got = power.read_boards(settings, runner(board(1)))["boards"]
+    assert got[0]["alerts"] == [False, False, True] + [False] * 13 and got[1]["alerts"][0] is True and got[1]["error"]
+
+
 def test_commands(settings):
     run = runner()
     power.switch(settings, 2, [5], "off", run)
@@ -169,6 +200,16 @@ def test_setup_saves(web, settings):
     assert r.status_code == 400 and "<script>\"" not in r.text and "&lt;script&gt;" in r.text
     r = c.post("/power/1/setup", data={**form, "limit_a": "99"})
     assert r.status_code == 400 and 'value="99"' in r.text and power.load(settings)[1][2] == "core-sw"
+
+
+def test_setup_saves_alert_ticks(web, settings):
+    c, csrf, _ = web(Role.ADMIN)
+    form = {"csrf": csrf, "delay_s": "2", "restore": "off", "boot_s": "5", "limit_a": "14.0",
+            "alert2": "1", "alert9": "1"}
+    assert c.post("/power/1/setup", data=form, follow_redirects=False).status_code == 303
+    assert [i + 1 for i, v in enumerate(power.load_alerts(settings)[1]) if v] == [2, 9]
+    page = c.get("/power/1/setup").text
+    assert 'name="alert2" value="1" checked' in page and 'name="alert3" value="1" checked' not in page
 
 
 def test_setup_of_silent_board_saves_names_only(web, settings):
@@ -447,7 +488,7 @@ def web_page_16(settings):
     from jinja2 import Environment, FileSystemLoader
     src = (WEB / "console_web/templates/power_setup.html").read_text(encoding="utf-8").replace('{% extends "base.html" %}', "")
     env = Environment(loader=FileSystemLoader(str(WEB / "console_web/templates")), autoescape=True)
-    return env.from_string(src).render(board=1, csrf="x", form={"names": [""] * 16, "silent": True})
+    return env.from_string(src).render(board=1, csrf="x", form={"names": [""] * 16, "alerts": [False] * 16, "silent": True})
 
 
 def test_ps32_half_silent_saves_names_only(web, settings):

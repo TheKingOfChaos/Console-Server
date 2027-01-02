@@ -4,6 +4,16 @@ What changed, newest first. The boards have revisions and the firmware has numbe
 
 Finished files for the console servers and power switches are on the [releases page](https://github.com/TheKingOfChaos/Console-Server/releases).
 
+## 2027-01-02
+
+### Added
+- **"Alert on fault" tick box for each power output** on the Power setup page (admin). Off by default. When ticked, LibreNMS alerts if the board wants the output on but it has no power.
+- **Each power output in LibreNMS**: a state sensor per output (`on`, `off`, `offAlert`) with its name, grouped under its Power Switch, and the alert rule *power output off*. After updating, replace `mibs/consoleserver/` in LibreNMS and run `librenms/alert_rules.py` again (see [LibreNMS](docs/librenms.md)).
+  An output must be off by fault for at least 3 readings in a row (2 minutes or more) before it alerts; longer on a board with a long wait after a power cut or a long time between two outputs, so the normal one-by-one turn-on after a power cut never alerts.
+
+### Changed
+- **A silent Power Switch leaves SNMP and LibreNMS after the Pi restarts.** Before, a power board that was known once stayed *not answering* for ever, also after a reboot. Now it shows as not answering only until console-snmp.service starts again (a reboot or `setup.sh`), and **Remove** on the Power page takes it out at once. It comes back as soon as it answers.
+
 ## 2027-01-01
 
 ### Added

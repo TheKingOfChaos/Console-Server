@@ -59,11 +59,29 @@ def load(settings, strict: bool = False) -> dict:
     return out
 
 
-def _save(settings, data: dict) -> None:
+def load_alerts(settings, strict: bool = False) -> dict:
+    """{board: [True to alert when the output is off, one flag per name]}. Missing or odd flags are False."""
+    names = load(settings, strict)
+    try:
+        raw = json.loads(settings.power_json.read_text(encoding="utf-8")).get("alerts")
+    except (OSError, ValueError, AttributeError):
+        raw = None
+    if not isinstance(raw, dict):
+        raw = {}
+    out = {}
+    for b, n in names.items():
+        flags = raw.get(str(b))
+        flags = [f is True for f in flags] if isinstance(flags, list) else []
+        out[b] = _fit_list(flags, len(n), False)
+    return out
+
+
+def _save(settings, data: dict, alerts: dict) -> None:
     tmp = settings.power_json.with_suffix(".new")
     try:
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({str(b): n for b, n in sorted(data.items())}, f)
+            json.dump({**{str(b): n for b, n in sorted(data.items())},
+                       "alerts": {str(b): _fit_list(alerts.get(b, []), len(n), False) for b, n in sorted(data.items())}}, f)
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, settings.power_json)
@@ -71,30 +89,39 @@ def _save(settings, data: dict) -> None:
         raise PowerError("cannot save the names") from None
 
 
-def save_names(settings, board: int, names: list) -> None:
+def save_names(settings, board: int, names: list, alerts=None) -> None:
+    """alerts None keeps the flags that are stored for this board."""
     with _file_lock:
-        _save(settings, {**load(settings, strict=True), board: names})
+        data, flags = load(settings, strict=True), load_alerts(settings, strict=True)
+        if alerts is not None:
+            flags[board] = [a is True for a in alerts]
+        _save(settings, {**data, board: names}, flags)
 
 
 def forget(settings, board: int) -> None:
     with _file_lock:
-        data = load(settings, strict=True)
+        data, flags = load(settings, strict=True), load_alerts(settings, strict=True)
         data.pop(board, None)
-        _save(settings, data)
+        flags.pop(board, None)
+        _save(settings, data, flags)
+
+
+def _fit_list(items: list, size: int, fill) -> list:
+    return (list(items) + [fill] * size)[:size]
 
 
 def _size(d: dict) -> int:
     return 32 if d.get("model") == 32 and 32 in SIZES[d["board"]] else 16
 
 
-def _fit(data: dict, found: dict) -> dict:
-    """The names with room for every board that was found: {board: 16 or 32}. No name is lost when a board that was seen as
-    two boards of 16 turns out to be one of 32, or the other way round."""
+def _fit(data: dict, found: dict, fill="") -> dict:
+    """The names (or, with fill=False, the alert flags) with room for every board that was found: {board: 16 or 32}.
+    Nothing is lost when a board that was seen as two boards of 16 turns out to be one of 32, or the other way round."""
     data = dict(data)
     for b, size in sorted(found.items()):
-        names = data.get(b, [""] * size)
+        names = data.get(b, [fill] * size)
         if size == 32:
-            second = data.pop(b + 1, None) or [""] * 16
+            second = data.pop(b + 1, None) or [fill] * 16
             data[b] = names if len(names) == 32 else names + second
         else:
             data[b] = names[:16]
@@ -105,19 +132,19 @@ def _fit(data: dict, found: dict) -> dict:
 
 def _remember(settings, found: dict) -> None:
     """A board that was here once and is silent now must show as an error, not disappear."""
-    now = load(settings)
-    if _fit(now, found) == now:
+    now, flags = load(settings), load_alerts(settings)
+    if _fit(now, found) == now and _fit(flags, found, False) == flags:
         return
     try:
         with _file_lock:
-            _save(settings, _fit(load(settings, strict=True), found))
+            _save(settings, _fit(load(settings, strict=True), found), _fit(load_alerts(settings, strict=True), found, False))
     except PowerError:
         pass
 
 
 # ---- the boards
 def read_boards(settings, run=subprocess.run) -> dict:
-    """{"boards": [...], "error": text or None}. Never raises. Silent known boards: {"board", "names", "error"}."""
+    """{"boards": [...], "error": text or None}. Never raises. Silent known boards: {"board", "model", "names", "alerts", "error"}."""
     error, boards = None, {}
     try:
         r = _run(["--json"], run, settings.power_switch, 8)
@@ -130,13 +157,14 @@ def read_boards(settings, run=subprocess.run) -> dict:
     found = {b: _size(d) for b, d in boards.items()}
     if found:
         _remember(settings, found)
-    names = _fit(load(settings), found)
+    names, flags = _fit(load(settings), found), _fit(load_alerts(settings), found, False)
     out = []
     for b in BOARDS:
         if b in boards:
-            out.append({**boards[b], "model": found[b], "names": names[b]})
-        elif b in names:
-            out.append({"board": b, "model": len(names[b]), "names": names[b], "error": error or "not answering"})
+            out.append({**boards[b], "model": found[b], "names": names[b], "alerts": flags.get(b, [False] * found[b])})
+        elif b in names:    # flags.get: forget() may have run between the two reads
+            out.append({"board": b, "model": len(names[b]), "names": names[b], "alerts": flags.get(b, [False] * len(names[b])),
+                        "error": error or "not answering"})
     return {"boards": out, "error": None if out else error}
 
 

@@ -18,12 +18,18 @@
             <label class="input-group-text cw-out" for="name{{ i + 1 }}">{{ i + 1 }}</label>
             <input class="form-control" id="name{{ i + 1 }}" name="name{{ i + 1 }}" value="{{ form.names[i] }}" maxlength="32"
                    pattern="[A-Za-z0-9 ._\/\-]*" title="Letters, digits, space and . _ / -" autocomplete="off">
+            <span class="input-group-text">
+              <input class="form-check-input mt-0 me-1" type="checkbox" id="alert{{ i + 1 }}" name="alert{{ i + 1 }}" value="1"{% if form.alerts[i] %} checked{% endif %}
+                     title="Alert in LibreNMS when this output loses power by fault (not when switched off)">
+              <label class="form-check-label" for="alert{{ i + 1 }}" title="Alert in LibreNMS when this output loses power by fault (not when switched off)">Alert on fault<span class="visually-hidden"> for output {{ i + 1 }}</span></label>
+            </span>
           </div>
           {% endfor %}
         </div>
         {% endfor %}
       </div>
       <div class="form-text">Letters, digits, space and . _ / -</div>
+      <div class="form-text">Alert on fault: LibreNMS alerts when the board wants the output on but it has no power. Switching it off never alerts.</div>
     </div>
   </section>
   <section class="card mb-3">
